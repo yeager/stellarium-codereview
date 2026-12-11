@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-74 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+75 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -109,3 +109,4 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0072 | [Refine asymmetric lunar distance extrema](reports/0072-timenavigator-refine-asymmetric-moon-extrema.md) | [diff](patches/0072-timenavigator-refine-asymmetric-moon-extrema.patch) |
 | 0073 | [Correct Earth perihelion and aphelion estimates](reports/0073-timenavigator-correct-earth-orbital-points.md) | [diff](patches/0073-timenavigator-correct-earth-orbital-points.patch) |
 | 0074 | [Fix spherical cap and convex polygon intersection](reports/0074-core-fix-spherical-cap-polygon-intersection.md) | [diff](patches/0074-core-fix-spherical-cap-polygon-intersection.patch) |
+| 0075 | [Guard spherical mirror tangent derivatives](reports/0075-core-guard-spherical-mirror-tangent-derivatives.md) | [diff](patches/0075-core-guard-spherical-mirror-tangent-derivatives.patch) |

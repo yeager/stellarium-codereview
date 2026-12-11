@@ -1,0 +1,112 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 767d08d..1fe0c52 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -853,6 +853,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStelTranslator testStelTranslator)
+      SET_TARGET_PROPERTIES(testStelTranslator PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testSphericMirrorCalculator tests/testSphericMirrorCalculator.cpp)
++     TARGET_LINK_LIBRARIES(testSphericMirrorCalculator ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testSphericMirrorCalculator)
++     ADD_TEST(testSphericMirrorCalculator testSphericMirrorCalculator)
++     SET_TARGET_PROPERTIES(testSphericMirrorCalculator PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testLandscapeOldStyle tests/testLandscapeOldStyle.cpp)
+      TARGET_LINK_LIBRARIES(testLandscapeOldStyle ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testLandscapeOldStyle)
+diff --git a/src/core/SphericMirrorCalculator.cpp b/src/core/SphericMirrorCalculator.cpp
+index 66b881c..7f22fd5 100644
+--- a/src/core/SphericMirrorCalculator.cpp
++++ b/src/core/SphericMirrorCalculator.cpp
+@@ -181,7 +181,10 @@ bool SphericMirrorCalculator::retransform(float x,float y, Vec3f &v) const
+ 	const Vec3f w = v - Q*(2*v.dot(Q));
+ 	const Vec3f MQ = Q - DomeCenter;
+ 	float f = -MQ.dot(w);
+-	f += std::sqrt(f*f - (MQ.dot(MQ)-DomeRadius*DomeRadius)*vv);
++	const float domeDiscr = f*f - (MQ.dot(MQ)-DomeRadius*DomeRadius)*vv;
++	if (domeDiscr < 0)
++		return false;
++	f += std::sqrt(domeDiscr);
+ 	const Vec3f S = Q + w*(f/vv);
+ 	v = S - DomeCenter;
+ 	v *= (1.0f/DomeRadius);
+@@ -219,7 +222,7 @@ bool SphericMirrorCalculator::retransform(float x,float y, Vec3f &v, Vec3f &vX,V
+ 	const float discr_x = 2.0f*Pv*PvX-(P.dot(P)-1.0f)*vvX;
+ 	const float discr_y = 2.0f*Pv*PvY-(P.dot(P)-1.0f)*vvY;
+ 
+-	if (discr < 0)
++	if (discr <= 0)
+ 		return false;
+ 
+ 	const Vec3f Q = P + v*((-Pv-std::sqrt(discr))/vv);
+@@ -238,9 +241,13 @@ bool SphericMirrorCalculator::retransform(float x,float y, Vec3f &v, Vec3f &vX,V
+ 	float f_x = -Q_x.dot(w)-MQ.dot(w_x);
+ 	float f_y = -Q_y.dot(w)-MQ.dot(w_y);
+ 
+-	float f1   = f + std::sqrt(f*f - (MQ.dot(MQ)-DomeRadius*DomeRadius)*vv);
+-	float f1_x = f_x + 0.5f*(2*f*f_x - (MQ.dot(MQ)-DomeRadius*DomeRadius)*vvX - 2.f*MQ.dot(Q_x)*vv )	/ std::sqrt(f*f - (MQ.dot(MQ)-DomeRadius*DomeRadius)*vv);
+-	float f1_y = f_y + 0.5f*(2*f*f_y - (MQ.dot(MQ)-DomeRadius*DomeRadius)*vvY - 2.f*MQ.dot(Q_y)*vv )	/ std::sqrt(f*f - (MQ.dot(MQ)-DomeRadius*DomeRadius)*vv);
++	const float domeDiscr = f*f - (MQ.dot(MQ)-DomeRadius*DomeRadius)*vv;
++	if (domeDiscr <= 0)
++		return false;
++	const float sqrtDomeDiscr = std::sqrt(domeDiscr);
++	float f1   = f + sqrtDomeDiscr;
++	float f1_x = f_x + 0.5f*(2*f*f_x - (MQ.dot(MQ)-DomeRadius*DomeRadius)*vvX - 2.f*MQ.dot(Q_x)*vv )	/ sqrtDomeDiscr;
++	float f1_y = f_y + 0.5f*(2*f*f_y - (MQ.dot(MQ)-DomeRadius*DomeRadius)*vvY - 2.f*MQ.dot(Q_y)*vv )	/ sqrtDomeDiscr;
+ 
+ 	const Vec3f S = Q + w*(f1/vv);
+ 	const Vec3f S_x = Q_x + w*((vv*f1_x-vvX*f1)/(vv*vv)) + w_x*(f1/vv);
+diff --git a/src/tests/testSphericMirrorCalculator.cpp b/src/tests/testSphericMirrorCalculator.cpp
+new file mode 100644
+index 0000000..9616af7
+--- /dev/null
++++ b/src/tests/testSphericMirrorCalculator.cpp
+@@ -0,0 +1,47 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "core/SphericMirrorCalculator.hpp"
++
++#include <QSettings>
++#include <QTemporaryDir>
++#include <QtTest>
++
++#include <cmath>
++
++class TestSphericMirrorCalculator : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void tangentRayDoesNotProduceNonFiniteDerivatives()
++	{
++		QTemporaryDir directory;
++		QVERIFY(directory.isValid());
++		QSettings settings(directory.filePath("mirror.ini"), QSettings::IniFormat);
++		settings.setValue("spheric_mirror/image_distance_div_height", 1.0);
++		settings.setValue("spheric_mirror/flip_horz", false);
++		settings.setValue("spheric_mirror/flip_vert", false);
++		settings.setValue("spheric_mirror/projector_delta", 0.0);
++
++		const SphericMirrorCalculator calculator(settings);
++		Vec3f position, horizontal, vertical;
++		QVERIFY(calculator.retransform(0.15171666f, 0.0f, position));
++		for (int i = 0; i < 3; ++i)
++			QVERIFY(std::isfinite(position[i]));
++
++		QVERIFY(!calculator.retransform(0.15171666f, 0.0f, position, horizontal, vertical));
++		for (int i = 0; i < 3; ++i)
++		{
++			QVERIFY(std::isfinite(position[i]));
++			QVERIFY(std::isfinite(horizontal[i]));
++			QVERIFY(std::isfinite(vertical[i]));
++		}
++	}
++};
++
++QTEST_GUILESS_MAIN(TestSphericMirrorCalculator)
++#include "testSphericMirrorCalculator.moc"

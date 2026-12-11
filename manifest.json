@@ -862,6 +862,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0075",
+      "title": "Guard spherical mirror tangent derivatives",
+      "patch": "patches/0075-core-guard-spherical-mirror-tangent-derivatives.patch",
+      "report": "reports/0075-core-guard-spherical-mirror-tangent-derivatives.md",
+      "sha256": "9b0aa794e3453fc53ce19408206e6193925b597faac68234f9db5e187bf73c81",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/SphericMirrorCalculator.cpp",
+        "src/tests/testSphericMirrorCalculator.cpp"
+      ]
     }
   ]
 }
