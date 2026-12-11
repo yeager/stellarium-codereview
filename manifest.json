@@ -745,6 +745,19 @@
         "src/core/StelLocation.cpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0066",
+      "title": "Handle empty Mosaic Camera polygon-set files",
+      "patch": "patches/0066-mosaic-camera-handle-empty-polygon-set-files.patch",
+      "report": "reports/0066-mosaic-camera-handle-empty-polygon-set-files.md",
+      "sha256": "b7b31a319dbaf22048001d584451da35d21f1ca0e04485bbedb23776620f0e87",
+      "files": [
+        "plugins/MosaicCamera/src/CMakeLists.txt",
+        "plugins/MosaicCamera/src/MosaicCamera.cpp",
+        "plugins/MosaicCamera/src/MosaicCamera.hpp",
+        "plugins/MosaicCamera/src/test/testMosaicCamera.cpp"
+      ]
     }
   ]
 }

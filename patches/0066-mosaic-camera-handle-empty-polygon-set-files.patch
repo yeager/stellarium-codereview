@@ -1,0 +1,88 @@
+diff --git a/plugins/MosaicCamera/src/CMakeLists.txt b/plugins/MosaicCamera/src/CMakeLists.txt
+index de72d08..5450c77 100644
+--- a/plugins/MosaicCamera/src/CMakeLists.txt
++++ b/plugins/MosaicCamera/src/CMakeLists.txt
+@@ -51,3 +51,11 @@ SET_TARGET_PROPERTIES(MosaicCamera-static PROPERTIES COMPILE_FLAGS "-DQT_STATICP
+ ADD_DEPENDENCIES(AllStaticPlugins MosaicCamera-static)
+ 
+ SET_TARGET_PROPERTIES(MosaicCamera-static PROPERTIES FOLDER "plugins/MosaicCamera")
++
++IF(ENABLE_TESTING)
++    FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++    ADD_EXECUTABLE(testMosaicCamera test/testMosaicCamera.cpp)
++    TARGET_LINK_LIBRARIES(testMosaicCamera Qt${QT_VERSION_MAJOR}::Test MosaicCamera-static stelMain)
++    ADD_TEST(testMosaicCamera testMosaicCamera)
++    SET_TARGET_PROPERTIES(testMosaicCamera PROPERTIES FOLDER "plugins/MosaicCamera/test")
++ENDIF()
+diff --git a/plugins/MosaicCamera/src/MosaicCamera.cpp b/plugins/MosaicCamera/src/MosaicCamera.cpp
+index 4b6d238..314297c 100644
+--- a/plugins/MosaicCamera/src/MosaicCamera.cpp
++++ b/plugins/MosaicCamera/src/MosaicCamera.cpp
+@@ -333,6 +333,11 @@ void MosaicCamera::readPolygonSetsFromJson(const QString& cameraName, const QStr
+ 	QByteArray saveData = file.readAll();
+ 	QJsonDocument loadDoc(QJsonDocument::fromJson(saveData));
+ 	QJsonArray jsonArray = loadDoc.array();
++	if (!hasPolygonSetMetadata(jsonArray))
++	{
++		qWarning() << "Invalid polygon set file: missing camera metadata in" << filename;
++		return;
++	}
+ 
+ 	for (int i = 1; i < jsonArray.size(); ++i)
+ 	{
+@@ -382,6 +387,11 @@ void MosaicCamera::readPolygonSetsFromJson(const QString& cameraName, const QStr
+ 	}
+ }
+ 
++bool MosaicCamera::hasPolygonSetMetadata(const QJsonArray& jsonArray)
++{
++	return !jsonArray.isEmpty() && jsonArray.at(0).isObject();
++}
++
+ void MosaicCamera::setCameraFieldDiameter(Camera& camera)
+ {
+ 	// First get all corners of all polygons
+diff --git a/plugins/MosaicCamera/src/MosaicCamera.hpp b/plugins/MosaicCamera/src/MosaicCamera.hpp
+index e53f935..f6b2240 100644
+--- a/plugins/MosaicCamera/src/MosaicCamera.hpp
++++ b/plugins/MosaicCamera/src/MosaicCamera.hpp
+@@ -22,6 +22,7 @@
+ #include "StelGui.hpp"
+ #include "StelModule.hpp"
+ #include "StelPluginInterface.hpp"
++#include <QJsonArray>
+ 
+ class StelButton;
+ class MosaicCameraDialog;
+@@ -162,6 +163,8 @@ public slots:
+ 	void restoreDefaults();
+ 
+ private:
++	friend class TestMosaicCamera;
++	static bool hasPolygonSetMetadata(const QJsonArray& jsonArray);
+ 	QHash<QString, Camera> cameras;
+ 	QStringList cameraOrder;
+ 	QString userDirectory;
+diff --git a/plugins/MosaicCamera/src/test/testMosaicCamera.cpp b/plugins/MosaicCamera/src/test/testMosaicCamera.cpp
+new file mode 100644
+index 0000000..7a3ce10
+--- /dev/null
++++ b/plugins/MosaicCamera/src/test/testMosaicCamera.cpp
+@@ -0,0 +1,17 @@
++#include "MosaicCamera.hpp"
++#include <QtTest>
++
++class TestMosaicCamera : public QObject
++{
++	Q_OBJECT
++private slots:
++	void polygonSetMetadataMustExist()
++	{
++		QVERIFY(!MosaicCamera::hasPolygonSetMetadata(QJsonArray{}));
++		QVERIFY(!MosaicCamera::hasPolygonSetMetadata(QJsonArray{QJsonValue(1)}));
++		QVERIFY(MosaicCamera::hasPolygonSetMetadata(QJsonArray{QJsonObject{{"camera_name", "Test"}}}));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestMosaicCamera)
++#include "testMosaicCamera.moc"
