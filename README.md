@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-47 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+48 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -62,6 +62,8 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 | 0038 | [Reject invalid ISO date and time fields](reports/0038-core-reject-invalid-iso-dates.md) | [diff](patches/0038-core-reject-invalid-iso-dates.patch) |
 
 | 0039 | [Use index counts for indexed vertex arrays](reports/0039-core-use-index-count-for-vertex-arrays.md) | [diff](patches/0039-core-use-index-count-for-vertex-arrays.patch) |
+
+| 0048 | [Preserve discoverer names in comet cross-reference records](reports/0048-solar-system-editor-preserve-comet-discoverer-field.md) | [diff](patches/0048-solar-system-editor-preserve-comet-discoverer-field.patch) |
 
 ## License
 

@@ -524,6 +524,19 @@
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
       ]
+    },
+    {
+      "id": "0048",
+      "title": "Preserve discoverer names in comet cross-reference records",
+      "patch": "patches/0048-solar-system-editor-preserve-comet-discoverer-field.patch",
+      "report": "reports/0048-solar-system-editor-preserve-comet-discoverer-field.md",
+      "sha256": "0d46c2b37c6c564255a43e7051ca90c9f705c29c39376353e887ea308e3bce0f",
+      "files": [
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.hpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
+      ]
     }
   ]
 }

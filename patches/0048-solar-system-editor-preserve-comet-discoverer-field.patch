@@ -1,0 +1,115 @@
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+index 7e84896..6a6e6d1 100644
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -495,8 +495,14 @@ void SolarSystemEditor::initCometCrossref()
+ 			if (!line.isEmpty())
+ 			{
+ 				numLines++;
+-				CometDiscoveryData comet;
+ 				QStringList columns = line.split("|");
++				QString designation;
++				CometDiscoveryData comet;
++				if (!parseCometDiscoveryRecord(columns, designation, comet))
++				{
++					qWarning() << "Skipping malformed comet discovery record" << numLines;
++					continue;
++				}
+ 				// New IAU Designation ("1994 V1", "1995 Q3", etc.)
+ 				//    A year followed by an upper-case letter indicating the half-month of discovery,
+ 				//    followed by a number indicating the order of discovery. This may, in turn, be
+@@ -519,19 +525,6 @@ void SolarSystemEditor::initCometCrossref()
+ 				// Old IAU Provisional Designation is equal to discovery_code
+ 				// number                          is equal to comet_number
+ 
+-				// [1] IAU designation or standard designation (Periodic Comet Number) for periodic comets
+-				QString designation = columns.at(0).trimmed();
+-				// [2] IAU designation or date code for comets
+-				comet.date_code       = columns.at(1).simplified(); // remove extra internal spaces
+-				// [3] perihelion code for comets
+-				comet.perihelion_code = columns.at(2).simplified(); // remove extra internal spaces
+-				// [4] discovery code for comets
+-				comet.discovery_code  = columns.at(3).trimmed();
+-				// [5] discovery date for comets
+-				comet.discovery_date  = columns.at(4).trimmed();
+-				// [6] discoverer of comets
+-				comet.discoverer      = columns.at(5).trimmed();
+-
+ 				if (cometCrossref.contains(designation))
+ 					qWarning() << "SSE: Comet cross-index data: Overwriting entry for" << designation;
+ 				cometCrossref.insert(designation, comet);
+@@ -557,6 +550,32 @@ bool SolarSystemEditor::parseMinorPlanetDiscoveryRecord(const QStringList& field
+ 	return true;
+ }
+ 
++bool SolarSystemEditor::parseCometDiscoveryRecord(const QStringList& fields, QString& designation, CometDiscoveryData& comet)
++{
++	if (fields.size() < 6)
++		return false;
++
++	designation = fields.at(0).trimmed();
++	if (designation.isEmpty())
++		return false;
++
++	comet.date_code = fields.at(1).simplified();
++	comet.perihelion_code = fields.at(2).simplified();
++	comet.discovery_code = fields.at(3).trimmed();
++	comet.discovery_date = fields.at(4).trimmed();
++	for (qsizetype i = 5; i < fields.size(); ++i)
++	{
++		const QString discoverer = fields.at(i).trimmed();
++		if (!discoverer.isEmpty())
++		{
++			if (!comet.discoverer.isEmpty())
++				comet.discoverer.append(", ");
++			comet.discoverer.append(discoverer);
++		}
++	}
++	return true;
++}
++
+ bool SolarSystemEditor::decodePermanentMinorPlanetNumber(const QString& designation, int& number)
+ {
+ 	if (designation.size() != 5 || designation.at(0) != QChar('~'))
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp b/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp
+index 634df39..6f9a042 100644
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp
+@@ -242,6 +242,7 @@ private:
+ 	friend class TestSolarSystemEditor;
+ 	static bool parseMinorPlanetDiscoveryRecord(const QStringList& fields, int& number, DiscoveryCircumstances& discovery);
+ 	static bool decodePermanentMinorPlanetNumber(const QString& designation, int& number);
++	static bool parseCometDiscoveryRecord(const QStringList& fields, QString& designation, CometDiscoveryData& comet);
+ 
+ 	bool isInitialized;
+ 
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+index 5a00be8..17680f3 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -117,3 +117,13 @@ void TestSolarSystemEditor::testPermanentMinorPlanetNumberDecoding()
+ 	QVERIFY(SolarSystemEditor::decodePermanentMinorPlanetNumber("~0001", number));
+ 	QCOMPARE(number, 620001);
+ }
++
++void TestSolarSystemEditor::testCometDiscoveryRecordWithEmptyField()
++{
++	QString designation;
++	CometDiscoveryData comet;
++	const QString record = "C/1972 E1|C/1972 E1|1972 III|1972f|1972-03-12||W.A. Bradfield";
++	QVERIFY(SolarSystemEditor::parseCometDiscoveryRecord(record.split('|'), designation, comet));
++	QCOMPARE(designation, QString("C/1972 E1"));
++	QCOMPARE(comet.discoverer, QString("W.A. Bradfield"));
++}
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+index 0fc3638..19e859c 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+@@ -34,6 +34,7 @@ private slots:
+ 	void testRenderCometsHTML();
+ 	void testMinorPlanetDiscoveryRecords();
+ 	void testPermanentMinorPlanetNumberDecoding();
++	void testCometDiscoveryRecordWithEmptyField();
+ };
+ 
+ #endif // TESTSOLARSYSTEMEDITOR_HPP
