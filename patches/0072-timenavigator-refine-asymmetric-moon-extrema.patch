@@ -1,0 +1,167 @@
+diff --git a/plugins/TimeNavigator/src/CMakeLists.txt b/plugins/TimeNavigator/src/CMakeLists.txt
+index e85e35e..cc4602a 100644
+--- a/plugins/TimeNavigator/src/CMakeLists.txt
++++ b/plugins/TimeNavigator/src/CMakeLists.txt
+@@ -38,3 +38,7 @@ SET_TARGET_PROPERTIES(TimeNavigator-static PROPERTIES COMPILE_FLAGS "-DQT_STATIC
+ ADD_DEPENDENCIES(AllStaticPlugins TimeNavigator-static)
+ 
+ SET_TARGET_PROPERTIES(TimeNavigator-static PROPERTIES FOLDER "plugins/TimeNavigator")
++
++IF(ENABLE_TESTING)
++     ADD_SUBDIRECTORY(test)
++ENDIF()
+diff --git a/plugins/TimeNavigator/src/ExtremumRefinement.hpp b/plugins/TimeNavigator/src/ExtremumRefinement.hpp
+new file mode 100644
+index 0000000..f41c58c
+--- /dev/null
++++ b/plugins/TimeNavigator/src/ExtremumRefinement.hpp
+@@ -0,0 +1,35 @@
++/*
++ * Time Navigator plug-in for Stellarium
++ * Copyright (C) 2026 Atque
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef EXTREMUMREFINEMENT_HPP
++#define EXTREMUMREFINEMENT_HPP
++
++namespace TimeNavigatorAlgorithms
++{
++template<typename Function>
++double refineUnimodalExtremum(double lo, double hi, Function valueAt, bool minimum)
++{
++	while ((hi - lo) > 1.0 / 1440.0)
++	{
++		const double third = (hi - lo) / 3.0;
++		const double first = lo + third;
++		const double second = hi - third;
++		const double firstValue = valueAt(first);
++		const double secondValue = valueAt(second);
++		if (minimum ? firstValue < secondValue : firstValue > secondValue)
++			hi = second;
++		else
++			lo = first;
++	}
++	return (lo + hi) * 0.5;
++}
++}
++
++#endif
+diff --git a/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp b/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp
+index 44ef036..94adef2 100644
+--- a/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp
++++ b/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "PlanetaryEventsMgr.hpp"
++#include "ExtremumRefinement.hpp"
+ 
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+@@ -736,38 +737,8 @@ bool PlanetaryEventsMgr::refineMoonApogeePerigee(QPair<double,double>& out,
+                                                   double hi,
+                                                   bool perigee) const
+ {
+-    // Bisect the bracket [lo, hi] that contains the extremum.
+-    // For perigee: distance at mid < distance at edges → move towards the minimum.
+-    // We track which half contains the lower (perigee) or higher (apogee) distance.
+-    while ((hi - lo) > 1.0 / 1440.0)   // until < 1 minute
+-    {
+-        double mid      = (lo + hi) * 0.5;
+-        double distLo   = geocentricMoonDistance(toJDE(lo));
+-        double distMid  = geocentricMoonDistance(toJDE(mid));
+-        double distHi   = geocentricMoonDistance(toJDE(hi));
+-
+-        if (perigee)
+-        {
+-            // Keep the half whose endpoint has the smaller distance
+-            // (the minimum is in that half).
+-            if (distLo < distHi)
+-                hi = mid;
+-            else
+-                lo = mid;
+-            Q_UNUSED(distMid);
+-        }
+-        else
+-        {
+-            // Keep the half whose endpoint has the larger distance.
+-            if (distLo > distHi)
+-                hi = mid;
+-            else
+-                lo = mid;
+-            Q_UNUSED(distMid);
+-        }
+-    }
+-
+-    out.first  = (lo + hi) * 0.5;
+-    out.second = geocentricMoonDistance(toJDE(out.first));
++	auto distanceAt = [this](double jd) { return geocentricMoonDistance(toJDE(jd)); };
++	out.first = TimeNavigatorAlgorithms::refineUnimodalExtremum(lo, hi, distanceAt, perigee);
++	out.second = distanceAt(out.first);
+     return true;
+ }
+diff --git a/plugins/TimeNavigator/src/test/CMakeLists.txt b/plugins/TimeNavigator/src/test/CMakeLists.txt
+new file mode 100644
+index 0000000..910f70a
+--- /dev/null
++++ b/plugins/TimeNavigator/src/test/CMakeLists.txt
+@@ -0,0 +1,9 @@
++SET(CMAKE_INCLUDE_CURRENT_DIR ON)
++SET(CMAKE_AUTOMOC ON)
++
++FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++
++ADD_EXECUTABLE(testTimeNavigatorExtremum testTimeNavigatorExtremum.cpp)
++TARGET_LINK_LIBRARIES(testTimeNavigatorExtremum Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testTimeNavigatorExtremum testTimeNavigatorExtremum)
++SET_TARGET_PROPERTIES(testTimeNavigatorExtremum PROPERTIES FOLDER "plugins/TimeNavigator/test")
+diff --git a/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp b/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp
+new file mode 100644
+index 0000000..b6e8c09
+--- /dev/null
++++ b/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp
+@@ -0,0 +1,39 @@
++#include "ExtremumRefinement.hpp"
++
++#include <QtTest>
++#include <cmath>
++
++class TestTimeNavigatorExtremum : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void findsMinimumOnAsymmetricCurve()
++	{
++		const double expected = 0.8;
++		auto distance = [expected](double x)
++		{
++			const double offset = x - expected;
++			return offset < 0.0 ? offset * offset : 10.0 * offset * offset;
++		};
++
++		const double result = TimeNavigatorAlgorithms::refineUnimodalExtremum(0.0, 1.0, distance, true);
++		QVERIFY(std::abs(result - expected) < 1.0 / 1440.0);
++	}
++
++	void findsMaximumOnAsymmetricCurve()
++	{
++		const double expected = 0.2;
++		auto distance = [expected](double x)
++		{
++			const double offset = x - expected;
++			return offset < 0.0 ? -10.0 * offset * offset : -offset * offset;
++		};
++
++		const double result = TimeNavigatorAlgorithms::refineUnimodalExtremum(0.0, 1.0, distance, false);
++		QVERIFY(std::abs(result - expected) < 1.0 / 1440.0);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestTimeNavigatorExtremum)
++#include "testTimeNavigatorExtremum.moc"

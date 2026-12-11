@@ -824,6 +824,20 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0072",
+      "title": "Refine asymmetric lunar distance extrema",
+      "patch": "patches/0072-timenavigator-refine-asymmetric-moon-extrema.patch",
+      "report": "reports/0072-timenavigator-refine-asymmetric-moon-extrema.md",
+      "sha256": "34d71d83d5cdc482b7c435a86599e589446d3e5920e16b415f6bc03e13df4a76",
+      "files": [
+        "plugins/TimeNavigator/src/CMakeLists.txt",
+        "plugins/TimeNavigator/src/ExtremumRefinement.hpp",
+        "plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp",
+        "plugins/TimeNavigator/src/test/CMakeLists.txt",
+        "plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp"
+      ]
     }
   ]
 }
