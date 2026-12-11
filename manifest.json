@@ -915,6 +915,19 @@
         "src/core/StelHips.cpp",
         "src/tests/testHipsTileWidth.cpp"
       ]
+    },
+    {
+      "id": "0079",
+      "title": "Respect the search length-sorting setting",
+      "patch": "patches/0079-search-respect-length-sorting-setting.patch",
+      "report": "reports/0079-search-respect-length-sorting-setting.md",
+      "sha256": "3d66f8c1d31734aea1c617d22fb1a7cb3b1778567a515775cf5cf2f469309e28",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/gui/SearchDialog.cpp",
+        "src/gui/SearchResultSorting.hpp",
+        "src/tests/testSearchResultSorting.cpp"
+      ]
     }
   ]
 }

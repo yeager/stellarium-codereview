@@ -1,0 +1,149 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 61962e6..f532522 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -881,6 +881,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testHipsTileWidth testHipsTileWidth)
+      SET_TARGET_PROPERTIES(testHipsTileWidth PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testSearchResultSorting tests/testSearchResultSorting.cpp)
++     TARGET_LINK_LIBRARIES(testSearchResultSorting ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testSearchResultSorting)
++     ADD_TEST(testSearchResultSorting testSearchResultSorting)
++     SET_TARGET_PROPERTIES(testSearchResultSorting PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testLandscapeOldStyle tests/testLandscapeOldStyle.cpp)
+      TARGET_LINK_LIBRARIES(testLandscapeOldStyle ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testLandscapeOldStyle)
+diff --git a/src/gui/SearchDialog.cpp b/src/gui/SearchDialog.cpp
+index cc85478..db929e2 100644
+--- a/src/gui/SearchDialog.cpp
++++ b/src/gui/SearchDialog.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "Dialog.hpp"
+ #include "SearchDialog.hpp"
++#include "SearchResultSorting.hpp"
+ #include "ui_searchDialogGui.h"
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+@@ -1058,13 +1059,9 @@ QVector<ObjectFound> SearchDialog::combineMatches(QVector<ObjectFound>& recentMa
+ {
+ 	// remove possible duplicates from completion list
+ 	StelUtils::removeDuplicates(matches);
+-
+-	// FIXME: why do we do this before the next (unstable) sorting?
+-	std::sort(matches.begin(), matches.end(), [](auto& a, auto& b){ return a.name.compare(b.name, Qt::CaseInsensitive) < 0; });
+-
+-	// objects with short names should be searched first
+-	// examples: Moon, Hydra (moon); Jupiter, Ghost of Jupiter
+-	std::sort(matches.begin(), matches.end(), [](auto& a, auto& b){ return a.name.length() < b.name.length(); });
++	// With length sorting enabled, short names come first and alphabetical order
++	// is preserved among names of equal length.
++	sortSearchResults(matches, useLengthSorting);
+ 
+ 	// Adjust recent matches to preferred max size
+ 	recentMatches = recentMatches.mid(0, recentObjectSearchesData.maxSize);
+@@ -1272,9 +1269,7 @@ QVector<ObjectFound> SearchDialog::listMatchingRecentObjects(const QString& objP
+ 	}
+ 
+ 	if (useLengthSorting)
+-	{
+-		std::sort(result.begin(), result.end(), [](auto& a, auto& b){ return a.name.length() < b.name.length(); });
+-	}
++		stableSortSearchResultsByLength(result);
+ 
+ 	return result;
+ }
+diff --git a/src/gui/SearchResultSorting.hpp b/src/gui/SearchResultSorting.hpp
+new file mode 100644
+index 0000000..8884aea
+--- /dev/null
++++ b/src/gui/SearchResultSorting.hpp
+@@ -0,0 +1,34 @@
++#ifndef SEARCHRESULTSORTING_HPP
++#define SEARCHRESULTSORTING_HPP
++
++#include <QVector>
++#include <algorithm>
++
++template<typename Match>
++void sortSearchResults(QVector<Match>& matches, bool sortByLength)
++{
++	std::sort(matches.begin(), matches.end(), [](const Match& a, const Match& b)
++	{
++		const int comparison = a.name.compare(b.name, Qt::CaseInsensitive);
++		return comparison == 0 ? a.name < b.name : comparison < 0;
++	});
++
++	if (sortByLength)
++	{
++		std::stable_sort(matches.begin(), matches.end(), [](const Match& a, const Match& b)
++		{
++			return a.name.length() < b.name.length();
++		});
++	}
++}
++
++template<typename Match>
++void stableSortSearchResultsByLength(QVector<Match>& matches)
++{
++	std::stable_sort(matches.begin(), matches.end(), [](const Match& a, const Match& b)
++	{
++		return a.name.length() < b.name.length();
++	});
++}
++
++#endif // SEARCHRESULTSORTING_HPP
+diff --git a/src/tests/testSearchResultSorting.cpp b/src/tests/testSearchResultSorting.cpp
+new file mode 100644
+index 0000000..0656528
+--- /dev/null
++++ b/src/tests/testSearchResultSorting.cpp
+@@ -0,0 +1,46 @@
++#include <QtTest>
++
++#include "gui/SearchResultSorting.hpp"
++
++struct SearchMatch
++{
++	QString name;
++};
++
++class TestSearchResultSorting : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void sortsAlphabeticallyWhenLengthSortingIsDisabled()
++	{
++		QVector<SearchMatch> matches{{"Moon"}, {"Mars"}, {"Sun"}, {"Jupiter"}};
++		sortSearchResults(matches, false);
++		QCOMPARE(matches.at(0).name, QString("Jupiter"));
++		QCOMPARE(matches.at(1).name, QString("Mars"));
++		QCOMPARE(matches.at(2).name, QString("Moon"));
++		QCOMPARE(matches.at(3).name, QString("Sun"));
++	}
++
++	void sortsByLengthWithAlphabeticalTiesWhenEnabled()
++	{
++		QVector<SearchMatch> matches{{"Moon"}, {"Mars"}, {"Sun"}, {"Jupiter"}};
++		sortSearchResults(matches, true);
++		QCOMPARE(matches.at(0).name, QString("Sun"));
++		QCOMPARE(matches.at(1).name, QString("Mars"));
++		QCOMPARE(matches.at(2).name, QString("Moon"));
++		QCOMPARE(matches.at(3).name, QString("Jupiter"));
++	}
++
++	void preservesRecentOrderForEqualLengths()
++	{
++		QVector<SearchMatch> recent{{"Moon"}, {"Mars"}, {"Sun"}};
++		stableSortSearchResultsByLength(recent);
++		QCOMPARE(recent.at(0).name, QString("Sun"));
++		QCOMPARE(recent.at(1).name, QString("Moon"));
++		QCOMPARE(recent.at(2).name, QString("Mars"));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestSearchResultSorting)
++#include "testSearchResultSorting.moc"

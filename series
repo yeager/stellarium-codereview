@@ -76,3 +76,4 @@ patches/0075-core-guard-spherical-mirror-tangent-derivatives.patch
 patches/0076-core-bound-skyculture-partition-counts.patch
 patches/0077-nebula-textures-reject-invalid-texture-centers.patch
 patches/0078-core-default-hips-tile-width.patch
+patches/0079-search-respect-length-sorting-setting.patch

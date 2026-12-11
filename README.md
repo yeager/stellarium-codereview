@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-78 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+79 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -116,3 +116,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0077 | [Reject invalid Nebula Textures centers](reports/0077-nebula-textures-reject-invalid-texture-centers.md) | [diff](patches/0077-nebula-textures-reject-invalid-texture-centers.patch) |
 
 | 0078 | [Apply the HiPS tile-width default](reports/0078-core-default-hips-tile-width.md) | [diff](patches/0078-core-default-hips-tile-width.patch) |
+
+| 0079 | [Respect the search length-sorting setting](reports/0079-search-respect-length-sorting-setting.md) | [diff](patches/0079-search-respect-length-sorting-setting.patch) |
