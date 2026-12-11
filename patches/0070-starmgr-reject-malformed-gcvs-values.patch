@@ -1,0 +1,120 @@
+diff --git a/src/core/modules/StarMgr.cpp b/src/core/modules/StarMgr.cpp
+index 9702165..d645b74 100644
+--- a/src/core/modules/StarMgr.cpp
++++ b/src/core/modules/StarMgr.cpp
+@@ -61,6 +61,7 @@
+ #include <QCryptographicHash>
+ 
+ #include <cstdlib>
++#include <cmath>
+ 
+ Q_GLOBAL_STATIC(QStringList, spectral_array);
+ Q_GLOBAL_STATIC(QStringList, component_array);
+@@ -1054,18 +1055,53 @@ bool StarMgr::parseGcvsRecord(const QStringList& fields, StarId& hip, varstar& r
+ 	const StarId parsedHip = fields.at(0).toLongLong(&hipOK);
+ 	if (!hipOK)
+ 		return false;
++	const QString designation = fields.at(1).trimmed();
++	if (designation.isEmpty())
++		return false;
++
++	auto parseOptionalMagnitude = [&fields](const int index, float& value)
++	{
++		const QString text = fields.at(index).trimmed();
++		if (text.isEmpty())
++		{
++			value = 99.f;
++			return true;
++		}
++		bool ok = false;
++		const float parsed = text.toFloat(&ok);
++		if (!ok || !std::isfinite(parsed))
++			return false;
++		value = parsed;
++		return true;
++	};
++	auto parseInteger = [&fields](const int index, int& value)
++	{
++		bool ok = false;
++		const int parsed = fields.at(index).trimmed().toInt(&ok);
++		if (!ok)
++			return false;
++		value = parsed;
++		return true;
++	};
++	auto parseFiniteDouble = [&fields](const int index, double& value)
++	{
++		bool ok = false;
++		const double parsed = fields.at(index).trimmed().toDouble(&ok);
++		if (!ok || !std::isfinite(parsed))
++			return false;
++		value = parsed;
++		return true;
++	};
+ 
+ 	varstar parsed;
+-	parsed.designation = fields.at(1).trimmed();
++	parsed.designation = designation;
+ 	parsed.vtype = fields.at(2).trimmed();
+-	parsed.maxmag = fields.at(3).isEmpty() ? 99.f : fields.at(3).toFloat();
+-	parsed.mflag = fields.at(4).toInt();
+-	parsed.min1mag = fields.at(5).isEmpty() ? 99.f : fields.at(5).toFloat();
+-	parsed.min2mag = fields.at(6).isEmpty() ? 99.f : fields.at(6).toFloat();
++	if (!parseOptionalMagnitude(3, parsed.maxmag) || !parseInteger(4, parsed.mflag) ||
++	    !parseOptionalMagnitude(5, parsed.min1mag) || !parseOptionalMagnitude(6, parsed.min2mag) ||
++	    !parseFiniteDouble(8, parsed.epoch) || !parseFiniteDouble(9, parsed.period) ||
++	    !parseInteger(10, parsed.Mm))
++		return false;
+ 	parsed.photosys = fields.at(7).trimmed();
+-	parsed.epoch = fields.at(8).toDouble();
+-	parsed.period = fields.at(9).toDouble();
+-	parsed.Mm = fields.at(10).toInt();
+ 	parsed.stype = fields.at(11).trimmed();
+ 
+ 	hip = parsedHip;
+diff --git a/src/tests/testStarCatalogRecords.cpp b/src/tests/testStarCatalogRecords.cpp
+index 44edf76..b9794fe 100644
+--- a/src/tests/testStarCatalogRecords.cpp
++++ b/src/tests/testStarCatalogRecords.cpp
+@@ -8,6 +8,7 @@ class TestStarCatalogRecords : public QObject
+ 
+ private slots:
+ 	void rejectsIncompleteGcvsRecords();
++	void rejectsMalformedGcvsValues();
+ 	void parsesGcvsRecordsWithOptionalFields();
+ 	void rejectsIncompleteWdsRecords();
+ 	void rejectsInvalidWdsValues();
+@@ -43,6 +44,33 @@ void TestStarCatalogRecords::parsesGcvsRecordsWithOptionalFields()
+ 	QCOMPARE(record.period, 409.2);
+ }
+ 
++void TestStarCatalogRecords::rejectsMalformedGcvsValues()
++{
++	const QStringList validFields = {"1901", "R And", "M", "5.8", "0", "15.2", "", "V", "53820.", "409.2", "38", "S3,5e-S8,8e(M7e)"};
++	const QList<QPair<int, QString>> invalidValues = {
++		{0, "not-a-HIP"},
++		{1, " "},
++		{3, "magnitude"},
++		{4, "flag"},
++		{5, "magnitude"},
++		{6, "nan"},
++		{8, "epoch"},
++		{9, "inf"},
++		{10, "mode"}
++	};
++	for (const auto& invalid : invalidValues)
++	{
++		QStringList fields = validFields;
++		fields[invalid.first] = invalid.second;
++		StarId hip = 99;
++		varstar record{};
++		record.designation = "unchanged";
++		QVERIFY2(!StarMgr::parseGcvsRecord(fields, hip, record), qPrintable(QString("field %1: %2").arg(invalid.first).arg(invalid.second)));
++		QCOMPARE(hip, StarId(99));
++		QCOMPARE(record.designation, QString("unchanged"));
++	}
++}
++
+ void TestStarCatalogRecords::rejectsIncompleteWdsRecords()
+ {
+ 	const QList<QStringList> incompleteRecords = {

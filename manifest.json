@@ -799,6 +799,17 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0070",
+      "title": "Reject malformed GCVS field values",
+      "patch": "patches/0070-starmgr-reject-malformed-gcvs-values.patch",
+      "report": "reports/0070-starmgr-reject-malformed-gcvs-values.md",
+      "sha256": "9c7a5b455ee68a4c4f993b257a7f28b8b0d7fcf80e1d09c5d5e2d350366c88d5",
+      "files": [
+        "src/core/modules/StarMgr.cpp",
+        "src/tests/testStarCatalogRecords.cpp"
+      ]
     }
   ]
 }
