@@ -1,0 +1,4 @@
+Before-fix reproduction, Qt 6.11.2 release build:
+Command: testSolarSystemEditor testUnpackingComets
+Input: empty packed comet designation
+Result: SIGSEGV in SolarSystemEditor::unpackCometIAUDesignation() while reading an empty regex capture.

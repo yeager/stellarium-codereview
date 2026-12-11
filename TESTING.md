@@ -95,3 +95,5 @@ For the Solar System Editor discovery-record regression, run `QT_QPA_PLATFORM=of
 For the packed permanent minor-planet number regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/SolarSystemEditor/src/test/testSolarSystemEditor" testPermanentMinorPlanetNumberDecoding`.
 
 For the comet cross-reference discoverer regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/SolarSystemEditor/src/test/testSolarSystemEditor" testCometDiscoveryRecordWithEmptyField`.
+
+For the invalid packed comet designation regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/SolarSystemEditor/src/test/testSolarSystemEditor" testUnpackingComets`.

@@ -537,6 +537,17 @@
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
       ]
+    },
+    {
+      "id": "0049",
+      "title": "Reject invalid packed comet designations",
+      "patch": "patches/0049-solar-system-editor-reject-invalid-comet-designation.patch",
+      "report": "reports/0049-solar-system-editor-reject-invalid-comet-designation.md",
+      "sha256": "65d109bfa48a78fcc2b36ceed96d1e6c6c5d4cbbb28a09b3547a2b8106cbc1dd",
+      "files": [
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp"
+      ]
     }
   ]
 }

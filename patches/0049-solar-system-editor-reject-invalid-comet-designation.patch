@@ -1,0 +1,29 @@
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+index 6a6e6d1..5ec0271 100644
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -1843,9 +1843,10 @@ QString SolarSystemEditor::unpackMinorPlanetIAUDesignation (const QString &packe
+ // Should be complete as of 08/2023.
+ QString SolarSystemEditor::unpackCometIAUDesignation (const QString &packedDesignation)
+ {
+-	Q_ASSERT(packedDesignation.length()==7);
+ 	static const QRegularExpression packedFormat("^([0-9A-M/.])(\\d\\d)([A-Z])([\\dA-Za-z])(\\d)([A-Za-z0])$");
+ 	QRegularExpressionMatch pfMatch = packedFormat.match(packedDesignation);
++	if (!pfMatch.hasMatch())
++		return QString();
+ 
+ 	//Year
+ 	const QChar yearPrefix = pfMatch.captured(1).at(0);
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+index 17680f3..334ccb0 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -72,6 +72,8 @@ void TestSolarSystemEditor::testRenderAsteroidsHTML()
+ void TestSolarSystemEditor::testUnpackingComets()
+ {
+ 	//Examples from http://www.minorplanetcenter.org/iau/info/PackedDes.html and an actual data file.
++	QCOMPARE(SolarSystemEditor::unpackCometIAUDesignation(QString()), QString());
++	QCOMPARE(SolarSystemEditor::unpackCometIAUDesignation("invalid"), QString());
+ 	QCOMPARE(SolarSystemEditor::unpackCometIAUDesignation("J95A010"), QString("1995 A1"));
+ 	QCOMPARE(SolarSystemEditor::unpackCometIAUDesignation("J94P01b"), QString("1994 P1-B"));
+ 	QCOMPARE(SolarSystemEditor::unpackCometIAUDesignation("J94P010"), QString("1994 P1"));
