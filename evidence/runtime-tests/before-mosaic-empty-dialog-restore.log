@@ -1,0 +1,3 @@
+Application-log excerpt; unrelated startup, location and hardware details omitted.
+[     3.903][DBG ] [stel.Scripting] script:  "PASS: empty camera dialog is visible"
+Segmentation fault (core dumped)

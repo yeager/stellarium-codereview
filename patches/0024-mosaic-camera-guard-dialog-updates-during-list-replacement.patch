@@ -1,0 +1,13 @@
+--- a/plugins/MosaicCamera/src/gui/MosaicCameraDialog.cpp
++++ b/plugins/MosaicCamera/src/gui/MosaicCameraDialog.cpp
+@@ -79,8 +79,8 @@
+ 	ui->DecSpinBox->setDegrees(mc->getDec(currentCameraName));
+ 	ui->RotationSpinBox->setDegrees(mc->getRotation(currentCameraName));
+ 	ui->visibleCheckBox->setChecked(mc->getVisibility(currentCameraName));
+-	QListWidgetItem* item = ui->cameraListWidget->findItems(currentCameraName, Qt::MatchExactly).first();
+-	int row = ui->cameraListWidget->row(item);
++	const auto items = ui->cameraListWidget->findItems(currentCameraName, Qt::MatchExactly);
++	const int row = items.isEmpty() ? -1 : ui->cameraListWidget->row(items.first());
+ 	ui->cameraListWidget->setCurrentRow(row);
+ 
+ 	// Reconnect the signals

@@ -1,0 +1,5 @@
+Application-log excerpt; unrelated startup, location and hardware details omitted.
+[     4.455][DBG ] [stel.Scripting] script:  "PASS: saved camera selected before dialog"
+[     4.680][DBG ] [stel.Scripting] script:  "PASS: camera dialog is visible"
+[     4.680][DBG ] [stel.Scripting] script:  "PASS: opening dialog preserves selected camera"
+[     4.784][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

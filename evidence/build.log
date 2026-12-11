@@ -1,150 +1,150 @@
-[  0%] Built target ObjectVisibility-static_autogen_timestamp_deps
-[  0%] Built target Exoplanets-static_autogen_timestamp_deps
-[  0%] Built target EquationOfTime-static_autogen_timestamp_deps
-[  0%] Built target AngleMeasure-static_autogen_timestamp_deps
 [  0%] Built target Calendars-static_autogen_timestamp_deps
+[  0%] Built target Exoplanets-static_autogen_timestamp_deps
+[  0%] Built target AngleMeasure-static_autogen_timestamp_deps
 [  0%] Built target ArchaeoLines-static_autogen_timestamp_deps
+[  0%] Built target EquationOfTime-static_autogen_timestamp_deps
+[  0%] Built target ObjectVisibility-static_autogen_timestamp_deps
 [  0%] Built target Observability-static_autogen_timestamp_deps
-[  0%] Built target NavStars-static_autogen_timestamp_deps
-[  0%] Built target Novae-static_autogen_timestamp_deps
-[  0%] Built target MosaicCamera-static_autogen_timestamp_deps
-[  0%] Built target MeteorShowers-static_autogen_timestamp_deps
 [  0%] Built target Oculars-static_autogen_timestamp_deps
-[  0%] Built target OnlineQueries-static_autogen_timestamp_deps
-[  0%] Built target Planes-static_autogen_timestamp_deps
+[  0%] Built target NavStars-static_autogen_timestamp_deps
+[  0%] Built target MeteorShowers-static_autogen_timestamp_deps
+[  0%] Built target MosaicCamera-static_autogen_timestamp_deps
+[  0%] Built target Novae-static_autogen_timestamp_deps
+[  0%] Built target Pulsars-static_autogen_timestamp_deps
 [  0%] Built target PointerCoordinates-static_autogen_timestamp_deps
 [  0%] Built target Quasars-static_autogen_timestamp_deps
+[  0%] Built target OnlineQueries-static_autogen_timestamp_deps
+[  0%] Built target Planes-static_autogen_timestamp_deps
 [  0%] Built target RemoteControl-static_autogen_timestamp_deps
-[  0%] Built target Pulsars-static_autogen_timestamp_deps
 [  0%] Built target RemoteSync-static_autogen_timestamp_deps
 [  0%] Built target Supernovae-static_autogen_timestamp_deps
 [  0%] Built target TelescopeControl_common_autogen_timestamp_deps
-[  0%] Built target Scenery3d-static_autogen_timestamp_deps
-[  0%] Built target TextUserInterface-static_autogen_timestamp_deps
 [  0%] Built target Satellites-static_autogen_timestamp_deps
-[  0%] Built target SolarSystemEditor-static_autogen_timestamp_deps
-[  0%] Built target TimeNavigator-static_autogen_timestamp_deps
-[  0%] Built target generate-cpp
-[  0%] Built target indiclient_autogen_timestamp_deps
+[  0%] Built target TextUserInterface-static_autogen_timestamp_deps
+[  0%] Built target Scenery3d-static_autogen_timestamp_deps
 [  0%] Built target SkyCultureMaker-static_autogen_timestamp_deps
+[  0%] Built target TimeNavigator-static_autogen_timestamp_deps
 [  0%] Built target NebulaTextures-static_autogen_timestamp_deps
-[  1%] Built target glm_autogen_timestamp_deps
-[  1%] Built target glues_stel_autogen_timestamp_deps
+[  0%] Built target generate-cpp
+[  0%] Built target SolarSystemEditor-static_autogen_timestamp_deps
+[  0%] Built target indiclient_autogen_timestamp_deps
 [  1%] Built target md4c_autogen_timestamp_deps
+[  1%] Built target glues_stel_autogen_timestamp_deps
 [  1%] Built target QXlsx_autogen_timestamp_deps
-[  1%] Generating check-version-update
+[  1%] Built target glm_autogen_timestamp_deps
 [  1%] Built target qtcompress_stel_autogen_timestamp_deps
+[  1%] Generating check-version-update
 [  1%] Generating version.cpp
-[  2%] Built target ManPages
-[  2%] Built target stellarium_qmlimportscan
-[ 13%] Built target translations-stellarium-sky
-[ 15%] Built target translations-stellarium
+[  3%] Built target ManPages
+[  3%] Built target stellarium_qmlimportscan
+[ 10%] Built target translations-stellarium
+[ 10%] Built target translations-stellarium-sky
 [ 15%] Built target translations-stellarium-skycultures
 [ 15%] Built target version_autogen_timestamp_deps
-[ 33%] Built target translations-stellarium-remotecontrol
-[ 33%] Built target translations-stellarium-scripts
-[ 33%] Built target translations-stellarium-skycultures-descriptions
+[ 34%] Built target translations-stellarium-skycultures-descriptions
+[ 34%] Built target translations-stellarium-remotecontrol
 [ 34%] Built target translations-stellarium-planetary-features
+[ 34%] Built target translations-stellarium-scripts
 [ 34%] Built target ObjectVisibility-static_autogen
 [ 34%] Built target AngleMeasure-static_autogen
 [ 34%] Built target EquationOfTime-static_autogen
-[ 34%] Built target ArchaeoLines-static_autogen
 [ 34%] Built target Calendars-static_autogen
-[ 34%] Built target Exoplanets-static_autogen
+[ 34%] Built target ArchaeoLines-static_autogen
 [ 35%] Built target MeteorShowers-static_autogen
 [ 35%] Automatic MOC and UIC for target MosaicCamera-static
+[ 35%] Built target Exoplanets-static_autogen
 [ 35%] Built target Novae-static_autogen
-[ 35%] Built target Observability-static_autogen
 [ 35%] Built target NavStars-static_autogen
+[ 35%] Built target Observability-static_autogen
 [ 35%] Built target Oculars-static_autogen
-[ 35%] Built target OnlineQueries-static_autogen
+[ 36%] Built target PointerCoordinates-static_autogen
+[ 36%] Built target OnlineQueries-static_autogen
 [ 36%] Built target MosaicCamera-static_autogen
 [ 36%] Built target Planes-static_autogen
 [ 36%] Built target Pulsars-static_autogen
-[ 36%] Built target PointerCoordinates-static_autogen
 [ 36%] Built target Quasars-static_autogen
-[ 36%] Built target RemoteControl-static_autogen
-[ 36%] Built target Satellites-static_autogen
-[ 36%] Built target RemoteSync-static_autogen
-[ 37%] Built target Scenery3d-static_autogen
-[ 37%] Built target Supernovae-static_autogen
-[ 37%] Built target TelescopeControl_common_autogen
 [ 38%] Built target TextUserInterface-static_autogen
+[ 38%] Built target RemoteSync-static_autogen
+[ 38%] Built target Satellites-static_autogen
+[ 38%] Built target RemoteControl-static_autogen
+[ 38%] Built target Scenery3d-static_autogen
+[ 38%] Built target Supernovae-static_autogen
+[ 38%] Built target TelescopeControl_common_autogen
 [ 38%] Built target indiclient_autogen
 [ 38%] Built target nlopt_autogen_timestamp_deps
 [ 39%] Built target SolarSystemEditor-static_autogen
-[ 39%] Built target NebulaTextures-static_autogen
 [ 39%] Built target SkyCultureMaker-static_autogen
-[ 39%] Built target TimeNavigator-static_autogen
+[ 39%] Built target NebulaTextures-static_autogen
 [ 39%] Built target version_autogen
+[ 40%] Built target glues_stel_autogen
 [ 40%] Built target glm_autogen
+[ 40%] Built target TimeNavigator-static_autogen
 [ 40%] Built target md4c_autogen
 [ 40%] Built target QXlsx_autogen
-[ 40%] Built target glues_stel_autogen
 [ 40%] Built target qtcompress_stel_autogen
+[ 40%] Built target AngleMeasure-static
 [ 41%] Built target ObjectVisibility-static
-[ 41%] Built target AngleMeasure-static
-[ 42%] Built target EquationOfTime-static
 [ 42%] Built target ArchaeoLines-static
 [ 45%] Built target Calendars-static
 [ 46%] Built target Exoplanets-static
-[ 46%] Built target MeteorShowers-static
-[ 47%] Built target Novae-static
-[ 47%] Building CXX object plugins/MosaicCamera/src/CMakeFiles/MosaicCamera-static.dir/MosaicCamera.cpp.o
+[ 46%] Built target EquationOfTime-static
 [ 47%] Built target NavStars-static
+[ 47%] Built target MeteorShowers-static
+[ 47%] Built target Novae-static
+[ 47%] Building CXX object plugins/MosaicCamera/src/CMakeFiles/MosaicCamera-static.dir/gui/MosaicCameraDialog.cpp.o
 [ 47%] Built target Observability-static
 [ 48%] Built target Oculars-static
+[ 48%] Built target Planes-static
 [ 50%] Built target OnlineQueries-static
-[ 50%] Built target Planes-static
+[ 50%] Built target PointerCoordinates-static
 [ 51%] Built target Pulsars-static
-[ 51%] Built target PointerCoordinates-static
 [ 52%] Built target Quasars-static
 [ 53%] Built target RemoteSync-static
-[ 54%] Built target Satellites-static
+[ 56%] Built target Satellites-static
 [ 56%] Built target RemoteControl-static
+[ 56%] Built target Supernovae-static
 [ 57%] Built target Scenery3d-static
-[ 57%] Built target Supernovae-static
-[ 58%] Built target TelescopeControl_common
-[ 58%] Built target TextUserInterface-static
-[ 58%] Built target nlopt_autogen
+[ 57%] Built target TextUserInterface-static
+[ 57%] Built target nlopt_autogen
+[ 60%] Built target TelescopeControl_common
 [ 60%] Built target indiclient
 [ 60%] Built target NebulaTextures-static
 [ 60%] Generating check-version-update
-[ 60%] Built target TimeNavigator-static
+[ 60%] Built target glm
 [ 61%] Built target SolarSystemEditor-static
-[ 61%] Built target glm
+[ 61%] Built target TimeNavigator-static
 [ 61%] Generating version.cpp
 [ 63%] Built target SkyCultureMaker-static
 [ 63%] Built target md4c
 [ 63%] Built target glues_stel
-[ 63%] Generating check-version-update
 [ 63%] Built target qtcompress_stel
-[ 63%] Built target TelescopeControl_INDI_autogen_timestamp_deps
+[ 63%] Generating check-version-update
 [ 63%] Built target TelescopeControl_Alpaca_autogen_timestamp_deps
-[ 63%] Generating version.cpp
+[ 63%] Built target TelescopeControl_INDI_autogen_timestamp_deps
 [ 65%] Built target QXlsx
+[ 65%] Generating version.cpp
 [ 65%] Built target TelescopeControl_Lx200_autogen_timestamp_deps
-[ 65%] Built target version
 [ 65%] Built target TelescopeControl_NexStar_autogen_timestamp_deps
 [ 65%] Built target TelescopeControl_Rts2_autogen_timestamp_deps
+[ 65%] Built target version
+[ 65%] Built target common_autogen_timestamp_deps
 [ 68%] Built target nlopt
 [ 68%] Built target md4c-html_autogen_timestamp_deps
-[ 68%] Built target common_autogen_timestamp_deps
 [ 68%] Built target TelescopeControl_Alpaca_autogen
-[ 68%] Built target TelescopeControl_INDI_autogen
 [ 68%] Built target TelescopeControl_Lx200_autogen
-[ 68%] Built target TelescopeControl_Rts2_autogen
+[ 68%] Built target TelescopeControl_INDI_autogen
 [ 68%] Built target TelescopeControl_NexStar_autogen
+[ 68%] Built target TelescopeControl_Rts2_autogen
 [ 68%] Built target LensDistortionEstimator-static_autogen_timestamp_deps
 [ 68%] Built target common_autogen
 [ 68%] Built target md4c-html_autogen
-[ 70%] Built target TelescopeControl_Lx200
-[ 70%] Built target TelescopeControl_NexStar
-[ 70%] Built target TelescopeControl_INDI
-[ 70%] Built target TelescopeControl_Alpaca
+[ 69%] Built target TelescopeControl_Alpaca
+[ 69%] Built target TelescopeControl_Lx200
+[ 69%] Built target TelescopeControl_INDI
 [ 70%] Built target TelescopeControl_Rts2
-[ 71%] Built target TelescopeControl_gui_autogen_timestamp_deps
+[ 70%] Built target TelescopeControl_NexStar
 [ 71%] Built target md4c-html
+[ 71%] Built target TelescopeControl_gui_autogen_timestamp_deps
 [ 71%] Built target LensDistortionEstimator-static_autogen
 [ 71%] Built target common
 [ 72%] Built target TelescopeControl_gui_autogen
@@ -152,96 +152,96 @@
 [ 73%] Built target LensDistortionEstimator-static
 [ 73%] Built target ShowMySky_autogen
 [ 73%] Built target TelescopeControl_gui
-[ 73%] Built target TelescopeControl-static_autogen_timestamp_deps
 [ 73%] Built target ShowMySky
-[ 73%] Built target TelescopeControl-static_autogen
+[ 73%] Built target TelescopeControl-static_autogen_timestamp_deps
 [ 73%] Built target fake-show-my-sky-client_autogen_timestamp_deps
+[ 73%] Built target TelescopeControl-static_autogen
 [ 73%] Built target fake-show-my-sky-client_autogen
 [ 74%] Built target TelescopeControl-static
 [ 75%] Built target fake-show-my-sky-client
 [ 75%] Linking CXX static library libMosaicCamera.a
 [ 75%] Built target MosaicCamera-static
-[ 75%] Built target AllStaticPlugins
 [ 75%] Built target stelMain_autogen_timestamp_deps
+[ 75%] Built target AllStaticPlugins
 [ 75%] Built target stelMain_autogen
 [ 87%] Built target stelMain
-[ 87%] Built target testStelJsonParser_autogen_timestamp_deps
+[ 87%] Built target stellarium_autogen_timestamp_deps
+[ 87%] Built target testStelSphericalIndex_autogen_timestamp_deps
 [ 87%] Built target testStelFileMgr_autogen_timestamp_deps
 [ 87%] Built target testDates_autogen_timestamp_deps
 [ 87%] Built target testStelSphereGeometry_autogen_timestamp_deps
-[ 87%] Built target stellarium_autogen_timestamp_deps
-[ 87%] Built target testStelSphericalIndex_autogen_timestamp_deps
-[ 87%] Built target testStelVertexArray_autogen_timestamp_deps
+[ 87%] Built target testStelJsonParser_autogen_timestamp_deps
 [ 87%] Built target testConversions_autogen_timestamp_deps
-[ 87%] Built target testStelSkyImageTile_autogen_timestamp_deps
 [ 87%] Built target testDeltaT_autogen_timestamp_deps
+[ 87%] Built target testStelSkyImageTile_autogen_timestamp_deps
+[ 87%] Built target testStelVertexArray_autogen_timestamp_deps
 [ 87%] Built target testStelTextureLoadQueue_autogen_timestamp_deps
 [ 87%] Built target testStelIniParser_autogen_timestamp_deps
-[ 87%] Built target testAirmass_autogen_timestamp_deps
-[ 87%] Built target testExtinction_autogen_timestamp_deps
 [ 87%] Built target testRefraction_autogen_timestamp_deps
-[ 87%] Built target testComputations_autogen_timestamp_deps
-[ 87%] Built target testComparisons_autogen_timestamp_deps
+[ 87%] Built target testAirmass_autogen_timestamp_deps
 [ 87%] Built target testAstrometry_autogen_timestamp_deps
+[ 87%] Built target testExtinction_autogen_timestamp_deps
+[ 87%] Built target testComparisons_autogen_timestamp_deps
+[ 87%] Built target testComputations_autogen_timestamp_deps
 [ 87%] Built target testJavaScripting_autogen_timestamp_deps
-[ 87%] Built target testGeomMath_autogen_timestamp_deps
 [ 87%] Built target testStelProjector_autogen_timestamp_deps
-[ 87%] Built target testPrecession_autogen_timestamp_deps
+[ 87%] Built target testGeomMath_autogen_timestamp_deps
 [ 87%] Built target testVecMath_autogen_timestamp_deps
 [ 87%] Built target testSiderealTime_autogen_timestamp_deps
+[ 87%] Built target testPrecession_autogen_timestamp_deps
+[ 87%] Built target testStelSkyCultureMgr_autogen_timestamp_deps
+[ 87%] Built target testCalendars_autogen_timestamp_deps
+[ 87%] Built target testRemoteControl_autogen_timestamp_deps
 [ 87%] Built target testNavStars_autogen_timestamp_deps
 [ 87%] Built target testEphemeris_autogen_timestamp_deps
-[ 87%] Built target testRemoteControl_autogen_timestamp_deps
-[ 87%] Built target testCalendars_autogen_timestamp_deps
-[ 87%] Built target testStelSkyCultureMgr_autogen_timestamp_deps
 [ 87%] Built target testSatellites_autogen_timestamp_deps
 [ 87%] Built target testTelescopeControl_Alpaca_autogen_timestamp_deps
-[ 87%] Built target testTelescopeClientINDI_autogen_timestamp_deps
 [ 87%] Built target testTelescopeControl_INDI_autogen_timestamp_deps
-[ 87%] Built target testHistoricalSupernovae_autogen_timestamp_deps
-[ 87%] Built target testINDIConnection_autogen_timestamp_deps
+[ 87%] Built target testTelescopeClientINDI_autogen_timestamp_deps
 [ 87%] Built target testSolarSystemEditor_autogen_timestamp_deps
+[ 87%] Built target testINDIConnection_autogen_timestamp_deps
+[ 87%] Built target testHistoricalSupernovae_autogen_timestamp_deps
 [ 87%] Built target stellarium_autogen
-[ 87%] Built target testStelFileMgr_autogen
-[ 87%] Built target testDates_autogen
+[ 88%] Built target testDates_autogen
 [ 88%] Built target testStelSphericalIndex_autogen
-[ 88%] Built target testStelSphereGeometry_autogen
 [ 88%] Built target testStelJsonParser_autogen
+[ 88%] Built target testStelSphereGeometry_autogen
+[ 88%] Built target testStelFileMgr_autogen
 [ 88%] Built target testStelIniParser_autogen
-[ 88%] Built target testStelTextureLoadQueue_autogen
-[ 88%] Built target testDeltaT_autogen
-[ 88%] Built target testStelVertexArray_autogen
 [ 88%] Built target testStelSkyImageTile_autogen
 [ 88%] Built target testConversions_autogen
-[ 88%] Built target testComputations_autogen
-[ 88%] Built target testAirmass_autogen
-[ 88%] Built target testComparisons_autogen
+[ 88%] Built target testDeltaT_autogen
+[ 88%] Built target testStelTextureLoadQueue_autogen
+[ 88%] Built target testStelVertexArray_autogen
 [ 88%] Built target testRefraction_autogen
-[ 88%] Built target testExtinction_autogen
 [ 88%] Built target testAstrometry_autogen
-[ 88%] Built target testGeomMath_autogen
-[ 88%] Built target testStelProjector_autogen
-[ 88%] Built target testVecMath_autogen
+[ 88%] Built target testComparisons_autogen
+[ 88%] Built target testAirmass_autogen
+[ 88%] Built target testExtinction_autogen
+[ 88%] Built target testComputations_autogen
 [ 88%] Built target testPrecession_autogen
-[ 88%] Built target testJavaScripting_autogen
+[ 88%] Built target testVecMath_autogen
+[ 88%] Built target testStelProjector_autogen
+[ 88%] Built target testGeomMath_autogen
 [ 88%] Built target testSiderealTime_autogen
-[ 88%] Built target testEphemeris_autogen
-[ 88%] Built target testStelSkyCultureMgr_autogen
-[ 88%] Built target testCalendars_autogen
-[ 88%] Built target testRemoteControl_autogen
+[ 88%] Built target testJavaScripting_autogen
+[ 89%] Built target testRemoteControl_autogen
+[ 89%] Built target testCalendars_autogen
+[ 89%] Built target testStelSkyCultureMgr_autogen
 [ 89%] Built target testNavStars_autogen
+[ 89%] Built target testEphemeris_autogen
 [ 89%] Built target testSatellites_autogen
-[ 89%] Built target testTelescopeControl_Alpaca_autogen
-[ 89%] Built target testINDIConnection_autogen
-[ 89%] Built target testHistoricalSupernovae_autogen
-[ 89%] Built target testTelescopeControl_INDI_autogen
 [ 89%] Built target testTelescopeClientINDI_autogen
+[ 89%] Built target testHistoricalSupernovae_autogen
+[ 89%] Built target testINDIConnection_autogen
+[ 89%] Built target testTelescopeControl_INDI_autogen
+[ 89%] Built target testTelescopeControl_Alpaca_autogen
 [ 89%] Built target testSolarSystemEditor_autogen
 [ 89%] Linking CXX executable stellarium
-[ 89%] Linking CXX executable testDates
-[ 89%] Linking CXX executable testStelSphereGeometry
-[ 89%] Linking CXX executable testStelSphericalIndex
 [ 89%] Linking CXX executable testStelFileMgr
+[ 89%] Linking CXX executable testStelSphereGeometry
+[ 89%] Linking CXX executable testDates
+[ 89%] Linking CXX executable testStelSphericalIndex
 [ 89%] Linking CXX executable testStelJsonParser
 [ 90%] Built target testStelFileMgr
 [ 90%] Built target testStelJsonParser
@@ -249,16 +249,16 @@
 [ 90%] Linking CXX executable testStelTextureLoadQueue
 [ 90%] Built target testStelIniParser
 [ 90%] Linking CXX executable testStelSkyImageTile
-[ 90%] Built target testStelSphereGeometry
-[ 90%] Built target testDates
 [ 90%] Built target testStelSphericalIndex
+[ 90%] Built target testDates
 [ 90%] Linking CXX executable testStelVertexArray
+[ 90%] Built target testStelSphereGeometry
 [ 90%] Linking CXX executable testDeltaT
-[ 90%] Linking CXX executable testConversions
+[ 91%] Linking CXX executable testConversions
 [ 91%] Built target stellarium
 [ 91%] Linking CXX executable testComputations
-[ 91%] Built target testStelTextureLoadQueue
 [ 91%] Built target testStelVertexArray
+[ 91%] Built target testStelTextureLoadQueue
 [ 91%] Linking CXX executable testComparisons
 [ 91%] Linking CXX executable testExtinction
 [ 91%] Built target testStelSkyImageTile
@@ -272,11 +272,11 @@
 [ 91%] Built target testGeomMath
 [ 91%] Linking CXX executable testVecMath
 [ 91%] Built target testDeltaT
+[ 91%] Linking CXX executable testJavaScripting
 [ 92%] Built target testConversions
-[ 92%] Linking CXX executable testJavaScripting
 [ 93%] Linking CXX executable testStelProjector
 [ 93%] Built target testComputations
-[ 94%] Linking CXX executable testPrecession
+[ 93%] Linking CXX executable testPrecession
 [ 94%] Built target testVecMath
 [ 94%] Linking CXX executable testSiderealTime
 [ 94%] Built target testComparisons
@@ -286,9 +286,9 @@
 [ 94%] Built target testAstrometry
 [ 94%] Linking CXX executable testCalendars
 [ 94%] Built target testJavaScripting
+[ 94%] Linking CXX executable testNavStars
 [ 94%] Built target testStelProjector
 [ 94%] Linking CXX executable testRemoteControl
-[ 94%] Linking CXX executable testNavStars
 [ 94%] Built target testSiderealTime
 [ 94%] Linking CXX executable testSatellites
 [ 95%] Built target testEphemeris
@@ -302,8 +302,8 @@
 [ 97%] Built target testCalendars
 [ 97%] Linking CXX executable testTelescopeControl_Alpaca
 [ 97%] Built target testNavStars
-[ 97%] Built target testRemoteControl
 [ 97%] Linking CXX executable testSolarSystemEditor
+[ 97%] Built target testRemoteControl
 [ 98%] Built target testSatellites
 [ 98%] Built target testINDIConnection
 [100%] Built target testTelescopeClientINDI

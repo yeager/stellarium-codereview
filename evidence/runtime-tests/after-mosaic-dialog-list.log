@@ -1,0 +1,3 @@
+PASS: case 0 module "DECam" dialog "DECam" row 1 enabled true
+PASS: case 1 module "LSSTCam" dialog "LSSTCam" row 0 enabled true
+PASS: case 2 module "" dialog "" row -1 enabled false

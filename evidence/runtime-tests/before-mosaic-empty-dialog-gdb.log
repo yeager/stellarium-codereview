@@ -1,0 +1,7 @@
+Application-log excerpt; unrelated startup, location and hardware details omitted.
+[     6.109][DBG ] [stel.Scripting] script:  "PASS: empty camera dialog is visible"
+Thread 1 "stellarium" received signal SIGSEGV, Segmentation fault.
+#0  0x0000555556570d8c in MosaicCameraDialog::updateDialogFields() ()
+#1  0x0000555556561f3f in MosaicCamera::qt_metacall(QMetaObject::Call, int, void**) ()
+#2  0x00007ffff6b94972 in ??? () at /usr/lib/x86_64-linux-gnu/libQt6Qml.so.6
+#3  0x00007ffff6a4476a in ??? () at /usr/lib/x86_64-linux-gnu/libQt6Qml.so.6

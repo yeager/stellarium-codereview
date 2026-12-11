@@ -6,6 +6,8 @@ repo=SOURCE_DIR
 logs=Path(__file__).resolve().parent
 empty='require(MosaicCamera.currentCamera === "", "empty camera selection"); MosaicCamera.nextCamera(); MosaicCamera.previousCamera(); MosaicCamera.setViewToCamera(); require(MosaicCamera.currentCamera === "", "empty camera actions preserve selection");'
 cases={
+ 'dialog-selection':('currentCamera=DECam\n', 'defaults', 'require(MosaicCamera.currentCamera === "DECam", "saved camera selected before dialog"); core.setStelProperty("actionShow_MosaicCamera_dialog",true); core.wait(0.1); require(core.getStelProperty("actionShow_MosaicCamera_dialog") === true, "camera dialog is visible"); require(MosaicCamera.currentCamera === "DECam", "opening dialog preserves selected camera");'),
+ 'empty-dialog-restore':('', '{"order":[]}', 'core.setStelProperty("actionShow_MosaicCamera_dialog",true); core.wait(0.1); require(core.getStelProperty("actionShow_MosaicCamera_dialog") === true, "empty camera dialog is visible"); MosaicCamera.restoreDefaults(); require(MosaicCamera.currentCamera === "LSSTCam", "restoring defaults selects first camera with dialog open"); require(core.getStelProperty("actionShow_MosaicCamera_dialog") === true, "camera dialog remains visible after restore");'),
  'empty-order':('', '{"order":[]}', empty),
  'missing-order':('', None, empty),
  'invalid-order-json':('', '{', empty),
@@ -28,7 +30,7 @@ for name in sys.argv[1:] or cases:
   script=directory/'test.ssc'
   script.write_text('function require(ok,msg){if(!ok) throw new Error(msg);core.debug("PASS: "+msg);} try {'+code+' core.wait(0.1); core.debug("REGRESSION_DONE");} catch(e){core.debug("FAIL: "+e);} core.quitStellarium();')
   env=dict(os.environ,STELLARIUM_DATA_ROOT=str(repo),QT_QPA_PLATFORM='xcb',QTWEBENGINE_DISABLE_SANDBOX='1',LIBGL_ALWAYS_SOFTWARE='1',QT_LOGGING_RULES='stel.Scripting.debug=true')
-  command=['xvfb-run','-a',str(BUILD_DIR/'src/stellarium'),'--user-dir',d,'--startup-script',str(script),'--full-screen','no','--low-graphics']
+  command=['xvfb-run','-a']+(['gdb','-batch','-ex','run','-ex','bt','--args'] if os.environ.get('STELLARIUM_TEST_GDB') else [])+[str(BUILD_DIR/'src/stellarium'),'--user-dir',d,'--startup-script',str(script),'--full-screen','no','--low-graphics']
   process=subprocess.Popen(command,cwd=repo,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,start_new_session=True)
   try:output=process.communicate(timeout=45)[0]
   except subprocess.TimeoutExpired:

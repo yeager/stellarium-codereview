@@ -1,6 +1,6 @@
 # Test setup
 
-The recorded environment was Ubuntu 26.10, Qt 6.11.2, GCC 15.3.0 and Python 3.14. The build had GPSD and Exiv2 support. Install the dependencies described in Stellarium's `BUILDING.md`; the standalone helpers also require `g++`, `pkg-config`, Qt6Core development files, and `xvfb-run` for application scenarios.
+The recorded environment was Ubuntu 26.10, Qt 6.11.2, GCC 15.3.0 and Python 3.14. The build had GPSD and Exiv2 support. Install the dependencies described in Stellarium's `BUILDING.md`; the standalone helpers also require `g++`, `pkg-config`, Qt6Core and Qt6Widgets development files, and `xvfb-run` for application scenarios.
 
 ## Apply and build
 
@@ -31,6 +31,7 @@ python3 tests/runtime/pointer-config-unit.py
 python3 tests/runtime/mosaic-initialization.py
 python3 tests/runtime/pointer-config-runtime.py
 python3 tests/runtime/mosaic-camera-runtime.py
+python3 tests/runtime/mosaic-dialog-list.py
 ```
 
 Application helpers use temporary user directories, Xvfb/X11, software rendering and the scripting API. They do not alter normal Stellarium settings. Runtime logs are written beside the helper and ignored by Git. These checks exercise application state and callbacks, not visual appearance.
@@ -46,3 +47,5 @@ Each report links to recorded failures where available. To rerun a Qt regression
 ## Evidence limits
 
 The final full build and all 35 test executables passed. This does not establish that every GUI or hardware path works. There has been no manual visual inspection or telescope/GPU hardware testing. Application logs in `evidence/runtime-tests/` are excerpts containing relevant test markers and failures; unrelated startup, location and hardware details are omitted. Source/build/home paths are replaced with placeholders.
+
+For a debugger backtrace, set `STELLARIUM_TEST_GDB=1` when running the Mosaic Camera application helper. This requires GDB. The normal helper run does not use a debugger.

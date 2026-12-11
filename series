@@ -20,3 +20,5 @@ patches/0019-mosaic-camera-initialize-visibility-flags.patch
 patches/0020-mosaic-camera-handle-empty-camera-lists.patch
 patches/0021-mosaic-camera-replace-stale-saved-selection.patch
 patches/0022-mosaic-camera-apply-restored-settings-immediately.patch
+patches/0023-mosaic-camera-preserve-selection-when-populating-dialog.patch
+patches/0024-mosaic-camera-guard-dialog-updates-during-list-replacement.patch

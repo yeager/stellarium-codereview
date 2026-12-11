@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-22 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+24 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -32,6 +32,8 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 | 0020 | [Handle empty Mosaic Camera lists](reports/0020-mosaic-camera-handle-empty-camera-lists.md) | [diff](patches/0020-mosaic-camera-handle-empty-camera-lists.patch) |
 | 0021 | [Replace a stale saved Mosaic Camera selection](reports/0021-mosaic-camera-replace-stale-saved-selection.md) | [diff](patches/0021-mosaic-camera-replace-stale-saved-selection.patch) |
 | 0022 | [Apply Mosaic Camera defaults immediately](reports/0022-mosaic-camera-apply-restored-settings-immediately.md) | [diff](patches/0022-mosaic-camera-apply-restored-settings-immediately.patch) |
+| 0023 | [Preserve the selected camera when populating the dialog](reports/0023-mosaic-camera-preserve-selection-when-populating-dialog.md) | [diff](patches/0023-mosaic-camera-preserve-selection-when-populating-dialog.patch) |
+| 0024 | [Guard dialog updates while replacing the camera list](reports/0024-mosaic-camera-guard-dialog-updates-during-list-replacement.md) | [diff](patches/0024-mosaic-camera-guard-dialog-updates-during-list-replacement.patch) |
 
 ## License
 

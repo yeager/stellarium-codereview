@@ -1,0 +1,5 @@
+Application-log excerpt; unrelated startup, location and hardware details omitted.
+[     4.077][DBG ] [stel.Scripting] script:  "PASS: empty camera dialog is visible"
+[     4.091][DBG ] [stel.Scripting] script:  "PASS: restoring defaults selects first camera with dialog open"
+[     4.091][DBG ] [stel.Scripting] script:  "PASS: camera dialog remains visible after restore"
+[     4.250][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

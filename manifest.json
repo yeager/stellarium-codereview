@@ -240,6 +240,26 @@
       "files": [
         "plugins/MosaicCamera/src/MosaicCamera.cpp"
       ]
+    },
+    {
+      "id": "0023",
+      "title": "Preserve the selected camera when populating the dialog",
+      "patch": "patches/0023-mosaic-camera-preserve-selection-when-populating-dialog.patch",
+      "report": "reports/0023-mosaic-camera-preserve-selection-when-populating-dialog.md",
+      "sha256": "b87b3a3a07156bb7fc0099c6849d3d58dc225c60207dca0f73b78f6f9d78c406",
+      "files": [
+        "plugins/MosaicCamera/src/gui/MosaicCameraDialog.cpp"
+      ]
+    },
+    {
+      "id": "0024",
+      "title": "Guard dialog updates while replacing the camera list",
+      "patch": "patches/0024-mosaic-camera-guard-dialog-updates-during-list-replacement.patch",
+      "report": "reports/0024-mosaic-camera-guard-dialog-updates-during-list-replacement.md",
+      "sha256": "80ece2d38c79448279005ccfb96794cc55aeef8511251dd78f060f0f198eaada",
+      "files": [
+        "plugins/MosaicCamera/src/gui/MosaicCameraDialog.cpp"
+      ]
     }
   ]
 }

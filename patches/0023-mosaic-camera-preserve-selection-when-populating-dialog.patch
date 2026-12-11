@@ -1,0 +1,34 @@
+--- a/plugins/MosaicCamera/src/gui/MosaicCameraDialog.cpp
++++ b/plugins/MosaicCamera/src/gui/MosaicCameraDialog.cpp
+@@ -159,20 +159,23 @@
+ 
+ void MosaicCameraDialog::setCameraNames(const QStringList& cameraNames)
+ {
++	const QString selectedCamera = mc->getCurrentCamera();
+ 	ui->cameraListWidget->blockSignals(true);
+ 	ui->cameraListWidget->clear();
+ 	ui->cameraListWidget->addItems(cameraNames);
+-	if (cameraNames.size() > 0)
+-	{
+-		currentCameraName = cameraNames[0];
++	currentCameraName = cameraNames.contains(selectedCamera) ? selectedCamera : cameraNames.value(0);
++	const auto items = ui->cameraListWidget->findItems(currentCameraName, Qt::MatchExactly);
++	ui->cameraListWidget->setCurrentItem(items.value(0, nullptr));
++	ui->cameraListWidget->blockSignals(false);
++
++	enableUIElements(!currentCameraName.isEmpty());
++	if (!currentCameraName.isEmpty())
++	{
+ 		mc->setCurrentCamera(currentCameraName);
++		updateDialogFields();
+ 	}
+ 	else
+-	{
+-		currentCameraName = "";
+-	}
+-	ui->cameraListWidget->blockSignals(false);
+-	enableUIElements(false);
++		ui->cameraTextBrowser->clear();
+ }
+ 
+ // Initialize the dialog widgets and connect the signals/slots
