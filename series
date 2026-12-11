@@ -51,3 +51,4 @@ patches/0050-satellites-handle-incomplete-iridium-name.patch
 patches/0051-meteor-showers-reject-empty-activity-list.patch
 patches/0052-nebula-catalog-validate-record-shape.patch
 patches/0053-core-reject-incomplete-spherical-paths.patch
+patches/0054-core-validate-spherical-region-arguments.patch

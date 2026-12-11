@@ -1,0 +1,66 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index 9344b47..b1dd750 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -1401,7 +1401,8 @@ SphericalRegionP SphericalRegionP::loadFromQVariant(const QVariantList& l)
+ 		return capFromQVariantList(l);
+ 	else if (code=="INTERSECTION")
+ 	{
+-		Q_ASSERT(l.size()>2);
++		if (l.size() < 3)
++			throw std::runtime_error("invalid INTERSECTION description: at least two regions are required");
+ 		SphericalRegionP reg1 = loadFromQVariant(l.at(1).toList());
+ 		for (int n=2;n<l.size();++n)
+ 		{
+@@ -1416,7 +1417,8 @@ SphericalRegionP SphericalRegionP::loadFromQVariant(const QVariantList& l)
+ 	}
+ 	else if (code=="SUBTRACTION")
+ 	{
+-		Q_ASSERT(l.size()==3);
++		if (l.size() != 3)
++			throw std::runtime_error("invalid SUBTRACTION description: exactly two regions are required");
+ 		SphericalRegionP reg1 = loadFromQVariant(l.at(1).toList());
+ #if (QT_VERSION>=QT_VERSION_CHECK(6,0,0))
+ 		qWarning() << "SUBTRACTION not available in Qt6 based builds!";
+@@ -1433,6 +1435,8 @@ SphericalRegionP SphericalRegionP::loadFromQVariant(const QVariantList& l)
+ 	}
+ 	else if (code=="CONVEX_POLYGON")
+ 	{
++		if (l.size() != 2)
++			throw std::runtime_error("invalid CONVEX_POLYGON description: one contour is required");
+ 		return SphericalRegionP(new SphericalConvexPolygon(singleContourFromQVariantList(l.at(1).toList())));
+ 	}
+ 
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index d8f4a66..c3819fb 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -325,6 +325,16 @@ void TestStelSphericalGeometry::testPathAcceptsCompleteContour()
+ 	QVERIFY(SphericalRegionP::loadFromJson(path));
+ }
+ 
++void TestStelSphericalGeometry::testRegionOperatorsRejectMissingArguments()
++{
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(
++		"{\"worldCoords\":[[\"INTERSECTION\"]]}"), std::runtime_error);
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(
++		"{\"worldCoords\":[[\"SUBTRACTION\",[]]]}"), std::runtime_error);
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(
++		"{\"worldCoords\":[[\"CONVEX_POLYGON\"]]}"), std::runtime_error);
++}
++
+ void TestStelSphericalGeometry::testEnlarge()
+ {
+ 	Vec3d vx(1,0,0);
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index 9fa3bff..96e8420 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -47,6 +47,7 @@ private slots:
+ 	void testLoading();
+ 	void testPathRejectsMissingArguments();
+ 	void testPathAcceptsCompleteContour();
++	void testRegionOperatorsRejectMissingArguments();
+ 	void testEnlarge();
+ 	void benchmarkContains();
+ 	void benchmarkCheckValid();

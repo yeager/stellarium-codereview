@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-53 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+54 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -70,6 +70,7 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 | 0051 | [Reject meteor-shower records with no activity periods](reports/0051-meteor-showers-reject-empty-activity-list.md) | [diff](patches/0051-meteor-showers-reject-empty-activity-list.patch) |
 | 0052 | [Validate DSO catalog records before conversion](reports/0052-nebula-catalog-validate-record-shape.md) | [diff](patches/0052-nebula-catalog-validate-record-shape.patch) |
 | 0053 | [Reject incomplete spherical PATH contours](reports/0053-core-reject-incomplete-spherical-paths.md) | [diff](patches/0053-core-reject-incomplete-spherical-paths.patch) |
+| 0054 | [Validate spherical region operator arguments](reports/0054-core-validate-spherical-region-arguments.md) | [diff](patches/0054-core-validate-spherical-region-arguments.patch) |
 
 ## License
 

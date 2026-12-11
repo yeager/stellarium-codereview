@@ -599,6 +599,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0054",
+      "title": "Validate spherical region operator arguments",
+      "patch": "patches/0054-core-validate-spherical-region-arguments.patch",
+      "report": "reports/0054-core-validate-spherical-region-arguments.md",
+      "sha256": "8207a5c3057b0a4fdd2bd6fa0fd5ccbf6522b3a9d00cc75a050946f1c54a7c65",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }
