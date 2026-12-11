@@ -622,6 +622,18 @@
         "src/core/StelLocation.cpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0056",
+      "title": "Skip malformed ISO 639 language records",
+      "patch": "patches/0056-core-skip-malformed-iso-language-records.patch",
+      "report": "reports/0056-core-skip-malformed-iso-language-records.md",
+      "sha256": "e406784ca09f21a3db7b73b4760e2c73d13877dc42c684a577153b760bd5233e",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelTranslator.cpp",
+        "src/tests/testStelTranslator.cpp"
+      ]
     }
   ]
 }
