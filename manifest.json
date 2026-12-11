@@ -423,6 +423,19 @@
         "src/tests/testStelVertexArray.cpp",
         "src/tests/testStelVertexArray.hpp"
       ]
+    },
+    {
+      "id": "0040",
+      "title": "Reject invalid binary-orbit records before storing",
+      "patch": "patches/0040-core-reject-invalid-binary-orbit-records.patch",
+      "report": "reports/0040-core-reject-invalid-binary-orbit-records.md",
+      "sha256": "a2ea4d80fee2264964901414b09ec719d9dd67440a9d9823a9e1755e072a1669",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/StarMgr.cpp",
+        "src/core/modules/StarMgr.hpp",
+        "src/tests/testBinaryOrbitData.cpp"
+      ]
     }
   ]
 }

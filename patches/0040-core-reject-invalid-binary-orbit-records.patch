@@ -1,0 +1,214 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -919,6 +919,12 @@
+      ADD_TEST(testObjectModuleIds testObjectModuleIds)
+      SET_TARGET_PROPERTIES(testObjectModuleIds PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testBinaryOrbitData tests/testBinaryOrbitData.cpp)
++     TARGET_LINK_LIBRARIES(testBinaryOrbitData ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testBinaryOrbitData)
++     ADD_TEST(testBinaryOrbitData testBinaryOrbitData)
++     SET_TARGET_PROPERTIES(testBinaryOrbitData PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testComparisons_SRCS
+           tests/testComparisons.hpp
+           tests/testComparisons.cpp
+--- a/src/core/modules/StarMgr.cpp
++++ b/src/core/modules/StarMgr.cpp
+@@ -1244,6 +1244,44 @@
+ 	qInfo().noquote() << "Loaded" << readOk << "/" << totalRecords << "cross-identification data records for stars";
+ }
+ 
++bool StarMgr::storeBinaryOrbitRecord(const QStringList& fields, QHash<StarId, binaryorbitstar>& destination)
++{
++	if (fields.size() != 18)
++		return false;
++
++	binaryorbitstar parsed{};
++	bool ok;
++	bool allOK = true;
++	parsed.binary_period    = fields.at(2).toDouble(&ok);  allOK &= ok;
++	parsed.eccentricity     = fields.at(3).toFloat(&ok);   allOK &= ok;
++	parsed.inclination      = fields.at(4).toFloat(&ok);   allOK &= ok;
++	parsed.big_omega        = fields.at(5).toFloat(&ok);   allOK &= ok;
++	parsed.small_omega      = fields.at(6).toFloat(&ok);  allOK &= ok;
++	parsed.periastron_epoch = fields.at(7).toDouble(&ok);  allOK &= ok;
++	parsed.semi_major       = fields.at(8).toDouble(&ok);  allOK &= ok;
++	parsed.bary_distance    = fields.at(9).toDouble(&ok);  allOK &= ok;
++	parsed.data_epoch       = fields.at(10).toDouble(&ok); allOK &= ok;
++	parsed.bary_ra          = fields.at(11).toDouble(&ok); allOK &= ok;
++	parsed.bary_dec         = fields.at(12).toDouble(&ok); allOK &= ok;
++	parsed.bary_rv          = fields.at(13).toDouble(&ok); allOK &= ok;
++	parsed.bary_pmra        = fields.at(14).toDouble(&ok); allOK &= ok;
++	parsed.bary_pmdec       = fields.at(15).toDouble(&ok); allOK &= ok;
++	parsed.primary_mass     = fields.at(16).toFloat(&ok);  allOK &= ok;
++	parsed.secondary_mass   = fields.at(17).toFloat(&ok);  allOK &= ok;
++	const StarId primaryHip = fields.at(0).toULongLong(&ok); allOK &= ok;
++	const StarId secondaryHip = fields.at(1).toULongLong(&ok); allOK &= ok;
++	if (!allOK)
++		return false;
++
++	parsed.hip = primaryHip;
++	parsed.primary = true;
++	destination.insert(parsed.hip, parsed);
++	parsed.hip = secondaryHip;
++	parsed.primary = false;
++	destination.insert(parsed.hip, parsed);
++	return true;
++}
++
+ // load binary system orbital parameters data
+ void StarMgr::loadBinaryOrbitalData(const QString& orbitalParamFile)
+ {
+@@ -1257,12 +1295,9 @@
+ 	const QStringList& allRecords = QString::fromUtf8(opFile.readAll()).split('\n');
+ 	opFile.close();
+ 
+-	binaryorbitstar orbitalData;
+-
+ 	int readOk=0;
+ 	int totalRecords=0;
+ 	int lineNumber=0;
+-	StarId hip;
+ 	for (const auto& record : allRecords)
+ 	{
+ 		++lineNumber;
+@@ -1272,51 +1307,13 @@
+ 
+ 		++totalRecords;
+ 		const QStringList& fields = record.split('\t');
+-		if (fields.size()!=18)
++		if (!storeBinaryOrbitRecord(fields, binaryOrbitStarMap))
+ 		{
+ 			qWarning().noquote() << "Parse error at line" << lineNumber << "in" << QDir::toNativeSeparators(orbitalParamFile)
+-					     << " - record does not match record pattern";
++					     << " - invalid orbital parameter record";
+ 			continue;
+ 		}
+-		else
+-		{
+-			// The record is the right format.  Extract the fields
+-			bool ok, allOK=true;
+-			orbitalData.binary_period    = fields.at(2).toDouble(&ok);  allOK &= ok;
+-			orbitalData.eccentricity     = fields.at(3).toFloat(&ok);   allOK &= ok;
+-			orbitalData.inclination      = fields.at(4).toFloat(&ok);   allOK &= ok;
+-			orbitalData.big_omega        = fields.at(5).toFloat(&ok);   allOK &= ok;
+-			orbitalData.small_omega      = fields.at(6).toFloat(&ok);   allOK &= ok;
+-			orbitalData.periastron_epoch = fields.at(7).toDouble(&ok);  allOK &= ok;
+-			orbitalData.semi_major       = fields.at(8).toDouble(&ok);  allOK &= ok;
+-			orbitalData.bary_distance    = fields.at(9).toDouble(&ok);  allOK &= ok;
+-			orbitalData.data_epoch       = fields.at(10).toDouble(&ok); allOK &= ok;
+-			orbitalData.bary_ra          = fields.at(11).toDouble(&ok); allOK &= ok;
+-			orbitalData.bary_dec         = fields.at(12).toDouble(&ok); allOK &= ok;
+-			orbitalData.bary_rv          = fields.at(13).toDouble(&ok); allOK &= ok;
+-			orbitalData.bary_pmra        = fields.at(14).toDouble(&ok); allOK &= ok;
+-			orbitalData.bary_pmdec       = fields.at(15).toDouble(&ok); allOK &= ok;
+-			orbitalData.primary_mass     = fields.at(16).toFloat(&ok);  allOK &= ok;
+-			orbitalData.secondary_mass   = fields.at(17).toFloat(&ok);  allOK &= ok;
+-			// do primary star
+-			hip = fields.at(0).toLongLong(&ok); allOK &= ok;
+-			orbitalData.hip = hip;
+-			orbitalData.primary = true;
+-			binaryOrbitStarMap[hip] = orbitalData;
+-			// do secondary star
+-			hip = fields.at(1).toLongLong(&ok); allOK &= ok;
+-			orbitalData.hip = hip;
+-			orbitalData.primary = false;
+-			binaryOrbitStarMap[hip] = orbitalData;
+-
+-			if (!allOK)
+-			{
+-				qWarning().noquote() << "Parse error at line" << lineNumber << "in" << QDir::toNativeSeparators(orbitalParamFile)
+-						     << " - failed to convert " << fields.at(0) << "to a number";
+-				continue;
+-			}
+-			++readOk;
+-		}
++		++readOk;
+ 	}
+ 
+ 	qInfo().noquote() << "Loaded" << readOk << "/" << totalRecords << "orbital parameters data for binary system";
+--- a/src/core/modules/StarMgr.hpp
++++ b/src/core/modules/StarMgr.hpp
+@@ -22,6 +22,7 @@
+ 
+ #include <QVariantMap>
+ #include <QVector>
++#include <QStringList>
+ #include "StelFader.hpp"
+ #include "StelObjectModule.hpp"
+ #include "StelSphereGeometry.hpp"
+@@ -508,6 +509,9 @@
+ 	void labelsAmountChanged(double a);
+ 
+ private:
++	friend class TestBinaryOrbitData;
++	static bool storeBinaryOrbitRecord(const QStringList& fields, QHash<StarId, binaryorbitstar>& destination);
++
+ 	void setCheckFlag(const QString& catalogId, bool b);
+ 
+ 	void copyDefaultConfigFile();
+--- a/src/tests/testBinaryOrbitData.cpp
++++ b/src/tests/testBinaryOrbitData.cpp
+@@ -0,0 +1,61 @@
++#include <QtTest>
++
++#include "core/modules/StarMgr.hpp"
++
++class TestBinaryOrbitData : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void rejectsMalformedRecords();
++	void parsesUnsignedGaiaIds();
++};
++
++QTEST_GUILESS_MAIN(TestBinaryOrbitData)
++
++void TestBinaryOrbitData::rejectsMalformedRecords()
++{
++	const QStringList validFields = {
++		"71683", "71681", "29133.0705", "0.51947", "1.3830512591578665", "3.5791990569423318",
++		"4.040768830924752", "2435314.751", "17.493", "1.3318948868555294", "2458667.375",
++		"3.8372620814033906", "-1.0617122668888785", "-22.39", "-3639.95", "700.4", "1.0788", "0.9092"
++	};
++
++	QHash<StarId, binaryorbitstar> records;
++	QVERIFY(StarMgr::storeBinaryOrbitRecord(validFields, records));
++	QCOMPARE(records.size(), 2);
++
++	QStringList malformedFields = validFields;
++	malformedFields[0] = "not-an-id";
++	QVERIFY(!StarMgr::storeBinaryOrbitRecord(malformedFields, records));
++	QCOMPARE(records.size(), 2);
++
++	malformedFields = validFields;
++	malformedFields[10] = "not-a-date";
++	QVERIFY(!StarMgr::storeBinaryOrbitRecord(malformedFields, records));
++	QCOMPARE(records.size(), 2);
++
++	malformedFields = validFields;
++	malformedFields.removeLast();
++	QVERIFY(!StarMgr::storeBinaryOrbitRecord(malformedFields, records));
++	QCOMPARE(records.size(), 2);
++}
++
++void TestBinaryOrbitData::parsesUnsignedGaiaIds()
++{
++	QStringList fields = {
++		"32349", "2947050466531873024", "18309.3981", "0.59142", "2.379512088998989", "0.7923794804054256",
++		"2.6033505655672617", "2449562.240375", "7.4957", "2.6392187912377936", "2451545.0",
++		"1.7677943504874238", "-0.2917512599018435", "-8.47", "-506.3282841530055", "-1078.0683606557377", "2.063", "1.018"
++	};
++
++	QHash<StarId, binaryorbitstar> records;
++	QVERIFY(StarMgr::storeBinaryOrbitRecord(fields, records));
++	QCOMPARE(records.size(), 2);
++	QCOMPARE(records.value(StarId(32349)).hip, StarId(32349));
++	QCOMPARE(records.value(StarId(2947050466531873024ULL)).hip, StarId(2947050466531873024ULL));
++	QVERIFY(records.value(StarId(32349)).primary);
++	QVERIFY(!records.value(StarId(2947050466531873024ULL)).primary);
++}
++
++#include "testBinaryOrbitData.moc"
