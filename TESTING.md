@@ -35,6 +35,8 @@ python3 tests/runtime/cli-coordinate-whitespace.py
 python3 tests/runtime/malformed-country-table.py
 python3 tests/runtime/malformed-region-table.py
 /usr/bin/python3 tests/runtime/location-save-failure.py
+/usr/bin/python3 tests/runtime/location-delete-failure.py
+/usr/bin/python3 tests/runtime/location-delete-failure.py --writable
 python3 tests/runtime/location-km.py
 /usr/bin/python3 tests/runtime/time-navigator-restore.py
 python3 tests/runtime/mosaic-dialog-list.py
@@ -55,7 +57,7 @@ Each report links to recorded failures where available. To rerun a Qt regression
 
 ## Evidence limits
 
-The final full build and all 37 test executables passed. This does not establish that every GUI or hardware path works. Before/after dialog frames were inspected for patches 0025, 0027 and 0035. Other dialogs/rendering paths have not been visually audited, and no telescope/GPU hardware testing has been performed. Application logs in `evidence/runtime-tests/` are excerpts containing relevant test markers and failures; unrelated startup, location and hardware details are omitted. Source/build/home paths are replaced with placeholders.
+The final full build and all 37 test executables passed. This does not establish that every GUI or hardware path works. Before/after dialog frames were inspected for patches 0025, 0027, 0035 and 0036. Other dialogs/rendering paths have not been visually audited, and no telescope/GPU hardware testing has been performed. Application logs in `evidence/runtime-tests/` are excerpts containing relevant test markers and failures; unrelated startup, location and hardware details are omitted. Source/build/home paths are replaced with placeholders.
 
 For a debugger backtrace, set `STELLARIUM_TEST_GDB=1` when running the Mosaic Camera application helper. This requires GDB. The normal helper run does not use a debugger.
 
@@ -68,3 +70,5 @@ The general Mosaic Camera helper can save diagnostic frames when `STELLARIUM_TES
 ```bash
 STELLARIUM_TEST_SCREENSHOT_DIR=/tmp/stellarium-dialog-check python3 tests/runtime/mosaic-camera-runtime.py dialog-reopen
 ```
+
+`location-delete-failure.py` also requires ImageMagick `convert` and Tesseract for the list-row OCR check.

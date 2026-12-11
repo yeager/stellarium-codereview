@@ -1,0 +1,4 @@
+Before fix: deletion reported a file-open failure; the filtered GUI list was empty and the original file retained DeleteFixture.
+After fix: deletion reported a file-open failure; the filtered GUI list retained DeleteFixture and the file was unchanged.
+PASS: failed deletion preserves list and file
+PASS: successful deletion removes list entry and file record

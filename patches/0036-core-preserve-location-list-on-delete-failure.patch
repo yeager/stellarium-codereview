@@ -1,0 +1,55 @@
+--- a/src/core/StelLocationMgr.cpp
++++ b/src/core/StelLocationMgr.cpp
+@@ -31,6 +31,7 @@
+ #include <QStringListModel>
+ #include <QDebug>
+ #include <QFile>
++#include <QSaveFile>
+ #include <QDir>
+ #include <QNetworkInterface>
+ #include <QNetworkAccessManager>
+@@ -880,11 +881,6 @@
+ 	if (!canDeleteUserLocation(id))
+ 		return false;
+ 
+-	locations.remove(id);
+-
+-	//emit before saving the list
+-	emit locationListChanged();
+-
+ 	// Resave the whole remaining user locations file
+ 	QString cityDataPath = StelFileMgr::findFile("data/user_locations.txt", StelFileMgr::Writable);
+ 	if (cityDataPath.isEmpty())
+@@ -903,7 +899,7 @@
+ 		qWarning() << "Will create a new user location file: " << QDir::toNativeSeparators(cityDataPath);
+ 	}
+ 
+-	QFile sourcefile(cityDataPath);
++	QSaveFile sourcefile(cityDataPath);
+ 	if (!sourcefile.open(QIODevice::WriteOnly | QIODevice::Text))
+ 	{
+ 		qWarning() << "ERROR: Could not open location data file: " << QDir::toNativeSeparators(cityDataPath);
+@@ -919,13 +915,21 @@
+ 
+ 	for (QMap<QString, StelLocation>::ConstIterator iter=locations.constBegin();iter!=locations.constEnd();++iter)
+ 	{
+-		if (iter.value().isUserLocation)
++		if (iter.key()!=id && iter.value().isUserLocation)
+ 		{
+ 			outstream << iter.value().serializeToLine() << '\n';
+ 		}
+ 	}
+ 
+-	sourcefile.close();
++	outstream.flush();
++	if (outstream.status()!=QTextStream::Ok || !sourcefile.commit())
++	{
++		qWarning() << "ERROR: Could not write location data file: " << QDir::toNativeSeparators(cityDataPath);
++		return false;
++	}
++
++	locations.remove(id);
++	emit locationListChanged();
+ 	return true;
+ }
+ 

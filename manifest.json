@@ -379,6 +379,16 @@
         "src/core/StelLocationMgr.cpp",
         "src/gui/LocationDialog.cpp"
       ]
+    },
+    {
+      "id": "0036",
+      "title": "Preserve the location list when deletion fails",
+      "patch": "patches/0036-core-preserve-location-list-on-delete-failure.patch",
+      "report": "reports/0036-core-preserve-location-list-on-delete-failure.md",
+      "sha256": "05a5bbc749a8a16db6c8968eef8b4344173db6415596e424e055164f8594c3d5",
+      "files": [
+        "src/core/StelLocationMgr.cpp"
+      ]
     }
   ]
 }

@@ -1,10 +1,10 @@
 # Stellarium source-code review
 
-35 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+36 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
-The full series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 37 test executables pass. Additional checks include application scripts under Xvfb and extracted-code tests; each report states which evidence applies and its limits. Before/after dialog frames were inspected for patches 0025, 0027 and 0035. Other rendering paths have not been visually audited.
+The full series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 37 test executables pass. Additional checks include application scripts under Xvfb and extracted-code tests; each report states which evidence applies and its limits. Before/after dialog frames were inspected for patches 0025, 0027, 0035 and 0036. Other rendering paths have not been visually audited.
 
 Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and reproduction commands. [manifest.json](manifest.json) records patch checksums, affected files and report paths; [series](series) lists the application order. [Evidence](evidence/) contains sanitized test output, not complete application logs.
 
@@ -54,6 +54,8 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 | 0034 | [Skip malformed region records](reports/0034-core-skip-malformed-region-records.md) | [diff](patches/0034-core-skip-malformed-region-records.patch) |
 
 | 0035 | [Preserve the location list when saving fails](reports/0035-core-preserve-location-list-on-save-failure.md) | [diff](patches/0035-core-preserve-location-list-on-save-failure.patch) |
+
+| 0036 | [Preserve the location list when deletion fails](reports/0036-core-preserve-location-list-on-delete-failure.md) | [diff](patches/0036-core-preserve-location-list-on-delete-failure.patch) |
 
 ## License
 

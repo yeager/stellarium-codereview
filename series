@@ -33,3 +33,4 @@ patches/0032-core-handle-coincident-point-caps.patch
 patches/0033-core-skip-malformed-country-records.patch
 patches/0034-core-skip-malformed-region-records.patch
 patches/0035-core-preserve-location-list-on-save-failure.patch
+patches/0036-core-preserve-location-list-on-delete-failure.patch
