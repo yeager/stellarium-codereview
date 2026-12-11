@@ -36,3 +36,4 @@ patches/0035-core-preserve-location-list-on-save-failure.patch
 patches/0036-core-preserve-location-list-on-delete-failure.patch
 patches/0037-gui-recheck-location-after-clearing-name.patch
 patches/0038-core-reject-invalid-iso-dates.patch
+patches/0039-core-use-index-count-for-vertex-arrays.patch

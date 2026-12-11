@@ -1,0 +1,93 @@
+--- a/src/core/StelVertexArray.hpp
++++ b/src/core/StelVertexArray.hpp
+@@ -157,8 +157,10 @@
+ 	switch (primitiveType)
+ 	{
+ 		case StelVertexArray::Triangles:
+-			Q_ASSERT(vertex.size() % 3 == 0);
+-			for (int i = 0; i < vertex.size(); i += 3)
++		{
++			const int elementCount = I ? indices.size() : vertex.size();
++			Q_ASSERT(elementCount % 3 == 0);
++			for (int i = 0; i < elementCount; i += 3)
+ 			{
+ 				func(specVertexAt<I>(i), specVertexAt<I>(i+1), specVertexAt<I>(i+2),
+ 					 specTexCoordAt<T, I>(i), specTexCoordAt<T, I>(i+1), specTexCoordAt<T, I>(i+2),
+@@ -166,13 +168,15 @@
+ 					 specIndiceAt<I>(i), specIndiceAt<I>(i+1), specIndiceAt<I>(i+2));
+ 			}
+ 			break;
++		}
+ 		case StelVertexArray::TriangleFan:
+ 		{
+ 			const Vec3d* v0 = specVertexAt<I>(0);
+ 			const Vec2f* t0 = specTexCoordAt<T, I>(0);
+ 			const Vec3f* c0 = specColorAt<C, I>(0);
+ 			unsigned int i0 = specIndiceAt<I>(0);
+-			for (int i = 1; i < vertex.size() - 1; ++i)
++			const int elementCount = I ? indices.size() : vertex.size();
++			for (int i = 1; i < elementCount - 1; ++i)
+ 			{
+ 				func(v0, specVertexAt<I>(i), specVertexAt<I>(i+1),
+ 					 t0, specTexCoordAt<T, I>(i), specTexCoordAt<T, I>(i+1),
+@@ -183,7 +187,8 @@
+ 		}
+ 		case StelVertexArray::TriangleStrip:
+ 		{
+-			for (int i = 2; i < vertex.size(); ++i)
++			const int elementCount = I ? indices.size() : vertex.size();
++			for (int i = 2; i < elementCount; ++i)
+ 			{
+ 				if (i % 2 == 0)
+ 					func(specVertexAt<I>(i-2), specVertexAt<I>(i-1), specVertexAt<I>(i),
+--- a/src/tests/testStelVertexArray.cpp
++++ b/src/tests/testStelVertexArray.cpp
+@@ -18,9 +18,38 @@
+  */
+ 
+ #include "tests/testStelVertexArray.hpp"
++#include <QSignalSpy>
+ 
+ 
+ QTEST_GUILESS_MAIN(TestStelVertexArray)
++
++namespace
++{
++struct TriangleCounter
++{
++	int count{0};
++	void operator()(const Vec3d*, const Vec3d*, const Vec3d*,
++			const Vec2f*, const Vec2f*, const Vec2f*,
++			const Vec3f*, const Vec3f*, const Vec3f*,
++			unsigned int, unsigned int, unsigned int)
++	{
++		++count;
++	}
++};
++}
++
++void TestStelVertexArray::testIndexedTriangleCounts()
++{
++	QVector<Vec3d> vertices(3, Vec3d(1.0, 0.0, 0.0));
++	QVector<unsigned short> indices{0, 1, 2, 0, 2, 1};
++	for (const auto primitive : {StelVertexArray::Triangles, StelVertexArray::TriangleFan, StelVertexArray::TriangleStrip})
++	{
++		StelVertexArray array(vertices, primitive, {}, indices);
++		const TriangleCounter result=array.foreachTriangle(TriangleCounter());
++		const int expected = primitive==StelVertexArray::Triangles ? 2 : 4;
++		QCOMPARE(result.count, expected);
++	}
++}
+ 
+ 
+ void TestStelVertexArray::initTestCase()
+--- a/src/tests/testStelVertexArray.hpp
++++ b/src/tests/testStelVertexArray.hpp
+@@ -29,6 +29,7 @@
+ {
+ Q_OBJECT
+ private slots:
++	void testIndexedTriangleCounts();
+ 	void initTestCase();
+ 	void benchmarkForeachTriangleNoOp();
+ 	void benchmarkForeachTriangle();

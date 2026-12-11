@@ -411,6 +411,18 @@
         "src/tests/testDates.cpp",
         "src/tests/testDates.hpp"
       ]
+    },
+    {
+      "id": "0039",
+      "title": "Use index counts for indexed vertex arrays",
+      "patch": "patches/0039-core-use-index-count-for-vertex-arrays.patch",
+      "report": "reports/0039-core-use-index-count-for-vertex-arrays.md",
+      "sha256": "cd95bd73ec3b30277a7de1b79d8fc4f5dabec2e8aee59740d48b4542b87b36ca",
+      "files": [
+        "src/core/StelVertexArray.hpp",
+        "src/tests/testStelVertexArray.cpp",
+        "src/tests/testStelVertexArray.hpp"
+      ]
     }
   ]
 }

@@ -48,6 +48,8 @@ Application helpers use temporary user directories, Xvfb/X11, software rendering
 
 The settings, selection and initialization harnesses extract production code and compile it with limited stubs. The reports distinguish these tests from full-application runs. The Mosaic Camera initialization harness uses UBSan; it is not a full-application sanitizer build.
 
+For the indexed vertex-array regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelVertexArray" testIndexedTriangleCounts`.
+
 For the ISO date regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testDates" testInvalidISO8601Fields`.
 
 ## Before-fix evidence

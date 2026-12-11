@@ -1,0 +1,1 @@
+Source inspection: with three vertices and six indices, the old triangle loop executes once because it loops to vertex.size().
