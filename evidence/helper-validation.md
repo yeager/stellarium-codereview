@@ -4,7 +4,7 @@ Checked on 2026-12-11. The source and build locations were supplied through `STE
 
 | Check | Result | Last checked series |
 | --- | --- | --- |
-| Patch/report/checksum verifier with working-tree comparison | Passed; 31 patches, 21 affected files | 0001–0031 |
+| Patch/report/checksum verifier with working-tree comparison | Passed; 32 patches, 24 affected files | 0001–0032 |
 | `oculars-settings.py` | Passed | 0001–0022 |
 | `oculars-selection.py` | Three groups passed | 0001–0022 |
 | `pointer-config-unit.py` | Nine cases passed | 0001–0022 |
@@ -20,6 +20,7 @@ Checked on 2026-12-11. The source and build locations were supplied through `STE
 | `testLocationDistance` | Original returns NaN; clamped implementation returns zero | 0001–0029 |
 | `location-km.py` | Original NaN; patched zero; nearby distance preserved | 0001–0030 |
 | `testLocationDistance` nearby case | Previous series returns 0.027976° for identical coordinates; fixed series returns zero | 0001–0031 |
-| Existing CTest suite | All 37 test executables passed; see `ctest.log` | 0001–0031 |
+| `testStelSphereGeometry` point cap case | Previous series NaN; fixed series passes | 0001–0032 |
+| Existing CTest suite | All 37 test executables passed; see `ctest.log` | 0001–0032 |
 
 Application helpers ran under Xvfb/X11 with software rendering and temporary user directories. Three general scenarios open the real Mosaic Camera dialog; the separate input scenario reopens it and edits a field. Before/after dialog frames were inspected for patches 0025 and 0027. Other rendering paths have not been visually audited. Extracted-code harnesses retain the limits stated in the reports.

@@ -29,3 +29,4 @@ patches/0028-core-reject-malformed-object-module-ids.patch
 patches/0029-core-clamp-location-angular-distance.patch
 patches/0030-core-zero-distance-kilometers.patch
 patches/0031-core-use-haversine-for-nearby-locations.patch
+patches/0032-core-handle-coincident-point-caps.patch

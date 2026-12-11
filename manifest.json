@@ -336,6 +336,18 @@
         "src/core/StelLocation.cpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0032",
+      "title": "Handle coincident zero-radius spherical caps",
+      "patch": "patches/0032-core-handle-coincident-point-caps.patch",
+      "report": "reports/0032-core-handle-coincident-point-caps.md",
+      "sha256": "30994c99500e2f8f5d8287f3c63b235a7ae1884c667ab13e978db5786ab758f5",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

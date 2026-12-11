@@ -1,0 +1,4 @@
+FAIL: TestStelSphericalGeometry::testZeroRadiusOverlap()
+Actual overlap for coincident point caps: NaN
+Expected: 1
+Totals: 2 passed, 1 failed.

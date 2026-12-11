@@ -1,0 +1,44 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index 520a270..da69f58 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -574,6 +574,8 @@ double SphericalCap::relativeDiameterOverlap(const SphericalCap& c1, const Spher
+ {
+ 	if (!c1.intersects(c2))
+ 		return 0.;
++	if (c1.d == 1.0 && c2.d == 1.0)
++		return 1.0;
+ 	if (c1.contains(c2))
+ 		return c2.getRadius()/c1.getRadius();
+ 	if (c2.contains(c1))
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 3c1df2d..b2ed6ca 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -81,6 +81,14 @@ void TestStelSphericalGeometry::initTestCase()
+ 	southPoleSquare.setContour(cpole);
+ }
+ 
++void TestStelSphericalGeometry::testZeroRadiusOverlap()
++{
++	const SphericalCap point(Vec3d(1, 0, 0), 1.0);
++	const SphericalCap otherPoint(Vec3d(0, 1, 0), 1.0);
++	QCOMPARE(SphericalCap::relativeDiameterOverlap(point, point), 1.0);
++	QCOMPARE(SphericalCap::relativeDiameterOverlap(point, otherPoint), 0.0);
++}
++
+ void TestStelSphericalGeometry::testSphericalCap()
+ {
+ 	Vec3d p0(1.,0.,0.);
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index b625ff3..a4d3d2b 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -38,6 +38,7 @@ private slots:
+ 	void initTestCase();
+ 	void testOctahedronPolygon();
+ 	void testSphericalCap();
++	void testZeroRadiusOverlap();
+ 	void testContains();
+ 	void testPlaneIntersect2();
+ 	void testGreatCircleIntersection();
