@@ -685,6 +685,19 @@
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
       ]
+    },
+    {
+      "id": "0061",
+      "title": "Skip malformed satellite extra-data lines",
+      "patch": "patches/0061-satellites-skip-malformed-extra-data-lines.patch",
+      "report": "reports/0061-satellites-skip-malformed-extra-data-lines.md",
+      "sha256": "d465fd09aea2d6e68589d43f0d3ed8004a952246886f50f004edff96f048b6f9",
+      "files": [
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/Satellites.hpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }

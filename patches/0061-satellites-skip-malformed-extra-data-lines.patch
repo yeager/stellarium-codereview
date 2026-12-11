@@ -1,0 +1,122 @@
+diff --git a/plugins/Satellites/src/Satellites.cpp b/plugins/Satellites/src/Satellites.cpp
+index afe7c1a..d129e84 100644
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -3407,15 +3407,17 @@ void Satellites::loadExtraData()
+ 			if (commentRx.match(line).hasMatch())
+ 				continue;
+ 
+-			QStringList list = line.split("\t");
+-			int noradID = list.at(0).trimmed().toInt();
+-			QString smag = list.at(1).trimmed();
+-			if (!smag.isEmpty())
+-				qsMagList.insert(noradID, smag.toDouble());
+-
+-			QString srcs = list.at(2).trimmed();
+-			if (!srcs.isEmpty())
+-				rcsList.insert(noradID, srcs.toDouble());
++			int noradID = 0;
++			double smag = 0.0;
++			double srcs = 0.0;
++			bool hasMagnitude = false;
++			bool hasCrossSection = false;
++			if (!parseExtraDataLine(line, noradID, smag, srcs, hasMagnitude, hasCrossSection))
++				continue;
++			if (hasMagnitude)
++				qsMagList.insert(noradID, smag);
++			if (hasCrossSection)
++				rcsList.insert(noradID, srcs);
+ 		}
+ 	}
+ 
+@@ -3446,6 +3448,34 @@ void Satellites::loadExtraData()
+ 	}
+ }
+ 
++bool Satellites::parseExtraDataLine(const QString& line, int& noradId, double& standardMagnitude, double& radarCrossSection, bool& hasStandardMagnitude, bool& hasRadarCrossSection)
++{
++	const QStringList fields = line.split(QLatin1Char('\t'), Qt::KeepEmptyParts);
++	if (fields.size() < 3)
++		return false;
++
++	bool idOk = false;
++	const int parsedId = fields.at(0).trimmed().toInt(&idOk);
++	if (!idOk)
++		return false;
++
++	const QString magnitudeText = fields.at(1).trimmed();
++	const QString crossSectionText = fields.at(2).trimmed();
++	bool magnitudeOk = true;
++	bool crossSectionOk = true;
++	const double magnitude = magnitudeText.isEmpty() ? 0.0 : magnitudeText.toDouble(&magnitudeOk);
++	const double crossSection = crossSectionText.isEmpty() ? 0.0 : crossSectionText.toDouble(&crossSectionOk);
++	if (!magnitudeOk || !crossSectionOk)
++		return false;
++
++	noradId = parsedId;
++	standardMagnitude = magnitude;
++	radarCrossSection = crossSection;
++	hasStandardMagnitude = !magnitudeText.isEmpty();
++	hasRadarCrossSection = !crossSectionText.isEmpty();
++	return true;
++}
++
+ void Satellites::update(double deltaTime)
+ {
+ 	// Separated because first test should be very fast.
+diff --git a/plugins/Satellites/src/Satellites.hpp b/plugins/Satellites/src/Satellites.hpp
+index e2c78cf..77fd232 100644
+--- a/plugins/Satellites/src/Satellites.hpp
++++ b/plugins/Satellites/src/Satellites.hpp
+@@ -789,6 +789,7 @@ private slots:
+ private:
+ 	friend class TestSatellites;
+ 	static bool parseHintColor(const QVariant& value, Vec3f& color);
++	static bool parseExtraDataLine(const QString& line, int& noradId, double& standardMagnitude, double& radarCrossSection, bool& hasStandardMagnitude, bool& hasRadarCrossSection);
+ 	//! The actual implementation of #remove, but without resetting
+ 	//! #satelliteListModel.
+ 	int removeWithoutModelReset(const QStringList& idList);
+diff --git a/plugins/Satellites/src/test/testSatellites.cpp b/plugins/Satellites/src/test/testSatellites.cpp
+index a96c4c4..53d4e02 100644
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -151,3 +151,27 @@ void TestSatellites::testParseHintColor()
+ 	QVERIFY(Satellites::parseHintColor(QVariantList{0.1, 0.2, 0.3}, color));
+ 	QCOMPARE(color, Vec3f(0.1f, 0.2f, 0.3f));
+ }
++
++void TestSatellites::testParseExtraDataLine()
++{
++	int noradId = -1;
++	double magnitude = -1.0;
++	double crossSection = -1.0;
++	bool hasMagnitude = false;
++	bool hasCrossSection = false;
++	QVERIFY(!Satellites::parseExtraDataLine(QStringLiteral("1234\t2.5"), noradId, magnitude, crossSection, hasMagnitude, hasCrossSection));
++	QVERIFY(!Satellites::parseExtraDataLine(QStringLiteral("bad\t2.5\t1.0"), noradId, magnitude, crossSection, hasMagnitude, hasCrossSection));
++	QVERIFY(!Satellites::parseExtraDataLine(QStringLiteral("1234\tbad\t1.0"), noradId, magnitude, crossSection, hasMagnitude, hasCrossSection));
++	QCOMPARE(noradId, -1);
++	QCOMPARE(magnitude, -1.0);
++	QCOMPARE(crossSection, -1.0);
++
++	QVERIFY(Satellites::parseExtraDataLine(QStringLiteral("1234\t2.5\t1.0"), noradId, magnitude, crossSection, hasMagnitude, hasCrossSection));
++	QCOMPARE(noradId, 1234);
++	QCOMPARE(magnitude, 2.5);
++	QCOMPARE(crossSection, 1.0);
++	QVERIFY(Satellites::parseExtraDataLine(QStringLiteral("1235\t\t"), noradId, magnitude, crossSection, hasMagnitude, hasCrossSection));
++	QCOMPARE(noradId, 1235);
++	QVERIFY(!hasMagnitude);
++	QVERIFY(!hasCrossSection);
++}
+diff --git a/plugins/Satellites/src/test/testSatellites.hpp b/plugins/Satellites/src/test/testSatellites.hpp
+index d915813..e04be15 100644
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -36,6 +36,7 @@ private slots:
+     void testParseDataFileResult();
+     void testGuessGroupsForIncompleteIridiumName();
+     void testParseHintColor();
++    void testParseExtraDataLine();
+ };
+ 
+ #endif // TESTSATELLITES_HPP
