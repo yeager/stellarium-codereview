@@ -1,0 +1,81 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index da69f58..9344b47 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -1277,6 +1277,9 @@ QVector<Vec3d> pathFromQVariantList(const QVariantList& l)
+ 	Q_ASSERT(l.at(0).toString()=="PATH");
+ 	// We now parse a path single contour, the format is:
+ 	// "PATH",[ra, dec],["greatCircleTo", [ra, dec]], ["smallCircle", [raAxis, decAxis], angle], [etc..]
++	if (l.size() < 2)
++		throw std::runtime_error("invalid PATH description: missing starting coordinate");
++
+ 	QVector<Vec3d> vertices;
+ 	Vec3d v;
+ 	parseRaDec(l.at(1), v);
+@@ -1288,12 +1291,16 @@ QVector<Vec3d> pathFromQVariantList(const QVariantList& l)
+ 			throw std::runtime_error(qPrintable(QString("invalid PATH description: \"%1\" (expect a list of greatCircleTo or smallCircle").arg(l.at(2).toString())));
+ 		if (elemList.at(0)=="greatCircleTo")
+ 		{
++			if (elemList.size() != 2)
++				throw std::runtime_error("invalid PATH description: greatCircleTo requires one coordinate");
+ 			parseRaDec(elemList.at(1), v);
+ 			vertices.append(v);
+ 			continue;
+ 		}
+ 		if (elemList.at(0)=="smallCircle")
+ 		{
++			if (elemList.size() != 3)
++				throw std::runtime_error("invalid PATH description: smallCircle requires an axis and angle");
+ 			Vec3d axis;
+ 			parseRaDec(elemList.at(1), axis);
+ 			bool ok;
+@@ -1313,7 +1320,8 @@ QVector<Vec3d> pathFromQVariantList(const QVariantList& l)
+ 		}
+ 		throw std::runtime_error(qPrintable(QString("invalid PATH description: \"%1\" (expect a list of greatCircleTo or smallCircle").arg(l.at(2).toString())));
+ 	}
+-	Q_ASSERT(vertices.size()>2);
++	if (vertices.size() < 3)
++		throw std::runtime_error("invalid PATH description: at least three coordinates are required");
+ 	return vertices;
+ }
+ 
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index b2ed6ca..d8f4a66 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -309,6 +309,22 @@ void TestStelSphericalGeometry::benchmarkGetIntersection()
+ #endif
+ }
+ 
++void TestStelSphericalGeometry::testPathRejectsMissingArguments()
++{
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson("{\"worldCoords\":[[\"PATH\"]]}"), std::runtime_error);
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(
++		"{\"worldCoords\":[[\"PATH\",[0,0],[\"greatCircleTo\"]]]}"), std::runtime_error);
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(
++		"{\"worldCoords\":[[\"PATH\",[0,0],[\"smallCircle\",[0,0]]]]}"), std::runtime_error);
++}
++
++void TestStelSphericalGeometry::testPathAcceptsCompleteContour()
++{
++	const QByteArray path = "{\"worldCoords\":[[\"PATH\",[0,0],[\"greatCircleTo\",[10,0]],"
++		"[\"greatCircleTo\",[10,10]],[\"greatCircleTo\",[0,10]]]]}";
++	QVERIFY(SphericalRegionP::loadFromJson(path));
++}
++
+ void TestStelSphericalGeometry::testEnlarge()
+ {
+ 	Vec3d vx(1,0,0);
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index a4d3d2b..9fa3bff 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -45,6 +45,8 @@ private slots:
+ 	void testSphericalPolygon();
+ 	void testConsistency();
+ 	void testLoading();
++	void testPathRejectsMissingArguments();
++	void testPathAcceptsCompleteContour();
+ 	void testEnlarge();
+ 	void benchmarkContains();
+ 	void benchmarkCheckValid();

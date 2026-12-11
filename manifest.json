@@ -587,6 +587,18 @@
         "src/core/modules/NebulaMgr.hpp",
         "src/tests/testNebulaCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0053",
+      "title": "Reject incomplete spherical PATH contours",
+      "patch": "patches/0053-core-reject-incomplete-spherical-paths.patch",
+      "report": "reports/0053-core-reject-incomplete-spherical-paths.md",
+      "sha256": "8422974049e34a013f7748c3bb43fe4dea6946d289497613f0d157afed93fe87",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }
