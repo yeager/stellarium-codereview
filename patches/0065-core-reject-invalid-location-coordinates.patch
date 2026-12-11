@@ -1,0 +1,106 @@
+diff --git a/src/core/StelLocation.cpp b/src/core/StelLocation.cpp
+index 7214b0f..d41df44 100644
+--- a/src/core/StelLocation.cpp
++++ b/src/core/StelLocation.cpp
+@@ -26,6 +26,7 @@
+ #include "SolarSystem.hpp"
+ #include <QTimeZone>
+ #include <QStringList>
++#include <cmath>
+ 
+ const float StelLocation::DEFAULT_LIGHT_POLLUTION_LUMINANCE = StelCore::bortleScaleIndexToLuminance(2);
+ 
+@@ -168,6 +169,40 @@ StelLocation StelLocation::createFromLine(const QString& rawline)
+ 		return loc;
+ 	}
+ 
++	const QString& latitudeString = splitline.at(5).trimmed();
++	const QString& longitudeString = splitline.at(6).trimmed();
++	if (latitudeString.isEmpty() || longitudeString.isEmpty())
++	{
++		qWarning() << "Invalid location line: missing coordinate";
++		return loc;
++	}
++	const QChar latitudeDirection = latitudeString.back().toUpper();
++	const QChar longitudeDirection = longitudeString.back().toUpper();
++	if ((latitudeDirection != 'N' && latitudeDirection != 'S') ||
++	    (longitudeDirection != 'E' && longitudeDirection != 'W'))
++	{
++		qWarning() << "Invalid location line: invalid coordinate direction";
++		return loc;
++	}
++	QString latitudeValue = latitudeString;
++	QString longitudeValue = longitudeString;
++	latitudeValue.chop(1);
++	longitudeValue.chop(1);
++	bool latitudeOK = false;
++	bool longitudeOK = false;
++	float latitude = latitudeValue.toFloat(&latitudeOK);
++	float longitude = longitudeValue.toFloat(&longitudeOK);
++	if (!latitudeOK || !longitudeOK || !std::isfinite(latitude) || !std::isfinite(longitude) ||
++	    latitude < 0.f || latitude > 90.f || longitude < 0.f || longitude > 180.f)
++	{
++		qWarning() << "Invalid location line: invalid coordinate value";
++		return loc;
++	}
++	if (latitudeDirection == 'S')
++		latitude = -latitude;
++	if (longitudeDirection == 'W')
++		longitude = -longitude;
++
+ 	loc.name    = splitline.at(0).trimmed();
+ 	loc.state   = splitline.at(1).trimmed();
+ 	loc.region = getRegionFromCode(splitline.at(2).trimmed());
+@@ -175,23 +210,8 @@ StelLocation StelLocation::createFromLine(const QString& rawline)
+ 	loc.role = role.isEmpty() ? QChar('X') : role.at(0).toUpper();
+ 	loc.population = static_cast<int> (splitline.at(4).toFloat()*1000);
+ 
+-	const QString& latstring = splitline.at(5).trimmed();
+-#if (QT_VERSION>=QT_VERSION_CHECK(6,0,0))
+-	loc.latitude = latstring.left(latstring.size() - 1).toFloat();
+-#else
+-	loc.latitude = latstring.leftRef(latstring.size() - 1).toFloat();
+-#endif
+-	if (latstring.endsWith('S'))
+-		loc.latitude=-loc.latitude;
+-
+-	const QString& lngstring = splitline.at(6).trimmed();
+-#if (QT_VERSION>=QT_VERSION_CHECK(6,0,0))
+-	loc.longitude = lngstring.left(lngstring.size() - 1).toFloat();
+-#else
+-	loc.longitude = lngstring.leftRef(lngstring.size() - 1).toFloat();
+-#endif
+-	if (lngstring.endsWith('W'))
+-		loc.longitude=-loc.longitude;
++	loc.latitude = latitude;
++	loc.longitude = longitude;
+ 
+ 	loc.altitude = static_cast<int>(splitline.at(7).toFloat());
+ 
+diff --git a/src/tests/testLocationDistance.cpp b/src/tests/testLocationDistance.cpp
+index fbe2506..8388601 100644
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -39,6 +39,22 @@ private slots:
+ 		const StelLocation location = StelLocation::createFromLine("Test\t\tEarth\t\t0\t0N\t0E");
+ 		QVERIFY(!location.isValid());
+ 	}
++
++	void createFromLineRejectsInvalidCoordinates()
++	{
++		const QString prefix = "Test\t\tEarth\tX\t0\t";
++		const QString suffix = "\t0E\t0";
++		for (const QString& coordinates : {QString("badN") + suffix,
++		                                  QString("0N\tbadE\t0"),
++		                                  QString("91N") + suffix,
++		                                  QString("0N\t181E\t0"),
++		                                  QString("nanN") + suffix,
++		                                  QString("0") + suffix})
++		{
++			const StelLocation location = StelLocation::createFromLine(prefix + coordinates);
++			QVERIFY(!location.isValid());
++		}
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestLocationDistance)

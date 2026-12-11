@@ -734,6 +734,17 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0065",
+      "title": "Reject invalid serialized location coordinates",
+      "patch": "patches/0065-core-reject-invalid-location-coordinates.patch",
+      "report": "reports/0065-core-reject-invalid-location-coordinates.md",
+      "sha256": "07522cf08715cf700d39d7c4f97f3b7230eab53750e787b22b0c5ed8bbc6f97a",
+      "files": [
+        "src/core/StelLocation.cpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }
