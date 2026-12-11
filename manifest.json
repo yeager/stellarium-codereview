@@ -389,6 +389,16 @@
       "files": [
         "src/core/StelLocationMgr.cpp"
       ]
+    },
+    {
+      "id": "0037",
+      "title": "Recheck save eligibility after clearing a location name",
+      "patch": "patches/0037-gui-recheck-location-after-clearing-name.patch",
+      "report": "reports/0037-gui-recheck-location-after-clearing-name.md",
+      "sha256": "136cc79636ed6a8d00f2211f7d656829389a427d7ae465cd0aa05aca8250b968",
+      "files": [
+        "src/gui/LocationDialog.cpp"
+      ]
     }
   ]
 }

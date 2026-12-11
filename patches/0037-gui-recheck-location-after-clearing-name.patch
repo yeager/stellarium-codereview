@@ -1,0 +1,10 @@
+--- a/src/gui/LocationDialog.cpp
++++ b/src/gui/LocationDialog.cpp
+@@ -783,6 +783,7 @@
+ 			ui->cityNameLineEdit->setText("");
+ 			ui->cityNameLineEdit->selectAll();
+ 			loc = locationFromFields();
++			canSave = locationMgr.canSaveUserLocation(loc);
+ 		}
+ 	}
+ 	ui->addLocationToListPushButton->setEnabled(isEditingNew && canSave);

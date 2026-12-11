@@ -1,0 +1,3 @@
+Before fix: one elevation edit cleared the saved name; Add to list stayed disabled and the user-location file remained empty.
+After fix: Add to list became enabled and clicking it wrote one location record.
+PASS: edited location saved after one change
