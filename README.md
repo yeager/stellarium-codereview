@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-30 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+31 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -44,6 +44,8 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 | 0029 | [Clamp the location distance cosine](reports/0029-core-clamp-location-angular-distance.md) | [diff](patches/0029-core-clamp-location-angular-distance.patch) |
 
 | 0030 | [Return zero kilometers for identical coordinates](reports/0030-core-zero-distance-kilometers.md) | [diff](patches/0030-core-zero-distance-kilometers.patch) |
+
+| 0031 | [Use haversine for nearby location distances](reports/0031-core-use-haversine-for-nearby-locations.md) | [diff](patches/0031-core-use-haversine-for-nearby-locations.patch) |
 
 ## License
 

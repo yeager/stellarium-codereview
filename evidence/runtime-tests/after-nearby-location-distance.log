@@ -1,0 +1,3 @@
+PASS: TestLocationDistance::nearbyCoordinatesHaveAccurateDistance()
+PASS: TestLocationDistance::identicalCoordinatesHaveZeroDistance()
+Totals: 4 passed, 0 failed.

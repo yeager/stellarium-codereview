@@ -1,0 +1,42 @@
+diff --git a/src/core/StelLocation.cpp b/src/core/StelLocation.cpp
+--- a/src/core/StelLocation.cpp
++++ b/src/core/StelLocation.cpp
+@@ -244,11 +244,14 @@
+ // Compute great-circle distance between two locations
+ float StelLocation::distanceDegrees(const float long1, const float lat1, const float long2, const float lat2)
+ {
+-	static const float DEGREES=M_PIf/180.0f;
+-	const double cosine = std::sin(lat1*DEGREES)*std::sin(lat2*DEGREES) +
+-					  std::cos(lat1*DEGREES)*std::cos(lat2*DEGREES) *
+-					  std::cos((long1-long2)*DEGREES);
+-	return std::acos(qBound(-1.0, cosine, 1.0)) / DEGREES;
++	const double degrees = M_PI / 180.0;
++	const double halfLat = (static_cast<double>(lat2) - lat1) * degrees * 0.5;
++	const double halfLon = (static_cast<double>(long2) - long1) * degrees * 0.5;
++	const double sinHalfLat = std::sin(halfLat);
++	const double sinHalfLon = std::sin(halfLon);
++	const double haversine = sinHalfLat * sinHalfLat +
++		std::cos(lat1 * degrees) * std::cos(lat2 * degrees) * sinHalfLon * sinHalfLon;
++	return 2.0 * std::asin(std::sqrt(qBound(0.0, haversine, 1.0))) / degrees;
+ }
+ double StelLocation::distanceKm(const Planet& planet, const double long1, const double lat1, const double long2, const double lat2)
+ {
+diff --git a/src/tests/testLocationDistance.cpp b/src/tests/testLocationDistance.cpp
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -12,6 +12,15 @@
+ {
+ 	Q_OBJECT
+ private slots:
++	void nearbyCoordinatesHaveAccurateDistance()
++	{
++		const float longitude = 18.0f;
++		const float latitude = -67.86f;
++		QCOMPARE(StelLocation::distanceDegrees(longitude, latitude, longitude, latitude), 0.0f);
++		const float nearby = StelLocation::distanceDegrees(longitude, latitude, 18.001f, latitude);
++		QVERIFY(std::abs(nearby - 0.000377f) < 0.00001f);
++	}
++
+ 	void identicalCoordinatesHaveZeroDistance()
+ 	{
+ 		const float distance = StelLocation::distanceDegrees(144.38f, -88.92f, 144.38f, -88.92f);

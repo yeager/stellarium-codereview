@@ -325,6 +325,17 @@
       "files": [
         "src/core/StelLocation.cpp"
       ]
+    },
+    {
+      "id": "0031",
+      "title": "Use haversine for nearby location distances",
+      "patch": "patches/0031-core-use-haversine-for-nearby-locations.patch",
+      "report": "reports/0031-core-use-haversine-for-nearby-locations.md",
+      "sha256": "5d51c2da25a55486d70c2f7286ffefba1b459508c811e591a2e89137694e2814",
+      "files": [
+        "src/core/StelLocation.cpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }

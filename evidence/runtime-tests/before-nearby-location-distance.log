@@ -1,0 +1,4 @@
+FAIL: TestLocationDistance::nearbyCoordinatesHaveAccurateDistance()
+Actual distance for identical coordinates: 0.02797646 degrees
+Expected: 0 degrees
+Totals: 3 passed, 1 failed.
