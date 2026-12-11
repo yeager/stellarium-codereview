@@ -25,3 +25,4 @@ patches/0024-mosaic-camera-guard-dialog-updates-during-list-replacement.patch
 patches/0025-mosaic-camera-refresh-dialog-when-shown.patch
 patches/0026-core-trim-coordinate-input-before-parsing.patch
 patches/0027-time-navigator-refresh-controls-after-restoring-defaults.patch
+patches/0028-core-reject-malformed-object-module-ids.patch

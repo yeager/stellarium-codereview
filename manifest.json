@@ -291,6 +291,18 @@
       "files": [
         "plugins/TimeNavigator/src/TimeNavigator.cpp"
       ]
+    },
+    {
+      "id": "0028",
+      "title": "Reject malformed object module identifiers",
+      "patch": "patches/0028-core-reject-malformed-object-module-ids.patch",
+      "report": "reports/0028-core-reject-malformed-object-module-ids.md",
+      "sha256": "89d9eec1e496e4848f934ffb643513a7ceb1671f4cfd363a422a05b978c27ad2",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelObjectMgr.cpp",
+        "src/tests/testObjectModuleIds.cpp"
+      ]
     }
   ]
 }

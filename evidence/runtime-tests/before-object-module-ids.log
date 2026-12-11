@@ -1,0 +1,3 @@
+TestObjectModuleIds::initTestCase() passed.
+Received signal 11 (SIGSEGV).
+#8 StelObjectMgr::listAllModuleObjects(QString const&, bool) const

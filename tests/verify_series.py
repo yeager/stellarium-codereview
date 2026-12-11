@@ -29,7 +29,9 @@ with tempfile.TemporaryDirectory(prefix='stellarium-series-') as directory:
     for name in sorted(files):
         target = root/name
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(subprocess.check_output(['git', 'show', base+':'+name], cwd=source))
+        original = subprocess.run(['git', 'show', base+':'+name], cwd=source, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        if original.returncode == 0:
+            target.write_bytes(original.stdout)
     for item in manifest['patches']:
         patch = str(review/item['patch'])
         subprocess.run(['git', 'apply', '--check', patch], cwd=root, check=True)

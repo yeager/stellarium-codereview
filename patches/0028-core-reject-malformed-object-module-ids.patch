@@ -1,0 +1,78 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index de233a1..254aebc 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -907,6 +907,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testComputations testComputations)
+      SET_TARGET_PROPERTIES(testComputations PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testObjectModuleIds tests/testObjectModuleIds.cpp)
++     TARGET_LINK_LIBRARIES(testObjectModuleIds ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testObjectModuleIds)
++     ADD_TEST(testObjectModuleIds testObjectModuleIds)
++     SET_TARGET_PROPERTIES(testObjectModuleIds PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testComparisons_SRCS
+           tests/testComparisons.hpp
+           tests/testComparisons.cpp
+diff --git a/src/core/StelObjectMgr.cpp b/src/core/StelObjectMgr.cpp
+index 583bc7c..c8014b2 100644
+--- a/src/core/StelObjectMgr.cpp
++++ b/src/core/StelObjectMgr.cpp
+@@ -619,14 +619,19 @@ QVector<QPair<QString,StelObjectP>> StelObjectMgr::listAllModuleObjects(const QS
+ 	bool subSet = false;
+ 	if (moduleId.contains(":"))
+ 	{
+-		subSet = true;
+ 		#if (QT_VERSION>=QT_VERSION_CHECK(5, 14, 0))
+-		QStringList list = moduleId.split(":", Qt::SkipEmptyParts);
++		const QStringList parts = moduleId.split(":", Qt::KeepEmptyParts);
+ 		#else
+-		QStringList list = moduleId.split(":", QString::SkipEmptyParts);
++		const QStringList parts = moduleId.split(":", QString::KeepEmptyParts);
+ 		#endif
+-		objModule = list.at(0);
+-		objType = list.at(1);
++		if (parts.size() != 2 || parts.at(0).isEmpty() || parts.at(1).isEmpty())
++		{
++			qWarning() << "Invalid module id" << moduleId;
++			return {};
++		}
++		subSet = true;
++		objModule = parts.at(0);
++		objType = parts.at(1);
+ 	}
+ 	else
+ 		objModule = moduleId;
+diff --git a/src/tests/testObjectModuleIds.cpp b/src/tests/testObjectModuleIds.cpp
+new file mode 100644
+index 0000000..051c3aa
+--- /dev/null
++++ b/src/tests/testObjectModuleIds.cpp
+@@ -0,0 +1,26 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "StelObjectMgr.hpp"
++#include <QtTest>
++
++class TestObjectModuleIds : public QObject
++{
++	Q_OBJECT
++private slots:
++	void malformedIdsReturnEmpty()
++	{
++		StelObjectMgr manager;
++		for (const QString& id : {QStringLiteral(":"), QStringLiteral("StarMgr:"),
++		                          QStringLiteral(":1"), QStringLiteral("StarMgr:1:extra")})
++		{
++			QVERIFY2(manager.listAllModuleObjects(id, true).isEmpty(), qPrintable(id));
++		}
++	}
++};
++
++QTEST_GUILESS_MAIN(TestObjectModuleIds)
++#include "testObjectModuleIds.moc"

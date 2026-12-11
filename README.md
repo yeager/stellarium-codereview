@@ -1,10 +1,10 @@
 # Stellarium source-code review
 
-27 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+28 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
-The full series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 35 existing test executables pass. Additional checks include application scripts under Xvfb and extracted-code tests; each report states which evidence applies and its limits. Before/after dialog frames were inspected for patches 0025 and 0027. Other rendering paths have not been visually audited.
+The full series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 36 test executables pass. Additional checks include application scripts under Xvfb and extracted-code tests; each report states which evidence applies and its limits. Before/after dialog frames were inspected for patches 0025 and 0027. Other rendering paths have not been visually audited.
 
 Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and reproduction commands. [manifest.json](manifest.json) records patch checksums, affected files and report paths; [series](series) lists the application order. [Evidence](evidence/) contains sanitized test output, not complete application logs.
 
@@ -38,6 +38,8 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 | 0026 | [Trim coordinate input before parsing](reports/0026-core-trim-coordinate-input-before-parsing.md) | [diff](patches/0026-core-trim-coordinate-input-before-parsing.patch) |
 
 | 0027 | [Refresh Time Navigator controls after restoring defaults](reports/0027-time-navigator-refresh-controls-after-restoring-defaults.md) | [diff](patches/0027-time-navigator-refresh-controls-after-restoring-defaults.patch) |
+
+| 0028 | [Reject malformed object module identifiers](reports/0028-core-reject-malformed-object-module-ids.md) | [diff](patches/0028-core-reject-malformed-object-module-ids.patch) |
 
 ## License
 
