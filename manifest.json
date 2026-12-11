@@ -838,6 +838,18 @@
         "plugins/TimeNavigator/src/test/CMakeLists.txt",
         "plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp"
       ]
+    },
+    {
+      "id": "0073",
+      "title": "Correct Earth perihelion and aphelion estimates",
+      "patch": "patches/0073-timenavigator-correct-earth-orbital-points.patch",
+      "report": "reports/0073-timenavigator-correct-earth-orbital-points.md",
+      "sha256": "ce5d139239fe990df3167f32b08cc7c10488c34176c05d36354c3b22c76b4a37",
+      "files": [
+        "plugins/TimeNavigator/src/EarthOrbitalPoint.hpp",
+        "plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp",
+        "plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp"
+      ]
     }
   ]
 }

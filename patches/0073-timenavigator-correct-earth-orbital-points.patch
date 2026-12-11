@@ -1,0 +1,136 @@
+diff --git a/plugins/TimeNavigator/src/EarthOrbitalPoint.hpp b/plugins/TimeNavigator/src/EarthOrbitalPoint.hpp
+new file mode 100644
+index 0000000..c2e179e
+--- /dev/null
++++ b/plugins/TimeNavigator/src/EarthOrbitalPoint.hpp
+@@ -0,0 +1,32 @@
++/*
++ * Time Navigator plug-in for Stellarium
++ * Copyright (C) 2026 Atque
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef EARTH_ORBITAL_POINT_HPP
++#define EARTH_ORBITAL_POINT_HPP
++
++#include <cmath>
++
++namespace TimeNavigatorAlgorithms
++{
++inline double earthOrbitalPointJDE(double k, bool perihelion)
++{
++	const double eventK = k + (perihelion ? 0.0 : 0.5);
++	const double jde0 = 2451547.507 + 365.2596358 * eventK;
++	const double a1 = (328.41 + 132.788585 * eventK) * M_PI / 180.0;
++	const double a2 = (316.13 + 584.903153 * eventK) * M_PI / 180.0;
++	const double a3 = (346.20 + 450.380738 * eventK) * M_PI / 180.0;
++	const double a4 = (136.95 + 659.306737 * eventK) * M_PI / 180.0;
++	const double a5 = (249.52 + 329.653368 * eventK) * M_PI / 180.0;
++	const double correction = perihelion
++		? 1.278 * std::sin(a1) - 0.055 * std::sin(a2) - 0.091 * std::sin(a3)
++		  - 0.056 * std::sin(a4) - 0.045 * std::sin(a5)
++		: -1.352 * std::sin(a1) + 0.061 * std::sin(a2) + 0.062 * std::sin(a3)
++		  + 0.029 * std::sin(a4) + 0.031 * std::sin(a5);
++	return jde0 + correction;
++}
++}
++
++#endif
+diff --git a/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp b/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp
+index 94adef2..0a57443 100644
+--- a/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp
++++ b/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "PlanetaryEventsMgr.hpp"
+ #include "ExtremumRefinement.hpp"
++#include "EarthOrbitalPoint.hpp"
+ 
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+@@ -206,43 +207,6 @@ QMap<double,double> PlanetaryEventsMgr::earthOrbitalPoints(double startJD,
+     // JDE = 2451547.507 + 365.2596358 * k   (perihelion, k = 0 at Jan 1999.971)
+     // JDE = 2451534.007 + 365.2596358 * k   (aphelion,   k = 0 at Jul 1999.471)
+     // Correction terms follow (Meeus table 27.a):
+-    auto computeJDE = [](double k, bool isPerihelion) -> double {
+-        double JDE0;
+-        if (isPerihelion)
+-            JDE0 = 2451547.507 + 365.2596358 * k;
+-        else
+-            // Meeus eq. 27.2: aphelion uses k + 0.5
+-            JDE0 = 2451547.507 + 365.2596358 * (k + 0.5);
+-
+-        // Correction terms (Meeus table 27.a, largest terms only — sub-hour accuracy)
+-        const double T  = (JDE0 - 2451545.0) / 36525.0;
+-        const double T2 = T * T;
+-        const double T3 = T2 * T;
+-
+-        // Anomaly of Sun (mean) in radians
+-        const double M  = (357.5291 + 35999.0503 * T - 0.0001559 * T2 - 0.00000048 * T3)
+-                          * M_PI / 180.0;
+-        const double M2 = 2.0 * M;
+-        const double M3 = 3.0 * M;
+-        const double M4 = 4.0 * M;
+-
+-        double corr;
+-        if (isPerihelion)
+-        {
+-            corr =   1.278   * std::sin( -M )
+-                   - 0.055   * std::sin( -M2)
+-                   + 0.011   * std::sin( -M3)
+-                   - 0.00003 * std::sin( -M4);
+-        }
+-        else
+-        {
+-            corr =  -1.352   * std::sin(  M )
+-                   + 0.061   * std::sin(  M2)
+-                   + 0.011   * std::sin(  M3);
+-        }
+-        return JDE0 + corr;
+-    };
+-
+     // Find the range of k values whose JDE falls inside [startJD, stopJD].
+     // k = 0 corresponds to perihelion ~Jan 3 1999 / aphelion ~Jul 3 1999.
+     const double yearStart = jdToYear(startJD);
+@@ -257,7 +221,7 @@ QMap<double,double> PlanetaryEventsMgr::earthOrbitalPoints(double startJD,
+         // For aphelion use k + 0.5 in the formula, but here we've already
+         // absorbed that into the different JDE0 base constant above.
+         // k is always an integer for both perihelion and aphelion.
+-        const double jde = computeJDE(static_cast<double>(k), perihelion);
++        const double jde = TimeNavigatorAlgorithms::earthOrbitalPointJDE(static_cast<double>(k), perihelion);
+         // Convert JDE back to JD (approximate — DeltaT is small here).
+         const double jd  = jde - core->computeDeltaT(jde) / 86400.0;
+         if (jd >= startJD && jd <= stopJD)
+diff --git a/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp b/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp
+index b6e8c09..71cb555 100644
+--- a/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp
++++ b/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp
+@@ -1,4 +1,5 @@
+ #include "ExtremumRefinement.hpp"
++#include "EarthOrbitalPoint.hpp"
+ 
+ #include <QtTest>
+ #include <cmath>
+@@ -33,6 +34,22 @@ private slots:
+ 		const double result = TimeNavigatorAlgorithms::refineUnimodalExtremum(0.0, 1.0, distance, false);
+ 		QVERIFY(std::abs(result - expected) < 1.0 / 1440.0);
+ 	}
++
++	void computesMeeusPerihelion()
++	{
++		// Meeus' 2003 example is 2003 Jan 4 at 05:01 TD.
++		const double expected = 2452643.708;
++		const double result = TimeNavigatorAlgorithms::earthOrbitalPointJDE(3.0, true);
++		QVERIFY(std::abs(result - expected) < 0.3);
++	}
++
++	void computesMeeusAphelion()
++	{
++		// Meeus' 2000 example is 2000 Jul 3 at 23:51 TD.
++		const double expected = 2451729.494;
++		const double result = TimeNavigatorAlgorithms::earthOrbitalPointJDE(0.0, false);
++		QVERIFY(std::abs(result - expected) < 0.25);
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestTimeNavigatorExtremum)
