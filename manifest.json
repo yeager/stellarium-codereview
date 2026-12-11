@@ -710,6 +710,18 @@
         "src/tests/testStelSkyImageTile.cpp",
         "src/tests/testStelSkyImageTile.hpp"
       ]
+    },
+    {
+      "id": "0063",
+      "title": "Check RA and Dec conversions independently",
+      "patch": "patches/0063-core-check-ra-and-dec-conversions-independently.patch",
+      "report": "reports/0063-core-check-ra-and-dec-conversions-independently.md",
+      "sha256": "99a499baa178662de9115e0bf9fe0de7a1652d61cea44e74c0cf3b1a5af1ff01",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

@@ -1,0 +1,52 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index b1dd750..857c8dd 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -1224,12 +1224,15 @@ SphericalRegionP SphericalRegionP::loadFromJson(const QByteArray& a)
+ inline void parseRaDec(const QVariant& vRaDec, Vec3d& v)
+ {
+ 	const QVariantList& vl = vRaDec.toList();
+-	bool ok;
+ 	if (vl.size()!=2)
+ 		throw std::runtime_error(qPrintable(QString("invalid Ra,Dec pair: \"%1\" (expect 2 double values in degree, got %2)").arg(vRaDec.toString()).arg(vl.size())));
+-	StelUtils::spheToRect(vl.at(0).toDouble(&ok)*M_PI/180., vl.at(1).toDouble(&ok)*M_PI/180., v);
+-	if (!ok)
++	bool raOK = false;
++	bool decOK = false;
++	const double ra = vl.at(0).toDouble(&raOK);
++	const double dec = vl.at(1).toDouble(&decOK);
++	if (!raOK || !decOK)
+ 		throw std::runtime_error(qPrintable(QString("invalid Ra,Dec pair: \"%1\" (expect 2 double values in degree)").arg(vRaDec.toString())));
++	StelUtils::spheToRect(ra*M_PI/180., dec*M_PI/180., v);
+ }
+ 
+ struct TriangleDumper
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index c3819fb..32599e7 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -325,6 +325,12 @@ void TestStelSphericalGeometry::testPathAcceptsCompleteContour()
+ 	QVERIFY(SphericalRegionP::loadFromJson(path));
+ }
+ 
++void TestStelSphericalGeometry::testLoadingRejectsInvalidRaComponent()
++{
++	const QByteArray region = "{\"worldCoords\":[[[\"bad\",0],[10,0],[10,10],[0,10]]]}";
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(region), std::runtime_error);
++}
++
+ void TestStelSphericalGeometry::testRegionOperatorsRejectMissingArguments()
+ {
+ 	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index 96e8420..5505be1 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -47,6 +47,7 @@ private slots:
+ 	void testLoading();
+ 	void testPathRejectsMissingArguments();
+ 	void testPathAcceptsCompleteContour();
++	void testLoadingRejectsInvalidRaComponent();
+ 	void testRegionOperatorsRejectMissingArguments();
+ 	void testEnlarge();
+ 	void benchmarkContains();

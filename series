@@ -60,3 +60,4 @@ patches/0059-tui-ignore-enter-for-empty-enum.patch
 patches/0060-satellites-validate-default-hint-color.patch
 patches/0061-satellites-skip-malformed-extra-data-lines.patch
 patches/0062-core-validate-sky-image-polygon-coordinates.patch
+patches/0063-core-check-ra-and-dec-conversions-independently.patch

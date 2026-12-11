@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-62 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+63 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -97,3 +97,4 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0047 | [Validate packed permanent minor-planet number length](reports/0047-solar-system-editor-validate-packed-number-length.md) | [diff](patches/0047-solar-system-editor-validate-packed-number-length.patch) |
 | 0061 | [Skip malformed satellite extra-data lines](reports/0061-satellites-skip-malformed-extra-data-lines.md) | [diff](patches/0061-satellites-skip-malformed-extra-data-lines.patch) |
 | 0062 | [Validate HiPS image polygon coordinates](reports/0062-core-validate-sky-image-polygon-coordinates.md) | [diff](patches/0062-core-validate-sky-image-polygon-coordinates.patch) |
+| 0063 | [Check RA and Dec conversions independently](reports/0063-core-check-ra-and-dec-conversions-independently.md) | [diff](patches/0063-core-check-ra-and-dec-conversions-independently.patch) |
