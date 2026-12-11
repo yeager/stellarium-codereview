@@ -1,0 +1,14 @@
+--- a/plugins/MosaicCamera/src/gui/MosaicCameraDialog.cpp
++++ b/plugins/MosaicCamera/src/gui/MosaicCameraDialog.cpp
+@@ -186,6 +186,11 @@
+ 	ui->tabs->setCurrentIndex(1);
+ 
+ 	setCameraNames(mc->getCameraNames());
++	connect(this, &StelDialog::visibleChanged, this, [this](bool visible)
++	{
++		if (visible)
++			setCameraNames(mc->getCameraNames());
++	});
+ 
+ 	connect(&StelApp::getInstance(), &StelApp::languageChanged, this, &MosaicCameraDialog::retranslate);
+ 

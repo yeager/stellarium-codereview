@@ -1,75 +1,75 @@
 Test project <BUILD>
       Start 34: testTelescopeControl_Alpaca
       Start  1: testDates
-      Start  3: testStelSphereGeometry
       Start  9: testStelVertexArray
- 1/35 Test  #3: testStelSphereGeometry ...........   Passed    1.47 sec
+      Start  3: testStelSphereGeometry
+ 1/35 Test  #3: testStelSphereGeometry ...........   Passed    1.70 sec
       Start  5: testStelJsonParser
- 2/35 Test  #9: testStelVertexArray ..............   Passed    1.53 sec
+ 2/35 Test  #5: testStelJsonParser ...............   Passed    0.24 sec
       Start 25: testStelSkyCultureMgr
- 3/35 Test #25: testStelSkyCultureMgr ............   Passed    0.16 sec
+ 3/35 Test  #1: testDates ........................   Passed    2.03 sec
       Start 24: testEphemeris
- 4/35 Test  #5: testStelJsonParser ...............   Passed    0.23 sec
+ 4/35 Test #25: testStelSkyCultureMgr ............   Passed    0.23 sec
       Start  4: testStelSphericalIndex
- 5/35 Test  #4: testStelSphericalIndex ...........   Passed    0.11 sec
+ 5/35 Test #24: testEphemeris ....................   Passed    0.16 sec
       Start 32: testINDIConnection
- 6/35 Test #24: testEphemeris ....................   Passed    0.15 sec
+ 6/35 Test  #9: testStelVertexArray ..............   Passed    2.20 sec
       Start 11: testConversions
- 7/35 Test  #1: testDates ........................   Passed    1.90 sec
+ 7/35 Test #32: testINDIConnection ...............   Passed    0.10 sec
       Start 33: testTelescopeClientINDI
- 8/35 Test #32: testINDIConnection ...............   Passed    0.08 sec
+ 8/35 Test #11: testConversions ..................   Passed    0.09 sec
       Start 28: testRemoteControl
- 9/35 Test #11: testConversions ..................   Passed    0.09 sec
+ 9/35 Test  #4: testStelSphericalIndex ...........   Passed    0.13 sec
       Start 20: testJavaScripting
-10/35 Test #33: testTelescopeClientINDI ..........   Passed    0.08 sec
+10/35 Test #28: testRemoteControl ................   Passed    0.08 sec
       Start 17: testAstrometry
-11/35 Test #28: testRemoteControl ................   Passed    0.07 sec
+11/35 Test #20: testJavaScripting ................   Passed    0.08 sec
       Start 12: testComputations
-12/35 Test #20: testJavaScripting ................   Passed    0.07 sec
+12/35 Test #33: testTelescopeClientINDI ..........   Passed    0.09 sec
       Start 10: testDeltaT
-13/35 Test #17: testAstrometry ...................   Passed    0.06 sec
+13/35 Test #12: testComputations .................   Passed    0.08 sec
       Start  7: testStelTextureLoadQueue
-14/35 Test #12: testComputations .................   Passed    0.06 sec
+14/35 Test #17: testAstrometry ...................   Passed    0.09 sec
       Start 29: testSatellites
-15/35 Test #10: testDeltaT .......................   Passed    0.06 sec
+15/35 Test #10: testDeltaT .......................   Passed    0.09 sec
       Start 13: testComparisons
-16/35 Test  #7: testStelTextureLoadQueue .........   Passed    0.06 sec
+16/35 Test #29: testSatellites ...................   Passed    0.08 sec
       Start 21: testStelProjector
-17/35 Test #29: testSatellites ...................   Passed    0.06 sec
+17/35 Test  #7: testStelTextureLoadQueue .........   Passed    0.09 sec
       Start 26: testCalendars
-18/35 Test #13: testComparisons ..................   Passed    0.06 sec
+18/35 Test #13: testComparisons ..................   Passed    0.09 sec
       Start 27: testNavStars
-19/35 Test #21: testStelProjector ................   Passed    0.07 sec
+19/35 Test #21: testStelProjector ................   Passed    0.09 sec
+20/35 Test #26: testCalendars ....................   Passed    0.09 sec
       Start 23: testSiderealTime
-20/35 Test #26: testCalendars ....................   Passed    0.07 sec
-      Start 35: testSolarSystemEditor
-21/35 Test #27: testNavStars .....................   Passed    0.07 sec
       Start  8: testStelSkyImageTile
-22/35 Test #23: testSiderealTime .................   Passed    0.07 sec
-23/35 Test #35: testSolarSystemEditor ............   Passed    0.06 sec
+21/35 Test #27: testNavStars .....................   Passed    0.09 sec
+      Start 35: testSolarSystemEditor
+22/35 Test #23: testSiderealTime .................   Passed    0.09 sec
+23/35 Test  #8: testStelSkyImageTile .............   Passed    0.09 sec
       Start 31: testTelescopeControl_INDI
       Start 15: testRefraction
-24/35 Test #15: testRefraction ...................   Passed    0.01 sec
+24/35 Test #35: testSolarSystemEditor ............   Passed    0.09 sec
       Start 14: testExtinction
-25/35 Test #14: testExtinction ...................   Passed    0.01 sec
+25/35 Test #15: testRefraction ...................   Passed    0.01 sec
       Start 19: testVecMath
-26/35 Test #31: testTelescopeControl_INDI ........   Passed    0.03 sec
+26/35 Test #14: testExtinction ...................   Passed    0.01 sec
       Start 16: testAirmass
-27/35 Test  #8: testStelSkyImageTile .............   Passed    0.07 sec
+27/35 Test #19: testVecMath ......................   Passed    0.01 sec
       Start  2: testStelFileMgr
-28/35 Test #19: testVecMath ......................   Passed    0.01 sec
+28/35 Test #31: testTelescopeControl_INDI ........   Passed    0.04 sec
       Start  6: testStelIniParser
-29/35 Test #16: testAirmass ......................   Passed    0.01 sec
+29/35 Test #16: testAirmass ......................   Passed    0.02 sec
       Start 30: testHistoricalSupernovae
 30/35 Test  #2: testStelFileMgr ..................   Passed    0.01 sec
-31/35 Test  #6: testStelIniParser ................   Passed    0.01 sec
       Start 18: testGeomMath
+31/35 Test  #6: testStelIniParser ................   Passed    0.01 sec
       Start 22: testPrecession
-32/35 Test #30: testHistoricalSupernovae .........   Passed    0.00 sec
-33/35 Test #18: testGeomMath .....................   Passed    0.00 sec
-34/35 Test #22: testPrecession ...................   Passed    0.00 sec
-35/35 Test #34: testTelescopeControl_Alpaca ......   Passed    5.66 sec
+32/35 Test #30: testHistoricalSupernovae .........   Passed    0.01 sec
+33/35 Test #18: testGeomMath .....................   Passed    0.01 sec
+34/35 Test #22: testPrecession ...................   Passed    0.01 sec
+35/35 Test #34: testTelescopeControl_Alpaca ......   Passed    5.82 sec
 
 100% tests passed, 0 tests failed out of 35
 
-Total Test time (real) =   5.68 sec
+Total Test time (real) =   5.83 sec

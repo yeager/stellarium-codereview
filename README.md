@@ -1,10 +1,10 @@
 # Stellarium source-code review
 
-24 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+25 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
-The full series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 35 existing test executables pass. Additional checks include application scripts under Xvfb and extracted-code tests; each report states which evidence applies and its limits. There has been no manual visual inspection.
+The full series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 35 existing test executables pass. Additional checks include application scripts under Xvfb and extracted-code tests; each report states which evidence applies and its limits. A before/after Mosaic Camera dialog frame pair was inspected for patch 0025. Other rendering paths have not been visually audited.
 
 Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and reproduction commands. [manifest.json](manifest.json) records patch checksums, affected files and report paths; [series](series) lists the application order. [Evidence](evidence/) contains sanitized test output, not complete application logs.
 
@@ -34,6 +34,7 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 | 0022 | [Apply Mosaic Camera defaults immediately](reports/0022-mosaic-camera-apply-restored-settings-immediately.md) | [diff](patches/0022-mosaic-camera-apply-restored-settings-immediately.patch) |
 | 0023 | [Preserve the selected camera when populating the dialog](reports/0023-mosaic-camera-preserve-selection-when-populating-dialog.md) | [diff](patches/0023-mosaic-camera-preserve-selection-when-populating-dialog.patch) |
 | 0024 | [Guard dialog updates while replacing the camera list](reports/0024-mosaic-camera-guard-dialog-updates-during-list-replacement.md) | [diff](patches/0024-mosaic-camera-guard-dialog-updates-during-list-replacement.patch) |
+| 0025 | [Refresh the camera dialog when shown](reports/0025-mosaic-camera-refresh-dialog-when-shown.md) | [diff](patches/0025-mosaic-camera-refresh-dialog-when-shown.patch) |
 
 ## License
 

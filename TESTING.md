@@ -32,6 +32,7 @@ python3 tests/runtime/mosaic-initialization.py
 python3 tests/runtime/pointer-config-runtime.py
 python3 tests/runtime/mosaic-camera-runtime.py
 python3 tests/runtime/mosaic-dialog-list.py
+/usr/bin/python3 tests/runtime/mosaic-dialog-input.py
 ```
 
 Application helpers use temporary user directories, Xvfb/X11, software rendering and the scripting API. They do not alter normal Stellarium settings. Runtime logs are written beside the helper and ignored by Git. These checks exercise application state and callbacks, not visual appearance.
@@ -46,6 +47,16 @@ Each report links to recorded failures where available. To rerun a Qt regression
 
 ## Evidence limits
 
-The final full build and all 35 test executables passed. This does not establish that every GUI or hardware path works. There has been no manual visual inspection or telescope/GPU hardware testing. Application logs in `evidence/runtime-tests/` are excerpts containing relevant test markers and failures; unrelated startup, location and hardware details are omitted. Source/build/home paths are replaced with placeholders.
+The final full build and all 35 test executables passed. This does not establish that every GUI or hardware path works. A before/after captured frame pair was inspected for patch 0025. Other dialogs/rendering paths have not been visually audited, and no telescope/GPU hardware testing has been performed. Application logs in `evidence/runtime-tests/` are excerpts containing relevant test markers and failures; unrelated startup, location and hardware details are omitted. Source/build/home paths are replaced with placeholders.
 
 For a debugger backtrace, set `STELLARIUM_TEST_GDB=1` when running the Mosaic Camera application helper. This requires GDB. The normal helper run does not use a debugger.
+
+## Dialog input fixture
+
+`mosaic-dialog-input.py` requires `python3-xlib` and starts its own Xvfb server before injecting input. The fixture uses a 1024×768 application window and an English interface. Its rotation-field coordinates are specific to the recorded font/layout; override `STELLARIUM_ROTATION_X` and `STELLARIUM_ROTATION_Y` when testing a different layout.
+
+The general Mosaic Camera helper can save diagnostic frames when `STELLARIUM_TEST_SCREENSHOT_DIR` is set. For the fixed-location reopen fixture:
+
+```bash
+STELLARIUM_TEST_SCREENSHOT_DIR=/tmp/stellarium-dialog-check python3 tests/runtime/mosaic-camera-runtime.py dialog-reopen
+```

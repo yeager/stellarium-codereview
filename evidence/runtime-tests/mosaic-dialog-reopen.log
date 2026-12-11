@@ -1,0 +1,3 @@
+Application-log excerpt; unrelated startup, location and hardware details omitted.
+[     5.839][DBG ] [stel.Scripting] script:  "PASS: module retains camera on reopen"
+[     6.378][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

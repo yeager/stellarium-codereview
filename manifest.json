@@ -260,6 +260,16 @@
       "files": [
         "plugins/MosaicCamera/src/gui/MosaicCameraDialog.cpp"
       ]
+    },
+    {
+      "id": "0025",
+      "title": "Refresh the camera dialog when shown",
+      "patch": "patches/0025-mosaic-camera-refresh-dialog-when-shown.patch",
+      "report": "reports/0025-mosaic-camera-refresh-dialog-when-shown.md",
+      "sha256": "6eec169fd7abd43f4629d6288355d6836977bb25093f833f9b3610ff861ce755",
+      "files": [
+        "plugins/MosaicCamera/src/gui/MosaicCameraDialog.cpp"
+      ]
     }
   ]
 }

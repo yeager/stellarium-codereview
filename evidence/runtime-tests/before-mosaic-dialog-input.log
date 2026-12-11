@@ -1,0 +1,6 @@
+Application-log excerpt; unrelated startup, location and hardware details omitted.
+[     6.267][DBG ] [stel.Scripting] script:  "DECam rotation=25"
+[     6.267][DBG ] [stel.Scripting] script:  "FAIL: edit reaches selected DECam"
+[     6.268][DBG ] [stel.Scripting] script:  "LSSTCam rotation=29.999999999999996"
+[     6.268][DBG ] [stel.Scripting] script:  "FAIL: previous LSSTCam remains unchanged"
+[     6.268][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"
