@@ -61,3 +61,4 @@ patches/0060-satellites-validate-default-hint-color.patch
 patches/0061-satellites-skip-malformed-extra-data-lines.patch
 patches/0062-core-validate-sky-image-polygon-coordinates.patch
 patches/0063-core-check-ra-and-dec-conversions-independently.patch
+patches/0064-core-check-texture-coordinate-conversions-independently.patch

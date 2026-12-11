@@ -1,0 +1,59 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index 857c8dd..becee7a 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -1463,7 +1463,6 @@ SphericalRegionP SphericalRegionP::loadFromQVariant(const QVariantMap& map)
+ 	if (!texCoordList.isEmpty() && contoursList.size()!=texCoordList.size())
+ 		throw std::runtime_error(qPrintable(QString("the number of sky contours (%1) does not match the number of texture space contours (%2)").arg( contoursList.size()).arg(texCoordList.size())));
+ 
+-	bool ok;
+ 	if (texCoordList.isEmpty())
+ 	{
+ 		// No texture coordinates
+@@ -1497,9 +1496,13 @@ SphericalRegionP SphericalRegionP::loadFromQVariant(const QVariantMap& map)
+ 				const QVariantList& vl = polyXYToList.at(n).toList();
+ 				if (vl.size()!=2)
+ 					throw std::runtime_error("invalid texture coordinate pair (expect 2 double values in degree)");
+-				vertices[n].texCoord.set(vl.at(0).toFloat(&ok), vl.at(1).toFloat(&ok));
+-				if (!ok)
++				bool xOK = false;
++				bool yOK = false;
++				const float x = vl.at(0).toFloat(&xOK);
++				const float y = vl.at(1).toFloat(&yOK);
++				if (!xOK || !yOK)
+ 					throw std::runtime_error("invalid texture coordinate pair (expect 2 double values in degree)");
++				vertices[n].texCoord.set(x, y);
+ 			}
+ 			contours.append(vertices);
+ 			vertices.clear();
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 32599e7..aaa562f 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -331,6 +331,14 @@ void TestStelSphericalGeometry::testLoadingRejectsInvalidRaComponent()
+ 	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(region), std::runtime_error);
+ }
+ 
++void TestStelSphericalGeometry::testLoadingRejectsInvalidTextureCoordinateComponents()
++{
++	const QByteArray invalidX = "{\"worldCoords\":[[[0,0],[10,0],[10,10]]],\"textureCoords\":[[[\"bad\",0],[1,0],[1,1]]]}";
++	const QByteArray invalidY = "{\"worldCoords\":[[[0,0],[10,0],[10,10]]],\"textureCoords\":[[[0,\"bad\"],[1,0],[1,1]]]}";
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(invalidX), std::runtime_error);
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(invalidY), std::runtime_error);
++}
++
+ void TestStelSphericalGeometry::testRegionOperatorsRejectMissingArguments()
+ {
+ 	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index 5505be1..a8cb523 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -48,6 +48,7 @@ private slots:
+ 	void testPathRejectsMissingArguments();
+ 	void testPathAcceptsCompleteContour();
+ 	void testLoadingRejectsInvalidRaComponent();
++	void testLoadingRejectsInvalidTextureCoordinateComponents();
+ 	void testRegionOperatorsRejectMissingArguments();
+ 	void testEnlarge();
+ 	void benchmarkContains();

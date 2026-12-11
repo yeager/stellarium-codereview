@@ -722,6 +722,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0064",
+      "title": "Check texture coordinate conversions independently",
+      "patch": "patches/0064-core-check-texture-coordinate-conversions-independently.patch",
+      "report": "reports/0064-core-check-texture-coordinate-conversions-independently.md",
+      "sha256": "49894335d035e20016a96dd28577d88a0b5d0615938270a774a9a2ff50336935",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }
