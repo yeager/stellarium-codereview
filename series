@@ -42,3 +42,4 @@ patches/0041-core-validate-wds-records-before-access.patch
 patches/0042-core-validate-gcvs-records-before-access.patch
 patches/0043-core-validate-dso-discovery-records.patch
 patches/0044-core-handle-empty-location-role.patch
+patches/0045-exoplanets-handle-empty-chart-data.patch

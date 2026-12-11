@@ -1,0 +1,3 @@
+Qt 6.11.2, standalone reproduction of minmax_element followed by dereference on an empty QList<QPointF>
+Compiled with QT_DEBUG
+Process segfaulted; exit status 139

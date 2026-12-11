@@ -485,6 +485,19 @@
         "src/core/StelLocation.cpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0045",
+      "title": "Handle empty Exoplanets chart data",
+      "patch": "patches/0045-exoplanets-handle-empty-chart-data.patch",
+      "report": "reports/0045-exoplanets-handle-empty-chart-data.md",
+      "sha256": "6f93839ef5f53f13eae9ac9f399fe35f0c9ee9457179a5f5b59f23b646e95523",
+      "files": [
+        "plugins/Exoplanets/src/ExoplanetChartRange.hpp",
+        "plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testExoplanetChartRange.cpp"
+      ]
     }
   ]
 }

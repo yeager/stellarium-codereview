@@ -1,0 +1,5 @@
+TestExoplanetChartRange (Qt 6.11.2, GCC 15.3.0)
+PASS rejectsEmptyPointList
+PASS returnsRangesForFilteredPoints
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted
+Build: Exoplanets-static succeeded

@@ -1,0 +1,145 @@
+diff --git a/plugins/Exoplanets/src/ExoplanetChartRange.hpp b/plugins/Exoplanets/src/ExoplanetChartRange.hpp
+new file mode 100644
+index 0000000..470592f
+--- /dev/null
++++ b/plugins/Exoplanets/src/ExoplanetChartRange.hpp
+@@ -0,0 +1,39 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef EXOPLANETCHARTRANGE_HPP
++#define EXOPLANETCHARTRANGE_HPP
++
++#include <QList>
++#include <QPointF>
++
++#include <algorithm>
++
++struct ExoplanetChartRange
++{
++	double minX;
++	double maxX;
++	double minY;
++	double maxY;
++};
++
++inline bool exoplanetChartDataRange(const QList<QPointF>& points, ExoplanetChartRange& range)
++{
++	if (points.isEmpty())
++		return false;
++
++	const auto minMaxX = std::minmax_element(points.cbegin(), points.cend(), [](const QPointF& a, const QPointF& b) {
++		return a.x() < b.x();
++	});
++	const auto minMaxY = std::minmax_element(points.cbegin(), points.cend(), [](const QPointF& a, const QPointF& b) {
++		return a.y() < b.y();
++	});
++
++	range = {minMaxX.first->x(), minMaxX.second->x(), minMaxY.first->y(), minMaxY.second->y()};
++	return true;
++}
++
++#endif
+diff --git a/plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp b/plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp
+index fbc3f30..d875994 100644
+--- a/plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp
++++ b/plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp
+@@ -35,6 +35,7 @@
+ #include "ui_exoplanetsDialog.h"
+ #include "ExoplanetsDialog.hpp"
+ #include "Exoplanets.hpp"
++#include "ExoplanetChartRange.hpp"
+ #include "StelModuleMgr.hpp"
+ #include "StelObjectMgr.hpp"
+ #include "StelMovementMgr.hpp"
+@@ -832,19 +833,19 @@ void ExoplanetsDialog::drawDiagram()
+ 
+ 	// Find range of actually used values
+ 	const QList<QPointF>points=series->points();
+-	auto compX=[](const QPointF &a, const QPointF &b){
+-		return a.x() < b.x();
+-	};
+-	auto compY=[](const QPointF &a, const QPointF &b){
+-		return a.y() < b.y();
+-	};
+-	auto [minXs, maxXs] = std::minmax_element(points.begin(), points.end(), compX);
+-	auto [minYs, maxYs] = std::minmax_element(points.begin(), points.end(), compY);
+-	//qDebug() << "Xmin" << *minXs << "Xmax" << *maxXs << "Ymin" << *minYs << "Ymax" << *maxYs;
+-	double minX=minXs->x();
+-	double maxX=maxXs->x();
+-	double minY=minYs->y();
+-	double maxY=maxYs->y();
++	ExoplanetChartRange dataRange{};
++	const bool hasDataRange = exoplanetChartDataRange(points, dataRange);
++	double minX = axisXlog ? 1. : 0.;
++	double maxX = axisXlog ? 10. : 1.;
++	double minY = axisYlog ? 1. : 0.;
++	double maxY = axisYlog ? 10. : 1.;
++	if (hasDataRange)
++	{
++		minX = dataRange.minX;
++		maxX = dataRange.maxX;
++		minY = dataRange.minY;
++		maxY = dataRange.maxY;
++	}
+ 
+ 	if (!ui->minX->text().isEmpty())
+ 		minX = ui->minX->text().toDouble();
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index dd5fd27..0cea26c 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -937,6 +937,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testNebulaCatalogRecords testNebulaCatalogRecords)
+      SET_TARGET_PROPERTIES(testNebulaCatalogRecords PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testExoplanetChartRange tests/testExoplanetChartRange.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testExoplanetChartRange PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Exoplanets/src)
++     TARGET_LINK_LIBRARIES(testExoplanetChartRange ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testExoplanetChartRange)
++     ADD_TEST(testExoplanetChartRange testExoplanetChartRange)
++     SET_TARGET_PROPERTIES(testExoplanetChartRange PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testComparisons_SRCS
+           tests/testComparisons.hpp
+           tests/testComparisons.cpp
+diff --git a/src/tests/testExoplanetChartRange.cpp b/src/tests/testExoplanetChartRange.cpp
+new file mode 100644
+index 0000000..6655043
+--- /dev/null
++++ b/src/tests/testExoplanetChartRange.cpp
+@@ -0,0 +1,31 @@
++#include <QtTest>
++
++#include "ExoplanetChartRange.hpp"
++
++class TestExoplanetChartRange : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void rejectsEmptyPointList()
++	{
++		ExoplanetChartRange range{1., 2., 3., 4.};
++		QVERIFY(!exoplanetChartDataRange({}, range));
++		QCOMPARE(range.minX, 1.);
++		QCOMPARE(range.maxY, 4.);
++	}
++
++	void returnsRangesForFilteredPoints()
++	{
++		const QList<QPointF> points{{2., 9.}, {5., 3.}, {4., 7.}};
++		ExoplanetChartRange range{};
++		QVERIFY(exoplanetChartDataRange(points, range));
++		QCOMPARE(range.minX, 2.);
++		QCOMPARE(range.maxX, 5.);
++		QCOMPARE(range.minY, 3.);
++		QCOMPARE(range.maxY, 9.);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestExoplanetChartRange)
++#include "testExoplanetChartRange.moc"
