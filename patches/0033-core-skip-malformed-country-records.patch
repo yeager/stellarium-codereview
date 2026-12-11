@@ -1,0 +1,16 @@
+diff --git a/src/core/StelLocationMgr.cpp b/src/core/StelLocationMgr.cpp
+index d236bde..0ee745b 100644
+--- a/src/core/StelLocationMgr.cpp
++++ b/src/core/StelLocationMgr.cpp
+@@ -1403,6 +1403,11 @@ void StelLocationMgr::loadCountries()
+ 				#else
+ 				QStringList list=line.split("\t", QString::KeepEmptyParts);
+ 				#endif
++				if (list.size() != 2 || list.at(0).trimmed().isEmpty() || list.at(1).trimmed().isEmpty())
++				{
++					qWarning() << "Skipping malformed country record" << line;
++					continue;
++				}
+ 				QString code = list.at(0).trimmed().toLower();
+ 				QString country = list.at(1).trimmed().replace("&", "and");
+ 				countryNameToCodeMap.insert(country, code);

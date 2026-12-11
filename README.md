@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-32 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+33 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -48,6 +48,8 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 | 0031 | [Use haversine for nearby location distances](reports/0031-core-use-haversine-for-nearby-locations.md) | [diff](patches/0031-core-use-haversine-for-nearby-locations.patch) |
 
 | 0032 | [Handle coincident zero-radius spherical caps](reports/0032-core-handle-coincident-point-caps.md) | [diff](patches/0032-core-handle-coincident-point-caps.patch) |
+
+| 0033 | [Skip malformed country records](reports/0033-core-skip-malformed-country-records.md) | [diff](patches/0033-core-skip-malformed-country-records.patch) |
 
 ## License
 

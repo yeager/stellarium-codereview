@@ -348,6 +348,16 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0033",
+      "title": "Skip malformed country records",
+      "patch": "patches/0033-core-skip-malformed-country-records.patch",
+      "report": "reports/0033-core-skip-malformed-country-records.md",
+      "sha256": "a17761fb8ae3e7944ae43eacdd2ec939533708ee4dc226468dcb0f65d7dcaa6b",
+      "files": [
+        "src/core/StelLocationMgr.cpp"
+      ]
     }
   ]
 }

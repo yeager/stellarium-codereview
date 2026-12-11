@@ -32,6 +32,7 @@ python3 tests/runtime/mosaic-initialization.py
 python3 tests/runtime/pointer-config-runtime.py
 python3 tests/runtime/mosaic-camera-runtime.py
 python3 tests/runtime/cli-coordinate-whitespace.py
+python3 tests/runtime/malformed-country-table.py
 python3 tests/runtime/location-km.py
 /usr/bin/python3 tests/runtime/time-navigator-restore.py
 python3 tests/runtime/mosaic-dialog-list.py

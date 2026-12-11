@@ -30,3 +30,4 @@ patches/0029-core-clamp-location-angular-distance.patch
 patches/0030-core-zero-distance-kilometers.patch
 patches/0031-core-use-haversine-for-nearby-locations.patch
 patches/0032-core-handle-coincident-point-caps.patch
+patches/0033-core-skip-malformed-country-records.patch
