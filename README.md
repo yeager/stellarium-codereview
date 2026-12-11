@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-54 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+55 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -71,6 +71,7 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 | 0052 | [Validate DSO catalog records before conversion](reports/0052-nebula-catalog-validate-record-shape.md) | [diff](patches/0052-nebula-catalog-validate-record-shape.patch) |
 | 0053 | [Reject incomplete spherical PATH contours](reports/0053-core-reject-incomplete-spherical-paths.md) | [diff](patches/0053-core-reject-incomplete-spherical-paths.patch) |
 | 0054 | [Validate spherical region operator arguments](reports/0054-core-validate-spherical-region-arguments.md) | [diff](patches/0054-core-validate-spherical-region-arguments.patch) |
+| 0055 | [Reject short serialized location lines](reports/0055-core-reject-short-location-lines.md) | [diff](patches/0055-core-reject-short-location-lines.patch) |
 
 ## License
 

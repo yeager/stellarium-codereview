@@ -611,6 +611,17 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0055",
+      "title": "Reject short serialized location lines",
+      "patch": "patches/0055-core-reject-short-location-lines.patch",
+      "report": "reports/0055-core-reject-short-location-lines.md",
+      "sha256": "f9a444c02a548e5dbe2b520cf05f026ae1223b2e159ce97dbe45583abcf46326",
+      "files": [
+        "src/core/StelLocation.cpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }

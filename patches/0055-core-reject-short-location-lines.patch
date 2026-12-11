@@ -1,0 +1,34 @@
+diff --git a/src/core/StelLocation.cpp b/src/core/StelLocation.cpp
+index 2b90ae9..7214b0f 100644
+--- a/src/core/StelLocation.cpp
++++ b/src/core/StelLocation.cpp
+@@ -162,6 +162,12 @@ StelLocation StelLocation::createFromLine(const QString& rawline)
+ {
+ 	StelLocation loc;
+ 	const QStringList& splitline = rawline.split("\t");
++	if (splitline.size() < 8)
++	{
++		qWarning() << "Invalid location line: expected at least 8 fields";
++		return loc;
++	}
++
+ 	loc.name    = splitline.at(0).trimmed();
+ 	loc.state   = splitline.at(1).trimmed();
+ 	loc.region = getRegionFromCode(splitline.at(2).trimmed());
+diff --git a/src/tests/testLocationDistance.cpp b/src/tests/testLocationDistance.cpp
+index eaee41f..fbe2506 100644
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -33,6 +33,12 @@ private slots:
+ 		const StelLocation location = StelLocation::createFromLine("Test\t\tEarth\t\t0\t0N\t0E\t0");
+ 		QCOMPARE(location.role, QChar('X'));
+ 	}
++
++	void createFromLineRejectsMissingFields()
++	{
++		const StelLocation location = StelLocation::createFromLine("Test\t\tEarth\t\t0\t0N\t0E");
++		QVERIFY(!location.isValid());
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestLocationDistance)
