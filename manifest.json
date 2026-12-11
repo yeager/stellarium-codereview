@@ -575,6 +575,18 @@
         "plugins/MeteorShowers/src/test/testMeteorShowers.cpp",
         "plugins/MeteorShowers/src/test/testMeteorShowers.hpp"
       ]
+    },
+    {
+      "id": "0052",
+      "title": "Validate DSO catalog records before conversion",
+      "patch": "patches/0052-nebula-catalog-validate-record-shape.patch",
+      "report": "reports/0052-nebula-catalog-validate-record-shape.md",
+      "sha256": "117a310611ffd5f160c71aafadce8d45cf4b6150d975e4bd3bcd1bc1ec4a0365",
+      "files": [
+        "src/core/modules/NebulaMgr.cpp",
+        "src/core/modules/NebulaMgr.hpp",
+        "src/tests/testNebulaCatalogRecords.cpp"
+      ]
     }
   ]
 }

@@ -1,0 +1,99 @@
+diff --git a/src/core/modules/NebulaMgr.cpp b/src/core/modules/NebulaMgr.cpp
+index 0a7d7e5..be423da 100644
+--- a/src/core/modules/NebulaMgr.cpp
++++ b/src/core/modules/NebulaMgr.cpp
+@@ -1376,6 +1376,11 @@ void NebulaMgr::convertDSOCatalog(const QString &in, const QString &out, bool de
+ 			#else
+ 			QStringList list=record.split("\t", QString::KeepEmptyParts);
+ 			#endif
++			if (!isValidDSOCatalogRecord(list, decimal))
++			{
++				qWarning() << "Skipping malformed DSO catalog record";
++				continue;
++			}
+ 
+ 			int id                 = list.at(0).toInt();    // ID (inner identification number)
+ 			QString ra             = list.at(1).trimmed();
+@@ -1838,6 +1843,23 @@ bool NebulaMgr::isValidDSODiscoveryRecord(const QStringList& fields)
+ 	return fields.size() == 3;
+ }
+ 
++bool NebulaMgr::isValidDSOCatalogRecord(const QStringList& fields, bool decimalCoordinates)
++{
++	if (fields.size() != 45)
++		return false;
++
++	if (decimalCoordinates)
++		return true;
++
++	const QStringList ra = fields.at(1).contains(':')
++		? fields.at(1).split(':')
++		: fields.at(1).simplified().split(' ');
++	const QStringList dec = fields.at(2).contains(':')
++		? fields.at(2).split(':')
++		: fields.at(2).simplified().split(' ');
++	return ra.size() == 3 && dec.size() == 3;
++}
++
+ bool NebulaMgr::loadDSODiscoveryData(const QString &filename)
+ {
+ 	qInfo() << "Loading DSO discovery data ...";
+diff --git a/src/core/modules/NebulaMgr.hpp b/src/core/modules/NebulaMgr.hpp
+index 9a36bd2..aa6dd29 100644
+--- a/src/core/modules/NebulaMgr.hpp
++++ b/src/core/modules/NebulaMgr.hpp
+@@ -1017,6 +1017,7 @@ private slots:
+ 
+ private:
+ 	friend class TestNebulaCatalogRecords;
++	static bool isValidDSOCatalogRecord(const QStringList& fields, bool decimalCoordinates);
+ 	static bool isValidDSODiscoveryRecord(const QStringList& fields);
+ 
+ 	//! Search for a nebula object by name, e.g. M83, NGC 1123, IC 1234.
+diff --git a/src/tests/testNebulaCatalogRecords.cpp b/src/tests/testNebulaCatalogRecords.cpp
+index 0022e34..b868cd2 100644
+--- a/src/tests/testNebulaCatalogRecords.cpp
++++ b/src/tests/testNebulaCatalogRecords.cpp
+@@ -7,6 +7,9 @@ class TestNebulaCatalogRecords : public QObject
+ 	Q_OBJECT
+ 
+ private slots:
++	void rejectsIncompleteCatalogRecords();
++	void rejectsIncompleteSexagesimalCoordinates();
++	void acceptsCompleteCatalogRecords();
+ 	void rejectsIncompleteRecords();
+ 	void rejectsExtraFields();
+ 	void acceptsThreeFieldsIncludingEmptyValues();
+@@ -14,6 +17,32 @@ private slots:
+ 
+ QTEST_GUILESS_MAIN(TestNebulaCatalogRecords)
+ 
++void TestNebulaCatalogRecords::rejectsIncompleteCatalogRecords()
++{
++	QVERIFY(!NebulaMgr::isValidDSOCatalogRecord(QStringList(44, QString()), true));
++	QVERIFY(!NebulaMgr::isValidDSOCatalogRecord(QStringList(46, QString()), true));
++}
++
++void TestNebulaCatalogRecords::rejectsIncompleteSexagesimalCoordinates()
++{
++	QStringList fields(45, QString());
++	fields[1] = "12:30";
++	fields[2] = "-20:30:00";
++	QVERIFY(!NebulaMgr::isValidDSOCatalogRecord(fields, false));
++	fields[1] = "12:30:00";
++	fields[2] = "-20:30";
++	QVERIFY(!NebulaMgr::isValidDSOCatalogRecord(fields, false));
++}
++
++void TestNebulaCatalogRecords::acceptsCompleteCatalogRecords()
++{
++	QStringList fields(45, QString());
++	fields[1] = "12:30:00";
++	fields[2] = "-20:30:00";
++	QVERIFY(NebulaMgr::isValidDSOCatalogRecord(fields, false));
++	QVERIFY(NebulaMgr::isValidDSOCatalogRecord(fields, true));
++}
++
+ void TestNebulaCatalogRecords::rejectsIncompleteRecords()
+ {
+ 	QVERIFY(!NebulaMgr::isValidDSODiscoveryRecord(QStringList{"M31"}));

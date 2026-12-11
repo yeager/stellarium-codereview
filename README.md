@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-51 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+52 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -68,6 +68,7 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 | 0049 | [Reject invalid packed comet designations](reports/0049-solar-system-editor-reject-invalid-comet-designation.md) | [diff](patches/0049-solar-system-editor-reject-invalid-comet-designation.patch) |
 | 0050 | [Handle incomplete Iridium TLE names](reports/0050-satellites-handle-incomplete-iridium-name.md) | [diff](patches/0050-satellites-handle-incomplete-iridium-name.patch) |
 | 0051 | [Reject meteor-shower records with no activity periods](reports/0051-meteor-showers-reject-empty-activity-list.md) | [diff](patches/0051-meteor-showers-reject-empty-activity-list.patch) |
+| 0052 | [Validate DSO catalog records before conversion](reports/0052-nebula-catalog-validate-record-shape.md) | [diff](patches/0052-nebula-catalog-validate-record-shape.patch) |
 
 ## License
 
