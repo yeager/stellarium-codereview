@@ -1,0 +1,74 @@
+diff --git a/plugins/TextUserInterface/src/CMakeLists.txt b/plugins/TextUserInterface/src/CMakeLists.txt
+index 2f05145..0d02126 100644
+--- a/plugins/TextUserInterface/src/CMakeLists.txt
++++ b/plugins/TextUserInterface/src/CMakeLists.txt
+@@ -40,3 +40,11 @@ SET_TARGET_PROPERTIES(TextUserInterface-static PROPERTIES COMPILE_FLAGS "-DQT_ST
+ ADD_DEPENDENCIES(AllStaticPlugins TextUserInterface-static)
+ 
+ SET_TARGET_PROPERTIES(TextUserInterface-static PROPERTIES FOLDER "plugins/TextUserInterface")
++
++IF(ENABLE_TESTING)
++     FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++     ADD_EXECUTABLE(testTuiNodeEnum test/testTuiNodeEnum.cpp)
++     TARGET_LINK_LIBRARIES(testTuiNodeEnum Qt${QT_VERSION_MAJOR}::Test TextUserInterface-static stelMain)
++     ADD_TEST(testTuiNodeEnum testTuiNodeEnum)
++     SET_TARGET_PROPERTIES(testTuiNodeEnum PROPERTIES FOLDER "plugins/TextUserInterface/test")
++ENDIF()
+diff --git a/plugins/TextUserInterface/src/TuiNodeEnum.cpp b/plugins/TextUserInterface/src/TuiNodeEnum.cpp
+index f661056..b2b54a6 100644
+--- a/plugins/TextUserInterface/src/TuiNodeEnum.cpp
++++ b/plugins/TextUserInterface/src/TuiNodeEnum.cpp
+@@ -47,7 +47,8 @@ TuiNodeResponse TuiNodeEnum::handleEditingKey(int key)
+ 	}
+ 	else if (key==Qt::Key_Return)
+ 	{
+-		emit setValue(stringList.at(currentIdx));
++		if (currentIdx >= 0 && currentIdx < stringList.size())
++			emit setValue(stringList.at(currentIdx));
+ 		response.accepted = true;
+ 		response.newNode = this;
+ 	}
+diff --git a/plugins/TextUserInterface/src/test/testTuiNodeEnum.cpp b/plugins/TextUserInterface/src/test/testTuiNodeEnum.cpp
+new file mode 100644
+index 0000000..46f32ce
+--- /dev/null
++++ b/plugins/TextUserInterface/src/test/testTuiNodeEnum.cpp
+@@ -0,0 +1,38 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026 Stellarium Developers
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#include <QtTest>
++
++#include "TuiNodeEnum.hpp"
++
++class TestTuiNodeEnum : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void testEnterWithEmptyItems();
++};
++
++QTEST_GUILESS_MAIN(TestTuiNodeEnum)
++
++void TestTuiNodeEnum::testEnterWithEmptyItems()
++{
++	QObject receiver;
++	TuiNodeEnum node("enum", &receiver, [](const QString&) {}, QStringList(), QString());
++	QSignalSpy valueSpy(&node, &TuiNodeEnum::setValue);
++
++	QVERIFY(node.handleKey(Qt::Key_Return).accepted);
++	const TuiNodeResponse result = node.handleKey(Qt::Key_Return);
++	QVERIFY(result.accepted);
++	QCOMPARE(result.newNode, &node);
++	QCOMPARE(valueSpy.count(), 0);
++}
++
++#include "testTuiNodeEnum.moc"
