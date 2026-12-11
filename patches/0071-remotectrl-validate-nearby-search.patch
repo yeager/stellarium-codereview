@@ -1,0 +1,188 @@
+diff --git a/plugins/RemoteControl/include/LocationSearchRequest.hpp b/plugins/RemoteControl/include/LocationSearchRequest.hpp
+new file mode 100644
+index 0000000..699445f
+--- /dev/null
++++ b/plugins/RemoteControl/include/LocationSearchRequest.hpp
+@@ -0,0 +1,46 @@
++/*
++ * Stellarium Remote Control plugin
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef LOCATIONSEARCHREQUEST_HPP
++#define LOCATIONSEARCHREQUEST_HPP
++
++#include "LocationCoordinate.hpp"
++#include "RemoteControlServiceInterface.hpp"
++
++namespace LocationSearchRequest
++{
++struct Parameters
++{
++	QString planet;
++	float latitude = 0.f;
++	float longitude = 0.f;
++	float radius = 0.f;
++};
++
++inline bool parse(const APIParameters& parameters, Parameters& result)
++{
++	if (!parameters.contains("planet") || !parameters.contains("latitude") ||
++	    !parameters.contains("longitude") || !parameters.contains("radius"))
++		return false;
++
++	Parameters parsed;
++	parsed.planet = QString::fromUtf8(parameters.value("planet")).trimmed();
++	if (parsed.planet.isEmpty() ||
++	    !LocationCoordinate::parse(QString::fromUtf8(parameters.value("latitude")), -90.f, 90.f, parsed.latitude) ||
++	    !LocationCoordinate::parse(QString::fromUtf8(parameters.value("longitude")), -180.f, 180.f, parsed.longitude) ||
++	    !LocationCoordinate::parse(QString::fromUtf8(parameters.value("radius")), 0.f, 180.f, parsed.radius))
++		return false;
++
++	result = parsed;
++	return true;
++}
++}
++
++#endif
+diff --git a/plugins/RemoteControl/src/CMakeLists.txt b/plugins/RemoteControl/src/CMakeLists.txt
+index 9091014..2364c13 100644
+--- a/plugins/RemoteControl/src/CMakeLists.txt
++++ b/plugins/RemoteControl/src/CMakeLists.txt
+@@ -56,6 +56,7 @@ SET(RemoteControl_SRCS
+   ../include/RemoteControlServiceInterface.hpp # added here just so that it shows up in Qt creator
+   ../include/LocationCoordinate.hpp
+   ../include/RemoteControlNumeric.hpp
++  ../include/LocationSearchRequest.hpp
+ )
+ IF (STELLARIUM_GUI_MODE STREQUAL "Standard")
+ LIST(APPEND RemoteControl_SRCS
+diff --git a/plugins/RemoteControl/src/LocationSearchService.cpp b/plugins/RemoteControl/src/LocationSearchService.cpp
+index 8e08819..6dfd59e 100644
+--- a/plugins/RemoteControl/src/LocationSearchService.cpp
++++ b/plugins/RemoteControl/src/LocationSearchService.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "LocationSearchService.hpp"
++#include "LocationSearchRequest.hpp"
+ 
+ #include "StelApp.hpp"
+ #include "StelLocationMgr.hpp"
+@@ -78,17 +79,15 @@ void LocationSearchService::get(const QByteArray& operation, const APIParameters
+ 	}
+ 	else if(operation=="nearby")
+ 	{
+-		QString sPlanet = QString::fromUtf8(parameters.value("planet"));
+-		QString sLatitude = QString::fromUtf8(parameters.value("latitude"));
+-		QString sLongitude = QString::fromUtf8(parameters.value("longitude"));
+-		QString sRadius = QString::fromUtf8(parameters.value("radius"));
+-
+-		float latitude = sLatitude.toFloat();
+-		float longitude = sLongitude.toFloat();
+-		float radius = sRadius.toFloat();
++		LocationSearchRequest::Parameters request;
++		if (!LocationSearchRequest::parse(parameters, request))
++		{
++			response.writeRequestError("requires planet and valid latitude, longitude, and radius parameters");
++			return;
++		}
+ 
+ 		locMgrMutex.lock();
+-		LocationMap results = locMgr.pickLocationsNearby(sPlanet,longitude,latitude,radius);
++		LocationMap results = locMgr.pickLocationsNearby(request.planet,request.longitude,request.latitude,request.radius);
+ 		locMgrMutex.unlock();
+ 
+ 		response.writeJSON(QJsonDocument(QJsonArray::fromStringList(results.keys())));
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+index 6b6a598..5af8b64 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -28,6 +28,7 @@
+ #include "qtwebapp/httpserver/staticfilecontroller.h"
+ #include "LocationCoordinate.hpp"
+ #include "RemoteControlNumeric.hpp"
++#include "LocationSearchRequest.hpp"
+ 
+ QTEST_GUILESS_MAIN(TestRemoteControl)
+ 
+@@ -218,3 +219,61 @@ void TestRemoteControl::testFiniteDouble()
+ 	else
+ 		QCOMPARE(value, 123.0);
+ }
++
++void TestRemoteControl::testNearbyLocationParameters_data()
++{
++	QTest::addColumn<APIParameters>("parameters");
++	QTest::addColumn<bool>("expectedValid");
++	QTest::addColumn<float>("expectedLatitude");
++	QTest::addColumn<float>("expectedLongitude");
++	QTest::addColumn<float>("expectedRadius");
++
++	APIParameters valid{{"planet", "Earth"}, {"latitude", "90"}, {"longitude", "-180"}, {"radius", "180"}};
++	QTest::newRow("valid range endpoints") << valid << true << 90.f << -180.f << 180.f;
++	APIParameters noPlanet{{"latitude", "0"}, {"longitude", "0"}, {"radius", "1"}};
++	QTest::newRow("missing planet") << noPlanet << false << 0.f << 0.f << 0.f;
++	APIParameters noLatitude{{"planet", "Earth"}, {"longitude", "0"}, {"radius", "1"}};
++	QTest::newRow("missing latitude") << noLatitude << false << 0.f << 0.f << 0.f;
++	APIParameters noLongitude{{"planet", "Earth"}, {"latitude", "0"}, {"radius", "1"}};
++	QTest::newRow("missing longitude") << noLongitude << false << 0.f << 0.f << 0.f;
++	APIParameters noRadius{{"planet", "Earth"}, {"latitude", "0"}, {"longitude", "0"}};
++	QTest::newRow("missing radius") << noRadius << false << 0.f << 0.f << 0.f;
++	APIParameters invalidLatitude{{"planet", "Earth"}, {"latitude", "91"}, {"longitude", "0"}, {"radius", "1"}};
++	QTest::newRow("out of range latitude") << invalidLatitude << false << 0.f << 0.f << 0.f;
++	APIParameters invalidLongitude{{"planet", "Earth"}, {"latitude", "0"}, {"longitude", "181"}, {"radius", "1"}};
++	QTest::newRow("out of range longitude") << invalidLongitude << false << 0.f << 0.f << 0.f;
++	APIParameters invalidRadius{{"planet", "Earth"}, {"latitude", "0"}, {"longitude", "0"}, {"radius", "181"}};
++	QTest::newRow("out of range radius") << invalidRadius << false << 0.f << 0.f << 0.f;
++	APIParameters nanRadius{{"planet", "Earth"}, {"latitude", "0"}, {"longitude", "0"}, {"radius", "nan"}};
++	QTest::newRow("non finite radius") << nanRadius << false << 0.f << 0.f << 0.f;
++}
++
++void TestRemoteControl::testNearbyLocationParameters()
++{
++	QFETCH(APIParameters, parameters);
++	QFETCH(bool, expectedValid);
++	QFETCH(float, expectedLatitude);
++	QFETCH(float, expectedLongitude);
++	QFETCH(float, expectedRadius);
++
++	LocationSearchRequest::Parameters result;
++	result.planet = "unchanged";
++	result.latitude = 12.f;
++	result.longitude = 13.f;
++	result.radius = 14.f;
++	QCOMPARE(LocationSearchRequest::parse(parameters, result), expectedValid);
++	if (expectedValid)
++	{
++		QCOMPARE(result.planet, QString("Earth"));
++		QCOMPARE(result.latitude, expectedLatitude);
++		QCOMPARE(result.longitude, expectedLongitude);
++		QCOMPARE(result.radius, expectedRadius);
++	}
++	else
++	{
++		QCOMPARE(result.planet, QString("unchanged"));
++		QCOMPARE(result.latitude, 12.f);
++		QCOMPARE(result.longitude, 13.f);
++		QCOMPARE(result.radius, 14.f);
++	}
++}
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.hpp b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+index 297d029..ee60d43 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -38,6 +38,8 @@ private slots:
+     void testLocationCoordinate();
+     void testFiniteDouble_data();
+     void testFiniteDouble();
++    void testNearbyLocationParameters_data();
++    void testNearbyLocationParameters();
+ 
+ private:
+     QTemporaryDir tempDir;

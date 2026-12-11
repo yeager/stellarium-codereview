@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-70 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+71 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -105,3 +105,4 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0068 | [Validate coordinates in Remote Control location updates](reports/0068-remotectrl-validate-location-coordinates.md) | [diff](patches/0068-remotectrl-validate-location-coordinates.patch) |
 | 0069 | [Reject non-finite FOV values in Remote Control](reports/0069-remotectrl-reject-nonfinite-fov.md) | [diff](patches/0069-remotectrl-reject-nonfinite-fov.patch) |
 | 0070 | [Reject malformed GCVS field values](reports/0070-starmgr-reject-malformed-gcvs-values.md) | [diff](patches/0070-starmgr-reject-malformed-gcvs-values.patch) |
+| 0071 | [Validate Remote Control nearby-search parameters](reports/0071-remotectrl-validate-nearby-search.md) | [diff](patches/0071-remotectrl-validate-nearby-search.patch) |

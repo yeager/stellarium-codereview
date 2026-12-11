@@ -810,6 +810,20 @@
         "src/core/modules/StarMgr.cpp",
         "src/tests/testStarCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0071",
+      "title": "Validate Remote Control nearby-search parameters",
+      "patch": "patches/0071-remotectrl-validate-nearby-search.patch",
+      "report": "reports/0071-remotectrl-validate-nearby-search.md",
+      "sha256": "40805ff86b077bbf58e331200e400ca20c2891402a46116ab089630dc2dba869",
+      "files": [
+        "plugins/RemoteControl/include/LocationSearchRequest.hpp",
+        "plugins/RemoteControl/src/CMakeLists.txt",
+        "plugins/RemoteControl/src/LocationSearchService.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }
