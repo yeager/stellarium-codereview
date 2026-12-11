@@ -1,0 +1,26 @@
+diff --git a/src/core/StelLocationMgr.cpp b/src/core/StelLocationMgr.cpp
+--- a/src/core/StelLocationMgr.cpp
++++ b/src/core/StelLocationMgr.cpp
+@@ -1448,12 +1448,21 @@
+ 				QStringList list=line.split("\t", QString::KeepEmptyParts);
+ 				#endif
+ 
++				bool codeOk = false;
++				const int regionCode = list.at(0).trimmed().toInt(&codeOk);
++				if (list.size() < 3 || list.size() > 4 || !codeOk ||
++					list.at(1).trimmed().isEmpty() || list.at(2).trimmed().isEmpty())
++				{
++					qWarning() << "Skipping malformed region record" << line;
++					continue;
++				}
++
+ 				QString regionName = list.at(2).trimmed();
+ 				QString countries;
+ 				if (list.size()>3)
+ 					countries = list.at(3).trimmed().toLower();
+ 				GeoRegion region;
+-				region.code = list.at(0).trimmed().toInt();
++				region.code = regionCode;
+ 				region.planet = list.at(1).trimmed();
+ 				region.regionName = regionName;
+ 				region.countries = countries;

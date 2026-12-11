@@ -358,6 +358,16 @@
       "files": [
         "src/core/StelLocationMgr.cpp"
       ]
+    },
+    {
+      "id": "0034",
+      "title": "Skip malformed region records",
+      "patch": "patches/0034-core-skip-malformed-region-records.patch",
+      "report": "reports/0034-core-skip-malformed-region-records.md",
+      "sha256": "8fef56fae2914bbf7282ac0f6d2d275dfe0d5ba435d00391b4996769745ebb1c",
+      "files": [
+        "src/core/StelLocationMgr.cpp"
+      ]
     }
   ]
 }
