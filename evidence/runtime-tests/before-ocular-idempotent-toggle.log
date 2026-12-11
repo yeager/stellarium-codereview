@@ -1,0 +1,5 @@
+Application-log excerpt; startup environment and unrelated messages omitted.
+[     4.925][DBG ] [stel.Scripting] script:  "FAIL: repeated eyepiece enable restores original star scale"
+[     4.925][DBG ] [stel.Scripting] script:  "FAIL: repeated eyepiece enable restores Milky Way saturation"
+[     4.925][DBG ] [stel.Scripting] script:  "FAIL: inactive eyepiece disable preserves star scale"
+[     4.925][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

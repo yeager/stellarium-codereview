@@ -1,0 +1,5 @@
+Application-log excerpt; startup environment and unrelated messages omitted.
+[     4.346][DBG ] [stel.Scripting] script:  "PASS: positive multi-turn camera rotation"
+[     4.347][DBG ] [stel.Scripting] script:  "PASS: negative multi-turn camera rotation"
+[     4.347][DBG ] [stel.Scripting] script:  "PASS: multi-turn prism rotation"
+[     4.347][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

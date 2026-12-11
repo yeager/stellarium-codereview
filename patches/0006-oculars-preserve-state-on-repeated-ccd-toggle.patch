@@ -1,0 +1,12 @@
+--- a/plugins/Oculars/src/Oculars.cpp
++++ b/plugins/Oculars/src/Oculars.cpp
+@@ -1423,6 +1423,9 @@
+ 
+ void Oculars::toggleCCD(bool show)
+ {
++	if (show == flagShowCCD)
++		return;
++
+ 	//If there are no sensors...
+ 	if (ccds.isEmpty() || telescopes.isEmpty())
+ 	{

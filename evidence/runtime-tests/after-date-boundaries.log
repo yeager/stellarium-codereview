@@ -1,0 +1,14 @@
+********* Start testing of TestDates *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestDates::initTestCase()
+PASS   : TestDates::testNegativeJulianTime()
+PASS   : TestDates::testMonthRollover(month-14)
+PASS   : TestDates::testMonthRollover(negative-month)
+PASS   : TestDates::testMonthRollover(two-years-forward)
+PASS   : TestDates::testMonthRollover(two-years-back)
+PASS   : TestDates::testMonthRollover(leap-month-day-overflow)
+PASS   : TestDates::testMonthRollover(month-and-day-underflow)
+PASS   : TestDates::testMonthRollover(previous-year-day-overflow)
+PASS   : TestDates::cleanupTestCase()
+Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestDates *********

@@ -1,0 +1,28 @@
+********* Start testing of TestDates *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestDates::initTestCase()
+FAIL!  : TestDates::testMonthRollover(month-14) Compared values are not the same
+   Actual   (QDate(y, m, d)): 2025/03/01
+   Expected (expected)      : 2025/02/01
+   Loc: [<SOURCE>/src/tests/testDates.cpp(717)]
+FAIL!  : TestDates::testMonthRollover(negative-month) Compared values are not the same
+   Actual   (QDate(y, m, d)): 2023/12/01
+   Expected (expected)      : 2023/11/01
+   Loc: [<SOURCE>/src/tests/testDates.cpp(717)]
+FAIL!  : TestDates::testMonthRollover(two-years-forward) Compared values are not the same
+   Actual   (QDate(y, m, d)): 2026/03/01
+   Expected (expected)      : 2026/01/01
+   Loc: [<SOURCE>/src/tests/testDates.cpp(717)]
+FAIL!  : TestDates::testMonthRollover(two-years-back) Compared values are not the same
+   Actual   (QDate(y, m, d)): 2023/12/01
+   Expected (expected)      : 2022/11/01
+   Loc: [<SOURCE>/src/tests/testDates.cpp(717)]
+FAIL!  : TestDates::testMonthRollover(leap-month-day-overflow) Compared values are not the same
+   Actual   (QDate(y, m, d)): 2024/03/30
+   Expected (expected)      : 2024/03/01
+   Loc: [<SOURCE>/src/tests/testDates.cpp(717)]
+PASS   : TestDates::testMonthRollover(month-and-day-underflow)
+PASS   : TestDates::testMonthRollover(previous-year-day-overflow)
+PASS   : TestDates::cleanupTestCase()
+Totals: 4 passed, 5 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestDates *********

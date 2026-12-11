@@ -1,0 +1,13 @@
+--- a/plugins/MosaicCamera/src/MosaicCamera.cpp
++++ b/plugins/MosaicCamera/src/MosaicCamera.cpp
+@@ -151,8 +151,9 @@
+ 	StelFileMgr::makeSureDirExistsAndIsWritable(userDirectory);
+ 	copyResourcesToUserDirectory();
+ 
+-	// Reload the cameras
++	// Reload the cameras and apply the default settings.
+ 	loadBuiltInCameras();
++	loadSettings();
+ 	if (!cameraOrder.isEmpty())
+ 		setCurrentCamera(cameraOrder.first());
+ }

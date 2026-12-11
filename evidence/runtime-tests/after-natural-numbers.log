@@ -1,0 +1,14 @@
+********* Start testing of TestComparisons *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestComparisons::initTestCase()
+PASS   : TestComparisons::testNaturalNumbers(beyond-signed-64-bit)
+PASS   : TestComparisons::testNaturalNumbers(beyond-signed-64-bit-reverse)
+PASS   : TestComparisons::testNaturalNumbers(large-adjacent-numbers)
+PASS   : TestComparisons::testNaturalNumbers(long-number)
+PASS   : TestComparisons::testNaturalNumbers(padded-small-number)
+PASS   : TestComparisons::testNaturalNumbers(unicode-digits)
+PASS   : TestComparisons::testNaturalNumbers(mixed-digit-scripts)
+PASS   : TestComparisons::testNaturalOrdering()
+PASS   : TestComparisons::cleanupTestCase()
+Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestComparisons *********

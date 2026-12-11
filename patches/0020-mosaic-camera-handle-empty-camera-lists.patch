@@ -1,0 +1,53 @@
+--- a/plugins/MosaicCamera/src/MosaicCamera.cpp
++++ b/plugins/MosaicCamera/src/MosaicCamera.cpp
+@@ -153,7 +153,8 @@
+ 
+ 	// Reload the cameras
+ 	loadBuiltInCameras();
+-	setCurrentCamera(cameraOrder[0]);
++	if (!cameraOrder.isEmpty())
++		setCurrentCamera(cameraOrder.first());
+ }
+ 
+ /*************************************************************************
+@@ -191,8 +192,8 @@
+ 
+ 	loadSettings();
+ 
+-	if (currentCamera == "")
+-		setCurrentCamera(cameraOrder[0]);
++	if (currentCamera.isEmpty() && !cameraOrder.isEmpty())
++		setCurrentCamera(cameraOrder.first());
+ }
+ 
+ void MosaicCamera::enableMosaicCamera(bool b)
+@@ -512,6 +513,9 @@
+ 
+ void MosaicCamera::setViewToCamera()
+ {
++	if (!cameras.contains(currentCamera))
++		return;
++
+ 	double ra = getRA(currentCamera);
+ 	double dec = getDec(currentCamera);
+ 
+@@ -538,6 +542,9 @@
+ 
+ void MosaicCamera::nextCamera()
+ {
++	if (cameraOrder.isEmpty())
++		return;
++
+ 	int index = cameraOrder.indexOf(currentCamera);
+ 	index = (index + 1) % cameraOrder.size();
+ 	setCurrentCamera(cameraOrder[index]);
+@@ -545,6 +552,9 @@
+ 
+ void MosaicCamera::previousCamera()
+ {
++	if (cameraOrder.isEmpty())
++		return;
++
+ 	int index = cameraOrder.indexOf(currentCamera);
+ 	index = (index - 1 + cameraOrder.size()) % cameraOrder.size();
+ 	setCurrentCamera(cameraOrder[index]);

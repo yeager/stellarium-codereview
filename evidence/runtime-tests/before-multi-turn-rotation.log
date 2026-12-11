@@ -1,0 +1,5 @@
+Application-log excerpt; startup environment and unrelated messages omitted.
+[     4.119][DBG ] [stel.Scripting] script:  "FAIL: positive multi-turn camera rotation"
+[     4.120][DBG ] [stel.Scripting] script:  "FAIL: negative multi-turn camera rotation"
+[     4.120][DBG ] [stel.Scripting] script:  "FAIL: multi-turn prism rotation"
+[     4.120][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

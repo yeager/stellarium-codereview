@@ -1,0 +1,24 @@
+********* Start testing of TestConversions *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestConversions::initTestCase()
+FAIL!  : TestConversions::testAdaptiveHmsRounding(minute-carry) Compared values are not the same
+   Actual   (StelUtils::radToHmsStrAdapt(seconds*M_PI/43200.0)): "0h0m60.0s"
+   Expected (expected)                                         : "0h1m"
+   Loc: [<SOURCE>/src/tests/testConversions.cpp(1978)]
+FAIL!  : TestConversions::testAdaptiveHmsRounding(hour-carry) Compared values are not the same
+   Actual   (StelUtils::radToHmsStrAdapt(seconds*M_PI/43200.0)): "0h59m60.0s"
+   Expected (expected)                                         : "1h"
+   Loc: [<SOURCE>/src/tests/testConversions.cpp(1978)]
+FAIL!  : TestConversions::testAdaptiveHmsRounding(day-carry) Compared values are not the same
+   Actual   (StelUtils::radToHmsStrAdapt(seconds*M_PI/43200.0)): "23h59m60.0s"
+   Expected (expected)                                         : "0h"
+   Loc: [<SOURCE>/src/tests/testConversions.cpp(1978)]
+PASS   : TestConversions::testAdaptiveHmsRounding(before-minute-carry)
+FAIL!  : TestConversions::testAdaptiveHmsRounding(rounded-whole-second) Compared values are not the same
+   Actual   (StelUtils::radToHmsStrAdapt(seconds*M_PI/43200.0)): "0h0m01.0s"
+   Expected (expected)                                         : "0h0m1s"
+   Loc: [<SOURCE>/src/tests/testConversions.cpp(1978)]
+PASS   : TestConversions::testAdaptiveHmsRounding(fractional-second)
+PASS   : TestConversions::cleanupTestCase()
+Totals: 4 passed, 4 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestConversions *********

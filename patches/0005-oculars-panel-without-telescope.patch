@@ -1,0 +1,15 @@
+--- a/plugins/Oculars/src/gui/OcularsGuiPanel.cpp
++++ b/plugins/Oculars/src/gui/OcularsGuiPanel.cpp
+@@ -712,6 +712,12 @@
+ {
+ 	//Get the name
+ 	int index = ocularsPlugin->selectedTelescopeIndex;
++	if (index < 0 || index >= ocularsPlugin->telescopes.count())
++	{
++		setTelescopeControlsVisible(false);
++		updatePosition();
++		return;
++	}
+ 	Telescope* telescope = ocularsPlugin->telescopes[index];
+ 	Q_ASSERT(telescope);
+ 	QString name = telescope->name();

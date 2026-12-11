@@ -1,0 +1,11 @@
+********* Start testing of TestDates *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestDates::initTestCase()
+QWARN  : TestDates::testNegativeJulianTime() Invalid QTime: -6 / 0 / 0 / 0 --> QTime(Invalid)
+FAIL!  : TestDates::testNegativeJulianTime() Compared values are not the same
+   Actual   (StelUtils::jdFractionToQTime(-0.75)): Invalid QTime
+   Expected (QTime(18, 0))                       : 18:00:00.000
+   Loc: [<SOURCE>/src/tests/testDates.cpp(685)]
+PASS   : TestDates::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestDates *********

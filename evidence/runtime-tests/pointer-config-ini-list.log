@@ -1,0 +1,6 @@
+Application-log excerpt; startup environment and unrelated messages omitted.
+[     5.252][DBG ] [stel.Scripting] script:  "PASS: Mosaic Camera starts disabled"
+[     5.252][DBG ] [stel.Scripting] script:  "PASS: Mosaic Camera toolbar default"
+[     5.253][DBG ] [stel.Scripting] script:  "PASS: Mosaic Camera next selection"
+[     5.253][DBG ] [stel.Scripting] script:  "PASS: Mosaic Camera previous selection"
+[     5.450][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

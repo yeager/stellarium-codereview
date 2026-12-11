@@ -1,0 +1,101 @@
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -801,16 +801,26 @@
+ 			int ja = ia, jb = ib;
+ 			while (ja < a.size() && a[ja].isDigit()) ++ja;
+ 			while (jb < b.size() && b[jb].isDigit()) ++jb;
+-			const qlonglong numA = a.mid(ia, ja - ia).toLongLong();
+-			const qlonglong numB = b.mid(ib, jb - ib).toLongLong();
+-			if (numA != numB)
+-				return numA < numB;
++			int firstA = ia, firstB = ib;
++			while (firstA < ja && a[firstA].digitValue() == 0) ++firstA;
++			while (firstB < jb && b[firstB].digitValue() == 0) ++firstB;
++			if (ja - firstA != jb - firstB)
++				return ja - firstA < jb - firstB;
++			while (firstA < ja)
++			{
++				const int digitA = a[firstA++].digitValue();
++				const int digitB = b[firstB++].digitValue();
++				if (digitA != digitB)
++					return digitA < digitB;
++			}
+ 			ia = ja;
+ 			ib = jb;
+ 		}
+ 		else
+ 		{
+-			const QChar ca = a[ia].toLower(), cb = b[ib].toLower();
++			// Order Unicode digits like ASCII digits when comparing against non-digits.
++			const int ca = a[ia].isDigit() ? '0' + a[ia].digitValue() : a[ia].toLower().unicode();
++			const int cb = b[ib].isDigit() ? '0' + b[ib].digitValue() : b[ib].toLower().unicode();
+ 			if (ca != cb)
+ 				return ca < cb;
+ 			++ia; ++ib;
+--- a/src/tests/testComparisons.cpp
++++ b/src/tests/testComparisons.cpp
+@@ -104,3 +104,52 @@
+ 	QFETCH(bool, less);
+ 	QCOMPARE(StelUtils::naturalLessThan(left, right), less);
+ }
++
++void TestComparisons::testNaturalNumbers_data()
++{
++	QTest::addColumn<QString>("left");
++	QTest::addColumn<QString>("right");
++	QTest::addColumn<bool>("less");
++	QTest::newRow("beyond-signed-64-bit") << "Star9223372036854775808" << "Star2" << false;
++	QTest::newRow("beyond-signed-64-bit-reverse") << "Star2" << "Star9223372036854775808" << true;
++	QTest::newRow("large-adjacent-numbers") << "Star9223372036854775808" << "Star9223372036854775809" << true;
++	QTest::newRow("long-number") << "Star"+QString(100, '9') << "Star"+QString(101, '1') << true;
++	QTest::newRow("padded-small-number") << "Star"+QString(100, '0')+"2" << "Star10" << true;
++	QTest::newRow("unicode-digits") << QString::fromUtf8("Star١٢") << "Star2" << false;
++	QTest::newRow("mixed-digit-scripts") << QString::fromUtf8("Star١2") << "Star11" << false;
++}
++
++void TestComparisons::testNaturalNumbers()
++{
++	QFETCH(QString, left);
++	QFETCH(QString, right);
++	QFETCH(bool, less);
++	QCOMPARE(StelUtils::naturalLessThan(left, right), less);
++}
++
++void TestComparisons::testNaturalOrdering()
++{
++	const QStringList names = {"", "A0", "A00", "A1", "A2", "A02", "A2B",
++		"Aa", "A-1", "A+1", QString::fromUtf8("A١"), QString::fromUtf8("A١٢"),
++		"A9223372036854775808", "A9223372036854775809"};
++	const auto less = StelUtils::naturalLessThan;
++	const auto equivalent = [less](const QString& a, const QString& b) {
++		return !less(a, b) && !less(b, a);
++	};
++	for (const auto& a : names)
++	{
++		QVERIFY(!less(a, a));
++		for (const auto& b : names)
++		{
++			if (less(a, b))
++				QVERIFY(!less(b, a));
++			for (const auto& c : names)
++			{
++				if (less(a, b) && less(b, c))
++					QVERIFY2(less(a, c), qPrintable(QString("Non-transitive ordering: %1, %2, %3").arg(a, b, c)));
++				if (equivalent(a, b) && equivalent(b, c))
++					QVERIFY(equivalent(a, c));
++			}
++		}
++	}
++}
+--- a/src/tests/testComparisons.hpp
++++ b/src/tests/testComparisons.hpp
+@@ -27,6 +27,9 @@
+ {
+ Q_OBJECT
+ private slots:
++	void testNaturalOrdering();
++	void testNaturalNumbers_data();
++	void testNaturalNumbers();
+ 	void testNaturalPrefixes_data();
+ 	void testNaturalPrefixes();
+ 	void testVersions();

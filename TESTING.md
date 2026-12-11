@@ -1,0 +1,48 @@
+# Test setup
+
+The recorded environment was Ubuntu 26.10, Qt 6.11.2, GCC 15.3.0 and Python 3.14. The build had GPSD and Exiv2 support. Install the dependencies described in Stellarium's `BUILDING.md`; the standalone helpers also require `g++`, `pkg-config`, Qt6Core development files, and `xvfb-run` for application scenarios.
+
+## Apply and build
+
+Run from this review repository:
+
+```bash
+git clone https://github.com/Stellarium/stellarium.git ../stellarium
+git -C ../stellarium checkout fbc3442a02e3bf33df6fccb0284cd010814b2058
+export STELLARIUM_SOURCE_DIR="$(cd ../stellarium && pwd)"
+export STELLARIUM_BUILD_DIR="$(pwd)/../stellarium-build"
+python3 tests/verify_series.py --source "$STELLARIUM_SOURCE_DIR"
+git -C "$STELLARIUM_SOURCE_DIR" apply "$PWD"/patches/*.patch
+python3 tests/verify_series.py --source "$STELLARIUM_SOURCE_DIR" --compare-working-tree
+cmake -S "$STELLARIUM_SOURCE_DIR" -B "$STELLARIUM_BUILD_DIR" -DENABLE_TESTING=ON
+cmake --build "$STELLARIUM_BUILD_DIR" -j 6
+QT_QPA_PLATFORM=offscreen ctest --test-dir "$STELLARIUM_BUILD_DIR" --output-on-failure -j 4
+```
+
+The manifest lists the base revision, affected files and SHA-256 checksum for every patch. The verifier applies the series to temporary copies of the base files. `--compare-working-tree` additionally compares the patched files byte for byte with the supplied checkout; it does not inspect unrelated files.
+
+## Additional checks
+
+```bash
+python3 tests/runtime/oculars-settings.py
+python3 tests/runtime/oculars-selection.py
+python3 tests/runtime/oculars-runtime.py
+python3 tests/runtime/pointer-config-unit.py
+python3 tests/runtime/mosaic-initialization.py
+python3 tests/runtime/pointer-config-runtime.py
+python3 tests/runtime/mosaic-camera-runtime.py
+```
+
+Application helpers use temporary user directories, Xvfb/X11, software rendering and the scripting API. They do not alter normal Stellarium settings. Runtime logs are written beside the helper and ignored by Git. These checks exercise application state and callbacks, not visual appearance.
+
+The settings, selection and initialization harnesses extract production code and compile it with limited stubs. The reports distinguish these tests from full-application runs. The Mosaic Camera initialization harness uses UBSan; it is not a full-application sanitizer build.
+
+## Before-fix evidence
+
+Each report links to recorded failures where available. To rerun a Qt regression before its source fix, start from the recorded base plus preceding patches, apply only that patch's test-file hunks, build the relevant test executable, and run the test named in its report. For example, Git accepts `--include='src/tests/*'` to apply only test hunks. Apply the remaining source hunks before checking the fixed result.
+
+`python3 tests/runtime/mosaic-initialization.py --baseline` extracts the visibility fields from the checkout's `HEAD` rather than the working tree. In the documented checkout, `HEAD` is the recorded unpatched base; both cases are expected to fail UBSan. Omitting `--baseline` tests the patched working tree.
+
+## Evidence limits
+
+The final full build and all 35 test executables passed. This does not establish that every GUI or hardware path works. There has been no manual visual inspection or telescope/GPU hardware testing. Application logs in `evidence/runtime-tests/` are excerpts containing relevant test markers and failures; unrelated startup, location and hardware details are omitted. Source/build/home paths are replaced with placeholders.

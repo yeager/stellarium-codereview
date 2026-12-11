@@ -1,0 +1,116 @@
+--- a/plugins/Oculars/src/Oculars.cpp
++++ b/plugins/Oculars/src/Oculars.cpp
+@@ -1068,6 +1068,9 @@
+ 
+ void Oculars::decrementCCDIndex()
+ {
++	if (ccds.isEmpty())
++		return;
++
+ 	selectedCCDIndex--;
+ 	if (selectedCCDIndex == -1)
+ 	{
+@@ -1078,28 +1081,17 @@
+ 
+ void Oculars::decrementOcularIndex()
+ {
+-	selectedOcularIndex--;
+-	if (selectedOcularIndex == -1)
+-	{
+-		selectedOcularIndex = oculars.count() - 1;
+-	}
+-	// validate the new selection
+-	if (selectedOcularIndex > -1 && !oculars[selectedOcularIndex]->isBinoculars())
+-	{
+-		if ( selectedTelescopeIndex == -1 && telescopes.count() == 0)
+-		{
+-			// reject the change
+-			selectedOcularIndex++;
+-		}
+-
+-		if (selectedTelescopeIndex == -1)
+-			selectedTelescopeIndex = 0;
+-	}
+-	emit selectedOcularChanged(selectedOcularIndex);
++	if (oculars.isEmpty())
++		return;
++
++	selectOcularAtIndex(selectedOcularIndex <= 0 ? oculars.count() - 1 : selectedOcularIndex - 1);
+ }
+ 
+ void Oculars::decrementTelescopeIndex()
+ {
++	if (telescopes.isEmpty())
++		return;
++
+ 	selectedTelescopeIndex--;
+ 	if (selectedTelescopeIndex == -1)
+ 	{
+@@ -1298,6 +1290,9 @@
+ 
+ void Oculars::incrementCCDIndex()
+ {
++	if (ccds.isEmpty())
++		return;
++
+ 	selectedCCDIndex++;
+ 	if (selectedCCDIndex == ccds.count())
+ 	{
+@@ -1308,28 +1303,17 @@
+ 
+ void Oculars::incrementOcularIndex()
+ {
+-	selectedOcularIndex++;
+-	if (selectedOcularIndex == oculars.count())
+-	{
+-		selectedOcularIndex = 0;
+-	}
+-	// validate the new selection
+-	if (selectedOcularIndex > -1 && !oculars[selectedOcularIndex]->isBinoculars())
+-	{
+-		if ( selectedTelescopeIndex == -1 && telescopes.count() == 0)
+-		{
+-			// reject the change
+-			selectedOcularIndex++;
+-		}
+-
+-		if (selectedTelescopeIndex == -1)
+-			selectTelescopeAtIndex(0);
+-	}
+-	emit selectedOcularChanged(selectedOcularIndex);
++	if (oculars.isEmpty())
++		return;
++
++	selectOcularAtIndex(selectedOcularIndex + 1 >= oculars.count() ? 0 : selectedOcularIndex + 1);
+ }
+ 
+ void Oculars::incrementTelescopeIndex()
+ {
++	if (telescopes.isEmpty())
++		return;
++
+ 	selectedTelescopeIndex++;
+ 	if (selectedTelescopeIndex == telescopes.count())
+ 	{
+@@ -1401,14 +1385,16 @@
+ 
+ void Oculars::selectOcularAtIndex(int index)
+ {
++	if (index < 0 || index >= oculars.count())
++		return;
++	if (telescopes.isEmpty() && !oculars[index]->isBinoculars())
++		return;
++
+ 	if (selectedTelescopeIndex == -1)
+ 		selectTelescopeAtIndex(0);
+ 
+-	if (index > -1 && index < oculars.count() && (telescopes.count() >= 0 || oculars[index]->isBinoculars()))
+-	{
+-		selectedOcularIndex = index;
+-		emit selectedOcularChanged(index);
+-	}
++	selectedOcularIndex = index;
++	emit selectedOcularChanged(index);
+ }
+ 
+ void Oculars::selectTelescopeAtIndex(int index)

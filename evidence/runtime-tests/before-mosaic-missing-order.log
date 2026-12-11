@@ -1,0 +1,3 @@
+Application-log excerpt; startup environment and unrelated messages omitted.
+[     4.923][DBG ] [stel.Scripting] script:  "PASS: empty camera selection"
+Floating point exception (core dumped)

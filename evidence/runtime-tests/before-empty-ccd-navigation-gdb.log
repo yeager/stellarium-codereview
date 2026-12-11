@@ -1,0 +1,2 @@
+Application-log excerpt; startup environment and unrelated messages omitted.
+Thread 1 "stellarium" received signal SIGSEGV, Segmentation fault.

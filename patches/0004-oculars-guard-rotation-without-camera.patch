@@ -1,0 +1,22 @@
+--- a/plugins/Oculars/src/Oculars.cpp
++++ b/plugins/Oculars/src/Oculars.cpp
+@@ -1340,6 +1340,9 @@
+ 
+ void Oculars::rotateCCD(int amount)
+ {
++	if (selectedCCDIndex < 0 || selectedCCDIndex >= ccds.count())
++		return;
++
+ 	CCD *ccd = ccds[selectedCCDIndex];
+ 	if (!ccd) return;
+ 	double angle = ccd->chipRotAngle();
+@@ -1358,6 +1361,9 @@
+ 
+ void Oculars::rotatePrism(int amount)
+ {
++	if (selectedCCDIndex < 0 || selectedCCDIndex >= ccds.count())
++		return;
++
+ 	CCD *ccd = ccds[selectedCCDIndex];
+ 	if (!ccd) return;
+ 	double angle = ccd->prismPosAngle();

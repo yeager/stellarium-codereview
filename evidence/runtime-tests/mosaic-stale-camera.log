@@ -1,0 +1,3 @@
+Application-log excerpt; startup environment and unrelated messages omitted.
+[     3.769][DBG ] [stel.Scripting] script:  "PASS: stale camera falls back to first camera"
+[     3.913][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

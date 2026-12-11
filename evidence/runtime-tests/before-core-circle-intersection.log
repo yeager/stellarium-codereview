@@ -1,0 +1,10 @@
+********* Start testing of TestComputations *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestComputations::initTestCase()
+FAIL!  : TestComputations::testCircleIntersection() Compared doubles are not the same (fuzzy compare)
+   Actual   (StelUtils::circlesIntersectionArea(1.0, 1.0, 0.0)): -nan
+   Expected (M_PI)                                             : 3.141592653589793 (0x1.921fb54442d18p+1)
+   Loc: [<SOURCE>/src/tests/testComputations.cpp(1011)]
+PASS   : TestComputations::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 0ms
+********* Finished testing of TestComputations *********

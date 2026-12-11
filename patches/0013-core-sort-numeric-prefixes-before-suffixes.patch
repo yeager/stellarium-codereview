@@ -1,0 +1,55 @@
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -816,6 +816,10 @@
+ 			++ia; ++ib;
+ 		}
+ 	}
++	if (ia < a.size())
++		return false;
++	if (ib < b.size())
++		return true;
+ 	return a.size() < b.size();
+ }
+ 
+--- a/src/tests/testComparisons.cpp
++++ b/src/tests/testComparisons.cpp
+@@ -79,3 +79,28 @@
+ 	QVERIFY2(!StelUtils::getApplicationPublicVersion().isEmpty(), "Oops... public version number cannot be empty!");
+ 	QVERIFY2(!StelUtils::getApplicationSeries().isEmpty(), "Oops... series number cannot be empty!");
+ }
++
++void TestComparisons::testNaturalPrefixes_data()
++{
++	QTest::addColumn<QString>("left");
++	QTest::addColumn<QString>("right");
++	QTest::addColumn<bool>("less");
++	QTest::newRow("padded-prefix") << "NGC0001" << "NGC1A" << true;
++	QTest::newRow("padded-prefix-reverse") << "NGC1A" << "NGC0001" << false;
++	QTest::newRow("equal-length-prefix") << "A02" << "A2B" << true;
++	QTest::newRow("equal-length-prefix-reverse") << "A2B" << "A02" << false;
++	QTest::newRow("equal-number-padding") << "A2" << "A0002" << true;
++	QTest::newRow("ordinary-prefix") << "A2" << "A2B" << true;
++	QTest::newRow("numeric-order") << "A2" << "A10" << true;
++	QTest::newRow("numeric-order-reverse") << "A10" << "A2" << false;
++	QTest::newRow("empty") << "" << "A" << true;
++	QTest::newRow("both-empty") << "" << "" << false;
++}
++
++void TestComparisons::testNaturalPrefixes()
++{
++	QFETCH(QString, left);
++	QFETCH(QString, right);
++	QFETCH(bool, less);
++	QCOMPARE(StelUtils::naturalLessThan(left, right), less);
++}
+--- a/src/tests/testComparisons.hpp
++++ b/src/tests/testComparisons.hpp
+@@ -27,6 +27,8 @@
+ {
+ Q_OBJECT
+ private slots:
++	void testNaturalPrefixes_data();
++	void testNaturalPrefixes();
+ 	void testVersions();
+ 	void testOSReports();
+ 	void testUAReports();

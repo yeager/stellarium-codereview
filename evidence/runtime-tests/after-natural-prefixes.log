@@ -1,0 +1,16 @@
+********* Start testing of TestComparisons *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestComparisons::initTestCase()
+PASS   : TestComparisons::testNaturalPrefixes(padded-prefix)
+PASS   : TestComparisons::testNaturalPrefixes(padded-prefix-reverse)
+PASS   : TestComparisons::testNaturalPrefixes(equal-length-prefix)
+PASS   : TestComparisons::testNaturalPrefixes(equal-length-prefix-reverse)
+PASS   : TestComparisons::testNaturalPrefixes(equal-number-padding)
+PASS   : TestComparisons::testNaturalPrefixes(ordinary-prefix)
+PASS   : TestComparisons::testNaturalPrefixes(numeric-order)
+PASS   : TestComparisons::testNaturalPrefixes(numeric-order-reverse)
+PASS   : TestComparisons::testNaturalPrefixes(empty)
+PASS   : TestComparisons::testNaturalPrefixes(both-empty)
+PASS   : TestComparisons::cleanupTestCase()
+Totals: 12 passed, 0 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestComparisons *********

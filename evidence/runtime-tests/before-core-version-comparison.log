@@ -1,0 +1,8 @@
+********* Start testing of TestComparisons *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestComparisons::initTestCase()
+FAIL!  : TestComparisons::testVersions() 'r==er' returned FALSE. (26.9.100=26.10.0 (result: 0, expected: -1))
+   Loc: [<SOURCE>/src/tests/testComparisons.cpp(55)]
+PASS   : TestComparisons::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestComparisons *********

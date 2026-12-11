@@ -1,0 +1,12 @@
+********* Start testing of TestConversions *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestConversions::initTestCase()
+PASS   : TestConversions::testQtDateTimeRoundTrip(modern)
+PASS   : TestConversions::testQtDateTimeRoundTrip(before-calendar-reform)
+PASS   : TestConversions::testQtDateTimeRoundTrip(reform-boundary)
+PASS   : TestConversions::testQtDateTimeRoundTrip(after-calendar-reform)
+PASS   : TestConversions::testQtDateTimeRoundTrip(one-bce)
+PASS   : TestConversions::testQtDateTimeRoundTrip(two-bce)
+PASS   : TestConversions::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestConversions *********

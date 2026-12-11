@@ -1,0 +1,50 @@
+--- a/plugins/Oculars/src/Oculars.cpp
++++ b/plugins/Oculars/src/Oculars.cpp
+@@ -550,7 +550,7 @@
+ 		}
+ 		else
+ 		{
+-			selectedOcularIndex = qMax(0, settings->value("ocular_index", 0).toInt());
++			selectedOcularIndex = qBound(0, settings->value("ocular_index", 0).toInt(), static_cast<int>(oculars.count()) - 1);
+ 		}
+ 
+ 		int ccdCount = settings->value("ccd_count", 0).toInt();
+@@ -572,7 +572,7 @@
+ 			qWarning() << "The Oculars ini file appears to be corrupt; delete it.";
+ 			ready = false;
+ 		}
+-		selectedCCDIndex = qMax(0, settings->value("ccd_index", 0).toInt());
++		selectedCCDIndex = ccds.isEmpty() ? -1 : qBound(0, settings->value("ccd_index", 0).toInt(), static_cast<int>(ccds.count()) - 1);
+ 
+ 		int telescopeCount = qMax(0, settings->value("telescope_count", 0).toInt());
+ 		int actualTelescopeCount = telescopeCount;
+@@ -602,7 +602,7 @@
+ 		}
+ 		else
+ 		{
+-			selectedTelescopeIndex = settings->value("telescope_index", 0).toInt();
++			selectedTelescopeIndex = qBound(0, settings->value("telescope_index", 0).toInt(), static_cast<int>(telescopes.count()) - 1);
+ 		}
+ 
+ 		int lensCount = settings->value("lens_count", 0).toInt();
+@@ -623,7 +623,7 @@
+ 		{
+ 			qWarning() << "The Oculars ini file appears to be corrupt; delete it.";
+ 		}
+-		selectedLensIndex=settings->value("lens_index", -1).toInt(); // Lens is not selected by default!
++		selectedLensIndex=qBound(-1, settings->value("lens_index", -1).toInt(), static_cast<int>(lenses.count()) - 1); // Lens is not selected by default!
+ 
+ #ifndef NO_GUI
+ 		pxmapGlow = new QPixmap(":/graphicGui/miscGlow32x32.png");
+@@ -839,6 +839,11 @@
+ void Oculars::updateOcularReticle(void)
+ {
+ 	reticleRotation = 0.0;
++	if (selectedOcularIndex < 0 || selectedOcularIndex >= oculars.count())
++	{
++		reticleTexture = StelTextureSP();
++		return;
++	}
+ 	QString reticleTexturePath=oculars[selectedOcularIndex]->reticlePath();
+ 	if (reticleTexturePath.length()==0)
+ 		reticleTexture=StelTextureSP();

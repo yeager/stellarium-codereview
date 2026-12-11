@@ -1,0 +1,58 @@
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -33,6 +33,7 @@
+ #include <QProcess>
+ #include <QSysInfo>
+ #include <QJsonValue>
++#include <QVersionNumber>
+ #include <cmath> // std::fmod
+ #include <limits>
+ #include <zlib.h>
+@@ -3160,27 +3161,10 @@
+ 
+ int compareVersions(const QString v1, const QString v2)
+ {
+-	// result (-1: v1<v2; 0: v1==v2; 1: v1>v2)
+-	int ver1, ver2, result = 0;
+-	QStringList v1s = v1.split(".");	
+-	QStringList v2s = v2.split(".");	
+-	if (v1s.count()==3) // Full format: X.Y.Z
+-		ver1 = v1s.at(0).toInt()*1000 + v1s.at(1).toInt()*100 + v1s.at(2).toInt();
+-	else // Short format: X.Y
+-		ver1 = v1s.at(0).toInt()*1000 + v1s.at(1).toInt()*100;
+-	if (v2s.count()==3)
+-		ver2 = v2s.at(0).toInt()*1000 + v2s.at(1).toInt()*100 + v2s.at(2).toInt();
+-	else
+-		ver2 = v2s.at(0).toInt()*1000 + v2s.at(1).toInt()*100;
+-
+-	if (ver1<ver2)
+-		result = -1;
+-	else if (ver1 == ver2)
+-		result = 0;
+-	else if (ver1 > ver2)
+-		result = 1;
+-
+-	return result;
++	const auto version1 = QVersionNumber::fromString(v1).normalized();
++	const auto version2 = QVersionNumber::fromString(v2).normalized();
++	const int result = QVersionNumber::compare(version1, version2);
++	return (result > 0) - (result < 0);
+ }
+ 
+ int gcd(int a, int b)
+--- a/src/tests/testComparisons.cpp
++++ b/src/tests/testComparisons.cpp
+@@ -39,6 +39,13 @@
+ 	data << "0.19.3" << "0.19.2" <<  1;
+ 	data << "1.9"    << "1.8"    <<  1;
+ 
++	data << "26.9.100" << "26.10.0" << -1;
++	data << "26.10.0" << "26.9.100" << 1;
++	data << "1.10.0" << "2.0.0" << -1;
++	data << "26.3" << "26.3.0" << 0;
++	data << "1" << "1.0" << 0;
++	data << "1.2.3.4" << "1.2.3.3" << 1;
++
+ 	while (data.count() >= 3)
+ 	{
+ 		QString v1, v2;

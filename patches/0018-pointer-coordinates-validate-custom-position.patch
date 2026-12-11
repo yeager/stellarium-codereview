@@ -1,0 +1,21 @@
+--- a/plugins/PointerCoordinates/src/PointerCoordinates.cpp
++++ b/plugins/PointerCoordinates/src/PointerCoordinates.cpp
+@@ -422,8 +422,16 @@
+ 	flagShowCoordinatesButton = conf->value("flag_show_button", true).toBool();	
+ 	setCurrentCoordinatesPlaceKey(conf->value("current_displaying_place", "TopRight").toString());
+ 	setCurrentCoordinateSystemKey(conf->value("current_coordinate_system", "RaDecJ2000").toString());
+-	QStringList cc = conf->value("custom_coordinates", "1,1").toString().split(",");
+-	setCustomCoordinatesPlace(cc[0].toInt(), cc[1].toInt());
++	QStringList cc = conf->value("custom_coordinates", "1,1").toStringList();
++	if (cc.size() == 1)
++		cc = cc.first().split(',');
++	bool validX = false, validY = false;
++	const int x = cc.value(0).toInt(&validX);
++	const int y = cc.value(1).toInt(&validY);
++	if (cc.size() == 2 && validX && validY)
++		setCustomCoordinatesPlace(x, y);
++	else
++		setCustomCoordinatesPlace(1, 1);
+ 	flagShowConstellation = conf->value("flag_show_constellation", false).toBool();
+ 	flagShowCrossedLines = conf->value("flag_show_crossed_lines", false).toBool();
+ 	flagShowElongation = conf->value("flag_show_elongation", false).toBool();

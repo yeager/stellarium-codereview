@@ -1,0 +1,9 @@
+Application-log excerpt; startup environment and unrelated messages omitted.
+[     4.638][DBG ] [stel.Scripting] script:  "PASS: CCD wrap back"
+[     4.639][DBG ] [stel.Scripting] script:  "PASS: CCD wrap forward"
+[     4.640][DBG ] [stel.Scripting] script:  "PASS: telescope wrap back"
+[     4.641][DBG ] [stel.Scripting] script:  "PASS: telescope wrap forward"
+[     4.642][DBG ] [stel.Scripting] script:  "PASS: eyepiece wrap back"
+[     4.642][DBG ] [stel.Scripting] script:  "PASS: eyepiece wrap forward"
+[     4.643][DBG ] [stel.Scripting] script:  "PASS: camera rotation"
+[     4.643][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

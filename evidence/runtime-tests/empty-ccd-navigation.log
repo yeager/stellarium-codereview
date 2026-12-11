@@ -1,0 +1,4 @@
+Application-log excerpt; startup environment and unrelated messages omitted.
+[     4.635][DBG ] [stel.Scripting] script:  "PASS: empty CCD decrement"
+[     4.635][DBG ] [stel.Scripting] script:  "PASS: empty CCD increment"
+[     4.635][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

@@ -1,0 +1,37 @@
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -1164,7 +1164,7 @@
+ 
+ QTime jdFractionToQTime(const double jd)
+ {
+-	double decHours = std::fmod(jd+0.5, 1.0) * 24.;
++	double decHours = fmodpos(jd+0.5, 1.0) * 24.;
+ 	int hours =int(std::floor(decHours));
+ 	double decMins = (decHours-hours)*60.;
+ 	int mins = int(std::floor(decMins));
+--- a/src/tests/testDates.cpp
++++ b/src/tests/testDates.cpp
+@@ -679,3 +679,13 @@
+ 
+ 	delete testDates;
+ }
++
++void TestDates::testNegativeJulianTime()
++{
++	QCOMPARE(StelUtils::jdFractionToQTime(-0.75), QTime(18, 0));
++	QCOMPARE(StelUtils::jdFractionToQTime(-1.25), QTime(6, 0));
++	QCOMPARE(StelUtils::jdFractionToQTime(-1.0), QTime(12, 0));
++	QCOMPARE(StelUtils::jdFractionToQTime(-0.5), QTime(0, 0));
++	QCOMPARE(StelUtils::jdFractionToQTime(-3000000.75), QTime(18, 0));
++	QCOMPARE(StelUtils::jdFractionToQTime(2451545.0), QTime(12, 0));
++}
+--- a/src/tests/testDates.hpp
++++ b/src/tests/testDates.hpp
+@@ -27,6 +27,7 @@
+ {
+ Q_OBJECT
+ private slots:
++	void testNegativeJulianTime();
+ 	void dateRoundTrip();
+ 	void formatting();
+ 	void testRolloverAndValidity();

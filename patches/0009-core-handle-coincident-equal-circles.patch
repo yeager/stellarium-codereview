@@ -1,0 +1,39 @@
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -3420,7 +3420,7 @@
+ double circlesIntersectionArea(double R1, double R2, double d)
+ {
+ 	using namespace std;
+-	if(d+min(R1,R2)<max(R1,R2)) return M_PI*sqr(min(R1,R2));
++	if(d+min(R1,R2)<=max(R1,R2)) return M_PI*sqr(min(R1,R2));
+ 	if(d>=R1+R2) return 0;
+ 
+ 	// Return area of the lens with radii R1 and R2 and offset d
+--- a/src/tests/testComputations.hpp
++++ b/src/tests/testComputations.hpp
+@@ -28,6 +28,7 @@
+ 	Q_OBJECT
+ 
+ private slots:
++	void testCircleIntersection();
+ 	void testJDFromBesselianEpoch();
+ 	void testIsPowerOfTwo();
+ 	void testGetBiggerPowerOfTwo();
+--- a/src/tests/testComputations.cpp
++++ b/src/tests/testComputations.cpp
+@@ -1005,3 +1005,15 @@
+ 	// Empty interval
+ 	QVERIFY(StelUtils::findSameSkyPosition([](double) { return Vec3d(1., 0., 0.); }, Vec3d(1., 0., 0.), 10., 5., tolerance).isEmpty());
+ }
++
++void TestComputations::testCircleIntersection()
++{
++	QCOMPARE(StelUtils::circlesIntersectionArea(1.0, 1.0, 0.0), M_PI);
++	QCOMPARE(StelUtils::circlesIntersectionArea(2.0, 2.0, 0.0), 4.0*M_PI);
++	QCOMPARE(StelUtils::sunVisibilityDueToMoon(0.005, 0.005, 0.0), 0.0);
++	QCOMPARE(StelUtils::circlesIntersectionArea(2.0, 1.0, 0.0), M_PI);
++	QCOMPARE(StelUtils::circlesIntersectionArea(2.0, 1.0, 1.0), M_PI);
++	QCOMPARE(StelUtils::circlesIntersectionArea(1.0, 1.0, 2.0), 0.0);
++	const double expected = 2.0*M_PI/3.0 - std::sqrt(3.0)/2.0;
++	QVERIFY(std::abs(StelUtils::circlesIntersectionArea(1.0, 1.0, 1.0) - expected) < 1e-14);
++}

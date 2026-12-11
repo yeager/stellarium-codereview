@@ -1,0 +1,245 @@
+{
+  "upstream": "https://github.com/Stellarium/stellarium",
+  "base_revision": "fbc3442a02e3bf33df6fccb0284cd010814b2058",
+  "review_date": "2026-12-11",
+  "patches": [
+    {
+      "id": "0001",
+      "title": "Validate the navigation arrow scale",
+      "patch": "patches/0001-oculars-validate-arrow-scale.patch",
+      "report": "reports/0001-oculars-validate-arrow-scale.md",
+      "sha256": "38cd0ed790623803224eea6ac2ff9dc3dca7b85a0eca7d0d9e1148c17b1105f2",
+      "files": [
+        "plugins/Oculars/src/Oculars.cpp",
+        "plugins/Oculars/src/gui/OcularsGuiPanel.cpp"
+      ]
+    },
+    {
+      "id": "0002",
+      "title": "Validate saved instrument indices",
+      "patch": "patches/0002-oculars-validate-saved-instrument-indices.patch",
+      "report": "reports/0002-oculars-validate-saved-instrument-indices.md",
+      "sha256": "c7d3bb62ea79210f1dd43fbeaa21baef8fa6748c0c9f1db4eac82f528eaab243",
+      "files": [
+        "plugins/Oculars/src/Oculars.cpp"
+      ]
+    },
+    {
+      "id": "0003",
+      "title": "Fix instrument navigation and eyepiece selection",
+      "patch": "patches/0003-oculars-safe-instrument-navigation.patch",
+      "report": "reports/0003-oculars-safe-instrument-navigation.md",
+      "sha256": "b168817caecfb8e40b4d55923d8544093094f4070e8786264cbdf6144d8d5b9c",
+      "files": [
+        "plugins/Oculars/src/Oculars.cpp"
+      ]
+    },
+    {
+      "id": "0004",
+      "title": "Guard rotation without a camera",
+      "patch": "patches/0004-oculars-guard-rotation-without-camera.patch",
+      "report": "reports/0004-oculars-guard-rotation-without-camera.md",
+      "sha256": "2cbe91c3b3be9b883e1536ecd8441463962c61bec54a842ddfc8f5844be24676",
+      "files": [
+        "plugins/Oculars/src/Oculars.cpp"
+      ]
+    },
+    {
+      "id": "0005",
+      "title": "Handle panel updates without a telescope",
+      "patch": "patches/0005-oculars-panel-without-telescope.patch",
+      "report": "reports/0005-oculars-panel-without-telescope.md",
+      "sha256": "29a25efba7bb52b96df874cf22735d70248a7dc429658719cd960ad8f8aa141c",
+      "files": [
+        "plugins/Oculars/src/gui/OcularsGuiPanel.cpp"
+      ]
+    },
+    {
+      "id": "0006",
+      "title": "Preserve state on repeated CCD toggle requests",
+      "patch": "patches/0006-oculars-preserve-state-on-repeated-ccd-toggle.patch",
+      "report": "reports/0006-oculars-preserve-state-on-repeated-ccd-toggle.md",
+      "sha256": "ed956706b2c979a59d6b63f322e5d2b835532e08804c2a2f0b03e02e6e110f5c",
+      "files": [
+        "plugins/Oculars/src/Oculars.cpp"
+      ]
+    },
+    {
+      "id": "0007",
+      "title": "Normalize rotations spanning multiple turns",
+      "patch": "patches/0007-oculars-normalize-multiple-turn-rotations.patch",
+      "report": "reports/0007-oculars-normalize-multiple-turn-rotations.md",
+      "sha256": "f2972deafba201e930f5644e2a4aefd9e076bb4fc521ca0e80a62762de8aec01",
+      "files": [
+        "plugins/Oculars/src/Oculars.cpp"
+      ]
+    },
+    {
+      "id": "0008",
+      "title": "Preserve state on repeated eyepiece toggle requests",
+      "patch": "patches/0008-oculars-preserve-state-on-repeated-eyepiece-toggle.patch",
+      "report": "reports/0008-oculars-preserve-state-on-repeated-eyepiece-toggle.md",
+      "sha256": "20504f4911d29b9883074dbf9f26b2b23b5ed552a033bbc9d3aae33d353d6c49",
+      "files": [
+        "plugins/Oculars/src/Oculars.cpp"
+      ]
+    },
+    {
+      "id": "0009",
+      "title": "Handle coincident circles with equal radii",
+      "patch": "patches/0009-core-handle-coincident-equal-circles.patch",
+      "report": "reports/0009-core-handle-coincident-equal-circles.md",
+      "sha256": "117b5e8ca68c13e1d92a9a5da0675a05fc758650b364d10d4c97dc1cc6f15f06",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testComputations.hpp",
+        "src/tests/testComputations.cpp"
+      ]
+    },
+    {
+      "id": "0010",
+      "title": "Compare numeric version segments",
+      "patch": "patches/0010-core-compare-numeric-version-segments.patch",
+      "report": "reports/0010-core-compare-numeric-version-segments.md",
+      "sha256": "0bb2b62f8442571e1a9b1aae4317bab871ef8b39e1c274841cb96eb54275fe78",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testComparisons.cpp"
+      ]
+    },
+    {
+      "id": "0011",
+      "title": "Convert negative Julian days to valid clock times",
+      "patch": "patches/0011-core-normalize-negative-julian-time.patch",
+      "report": "reports/0011-core-normalize-negative-julian-time.md",
+      "sha256": "721c16a7fde2a1e0633f33d5b33d7c0200582ddf6c23e4e0001a01effe7f8e51",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testDates.cpp",
+        "src/tests/testDates.hpp"
+      ]
+    },
+    {
+      "id": "0012",
+      "title": "Normalize the month before rolling days",
+      "patch": "patches/0012-core-normalize-month-before-day-rollover.patch",
+      "report": "reports/0012-core-normalize-month-before-day-rollover.md",
+      "sha256": "841f63164c314d3c9ee64089b07221a77a0015792e9dce4a05f71bd7d2d887f6",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testDates.cpp",
+        "src/tests/testDates.hpp"
+      ]
+    },
+    {
+      "id": "0013",
+      "title": "Sort numeric prefixes before suffixes",
+      "patch": "patches/0013-core-sort-numeric-prefixes-before-suffixes.patch",
+      "report": "reports/0013-core-sort-numeric-prefixes-before-suffixes.md",
+      "sha256": "76cefbe8524a555e3591be1629e1cb1e477d8a2a866b0325e58d8c6d82bb6171",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testComparisons.cpp",
+        "src/tests/testComparisons.hpp"
+      ]
+    },
+    {
+      "id": "0014",
+      "title": "Compare numeric runs without integer conversion",
+      "patch": "patches/0014-core-compare-numeric-runs-without-integer-overflow.patch",
+      "report": "reports/0014-core-compare-numeric-runs-without-integer-overflow.md",
+      "sha256": "4aa1da063a8d9c4c61d623442e7e424473083d306fa355b76631775e79f08bd7",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testComparisons.cpp",
+        "src/tests/testComparisons.hpp"
+      ]
+    },
+    {
+      "id": "0015",
+      "title": "Preserve Qt's calendar when converting Julian days",
+      "patch": "patches/0015-core-preserve-qt-calendar-in-julian-day-conversion.patch",
+      "report": "reports/0015-core-preserve-qt-calendar-in-julian-day-conversion.md",
+      "sha256": "28bbbf066a99b7ba4a4df2c725fb52a766b9c1b764c121807cfc2c3109d9b323",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testConversions.cpp",
+        "src/tests/testConversions.hpp"
+      ]
+    },
+    {
+      "id": "0016",
+      "title": "Carry rounded seconds in adaptive hour labels",
+      "patch": "patches/0016-core-carry-rounded-adaptive-hour-labels.patch",
+      "report": "reports/0016-core-carry-rounded-adaptive-hour-labels.md",
+      "sha256": "7e7f03f1f7d8da5b4c0d2c7f096783ca5a697d611e33e0bd70e8f7c411c75e00",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testConversions.cpp",
+        "src/tests/testConversions.hpp"
+      ]
+    },
+    {
+      "id": "0017",
+      "title": "Preserve hundredths in adaptive degree labels",
+      "patch": "patches/0017-core-preserve-adaptive-degree-label-precision.patch",
+      "report": "reports/0017-core-preserve-adaptive-degree-label-precision.md",
+      "sha256": "aa30c3e3e5b9ef6fa33ddb0274b6fe88ed258fb2cba152e581704887318a0fb9",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testConversions.cpp",
+        "src/tests/testConversions.hpp"
+      ]
+    },
+    {
+      "id": "0018",
+      "title": "Validate Pointer Coordinates custom positions",
+      "patch": "patches/0018-pointer-coordinates-validate-custom-position.patch",
+      "report": "reports/0018-pointer-coordinates-validate-custom-position.md",
+      "sha256": "9025bfc7e80c565a518ed21da75d204158e1f3ac3de1955c732b6e9efed03b11",
+      "files": [
+        "plugins/PointerCoordinates/src/PointerCoordinates.cpp"
+      ]
+    },
+    {
+      "id": "0019",
+      "title": "Initialize Mosaic Camera visibility flags",
+      "patch": "patches/0019-mosaic-camera-initialize-visibility-flags.patch",
+      "report": "reports/0019-mosaic-camera-initialize-visibility-flags.md",
+      "sha256": "245b91e2eebb3d0dc5ac5b1ac0aa4000f97b9de359c6eb3c74e6aabebb41cdb0",
+      "files": [
+        "plugins/MosaicCamera/src/MosaicCamera.hpp"
+      ]
+    },
+    {
+      "id": "0020",
+      "title": "Handle empty Mosaic Camera lists",
+      "patch": "patches/0020-mosaic-camera-handle-empty-camera-lists.patch",
+      "report": "reports/0020-mosaic-camera-handle-empty-camera-lists.md",
+      "sha256": "4c8df93ad9fe87bc7df0f339b3c118e3ca9d3bd857ee1b78f1ca02ec049ea760",
+      "files": [
+        "plugins/MosaicCamera/src/MosaicCamera.cpp"
+      ]
+    },
+    {
+      "id": "0021",
+      "title": "Replace a stale saved Mosaic Camera selection",
+      "patch": "patches/0021-mosaic-camera-replace-stale-saved-selection.patch",
+      "report": "reports/0021-mosaic-camera-replace-stale-saved-selection.md",
+      "sha256": "78b576806d8066fa9a97f035286a8fed935c01403005cfafa486f58d2db7ba7b",
+      "files": [
+        "plugins/MosaicCamera/src/MosaicCamera.cpp"
+      ]
+    },
+    {
+      "id": "0022",
+      "title": "Apply Mosaic Camera defaults immediately",
+      "patch": "patches/0022-mosaic-camera-apply-restored-settings-immediately.patch",
+      "report": "reports/0022-mosaic-camera-apply-restored-settings-immediately.md",
+      "sha256": "e2a3bd576face648e33f7ef580e8f44d0ac7a6b411b88c68c435c40f68c8d33e",
+      "files": [
+        "plugins/MosaicCamera/src/MosaicCamera.cpp"
+      ]
+    }
+  ]
+}

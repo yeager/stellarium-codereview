@@ -1,0 +1,2 @@
+field 0 exit 1 <TEMP>/check.cpp:22:34: runtime error: load of value 255, which is not a valid value for type 'bool'
+field 1 exit 1 <TEMP>/check.cpp:23:41: runtime error: load of value 255, which is not a valid value for type 'bool'

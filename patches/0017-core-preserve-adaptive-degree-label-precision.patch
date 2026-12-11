@@ -1,0 +1,85 @@
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -391,12 +391,12 @@
+ 	bool sign;
+ 	unsigned int d,m;
+ 	double s;
+-	StelUtils::radToDms(angle, sign, d, m, s);
++	StelUtils::radToDms(angle, sign, d, m, s, 2);
+ 	QString str;
+ 	QTextStream os(&str);
+ 
+ 	os << (sign?'+':'-') << d << degsign;
+-	if (std::fabs(s*100-static_cast<int>(s)*100)>=1)
++	if (std::llround(s*100.0)%100 != 0)
+ 	{
+ 		#if (QT_VERSION>=QT_VERSION_CHECK(5, 14, 0))
+ 		os << m << '\'' << Qt::fixed << qSetRealNumberPrecision(2) << qSetFieldWidth(5) << qSetPadChar('0') << s << qSetFieldWidth(0) << '\"';
+--- a/src/tests/testConversions.cpp
++++ b/src/tests/testConversions.cpp
+@@ -247,12 +247,12 @@
+ 	data << 61*M_PI/360		<< "+30°30'"		<< false;
+ 	data << M_PI/648000		<< "+0°0'1\""		<< false;
+ 	data << 1213*M_PI/2400		<< "+90°58'30\""	<< false;
+-	data << 39599*M_PI/648000	<< "+10°59'59.00\""	<< false;
++	data << 39599*M_PI/648000	<< "+10°59'59\""	<< false;
+ 	data << -M_PI/36		<< "-5°"		<< false;
+ 	data << -7*M_PI/8		<< "-157°30'"		<< false;
+ 	data << -2*M_PI/5		<< "-72°"		<< false;
+ 	data << -M_PI			<< "-180°"		<< false;
+-	data << -10*M_PI/648		<< "-2°46'40.00\""	<< false;
++	data << -10*M_PI/648		<< "-2°46'40\""	<< false;
+ 
+ 	data << 0.			<< "+0d"		<< true;
+ 	data << M_PI/6			<< "+30d"		<< true;
+@@ -267,12 +267,12 @@
+ 	data << 61*M_PI/360		<< "+30d30'"		<< true;
+ 	data << M_PI/648000		<< "+0d0'1\""		<< true;
+ 	data << 1213*M_PI/2400		<< "+90d58'30\""	<< true;
+-	data << 39599*M_PI/648000	<< "+10d59'59.00\""	<< true;
++	data << 39599*M_PI/648000	<< "+10d59'59\""	<< true;
+ 	data << -M_PI/36		<< "-5d"		<< true;
+ 	data << -7*M_PI/8		<< "-157d30'"		<< true;
+ 	data << -2*M_PI/5		<< "-72d"		<< true;
+ 	data << -M_PI			<< "-180d"		<< true;
+-	data << -10*M_PI/648		<< "-2d46'40.00\""	<< true;
++	data << -10*M_PI/648		<< "-2d46'40\""	<< true;
+ 
+ 	while (data.count()>=3)
+ 	{
+@@ -1979,3 +1979,24 @@
+ 	QFETCH(QString, expected);
+ 	QCOMPARE(StelUtils::radToHmsStrAdapt(seconds*M_PI/43200.0), expected);
+ }
++
++void TestConversions::testAdaptiveDmsRounding_data()
++{
++	QTest::addColumn<double>("seconds");
++	QTest::addColumn<QString>("expected");
++	QTest::newRow("preserve-hundredths") << 59.92 << "+10d0'59.92\"";
++	QTest::newRow("before-minute-carry") << 59.99 << "+10d0'59.99\"";
++	QTest::newRow("minute-carry") << 59.996 << "+10d1'";
++	QTest::newRow("degree-carry") << 3599.996 << "+11d";
++	QTest::newRow("whole-second") << 1.001 << "+10d0'1\"";
++	QTest::newRow("fractional-second") << 1.01 << "+10d0'01.01\"";
++}
++
++void TestConversions::testAdaptiveDmsRounding()
++{
++	QFETCH(double, seconds);
++	QFETCH(QString, expected);
++	const double angle = (10.0+seconds/3600.0)*M_PI_180;
++	QCOMPARE(StelUtils::radToDmsStrAdapt(angle, true), expected);
++	QCOMPARE(StelUtils::radToDmsStrAdapt(-angle, true), "-"+expected.mid(1));
++}
+--- a/src/tests/testConversions.hpp
++++ b/src/tests/testConversions.hpp
+@@ -29,6 +29,8 @@
+ private slots:
+ 	void testAdaptiveHmsRounding_data();
+ 	void testAdaptiveHmsRounding();
++	void testAdaptiveDmsRounding_data();
++	void testAdaptiveDmsRounding();
+ 	void testQtDateTimeRoundTrip_data();
+ 	void testQtDateTimeRoundTrip();
+ 	void testHMSToRad();

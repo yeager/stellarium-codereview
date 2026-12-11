@@ -1,0 +1,13 @@
+--- a/plugins/MosaicCamera/src/MosaicCamera.hpp
++++ b/plugins/MosaicCamera/src/MosaicCamera.hpp
+@@ -168,8 +168,8 @@
+ 	QSettings* conf;
+ 
+ 	QString currentCamera;
+-	bool flagShowMosaicCamera;
+-	bool flagShowButton;
++	bool flagShowMosaicCamera = false;
++	bool flagShowButton = false;
+ 
+ 	void loadBuiltInCameras();
+ 	void loadCameraOrder();

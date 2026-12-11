@@ -1,0 +1,4 @@
+Application-log excerpt; startup environment and unrelated messages omitted.
+[     3.997][DBG ] [stel.Scripting] script:  "FAIL: repeated CCD enable restores original star scale"
+[     3.997][DBG ] [stel.Scripting] script:  "FAIL: inactive CCD disable preserves star scale"
+[     3.997][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

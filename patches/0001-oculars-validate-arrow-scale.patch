@@ -1,0 +1,50 @@
+diff --git a/plugins/Oculars/src/Oculars.cpp b/plugins/Oculars/src/Oculars.cpp
+index edd8283..eed3767 100644
+--- a/plugins/Oculars/src/Oculars.cpp
++++ b/plugins/Oculars/src/Oculars.cpp
+@@ -518,6 +518,8 @@ void Oculars::init()
+ 		// assume all is well
+ 		ready = true;
+ 
++		setArrowButtonScale(settings->value("arrow_scale", 150).toInt());
++
+ 		setFlagRequireSelection(settings->value("require_selection_to_zoom", true).toBool());
+ 		flagScaleImageCircle = settings->value("use_max_exit_circle", false).toBool();
+ 		int ocularCount = settings->value("ocular_count", 0).toInt();
+@@ -664,7 +666,6 @@ void Oculars::init()
+ 		setFlagScalingFOVForCCD(settings->value("use_ccd_fov_scaling", true).toBool());
+ 		setFlagMaxExposureTimeForCCD(settings->value("show_ccd_exposure_time", false).toBool());
+ 		setFlagShowResolutionCriteria(settings->value("show_resolution_criteria", false).toBool());
+-		setArrowButtonScale(settings->value("arrow_scale", 150).toInt());
+ 		setFlagShowOcularsButton(settings->value("show_toolbar_button", false).toBool());
+ 		relativeStarScaleOculars=settings->value("stars_scale_relative", 1.0).toDouble();
+ 		absoluteStarScaleOculars=settings->value("stars_scale_absolute", 1.0).toDouble();
+@@ -3245,10 +3246,10 @@ bool Oculars::getFlagAlignCrosshair(void) const
+ 
+ void Oculars::setArrowButtonScale(const int val)
+ {
+-	arrowButtonScale = val;
+-	settings->setValue("arrow_scale", val);
++	arrowButtonScale = qBound(100, val, 250);
++	settings->setValue("arrow_scale", arrowButtonScale);
+ 	settings->sync();
+-	emit arrowButtonScaleChanged(val);
++	emit arrowButtonScaleChanged(arrowButtonScale);
+ }
+ 
+ int Oculars::getArrowButtonScale() const
+diff --git a/plugins/Oculars/src/gui/OcularsGuiPanel.cpp b/plugins/Oculars/src/gui/OcularsGuiPanel.cpp
+index d9dafc8..607466d 100644
+--- a/plugins/Oculars/src/gui/OcularsGuiPanel.cpp
++++ b/plugins/Oculars/src/gui/OcularsGuiPanel.cpp
+@@ -191,8 +191,8 @@ OcularsGuiPanel::OcularsGuiPanel(Oculars* plugin,
+ 	newFont.setPixelSize(plugin->getGuiPanelFontSize());
+ 	setControlsFont(newFont);
+ 
+-	// Retrieve value from setting directly, because at this stage the plugin has not parsed it yet.
+-	float scv = plugin->getSettings()->value("arrow_scale", 150.f).toFloat();
++	// Use the validated scale, including when rebuilding the panel.
++	const int scv = plugin->getArrowButtonScale();
+ 	const int scale=static_cast<int>(0.14f * scv);
+ 	// TODO: change this load-once to interactively editable value of scaling coefficient
+ 	QPixmap pa(":/graphicGui/btTimeRewind-on.png");

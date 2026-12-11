@@ -1,0 +1,5 @@
+Application-log excerpt; startup environment and unrelated messages omitted.
+[     3.704][DBG ] [stel.Scripting] script:  "PASS: nondefault initial flags"
+[     3.721][DBG ] [stel.Scripting] script:  "PASS: restore disables overlay"
+[     3.721][DBG ] [stel.Scripting] script:  "PASS: restore shows toolbar button"
+[     3.865][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

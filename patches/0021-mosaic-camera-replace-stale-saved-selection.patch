@@ -1,0 +1,18 @@
+--- a/plugins/MosaicCamera/src/MosaicCamera.cpp
++++ b/plugins/MosaicCamera/src/MosaicCamera.cpp
+@@ -192,8 +192,13 @@
+ 
+ 	loadSettings();
+ 
+-	if (currentCamera.isEmpty() && !cameraOrder.isEmpty())
+-		setCurrentCamera(cameraOrder.first());
++	if (!cameras.contains(currentCamera))
++	{
++		if (cameraOrder.isEmpty())
++			currentCamera.clear();
++		else
++			setCurrentCamera(cameraOrder.first());
++	}
+ }
+ 
+ void MosaicCamera::enableMosaicCamera(bool b)

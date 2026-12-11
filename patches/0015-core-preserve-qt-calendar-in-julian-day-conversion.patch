@@ -1,0 +1,53 @@
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -856,9 +856,11 @@
+ QDateTime jdToQDateTime(const double& jd, const Qt::TimeSpec timeSpec)
+ {
+ 	Q_ASSERT((timeSpec==Qt::UTC) || (timeSpec==Qt::LocalTime));
+-	int year, month, day, hour, minute, second, millis;
+-	getDateTimeFromJulianDay(jd, &year, &month, &day, &hour, &minute, &second, &millis);
+-	QDateTime result(QDate(year, month, day), QTime(hour, minute, second, millis), timeSpec);
++	int hour, minute, second, millis;
++	bool wrapDay;
++	getTimeFromJulianDay(jd, &hour, &minute, &second, &millis, &wrapDay);
++	const qint64 day = static_cast<qint64>(std::floor(jd)) + (wrapDay ? 1 : 0);
++	QDateTime result(QDate::fromJulianDay(day), QTime(hour, minute, second, millis), timeSpec);
+ 	if (!result.isValid())
+ 		qCritical() << "StelUtils::jdToQDateTime(): Invalid QDateTime:" << result;
+ 	Q_ASSERT(result.isValid());
+--- a/src/tests/testConversions.cpp
++++ b/src/tests/testConversions.cpp
+@@ -1939,3 +1939,22 @@
+ }
+ 
+ 
++
++void TestConversions::testQtDateTimeRoundTrip_data()
++{
++	QTest::addColumn<QDate>("date");
++	QTest::newRow("modern") << QDate(2000, 1, 1);
++	QTest::newRow("before-calendar-reform") << QDate(1500, 1, 1);
++	QTest::newRow("reform-boundary") << QDate(1582, 10, 4);
++	QTest::newRow("after-calendar-reform") << QDate(1582, 10, 15);
++	QTest::newRow("one-bce") << QDate(-1, 1, 1);
++	QTest::newRow("two-bce") << QDate(-2, 1, 1);
++}
++
++void TestConversions::testQtDateTimeRoundTrip()
++{
++	QFETCH(QDate, date);
++	const QDateTime expected(date, QTime(3, 4, 5), Qt::UTC);
++	const double jd = StelUtils::qDateTimeToJd(expected);
++	QCOMPARE(StelUtils::jdToQDateTime(jd, Qt::UTC), expected);
++}
+--- a/src/tests/testConversions.hpp
++++ b/src/tests/testConversions.hpp
+@@ -27,6 +27,8 @@
+ {
+ Q_OBJECT
+ private slots:
++	void testQtDateTimeRoundTrip_data();
++	void testQtDateTimeRoundTrip();
+ 	void testHMSToRad();
+ 	void testDMSToRad();
+ 	void testDMSStrToRad();

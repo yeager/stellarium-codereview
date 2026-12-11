@@ -1,0 +1,36 @@
+--- a/plugins/Oculars/src/Oculars.cpp
++++ b/plugins/Oculars/src/Oculars.cpp
+@@ -1346,15 +1346,7 @@
+ 	CCD *ccd = ccds[selectedCCDIndex];
+ 	if (!ccd) return;
+ 	double angle = ccd->chipRotAngle();
+-	angle += amount;
+-	if (angle >= 360)
+-	{
+-		angle -= 360;
+-	}
+-	else if (angle <= -360)
+-	{
+-		angle += 360;
+-	}
++	angle = std::fmod(angle + amount, 360.0);
+ 	ccd->setChipRotAngle(angle);
+ 	emit selectedCCDRotationAngleChanged(angle);
+ }
+@@ -1367,15 +1359,7 @@
+ 	CCD *ccd = ccds[selectedCCDIndex];
+ 	if (!ccd) return;
+ 	double angle = ccd->prismPosAngle();
+-	angle += amount;
+-	if (angle >= 360)
+-	{
+-		angle -= 360;
+-	}
+-	else if (angle <= -360)
+-	{
+-		angle += 360;
+-	}
++	angle = std::fmod(angle + amount, 360.0);
+ 	ccd->setPrismPosAngle(angle);
+ 	emit selectedCCDPrismPositionAngleChanged(angle);
+ }

@@ -1,0 +1,28 @@
+********* Start testing of TestComparisons *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestComparisons::initTestCase()
+FAIL!  : TestComparisons::testNaturalNumbers(beyond-signed-64-bit) Compared values are not the same
+   Actual   (StelUtils::naturalLessThan(left, right)): 1
+   Expected (less)                                   : 0
+   Loc: [<SOURCE>/src/tests/testComparisons.cpp(127)]
+FAIL!  : TestComparisons::testNaturalNumbers(beyond-signed-64-bit-reverse) Compared values are not the same
+   Actual   (StelUtils::naturalLessThan(left, right)): 0
+   Expected (less)                                   : 1
+   Loc: [<SOURCE>/src/tests/testComparisons.cpp(127)]
+FAIL!  : TestComparisons::testNaturalNumbers(large-adjacent-numbers) Compared values are not the same
+   Actual   (StelUtils::naturalLessThan(left, right)): 0
+   Expected (less)                                   : 1
+   Loc: [<SOURCE>/src/tests/testComparisons.cpp(127)]
+PASS   : TestComparisons::testNaturalNumbers(long-number)
+PASS   : TestComparisons::testNaturalNumbers(padded-small-number)
+FAIL!  : TestComparisons::testNaturalNumbers(unicode-digits) Compared values are not the same
+   Actual   (StelUtils::naturalLessThan(left, right)): 1
+   Expected (less)                                   : 0
+   Loc: [<SOURCE>/src/tests/testComparisons.cpp(127)]
+FAIL!  : TestComparisons::testNaturalNumbers(mixed-digit-scripts) Compared values are not the same
+   Actual   (StelUtils::naturalLessThan(left, right)): 1
+   Expected (less)                                   : 0
+   Loc: [<SOURCE>/src/tests/testComparisons.cpp(127)]
+PASS   : TestComparisons::cleanupTestCase()
+Totals: 4 passed, 5 failed, 0 skipped, 0 blacklisted, 0ms
+********* Finished testing of TestComparisons *********

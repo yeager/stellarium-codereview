@@ -1,0 +1,100 @@
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -1411,7 +1411,20 @@
+ 		change = true;
+ 	}
+ 
+-	while ( od > numberOfDaysInMonthInYear(om, oy) ) 
++	while ( om > 12 )
++	{
++		om -= 12;
++		oy += 1;
++		change = true;
++	}
++	while ( om < 1 )
++	{
++		om += 12;
++		oy -= 1;
++		change = true;
++	}
++
++	while ( od > numberOfDaysInMonthInYear(om, oy) )
+ 	{
+ 		od -= numberOfDaysInMonthInYear(om, oy);
+ 		om++;
+@@ -1421,7 +1434,7 @@
+ 		}
+ 		change = true;
+ 	}
+-	while ( od < 1 ) 
++	while ( od < 1 )
+ 	{
+ 		od += numberOfDaysInMonthInYear(om-1,oy);
+ 		om--;
+@@ -1429,19 +1442,6 @@
+ 		om += 12;
+ 		oy -= 1;
+ 		}
+-		change = true;
+-	}
+-
+-	while ( om > 12 ) 
+-	{
+-		om -= 12;
+-		oy += 1;
+-		change = true;
+-	}
+-	while ( om < 1 ) 
+-	{
+-		om += 12;
+-		oy -= 1;
+ 		change = true;
+ 	}
+ 
+--- a/src/tests/testDates.cpp
++++ b/src/tests/testDates.cpp
+@@ -689,3 +689,33 @@
+ 	QCOMPARE(StelUtils::jdFractionToQTime(-3000000.75), QTime(18, 0));
+ 	QCOMPARE(StelUtils::jdFractionToQTime(2451545.0), QTime(12, 0));
+ }
++
++void TestDates::testMonthRollover_data()
++{
++	QTest::addColumn<int>("year");
++	QTest::addColumn<int>("month");
++	QTest::addColumn<int>("day");
++	QTest::addColumn<QDate>("expected");
++	QTest::newRow("month-14") << 2024 << 14 << 1 << QDate(2025, 2, 1);
++	QTest::newRow("negative-month") << 2024 << -1 << 1 << QDate(2023, 11, 1);
++	QTest::newRow("two-years-forward") << 2024 << 25 << 1 << QDate(2026, 1, 1);
++	QTest::newRow("two-years-back") << 2024 << -13 << 1 << QDate(2022, 11, 1);
++	QTest::newRow("leap-month-day-overflow") << 2023 << 14 << 30 << QDate(2024, 3, 1);
++	QTest::newRow("month-and-day-underflow") << 2024 << 14 << 0 << QDate(2025, 1, 31);
++	QTest::newRow("previous-year-day-overflow") << 2024 << 0 << 32 << QDate(2024, 1, 1);
++}
++
++void TestDates::testMonthRollover()
++{
++	QFETCH(int, year);
++	QFETCH(int, month);
++	QFETCH(int, day);
++	QFETCH(QDate, expected);
++	int y=0, m=0, d=0, h=0, minute=0, second=0;
++	QVERIFY(StelUtils::changeDateTimeForRollover(year, month, day, 12, 0, 0,
++		&y, &m, &d, &h, &minute, &second));
++	QCOMPARE(QDate(y, m, d), expected);
++	QCOMPARE(h, 12);
++	QCOMPARE(minute, 0);
++	QCOMPARE(second, 0);
++}
+--- a/src/tests/testDates.hpp
++++ b/src/tests/testDates.hpp
+@@ -28,6 +28,8 @@
+ Q_OBJECT
+ private slots:
+ 	void testNegativeJulianTime();
++	void testMonthRollover_data();
++	void testMonthRollover();
+ 	void dateRoundTrip();
+ 	void formatting();
+ 	void testRolloverAndValidity();

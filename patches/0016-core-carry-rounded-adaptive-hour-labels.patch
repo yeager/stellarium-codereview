@@ -1,0 +1,63 @@
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -264,9 +264,20 @@
+ 	double s;
+ 	QString buf;
+ 	QTextStream ts(&buf);
+-	StelUtils::radToHms(angle+0.005*M_PI/12/(60*60), h, m, s);
++	StelUtils::radToHms(angle, h, m, s);
++	s = std::round(s*10.0)/10.0;
++	if (s >= 60.0)
++	{
++		s = 0.0;
++		++m;
++	}
++	if (m == 60)
++	{
++		m = 0;
++		h = (h+1)%24;
++	}
+ 	ts << h << 'h';
+-	if (std::fabs(s*100-static_cast<int>(s)*100)>=1)
++	if (std::llround(s*10.0)%10 != 0)
+ 	{
+ 		ts << m << 'm';
+ 		ts.setRealNumberNotation(QTextStream::FixedNotation);
+--- a/src/tests/testConversions.cpp
++++ b/src/tests/testConversions.cpp
+@@ -1958,3 +1958,24 @@
+ 	const double jd = StelUtils::qDateTimeToJd(expected);
+ 	QCOMPARE(StelUtils::jdToQDateTime(jd, Qt::UTC), expected);
+ }
++
++void TestConversions::testAdaptiveHmsRounding_data()
++{
++	QTest::addColumn<double>("seconds");
++	QTest::addColumn<QString>("expected");
++	QTest::newRow("minute-carry") << 59.96 << "0h1m";
++	QTest::newRow("hour-carry") << 3599.96 << "1h";
++	QTest::newRow("day-carry") << 86399.96 << "0h";
++	QTest::newRow("before-minute-carry") << 59.94 << "0h0m59.9s";
++	QTest::newRow("rounded-whole-second") << 1.04 << "0h0m1s";
++	QTest::newRow("fractional-second") << 1.06 << "0h0m01.1s";
++	QTest::newRow("negative-wrap-to-zero") << -0.04 << "0h";
++	QTest::newRow("negative-before-zero") << -0.06 << "23h59m59.9s";
++}
++
++void TestConversions::testAdaptiveHmsRounding()
++{
++	QFETCH(double, seconds);
++	QFETCH(QString, expected);
++	QCOMPARE(StelUtils::radToHmsStrAdapt(seconds*M_PI/43200.0), expected);
++}
+--- a/src/tests/testConversions.hpp
++++ b/src/tests/testConversions.hpp
+@@ -27,6 +27,8 @@
+ {
+ Q_OBJECT
+ private slots:
++	void testAdaptiveHmsRounding_data();
++	void testAdaptiveHmsRounding();
+ 	void testQtDateTimeRoundTrip_data();
+ 	void testQtDateTimeRoundTrip();
+ 	void testHMSToRad();

@@ -1,0 +1,38 @@
+# Stellarium source-code review
+
+22 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+
+Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
+
+The full series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 35 existing test executables pass. Additional checks include application scripts under Xvfb and extracted-code tests; each report states which evidence applies and its limits. There has been no manual visual inspection.
+
+Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and reproduction commands. [manifest.json](manifest.json) records patch checksums, affected files and report paths; [series](series) lists the application order. [Evidence](evidence/) contains sanitized test output, not complete application logs.
+
+| Patch | Report | Patch file |
+| --- | --- | --- |
+| 0001 | [Validate the navigation arrow scale](reports/0001-oculars-validate-arrow-scale.md) | [diff](patches/0001-oculars-validate-arrow-scale.patch) |
+| 0002 | [Validate saved instrument indices](reports/0002-oculars-validate-saved-instrument-indices.md) | [diff](patches/0002-oculars-validate-saved-instrument-indices.patch) |
+| 0003 | [Fix instrument navigation and eyepiece selection](reports/0003-oculars-safe-instrument-navigation.md) | [diff](patches/0003-oculars-safe-instrument-navigation.patch) |
+| 0004 | [Guard rotation without a camera](reports/0004-oculars-guard-rotation-without-camera.md) | [diff](patches/0004-oculars-guard-rotation-without-camera.patch) |
+| 0005 | [Handle panel updates without a telescope](reports/0005-oculars-panel-without-telescope.md) | [diff](patches/0005-oculars-panel-without-telescope.patch) |
+| 0006 | [Preserve state on repeated CCD toggle requests](reports/0006-oculars-preserve-state-on-repeated-ccd-toggle.md) | [diff](patches/0006-oculars-preserve-state-on-repeated-ccd-toggle.patch) |
+| 0007 | [Normalize rotations spanning multiple turns](reports/0007-oculars-normalize-multiple-turn-rotations.md) | [diff](patches/0007-oculars-normalize-multiple-turn-rotations.patch) |
+| 0008 | [Preserve state on repeated eyepiece toggle requests](reports/0008-oculars-preserve-state-on-repeated-eyepiece-toggle.md) | [diff](patches/0008-oculars-preserve-state-on-repeated-eyepiece-toggle.patch) |
+| 0009 | [Handle coincident circles with equal radii](reports/0009-core-handle-coincident-equal-circles.md) | [diff](patches/0009-core-handle-coincident-equal-circles.patch) |
+| 0010 | [Compare numeric version segments](reports/0010-core-compare-numeric-version-segments.md) | [diff](patches/0010-core-compare-numeric-version-segments.patch) |
+| 0011 | [Convert negative Julian days to valid clock times](reports/0011-core-normalize-negative-julian-time.md) | [diff](patches/0011-core-normalize-negative-julian-time.patch) |
+| 0012 | [Normalize the month before rolling days](reports/0012-core-normalize-month-before-day-rollover.md) | [diff](patches/0012-core-normalize-month-before-day-rollover.patch) |
+| 0013 | [Sort numeric prefixes before suffixes](reports/0013-core-sort-numeric-prefixes-before-suffixes.md) | [diff](patches/0013-core-sort-numeric-prefixes-before-suffixes.patch) |
+| 0014 | [Compare numeric runs without integer conversion](reports/0014-core-compare-numeric-runs-without-integer-overflow.md) | [diff](patches/0014-core-compare-numeric-runs-without-integer-overflow.patch) |
+| 0015 | [Preserve Qt's calendar when converting Julian days](reports/0015-core-preserve-qt-calendar-in-julian-day-conversion.md) | [diff](patches/0015-core-preserve-qt-calendar-in-julian-day-conversion.patch) |
+| 0016 | [Carry rounded seconds in adaptive hour labels](reports/0016-core-carry-rounded-adaptive-hour-labels.md) | [diff](patches/0016-core-carry-rounded-adaptive-hour-labels.patch) |
+| 0017 | [Preserve hundredths in adaptive degree labels](reports/0017-core-preserve-adaptive-degree-label-precision.md) | [diff](patches/0017-core-preserve-adaptive-degree-label-precision.patch) |
+| 0018 | [Validate Pointer Coordinates custom positions](reports/0018-pointer-coordinates-validate-custom-position.md) | [diff](patches/0018-pointer-coordinates-validate-custom-position.patch) |
+| 0019 | [Initialize Mosaic Camera visibility flags](reports/0019-mosaic-camera-initialize-visibility-flags.md) | [diff](patches/0019-mosaic-camera-initialize-visibility-flags.patch) |
+| 0020 | [Handle empty Mosaic Camera lists](reports/0020-mosaic-camera-handle-empty-camera-lists.md) | [diff](patches/0020-mosaic-camera-handle-empty-camera-lists.patch) |
+| 0021 | [Replace a stale saved Mosaic Camera selection](reports/0021-mosaic-camera-replace-stale-saved-selection.md) | [diff](patches/0021-mosaic-camera-replace-stale-saved-selection.patch) |
+| 0022 | [Apply Mosaic Camera defaults immediately](reports/0022-mosaic-camera-apply-restored-settings-immediately.md) | [diff](patches/0022-mosaic-camera-apply-restored-settings-immediately.patch) |
+
+## License
+
+The patches modify Stellarium source code under its upstream license terms. See [NOTICE.md](NOTICE.md) and [LICENSE](LICENSE).

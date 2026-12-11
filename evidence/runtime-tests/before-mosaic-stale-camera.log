@@ -1,0 +1,2 @@
+Application-log excerpt; startup environment and unrelated messages omitted.
+[     4.794][DBG ] [stel.Scripting] script:  "FAIL: Error: stale camera falls back to first camera"

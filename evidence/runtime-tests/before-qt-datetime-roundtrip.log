@@ -1,0 +1,25 @@
+********* Start testing of TestConversions *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestConversions::initTestCase()
+PASS   : TestConversions::testQtDateTimeRoundTrip(modern)
+FAIL!  : TestConversions::testQtDateTimeRoundTrip(before-calendar-reform) Compared values are not the same
+   Actual   (StelUtils::jdToQDateTime(jd, Qt::UTC)): 1499/12/23 03:04:05.000[UTC]
+   Expected (expected)                             : 1500/01/01 03:04:05.000[UTC]
+   Loc: [<SOURCE>/src/tests/testConversions.cpp(1959)]
+FAIL!  : TestConversions::testQtDateTimeRoundTrip(reform-boundary) Compared values are not the same
+   Actual   (StelUtils::jdToQDateTime(jd, Qt::UTC)): 1582/09/24 03:04:05.000[UTC]
+   Expected (expected)                             : 1582/10/04 03:04:05.000[UTC]
+   Loc: [<SOURCE>/src/tests/testConversions.cpp(1959)]
+PASS   : TestConversions::testQtDateTimeRoundTrip(after-calendar-reform)
+QCRITICAL: TestConversions::testQtDateTimeRoundTrip(one-bce) StelUtils::jdToQDateTime(): Invalid QDateTime: QDateTime(Invalid)
+FAIL!  : TestConversions::testQtDateTimeRoundTrip(one-bce) Compared values are not the same
+   Actual   (StelUtils::jdToQDateTime(jd, Qt::UTC)): Invalid QDateTime
+   Expected (expected)                             : -0001/01/01 03:04:05.000[UTC]
+   Loc: [<SOURCE>/src/tests/testConversions.cpp(1959)]
+FAIL!  : TestConversions::testQtDateTimeRoundTrip(two-bce) Compared values are not the same
+   Actual   (StelUtils::jdToQDateTime(jd, Qt::UTC)): -0001/01/03 03:04:05.000[UTC]
+   Expected (expected)                             : -0002/01/01 03:04:05.000[UTC]
+   Loc: [<SOURCE>/src/tests/testConversions.cpp(1959)]
+PASS   : TestConversions::cleanupTestCase()
+Totals: 4 passed, 4 failed, 0 skipped, 0 blacklisted, 89ms
+********* Finished testing of TestConversions *********

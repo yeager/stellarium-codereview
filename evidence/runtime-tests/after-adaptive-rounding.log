@@ -1,0 +1,22 @@
+********* Start testing of TestConversions *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestConversions::initTestCase()
+PASS   : TestConversions::testRadToHMSStrAdapt()
+PASS   : TestConversions::testRadToDMSStrAdapt()
+PASS   : TestConversions::testAdaptiveHmsRounding(minute-carry)
+PASS   : TestConversions::testAdaptiveHmsRounding(hour-carry)
+PASS   : TestConversions::testAdaptiveHmsRounding(day-carry)
+PASS   : TestConversions::testAdaptiveHmsRounding(before-minute-carry)
+PASS   : TestConversions::testAdaptiveHmsRounding(rounded-whole-second)
+PASS   : TestConversions::testAdaptiveHmsRounding(fractional-second)
+PASS   : TestConversions::testAdaptiveHmsRounding(negative-wrap-to-zero)
+PASS   : TestConversions::testAdaptiveHmsRounding(negative-before-zero)
+PASS   : TestConversions::testAdaptiveDmsRounding(preserve-hundredths)
+PASS   : TestConversions::testAdaptiveDmsRounding(before-minute-carry)
+PASS   : TestConversions::testAdaptiveDmsRounding(minute-carry)
+PASS   : TestConversions::testAdaptiveDmsRounding(degree-carry)
+PASS   : TestConversions::testAdaptiveDmsRounding(whole-second)
+PASS   : TestConversions::testAdaptiveDmsRounding(fractional-second)
+PASS   : TestConversions::cleanupTestCase()
+Totals: 18 passed, 0 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestConversions *********

@@ -1,0 +1,4 @@
+Application-log excerpt; startup environment and unrelated messages omitted.
+[     4.121][DBG ] [stel.Scripting] script:  "PASS: empty camera selection"
+[     4.121][DBG ] [stel.Scripting] script:  "PASS: empty camera actions preserve selection"
+[     4.271][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

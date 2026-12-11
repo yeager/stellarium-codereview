@@ -1,0 +1,21 @@
+********* Start testing of TestConversions *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestConversions::initTestCase()
+FAIL!  : TestConversions::testAdaptiveDmsRounding(preserve-hundredths) Compared values are not the same
+   Actual   (StelUtils::radToDmsStrAdapt((10.0+seconds/3600.0)*M_PI_180, true)): "+10d1'"
+   Expected (expected)                                                         : "+10d0'59.92\""
+   Loc: [<SOURCE>/src/tests/testConversions.cpp(1997)]
+FAIL!  : TestConversions::testAdaptiveDmsRounding(before-minute-carry) Compared values are not the same
+   Actual   (StelUtils::radToDmsStrAdapt((10.0+seconds/3600.0)*M_PI_180, true)): "+10d1'"
+   Expected (expected)                                                         : "+10d0'59.99\""
+   Loc: [<SOURCE>/src/tests/testConversions.cpp(1997)]
+PASS   : TestConversions::testAdaptiveDmsRounding(minute-carry)
+PASS   : TestConversions::testAdaptiveDmsRounding(degree-carry)
+PASS   : TestConversions::testAdaptiveDmsRounding(whole-second)
+FAIL!  : TestConversions::testAdaptiveDmsRounding(fractional-second) Compared values are not the same
+   Actual   (StelUtils::radToDmsStrAdapt((10.0+seconds/3600.0)*M_PI_180, true)): "+10d0'1\""
+   Expected (expected)                                                         : "+10d0'01.01\""
+   Loc: [<SOURCE>/src/tests/testConversions.cpp(1997)]
+PASS   : TestConversions::cleanupTestCase()
+Totals: 5 passed, 3 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestConversions *********
