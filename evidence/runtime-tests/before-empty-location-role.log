@@ -1,0 +1,4 @@
+Qt 6.11.2, standalone reproduction compiled with QT_DEBUG
+Expression: QString().at(0)
+ASSERT: "n <= d.size - pos" in qstring.h, line 1226
+Process aborted; exit status 134

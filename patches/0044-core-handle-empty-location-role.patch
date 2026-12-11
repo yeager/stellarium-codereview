@@ -1,0 +1,33 @@
+diff --git a/src/core/StelLocation.cpp b/src/core/StelLocation.cpp
+index a2150c4..2b90ae9 100644
+--- a/src/core/StelLocation.cpp
++++ b/src/core/StelLocation.cpp
+@@ -165,9 +165,8 @@ StelLocation StelLocation::createFromLine(const QString& rawline)
+ 	loc.name    = splitline.at(0).trimmed();
+ 	loc.state   = splitline.at(1).trimmed();
+ 	loc.region = getRegionFromCode(splitline.at(2).trimmed());
+-	loc.role    = splitline.at(3).at(0).toUpper();
+-	if (loc.role.isNull())
+-		loc.role = 'X';
++	const QString role = splitline.at(3).trimmed();
++	loc.role = role.isEmpty() ? QChar('X') : role.at(0).toUpper();
+ 	loc.population = static_cast<int> (splitline.at(4).toFloat()*1000);
+ 
+ 	const QString& latstring = splitline.at(5).trimmed();
+diff --git a/src/tests/testLocationDistance.cpp b/src/tests/testLocationDistance.cpp
+index 19132bd..eaee41f 100644
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -27,6 +27,12 @@ private slots:
+ 		QVERIFY(std::isfinite(distance));
+ 		QCOMPARE(distance, 0.0f);
+ 	}
++
++	void createFromLineDefaultsEmptyRole()
++	{
++		const StelLocation location = StelLocation::createFromLine("Test\t\tEarth\t\t0\t0N\t0E\t0");
++		QCOMPARE(location.role, QChar('X'));
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestLocationDistance)

@@ -474,6 +474,17 @@
         "src/core/modules/NebulaMgr.hpp",
         "src/tests/testNebulaCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0044",
+      "title": "Handle empty location roles before indexing",
+      "patch": "patches/0044-core-handle-empty-location-role.patch",
+      "report": "reports/0044-core-handle-empty-location-role.md",
+      "sha256": "eb123d599bce553aa41b033a203c4f87cce91cbba107e898a37eecf2edfa71cc",
+      "files": [
+        "src/core/StelLocation.cpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }

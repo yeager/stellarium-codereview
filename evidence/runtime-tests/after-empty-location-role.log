@@ -1,0 +1,5 @@
+TestLocationDistance (Qt 6.11.2, GCC 15.3.0)
+PASS nearbyCoordinatesHaveAccurateDistance
+PASS identicalCoordinatesHaveZeroDistance
+PASS createFromLineDefaultsEmptyRole
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted

@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-43 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+44 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -72,3 +72,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0042 | [Validate GCVS records before accessing fields](reports/0042-core-validate-gcvs-records-before-access.md) | [diff](patches/0042-core-validate-gcvs-records-before-access.patch) |
 
 | 0043 | [Validate DSO discovery records before field access](reports/0043-core-validate-dso-discovery-records.md) | [diff](patches/0043-core-validate-dso-discovery-records.patch) |
+
+| 0044 | [Handle empty location roles](reports/0044-core-handle-empty-location-role.md) | [diff](patches/0044-core-handle-empty-location-role.patch) |
