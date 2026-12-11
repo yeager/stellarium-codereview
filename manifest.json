@@ -758,6 +758,19 @@
         "plugins/MosaicCamera/src/MosaicCamera.hpp",
         "plugins/MosaicCamera/src/test/testMosaicCamera.cpp"
       ]
+    },
+    {
+      "id": "0067",
+      "title": "Preserve fractional TUI values when negating",
+      "patch": "patches/0067-tui-preserve-float-values-when-negating.patch",
+      "report": "reports/0067-tui-preserve-float-values-when-negating.md",
+      "sha256": "4e23fd1ab3e45b4efff7c0745ab4c0db01269c05c5f09bb9a1c6c37f67f55938",
+      "files": [
+        "plugins/TextUserInterface/src/CMakeLists.txt",
+        "plugins/TextUserInterface/src/TuiNodeDouble.cpp",
+        "plugins/TextUserInterface/src/TuiNodeFloat.cpp",
+        "plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp"
+      ]
     }
   ]
 }

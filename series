@@ -64,3 +64,4 @@ patches/0063-core-check-ra-and-dec-conversions-independently.patch
 patches/0064-core-check-texture-coordinate-conversions-independently.patch
 patches/0065-core-reject-invalid-location-coordinates.patch
 patches/0066-mosaic-camera-handle-empty-polygon-set-files.patch
+patches/0067-tui-preserve-float-values-when-negating.patch

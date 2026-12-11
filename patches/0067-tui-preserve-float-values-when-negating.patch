@@ -1,0 +1,101 @@
+diff --git a/plugins/TextUserInterface/src/CMakeLists.txt b/plugins/TextUserInterface/src/CMakeLists.txt
+index 0d02126..f0ca1e4 100644
+--- a/plugins/TextUserInterface/src/CMakeLists.txt
++++ b/plugins/TextUserInterface/src/CMakeLists.txt
+@@ -47,4 +47,8 @@ IF(ENABLE_TESTING)
+      TARGET_LINK_LIBRARIES(testTuiNodeEnum Qt${QT_VERSION_MAJOR}::Test TextUserInterface-static stelMain)
+      ADD_TEST(testTuiNodeEnum testTuiNodeEnum)
+      SET_TARGET_PROPERTIES(testTuiNodeEnum PROPERTIES FOLDER "plugins/TextUserInterface/test")
++     ADD_EXECUTABLE(testTuiNodeNumeric test/testTuiNodeNumeric.cpp)
++     TARGET_LINK_LIBRARIES(testTuiNodeNumeric Qt${QT_VERSION_MAJOR}::Test TextUserInterface-static stelMain)
++     ADD_TEST(testTuiNodeNumeric testTuiNodeNumeric)
++     SET_TARGET_PROPERTIES(testTuiNodeNumeric PROPERTIES FOLDER "plugins/TextUserInterface/test")
+ ENDIF()
+diff --git a/plugins/TextUserInterface/src/TuiNodeDouble.cpp b/plugins/TextUserInterface/src/TuiNodeDouble.cpp
+index 13b2ebc..f8c862a 100644
+--- a/plugins/TextUserInterface/src/TuiNodeDouble.cpp
++++ b/plugins/TextUserInterface/src/TuiNodeDouble.cpp
+@@ -123,9 +123,9 @@ TuiNodeResponse TuiNodeDouble::handleEditingKey(int key)
+ 	else if (key==Qt::Key_Minus)
+ 	{
+ 		typing = true;
+-		int i = value *= -1; //BM: Is this deliberate?
+-		if (i>=minimum && i<=maximum)
+-			value = i;
++		const double negatedValue = -value;
++		if (negatedValue>=minimum && negatedValue<=maximum)
++			value = negatedValue;
+ 		stringValue.setNum(value,'g',-1);
+ 		response.accepted = true;
+ 		emit setValue(value);
+diff --git a/plugins/TextUserInterface/src/TuiNodeFloat.cpp b/plugins/TextUserInterface/src/TuiNodeFloat.cpp
+index af4e773..d0fe3af 100644
+--- a/plugins/TextUserInterface/src/TuiNodeFloat.cpp
++++ b/plugins/TextUserInterface/src/TuiNodeFloat.cpp
+@@ -135,9 +135,9 @@ TuiNodeResponse TuiNodeFloat::handleEditingKey(int key)
+ 	else if (key==Qt::Key_Minus)
+ 	{
+ 		typing = true;
+-		int i = value *= -1;
+-		if (i>=minimum && i<=maximum)
+-			value = i;
++		const float negatedValue = -value;
++		if (negatedValue>=minimum && negatedValue<=maximum)
++			value = negatedValue;
+ 		response.accepted = true;
+ 		emit setValue(value);
+ 		return response;
+diff --git a/plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp b/plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp
+new file mode 100644
+index 0000000..82c4af8
+--- /dev/null
++++ b/plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp
+@@ -0,0 +1,48 @@
++#include <QtTest>
++
++#include "TuiNodeDouble.hpp"
++#include "TuiNodeFloat.hpp"
++
++class TestTuiNodeNumeric : public QObject
++{
++	Q_OBJECT
++private slots:
++	void floatMinusPreservesFractionalValue()
++	{
++		QObject receiver;
++		TuiNodeFloat node("float", &receiver, [](float) {}, 1.5f, -5.f, 5.f, 0.1f);
++		QSignalSpy valueSpy(&node, &TuiNodeFloat::setValue);
++		QVERIFY(node.handleEditingKey(Qt::Key_Minus).accepted);
++		QCOMPARE(valueSpy.takeFirst().at(0).toFloat(), -1.5f);
++	}
++
++	void floatMinusRespectsRange()
++	{
++		QObject receiver;
++		TuiNodeFloat node("float", &receiver, [](float) {}, 1.5f, 0.f, 5.f, 0.1f);
++		QSignalSpy valueSpy(&node, &TuiNodeFloat::setValue);
++		QVERIFY(node.handleEditingKey(Qt::Key_Minus).accepted);
++		QCOMPARE(valueSpy.takeFirst().at(0).toFloat(), 1.5f);
++	}
++
++	void doubleMinusPreservesFractionalValue()
++	{
++		QObject receiver;
++		TuiNodeDouble node("double", &receiver, [](double) {}, 1.5, -5., 5., 0.1);
++		QSignalSpy valueSpy(&node, &TuiNodeDouble::setValue);
++		QVERIFY(node.handleEditingKey(Qt::Key_Minus).accepted);
++		QCOMPARE(valueSpy.takeFirst().at(0).toDouble(), -1.5);
++	}
++
++	void doubleMinusRespectsRange()
++	{
++		QObject receiver;
++		TuiNodeDouble node("double", &receiver, [](double) {}, 1.5, 0., 5., 0.1);
++		QSignalSpy valueSpy(&node, &TuiNodeDouble::setValue);
++		QVERIFY(node.handleEditingKey(Qt::Key_Minus).accepted);
++		QCOMPARE(valueSpy.takeFirst().at(0).toDouble(), 1.5);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestTuiNodeNumeric)
++#include "testTuiNodeNumeric.moc"
