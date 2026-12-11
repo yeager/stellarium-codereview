@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-76 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+77 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -112,3 +112,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0075 | [Guard spherical mirror tangent derivatives](reports/0075-core-guard-spherical-mirror-tangent-derivatives.md) | [diff](patches/0075-core-guard-spherical-mirror-tangent-derivatives.patch) |
 
 | 0076 | [Bound sky-culture partition counts](reports/0076-core-bound-skyculture-partition-counts.md) | [diff](patches/0076-core-bound-skyculture-partition-counts.patch) |
+
+| 0077 | [Reject invalid Nebula Textures centers](reports/0077-nebula-textures-reject-invalid-texture-centers.md) | [diff](patches/0077-nebula-textures-reject-invalid-texture-centers.patch) |

@@ -74,3 +74,4 @@ patches/0073-timenavigator-correct-earth-orbital-points.patch
 patches/0074-core-fix-spherical-cap-polygon-intersection.patch
 patches/0075-core-guard-spherical-mirror-tangent-derivatives.patch
 patches/0076-core-bound-skyculture-partition-counts.patch
+patches/0077-nebula-textures-reject-invalid-texture-centers.patch

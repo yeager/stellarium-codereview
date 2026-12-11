@@ -1,0 +1,214 @@
+diff --git a/plugins/NebulaTextures/src/SkyCoords.cpp b/plugins/NebulaTextures/src/SkyCoords.cpp
+index c1a18fd..d937fa5 100644
+--- a/plugins/NebulaTextures/src/SkyCoords.cpp
++++ b/plugins/NebulaTextures/src/SkyCoords.cpp
+@@ -20,6 +20,8 @@
+ #include "SkyCoords.hpp"
+ #include <QtMath>
+ #include <QDebug>
++#include <cmath>
++#include <limits>
+ 
+ #include <math.h>
+ 
+@@ -105,15 +107,14 @@ QPair<double, double> SkyCoords::pixelToRaDec(
+  * @param corners A QJsonArray of arrays, where each sub-array contains two doubles: [RA, Dec] in degrees.
+  * @return QPair<double, double> The computed center coordinates as (RA, Dec) in degrees.
+  */
+-QPair<double, double> SkyCoords::calculateCenter(const QJsonArray& corners)
++bool SkyCoords::calculateCenter(const QJsonArray& corners, QPair<double, double>& center)
+ {
+ 	const int N = corners.size();
+ 
+-	// Check for empty input
+ 	if (N < 1)
+ 	{
+ 		qWarning() << "[SkyCoords] Empty or invalid corners array.";
+-		return qMakePair(0.0, 0.0);
++		return false;
+ 	}
+ 
+ 	double sum_x = 0.0, sum_y = 0.0, sum_z = 0.0;
+@@ -124,12 +125,24 @@ QPair<double, double> SkyCoords::calculateCenter(const QJsonArray& corners)
+ 		if (!val.isArray() || val.toArray().size() != 2)
+ 		{
+ 			qWarning() << "[SkyCoords] Invalid corner format.";
+-			continue;
++			return false;
+ 		}
+ 
+ 		QJsonArray coord = val.toArray();
+-		double ra  = coord[0].toDouble() * D2R; // Convert RA to radians
+-		double dec = coord[1].toDouble() * D2R; // Convert Dec to radians
++		if (!coord[0].isDouble() || !coord[1].isDouble())
++		{
++			qWarning() << "[SkyCoords] Non-numeric corner coordinate.";
++			return false;
++		}
++		const double raDegrees = coord[0].toDouble();
++		const double decDegrees = coord[1].toDouble();
++		if (!std::isfinite(raDegrees) || !std::isfinite(decDegrees) || decDegrees < -90. || decDegrees > 90.)
++		{
++			qWarning() << "[SkyCoords] Non-finite or out-of-range corner coordinate.";
++			return false;
++		}
++		double ra  = raDegrees * D2R; // Convert RA to radians
++		double dec = decDegrees * D2R; // Convert Dec to radians
+ 
+ 		// Spherical to Cartesian
+ 		double x = cos(dec) * cos(ra);
+@@ -141,32 +154,21 @@ QPair<double, double> SkyCoords::calculateCenter(const QJsonArray& corners)
+ 		sum_z += z;
+ 	}
+ 
+-	// Check for degenerate vector
+-	if (sum_x == 0.0 && sum_y == 0.0 && sum_z == 0.0)
+-	{
+-		qWarning() << "[SkyCoords] Zero vector sum; cannot compute center.";
+-		return qMakePair(0.0, 0.0);
+-	}
+-
+-	// Normalize the average vector
+-	double avg_x = sum_x / N;
+-	double avg_y = sum_y / N;
+-	double avg_z = sum_z / N;
+-
+-	double norm = sqrt(avg_x * avg_x + avg_y * avg_y + avg_z * avg_z);
+-	if (norm == 0.0)
++	const double norm = std::hypot(sum_x, sum_y, sum_z);
++	if (norm <= std::numeric_limits<double>::epsilon() * N)
+ 	{
+-		qWarning() << "[SkyCoords] Normalization failed due to zero norm.";
+-		return qMakePair(0.0, 0.0);
++		qWarning() << "[SkyCoords] Degenerate corner set; cannot compute center.";
++		return false;
+ 	}
+ 
+-	avg_x /= norm;
+-	avg_y /= norm;
+-	avg_z /= norm;
++	const double avg_x = sum_x / norm;
++	const double avg_y = sum_y / norm;
++	const double avg_z = sum_z / norm;
+ 
+ 	// Convert back to spherical coordinates (RA in [0, 360), Dec in degrees)
+ 	double ra_center  = fmod(R2D * atan2(avg_y, avg_x) + 360.0, 360.0);
+ 	double dec_center = R2D * asin(avg_z);
+ 
+-	return qMakePair(ra_center, dec_center);
++	center = qMakePair(ra_center, dec_center);
++	return true;
+ }
+diff --git a/plugins/NebulaTextures/src/SkyCoords.hpp b/plugins/NebulaTextures/src/SkyCoords.hpp
+index c4ef611..ef90892 100644
+--- a/plugins/NebulaTextures/src/SkyCoords.hpp
++++ b/plugins/NebulaTextures/src/SkyCoords.hpp
+@@ -37,8 +37,8 @@ public:
+ 		double CD1_1, double CD1_2,
+ 		double CD2_1, double CD2_2);
+ 
+-	//! Calculates the center point (RA, Dec) from a set of celestial corner coordinates.
+-	static QPair<double, double> calculateCenter(const QJsonArray& corners);
++	//! Calculates the center point (RA, Dec). Returns false for invalid or degenerate input.
++	static bool calculateCenter(const QJsonArray& corners, QPair<double, double>& center);
+ };
+ 
+ #endif // SKYCOORDS_HPP
+diff --git a/plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp b/plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp
+index 5b8c12f..a930dfd 100644
+--- a/plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp
++++ b/plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp
+@@ -916,7 +916,12 @@ void NebulaTexturesDialog::gotoSelectedItem(QListWidgetItem* item)
+ 	}
+ 
+ 	// calculate center
+-	QPair<double, double> center = SkyCoords::calculateCenter(corners);
++	QPair<double, double> center;
++	if (!SkyCoords::calculateCenter(corners, center))
++	{
++		qWarning() << "[NebulaTextures] Cannot navigate to an invalid or degenerate texture center.";
++		return;
++	}
+ 	double centerRA = center.first;
+ 	double centerDec = center.second;
+ 	double spinLong = D2R * centerRA;
+diff --git a/plugins/NebulaTextures/src/testSkyCoords.cpp b/plugins/NebulaTextures/src/testSkyCoords.cpp
+new file mode 100644
+index 0000000..25019c8
+--- /dev/null
++++ b/plugins/NebulaTextures/src/testSkyCoords.cpp
+@@ -0,0 +1,56 @@
++#include <QtTest>
++
++#include "SkyCoords.hpp"
++
++class TestSkyCoords : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void calculatesCenterAcrossRightAscensionWrap()
++	{
++		const QJsonArray corners{
++			QJsonArray{359., -1.}, QJsonArray{1., -1.},
++			QJsonArray{1., 1.}, QJsonArray{359., 1.}
++		};
++		QPair<double, double> center;
++		QVERIFY(SkyCoords::calculateCenter(corners, center));
++		QVERIFY(center.first < 1e-10 || center.first > 360. - 1e-10);
++		QVERIFY(qAbs(center.second) < 1e-10);
++	}
++
++	void rejectsMalformedCornerWithoutChangingOutput()
++	{
++		const QJsonArray corners{
++			QJsonArray{10., 10.}, QJsonArray{20.},
++			QJsonArray{20., 20.}, QJsonArray{10., 20.}
++		};
++		QPair<double, double> center{123., 45.};
++		QVERIFY(!SkyCoords::calculateCenter(corners, center));
++		QCOMPARE(center.first, 123.);
++		QCOMPARE(center.second, 45.);
++	}
++
++	void rejectsInvalidDeclination()
++	{
++		const QJsonArray corners{
++			QJsonArray{10., 91.}, QJsonArray{20., 20.},
++			QJsonArray{30., 30.}, QJsonArray{40., 40.}
++		};
++		QPair<double, double> center;
++		QVERIFY(!SkyCoords::calculateCenter(corners, center));
++	}
++
++	void rejectsDegenerateCornerSet()
++	{
++		const QJsonArray corners{
++			QJsonArray{0., 0.}, QJsonArray{180., 0.},
++			QJsonArray{0., 0.}, QJsonArray{180., 0.}
++		};
++		QPair<double, double> center;
++		QVERIFY(!SkyCoords::calculateCenter(corners, center));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestSkyCoords)
++#include "testSkyCoords.moc"
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index cdbb088..406ab11 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -868,6 +868,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStelSkyCultureSkyPartition testStelSkyCultureSkyPartition)
+      SET_TARGET_PROPERTIES(testStelSkyCultureSkyPartition PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testSkyCoords ${CMAKE_SOURCE_DIR}/plugins/NebulaTextures/src/testSkyCoords.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testSkyCoords PRIVATE ${CMAKE_SOURCE_DIR}/plugins/NebulaTextures/src)
++     TARGET_LINK_LIBRARIES(testSkyCoords ${TESTS_LIBRARIES} NebulaTextures-static)
++     ADD_DEPENDENCIES(buildTests testSkyCoords)
++     ADD_TEST(testSkyCoords testSkyCoords)
++     SET_TARGET_PROPERTIES(testSkyCoords PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testLandscapeOldStyle tests/testLandscapeOldStyle.cpp)
+      TARGET_LINK_LIBRARIES(testLandscapeOldStyle ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testLandscapeOldStyle)

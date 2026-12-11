@@ -888,6 +888,20 @@
         "src/tests/testStelSkyCultureSkyPartition.cpp",
         "src/tests/testStelSkyCultureSkyPartition.hpp"
       ]
+    },
+    {
+      "id": "0077",
+      "title": "Reject invalid Nebula Textures centers",
+      "patch": "patches/0077-nebula-textures-reject-invalid-texture-centers.patch",
+      "report": "reports/0077-nebula-textures-reject-invalid-texture-centers.md",
+      "sha256": "5a2282f1b1cd57eaac6e62daf8b09681130d2a5c2d0dfd02a738cb220aa2eda4",
+      "files": [
+        "plugins/NebulaTextures/src/SkyCoords.cpp",
+        "plugins/NebulaTextures/src/SkyCoords.hpp",
+        "plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp",
+        "plugins/NebulaTextures/src/testSkyCoords.cpp",
+        "src/CMakeLists.txt"
+      ]
     }
   ]
 }
