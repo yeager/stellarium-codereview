@@ -32,6 +32,7 @@ python3 tests/runtime/mosaic-initialization.py
 python3 tests/runtime/pointer-config-runtime.py
 python3 tests/runtime/mosaic-camera-runtime.py
 python3 tests/runtime/cli-coordinate-whitespace.py
+/usr/bin/python3 tests/runtime/time-navigator-restore.py
 python3 tests/runtime/mosaic-dialog-list.py
 /usr/bin/python3 tests/runtime/mosaic-dialog-input.py
 ```
@@ -46,9 +47,11 @@ Each report links to recorded failures where available. To rerun a Qt regression
 
 `python3 tests/runtime/mosaic-initialization.py --baseline` extracts the visibility fields from the checkout's `HEAD` rather than the working tree. In the documented checkout, `HEAD` is the recorded unpatched base; both cases are expected to fail UBSan. Omitting `--baseline` tests the patched working tree.
 
+`time-navigator-restore.py` requires `python3-xlib` and uses the same fixed 1024×768 English X11 layout as the Mosaic Camera input fixture. It launches its own Xvfb display.
+
 ## Evidence limits
 
-The final full build and all 35 test executables passed. This does not establish that every GUI or hardware path works. A before/after captured frame pair was inspected for patch 0025. Other dialogs/rendering paths have not been visually audited, and no telescope/GPU hardware testing has been performed. Application logs in `evidence/runtime-tests/` are excerpts containing relevant test markers and failures; unrelated startup, location and hardware details are omitted. Source/build/home paths are replaced with placeholders.
+The final full build and all 35 test executables passed. This does not establish that every GUI or hardware path works. Before/after dialog frames were inspected for patches 0025 and 0027. Other dialogs/rendering paths have not been visually audited, and no telescope/GPU hardware testing has been performed. Application logs in `evidence/runtime-tests/` are excerpts containing relevant test markers and failures; unrelated startup, location and hardware details are omitted. Source/build/home paths are replaced with placeholders.
 
 For a debugger backtrace, set `STELLARIUM_TEST_GDB=1` when running the Mosaic Camera application helper. This requires GDB. The normal helper run does not use a debugger.
 

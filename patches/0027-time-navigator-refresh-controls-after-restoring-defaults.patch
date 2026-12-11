@@ -1,0 +1,14 @@
+diff --git a/plugins/TimeNavigator/src/TimeNavigator.cpp b/plugins/TimeNavigator/src/TimeNavigator.cpp
+index 3b11383..3427a34 100644
+--- a/plugins/TimeNavigator/src/TimeNavigator.cpp
++++ b/plugins/TimeNavigator/src/TimeNavigator.cpp
+@@ -113,6 +113,9 @@ void TimeNavigator::restoreDefaults()
+ {
+ 	restoreDefaultConfigIni();
+ 	readSettingsFromConfig();
++	setFlagShowButton(flagShowButton);
++	setFlagSelectObject(flagSelectObject);
++	setFlagCenterView(flagCenterView);
+ }
+ 
+ void TimeNavigator::restoreDefaultConfigIni()

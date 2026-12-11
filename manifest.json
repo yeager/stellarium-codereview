@@ -281,6 +281,16 @@
         "src/core/StelUtils.cpp",
         "src/tests/testConversions.cpp"
       ]
+    },
+    {
+      "id": "0027",
+      "title": "Refresh Time Navigator controls after restoring defaults",
+      "patch": "patches/0027-time-navigator-refresh-controls-after-restoring-defaults.patch",
+      "report": "reports/0027-time-navigator-refresh-controls-after-restoring-defaults.md",
+      "sha256": "c3e087d4b25fd3756a208ce3273c11488a23ddfb5421073c208075cb30980228",
+      "files": [
+        "plugins/TimeNavigator/src/TimeNavigator.cpp"
+      ]
     }
   ]
 }

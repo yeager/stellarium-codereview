@@ -4,7 +4,7 @@ Checked on 2026-12-11. The source and build locations were supplied through `STE
 
 | Check | Result | Last checked series |
 | --- | --- | --- |
-| Patch/report/checksum verifier with working-tree comparison | Passed; 26 patches, 15 affected files | 0001–0026 |
+| Patch/report/checksum verifier with working-tree comparison | Passed; 27 patches, 16 affected files | 0001–0027 |
 | `oculars-settings.py` | Passed | 0001–0022 |
 | `oculars-selection.py` | Three groups passed | 0001–0022 |
 | `pointer-config-unit.py` | Nine cases passed | 0001–0022 |
@@ -15,6 +15,7 @@ Checked on 2026-12-11. The source and build locations were supplied through `STE
 | `mosaic-dialog-list.py` | Three Qt widget cases passed | 0001–0024 |
 | `mosaic-dialog-input.py` | Real dialog edit reaches DECam and preserves LSSTCam | 0001–0025 |
 | `cli-coordinate-whitespace.py` | Five CLI observer-location scenarios passed | 0001–0026 |
-| Existing CTest suite | All 35 test executables passed; see `ctest.log` | 0001–0026 |
+| `time-navigator-restore.py` | GUI controls follow restored defaults; original fails | 0001–0027 |
+| Existing CTest suite | All 35 test executables passed; see `ctest.log` | 0001–0027 |
 
-Application helpers ran under Xvfb/X11 with software rendering and temporary user directories. Three general scenarios open the real Mosaic Camera dialog; the separate input scenario reopens it and edits a field. A before/after captured frame pair was inspected for patch 0025. Other rendering paths have not been visually audited. Extracted-code harnesses retain the limits stated in the reports.
+Application helpers ran under Xvfb/X11 with software rendering and temporary user directories. Three general scenarios open the real Mosaic Camera dialog; the separate input scenario reopens it and edits a field. Before/after dialog frames were inspected for patches 0025 and 0027. Other rendering paths have not been visually audited. Extracted-code harnesses retain the limits stated in the reports.

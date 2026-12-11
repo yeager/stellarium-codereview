@@ -1,0 +1,3 @@
+[     9.030][DBG ] [stel.Scripting] script:  "FLAGS true,true,false"
+[     9.030][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"
+FAIL: restored controls do not follow defaults
