@@ -71,3 +71,4 @@ patches/0070-starmgr-reject-malformed-gcvs-values.patch
 patches/0071-remotectrl-validate-nearby-search.patch
 patches/0072-timenavigator-refine-asymmetric-moon-extrema.patch
 patches/0073-timenavigator-correct-earth-orbital-points.patch
+patches/0074-core-fix-spherical-cap-polygon-intersection.patch

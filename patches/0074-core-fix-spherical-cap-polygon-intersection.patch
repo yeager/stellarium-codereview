@@ -1,0 +1,125 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index becee7a..fed697c 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -331,50 +331,42 @@ bool SphericalCap::containsTriangle(const Vec3d* v) const
+ 
+ bool SphericalCap::intersectsTriangle(const Vec3d* v) const
+ {
+-	if (contains(*v) || contains(*(v+1)) || contains(*(v+2)))
+-		return true;
+-	// No points of the triangle are inside the cap
+-	if (d<=0)
+-		return false;
+-
+-	if (!sideHalfSpaceIntersects(*v, *(v+1), *this) || !sideHalfSpaceIntersects(*(v+1), *(v+2), *this) || !sideHalfSpaceIntersects(*(v+2), *v, *this))
+-		return false;
+-
+-	// Warning!!!! There is a last case which is not managed!
+-	// When all the points of the polygon are outside the circle but the halfspace of the corner the closest to the
+-	// circle intersects the circle halfspace..
+-	return true;
++	return intersectsConvexContour(v, 3);
+ }
+ 
+ bool SphericalCap::intersectsConvexContour(const Vec3d* vertice, int nbVertice) const
+ {
++	if (nbVertice < 3)
++		return false;
++
+ 	for (int i=0;i<nbVertice;++i)
+ 	{
+ 		if (contains(vertice[i]))
+ 			return true;
+ 	}
+-	// No points of the convex polygon are inside the cap
+-	if (d<=0)
+-		return false;
+ 
++	// The cap may be wholly inside the polygon without containing a vertex.
++	bool centerInside = true;
+ 	for (int i=0;i<nbVertice-1;++i)
++		centerInside &= sideHalfSpaceContains(vertice[i+1], vertice[i], n);
++	centerInside &= sideHalfSpaceContains(vertice[0], vertice[nbVertice-1], n);
++	if (centerInside)
++		return true;
++
++	// With no contained vertices or cap center, an intersection must cross an edge.
++	for (int i=0;i<nbVertice;++i)
+ 	{
+-		if (!sideHalfSpaceIntersects(vertice[i], vertice[i+1], *this))
+-			return false;
++		Vec3d v1 = vertice[i];
++		Vec3d v2 = vertice[(i+1)%nbVertice];
++		if (clipGreatCircle(v1, v2))
++			return true;
+ 	}
+-	if (!sideHalfSpaceIntersects(vertice[nbVertice-1], vertice[0], *this))
+-		return false;
+-
+-	// Warning!!!! There is a last case which is not managed!
+-	// When all the points of the polygon are outside the circle but the halfspace of the corner the closest to the
+-	// circle intersects the circle halfspace..
+-	return true;
++	return false;
+ }
+ 
+ // Returns whether a SphericalPolygon intersects the region.
+ bool SphericalCap::intersects(const SphericalConvexPolygon& cvx) const
+ {
+-	// TODO This algo returns sometimes false positives!!
+ 	return intersectsConvexContour(cvx.getConvexContour().constData(), cvx.getConvexContour().size());
+ }
+ 
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index aaa562f..0255b12 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -89,6 +89,35 @@ void TestStelSphericalGeometry::testZeroRadiusOverlap()
+ 	QCOMPARE(SphericalCap::relativeDiameterOverlap(point, otherPoint), 0.0);
+ }
+ 
++void TestStelSphericalGeometry::testSphericalCapIntersectsConvexPolygon()
++{
++	QVector<Vec3d> contour(4);
++	StelUtils::spheToRect(-0.5, 0.5, contour[0]);
++	StelUtils::spheToRect(0.5, 0.5, contour[1]);
++	StelUtils::spheToRect(0.5, -0.5, contour[2]);
++	StelUtils::spheToRect(-0.5, -0.5, contour[3]);
++	const SphericalConvexPolygon polygon(contour);
++	Vec3d center;
++	StelUtils::spheToRect(-0.65, -0.65, center);
++	const SphericalCap cap(center, std::cos(10.8 * M_PI / 180.0));
++
++	QVERIFY(!cap.intersects(polygon));
++
++	Vec3d edgeCenter;
++	StelUtils::spheToRect(-0.65, 0.0, edgeCenter);
++	const SphericalCap edgeCrossingCap(edgeCenter, std::cos(9.0 * M_PI / 180.0));
++	QVERIFY(edgeCrossingCap.intersects(polygon));
++
++	Vec3d interior;
++	StelUtils::spheToRect(0.0, 0.0, interior);
++	QVERIFY(polygon.contains(interior));
++	const SphericalCap containedCap(interior, std::cos(0.1));
++	QVERIFY(containedCap.intersects(polygon));
++
++	const SphericalConvexPolygon emptyPolygon;
++	QVERIFY(!containedCap.intersects(emptyPolygon));
++}
++
+ void TestStelSphericalGeometry::testSphericalCap()
+ {
+ 	Vec3d p0(1.,0.,0.);
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index a8cb523..6a4c55b 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -39,6 +39,7 @@ private slots:
+ 	void testOctahedronPolygon();
+ 	void testSphericalCap();
+ 	void testZeroRadiusOverlap();
++	void testSphericalCapIntersectsConvexPolygon();
+ 	void testContains();
+ 	void testPlaneIntersect2();
+ 	void testGreatCircleIntersection();

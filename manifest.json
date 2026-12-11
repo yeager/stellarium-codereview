@@ -850,6 +850,18 @@
         "plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp",
         "plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp"
       ]
+    },
+    {
+      "id": "0074",
+      "title": "Fix spherical cap and convex polygon intersection",
+      "patch": "patches/0074-core-fix-spherical-cap-polygon-intersection.patch",
+      "report": "reports/0074-core-fix-spherical-cap-polygon-intersection.md",
+      "sha256": "9c51417965430b5db4acc3999f7e250785a390be6ee67e6c51fd3d32d8488ac1",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }
