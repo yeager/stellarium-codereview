@@ -785,6 +785,20 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0069",
+      "title": "Reject non-finite FOV values in Remote Control",
+      "patch": "patches/0069-remotectrl-reject-nonfinite-fov.patch",
+      "report": "reports/0069-remotectrl-reject-nonfinite-fov.md",
+      "sha256": "23d2003028754d9b94a3b09efc864937b3561ca3a68a4b14fd799e4770ce1cc6",
+      "files": [
+        "plugins/RemoteControl/include/RemoteControlNumeric.hpp",
+        "plugins/RemoteControl/src/CMakeLists.txt",
+        "plugins/RemoteControl/src/MainService.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }

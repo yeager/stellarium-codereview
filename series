@@ -66,3 +66,4 @@ patches/0065-core-reject-invalid-location-coordinates.patch
 patches/0066-mosaic-camera-handle-empty-polygon-set-files.patch
 patches/0067-tui-preserve-float-values-when-negating.patch
 patches/0068-remotectrl-validate-location-coordinates.patch
+patches/0069-remotectrl-reject-nonfinite-fov.patch

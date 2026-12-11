@@ -1,0 +1,134 @@
+diff --git a/plugins/RemoteControl/include/RemoteControlNumeric.hpp b/plugins/RemoteControl/include/RemoteControlNumeric.hpp
+new file mode 100644
+index 0000000..d03c337
+--- /dev/null
++++ b/plugins/RemoteControl/include/RemoteControlNumeric.hpp
+@@ -0,0 +1,30 @@
++/*
++ * Stellarium Remote Control plugin
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef REMOTECONTROLNUMERIC_HPP
++#define REMOTECONTROLNUMERIC_HPP
++
++#include <QString>
++#include <cmath>
++
++namespace RemoteControlNumeric
++{
++inline bool parseFiniteDouble(const QString& text, double& value)
++{
++	bool ok = false;
++	const double parsed = text.toDouble(&ok);
++	if (!ok || !std::isfinite(parsed))
++		return false;
++	value = parsed;
++	return true;
++}
++}
++
++#endif
+diff --git a/plugins/RemoteControl/src/CMakeLists.txt b/plugins/RemoteControl/src/CMakeLists.txt
+index d885573..9091014 100644
+--- a/plugins/RemoteControl/src/CMakeLists.txt
++++ b/plugins/RemoteControl/src/CMakeLists.txt
+@@ -55,6 +55,7 @@ SET(RemoteControl_SRCS
+   ViewService.cpp
+   ../include/RemoteControlServiceInterface.hpp # added here just so that it shows up in Qt creator
+   ../include/LocationCoordinate.hpp
++  ../include/RemoteControlNumeric.hpp
+ )
+ IF (STELLARIUM_GUI_MODE STREQUAL "Standard")
+ LIST(APPEND RemoteControl_SRCS
+diff --git a/plugins/RemoteControl/src/MainService.cpp b/plugins/RemoteControl/src/MainService.cpp
+index 106259f..cd91e7f 100644
+--- a/plugins/RemoteControl/src/MainService.cpp
++++ b/plugins/RemoteControl/src/MainService.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "MainService.hpp"
++#include "RemoteControlNumeric.hpp"
+ 
+ #include "StelApp.hpp"
+ #include "StelActionMgr.hpp"
+@@ -504,12 +505,11 @@ void MainService::post(const QByteArray& operation, const APIParameters &paramet
+ 	else if (operation == "fov")
+ 	{
+ 		QString fov = QString::fromUtf8(parameters.value("fov"));
+-		bool ok;
+-		double dFov = fov.toDouble(&ok);
++		double dFov = 0.0;
+ 
+-		if(fov.isEmpty() || !ok)
++		if(fov.isEmpty() || !RemoteControlNumeric::parseFiniteDouble(fov, dFov))
+ 		{
+-			response.writeRequestError("requires fov parameter");
++			response.writeRequestError("requires a finite fov value");
+ 			return;
+ 		}
+ 
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+index 20b8a9f..6b6a598 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -27,6 +27,7 @@
+ #include "qtwebapp/httpserver/httpresponse.h"
+ #include "qtwebapp/httpserver/staticfilecontroller.h"
+ #include "LocationCoordinate.hpp"
++#include "RemoteControlNumeric.hpp"
+ 
+ QTEST_GUILESS_MAIN(TestRemoteControl)
+ 
+@@ -188,3 +189,32 @@ void TestRemoteControl::testLocationCoordinate()
+ 	else
+ 		QCOMPARE(value, 123.f);
+ }
++
++void TestRemoteControl::testFiniteDouble_data()
++{
++	QTest::addColumn<QString>("text");
++	QTest::addColumn<bool>("expectedValid");
++	QTest::addColumn<double>("expectedValue");
++
++	QTest::newRow("ordinary value") << QString("42.5") << true << 42.5;
++	QTest::newRow("zero") << QString("0") << true << 0.0;
++	QTest::newRow("nan") << QString("nan") << false << 0.0;
++	QTest::newRow("positive infinity") << QString("inf") << false << 0.0;
++	QTest::newRow("negative infinity") << QString("-inf") << false << 0.0;
++	QTest::newRow("overflow") << QString("1e9999") << false << 0.0;
++	QTest::newRow("invalid text") << QString("fov") << false << 0.0;
++}
++
++void TestRemoteControl::testFiniteDouble()
++{
++	QFETCH(QString, text);
++	QFETCH(bool, expectedValid);
++	QFETCH(double, expectedValue);
++
++	double value = 123.0;
++	QCOMPARE(RemoteControlNumeric::parseFiniteDouble(text, value), expectedValid);
++	if (expectedValid)
++		QCOMPARE(value, expectedValue);
++	else
++		QCOMPARE(value, 123.0);
++}
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.hpp b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+index 15b1efa..297d029 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -36,6 +36,8 @@ private slots:
+     void testMultipartFile();
+     void testLocationCoordinate_data();
+     void testLocationCoordinate();
++    void testFiniteDouble_data();
++    void testFiniteDouble();
+ 
+ private:
+     QTemporaryDir tempDir;
