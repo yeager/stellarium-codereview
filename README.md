@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-49 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+50 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -66,6 +66,7 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 | 0048 | [Preserve discoverer names in comet cross-reference records](reports/0048-solar-system-editor-preserve-comet-discoverer-field.md) | [diff](patches/0048-solar-system-editor-preserve-comet-discoverer-field.patch) |
 
 | 0049 | [Reject invalid packed comet designations](reports/0049-solar-system-editor-reject-invalid-comet-designation.md) | [diff](patches/0049-solar-system-editor-reject-invalid-comet-designation.patch) |
+| 0050 | [Handle incomplete Iridium TLE names](reports/0050-satellites-handle-incomplete-iridium-name.md) | [diff](patches/0050-satellites-handle-incomplete-iridium-name.patch) |
 
 ## License
 

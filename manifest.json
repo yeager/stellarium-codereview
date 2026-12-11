@@ -548,6 +548,19 @@
         "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp"
       ]
+    },
+    {
+      "id": "0050",
+      "title": "Handle incomplete Iridium TLE names",
+      "patch": "patches/0050-satellites-handle-incomplete-iridium-name.patch",
+      "report": "reports/0050-satellites-handle-incomplete-iridium-name.md",
+      "sha256": "739cff99f4d79644f6561ae0ccd6231ddc248211505d4b047cc18ea3fdfd641e",
+      "files": [
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/Satellites.hpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }

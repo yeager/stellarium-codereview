@@ -1,0 +1,89 @@
+diff --git a/plugins/Satellites/src/Satellites.cpp b/plugins/Satellites/src/Satellites.cpp
+index 1e6c63f..48476e7 100644
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -1718,7 +1718,7 @@ bool Satellites::add(const TleData& tleData)
+ 	if (groupList.isEmpty())
+ 	{
+ 		// Guessing the groups for newly added satellites only
+-		QStringList satGroups = guessGroups(tleData);
++		QStringList satGroups = guessGroups(tleData, satSuperGroupsMap);
+ 		if (!satGroups.isEmpty())
+ 		{
+ 			satProperties.insert("groups", satGroups);
+@@ -1959,7 +1959,7 @@ QList<CommLink> Satellites::getCommunicationData(const TleData& tleData)
+ 	return comms;
+ }
+ 
+-QStringList Satellites::guessGroups(const TleData& tleData)
++QStringList Satellites::guessGroups(const TleData& tleData, const QMultiMap<QString, QString>& superGroups)
+ {
+ 	QStringList satGroups;
+ 	// Special case: ISS
+@@ -1981,7 +1981,7 @@ QStringList Satellites::guessGroups(const TleData& tleData)
+ 	if (tleData.name.startsWith("IRIDIUM"))
+ 	{
+ 		QStringList d = tleData.name.split(" ");
+-		if (d.at(1).toInt()>=100)
++		if (d.size() > 1 && d.at(1).toInt() >= 100)
+ 			satGroups.append("iridium-NEXT");
+ 		else
+ 			satGroups.append("iridium");
+@@ -2094,7 +2094,7 @@ QStringList Satellites::guessGroups(const TleData& tleData)
+ 			satGroups.append(groupName);
+ 
+ 		// add "supergroups", based on CelesTrak's groups
+-		QStringList superGroup = satSuperGroupsMap.values(groupName);
++		QStringList superGroup = superGroups.values(groupName);
+ 		if (!superGroup.isEmpty())
+ 		{
+ 			for (int i=0; i<superGroup.size(); i++)
+diff --git a/plugins/Satellites/src/Satellites.hpp b/plugins/Satellites/src/Satellites.hpp
+index f8b5e6e..62bad6a 100644
+--- a/plugins/Satellites/src/Satellites.hpp
++++ b/plugins/Satellites/src/Satellites.hpp
+@@ -787,6 +787,7 @@ private slots:
+ 	void translateData();
+ 
+ private:
++	friend class TestSatellites;
+ 	//! The actual implementation of #remove, but without resetting
+ 	//! #satelliteListModel.
+ 	int removeWithoutModelReset(const QStringList& idList);
+@@ -799,7 +800,7 @@ private:
+ 	//! @returns true if the addition was successful.
+ 	bool add(const TleData& tleData);
+ 	//! Guess the groups of satellites
+-	QStringList guessGroups(const TleData& tleData);	
++	static QStringList guessGroups(const TleData& tleData, const QMultiMap<QString, QString>& superGroups);
+ 	//! Get the standard magnitude and RCS data for satellite
+ 	//! @return standard magnitude, RCS
+ 	QPair<double, double> getStdMagRCS(const TleData& tleData);
+diff --git a/plugins/Satellites/src/test/testSatellites.cpp b/plugins/Satellites/src/test/testSatellites.cpp
+index 6b2412f..c7113a2 100644
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -131,3 +131,11 @@ void TestSatellites::testParseDataFileResult()
+     QCOMPARE(elements.value(existing.id).name, existing.name);
+     QVERIFY(elements.value(existing.id).addThis);
+ }
++
++void TestSatellites::testGuessGroupsForIncompleteIridiumName()
++{
++    TleData data{};
++    data.name = QStringLiteral("IRIDIUM");
++
++    QCOMPARE(Satellites::guessGroups(data, {}), QStringList({"iridium", "communications"}));
++}
+diff --git a/plugins/Satellites/src/test/testSatellites.hpp b/plugins/Satellites/src/test/testSatellites.hpp
+index b33413c..13835f1 100644
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -34,6 +34,7 @@ private slots:
+     void testSatZero();
+     void testParseDataFileResult_data();
+     void testParseDataFileResult();
++    void testGuessGroupsForIncompleteIridiumName();
+ };
+ 
+ #endif // TESTSATELLITES_HPP
