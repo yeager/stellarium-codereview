@@ -1,0 +1,133 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 406ab11..61962e6 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -875,6 +875,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testSkyCoords testSkyCoords)
+      SET_TARGET_PROPERTIES(testSkyCoords PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testHipsTileWidth tests/testHipsTileWidth.cpp)
++     TARGET_LINK_LIBRARIES(testHipsTileWidth ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testHipsTileWidth)
++     ADD_TEST(testHipsTileWidth testHipsTileWidth)
++     SET_TARGET_PROPERTIES(testHipsTileWidth PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testLandscapeOldStyle tests/testLandscapeOldStyle.cpp)
+      TARGET_LINK_LIBRARIES(testLandscapeOldStyle ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testLandscapeOldStyle)
+diff --git a/src/core/HipsTileWidth.hpp b/src/core/HipsTileWidth.hpp
+new file mode 100644
+index 0000000..f66b95c
+--- /dev/null
++++ b/src/core/HipsTileWidth.hpp
+@@ -0,0 +1,40 @@
++#ifndef HIPSTILEWIDTH_HPP
++#define HIPSTILEWIDTH_HPP
++
++#include <QJsonObject>
++#include <QJsonValue>
++#include <cmath>
++#include <limits>
++
++//! Read a HiPS tile width, applying the standard default when it is absent.
++inline bool getHipsTileWidth(const QJsonObject& properties, int& tileWidth)
++{
++	static constexpr int defaultTileWidth = 512;
++	if (!properties.contains("hips_tile_width"))
++	{
++		tileWidth = defaultTileWidth;
++		return true;
++	}
++
++	const QJsonValue value = properties.value("hips_tile_width");
++	bool ok = false;
++	int parsedWidth = 0;
++	if (value.isString())
++		parsedWidth = value.toString().toInt(&ok);
++	else if (value.isDouble())
++	{
++		const double number = value.toDouble();
++		if (std::isfinite(number) && number <= std::numeric_limits<int>::max() && number >= 1. && std::floor(number) == number)
++		{
++			parsedWidth = static_cast<int>(number);
++			ok = true;
++		}
++	}
++
++	if (!ok || parsedWidth <= 0)
++		return false;
++	tileWidth = parsedWidth;
++	return true;
++}
++
++#endif // HIPSTILEWIDTH_HPP
+diff --git a/src/core/StelHips.cpp b/src/core/StelHips.cpp
+index 89eb01e..fe7dbf1 100644
+--- a/src/core/StelHips.cpp
++++ b/src/core/StelHips.cpp
+@@ -31,6 +31,7 @@
+ #include "StelUtils.hpp"
+ #include "StelProgressController.hpp"
+ #include "StelHealpix.hpp"
++#include "HipsTileWidth.hpp"
+ 
+ #include <QNetworkReply>
+ #include <QTimeLine>
+@@ -514,7 +515,12 @@ void HipsSurvey::draw(StelPainter* sPainter, double angle, HipsSurvey::DrawCallb
+ 	// We know that each tile at level L represents an angle of 90 / 2^L
+ 	// The maximum angle we want to see is the size of a tile in pixels time the angle for one visible pixel.
+ 	double px = static_cast<double>(sPainter->getProjector()->getPixelPerRadAtCenter()) * angle;
+-	int tileWidth = getPropertyInt("hips_tile_width");
++	int tileWidth;
++	if (!getHipsTileWidth(properties, tileWidth))
++	{
++		qWarning() << "HiPS survey has an invalid hips_tile_width property.";
++		return;
++	}
+ 
+ 	int orderMin = getPropertyInt("hips_order_min", 3);
+ 	if (order < 0)
+diff --git a/src/tests/testHipsTileWidth.cpp b/src/tests/testHipsTileWidth.cpp
+new file mode 100644
+index 0000000..a68638a
+--- /dev/null
++++ b/src/tests/testHipsTileWidth.cpp
+@@ -0,0 +1,38 @@
++#include <QtTest>
++
++#include "core/HipsTileWidth.hpp"
++
++class TestHipsTileWidth : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void usesStandardDefaultWhenMissing()
++	{
++		int width = 0;
++		QVERIFY(getHipsTileWidth({}, width));
++		QCOMPARE(width, 512);
++	}
++
++	void acceptsPositiveIntegerWidths()
++	{
++		int width = 0;
++		QVERIFY(getHipsTileWidth(QJsonObject{{"hips_tile_width", "8"}}, width));
++		QCOMPARE(width, 8);
++		QVERIFY(getHipsTileWidth(QJsonObject{{"hips_tile_width", 256}}, width));
++		QCOMPARE(width, 256);
++	}
++
++	void rejectsInvalidWidths()
++	{
++		int width = 17;
++		QVERIFY(!getHipsTileWidth(QJsonObject{{"hips_tile_width", 0}}, width));
++		QVERIFY(!getHipsTileWidth(QJsonObject{{"hips_tile_width", -8}}, width));
++		QVERIFY(!getHipsTileWidth(QJsonObject{{"hips_tile_width", 8.5}}, width));
++		QVERIFY(!getHipsTileWidth(QJsonObject{{"hips_tile_width", "invalid"}}, width));
++		QCOMPARE(width, 17);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestHipsTileWidth)
++#include "testHipsTileWidth.moc"

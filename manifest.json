@@ -902,6 +902,19 @@
         "plugins/NebulaTextures/src/testSkyCoords.cpp",
         "src/CMakeLists.txt"
       ]
+    },
+    {
+      "id": "0078",
+      "title": "Apply the HiPS tile-width default",
+      "patch": "patches/0078-core-default-hips-tile-width.patch",
+      "report": "reports/0078-core-default-hips-tile-width.md",
+      "sha256": "5398ae7590eaadce01a4c69332adceaeb96ccee6857f11b4b1e549b8ccaab5bb",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/HipsTileWidth.hpp",
+        "src/core/StelHips.cpp",
+        "src/tests/testHipsTileWidth.cpp"
+      ]
     }
   ]
 }
