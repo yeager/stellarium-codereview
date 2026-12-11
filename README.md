@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-59 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+60 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -76,6 +76,7 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 | 0057 | [Guard malformed anonymous comet names](reports/0057-solar-system-editor-guard-anonymous-comet-name.md) | [diff](patches/0057-solar-system-editor-guard-anonymous-comet-name.patch) |
 | 0058 | [Validate old-style landscape configuration](reports/0058-core-validate-old-style-landscape-configuration.md) | [diff](patches/0058-core-validate-old-style-landscape-configuration.patch) |
 | 0059 | [Ignore Enter on an empty text UI enum](reports/0059-tui-ignore-enter-for-empty-enum.md) | [diff](patches/0059-tui-ignore-enter-for-empty-enum.patch) |
+| 0060 | [Validate the default satellite hint color](reports/0060-satellites-validate-default-hint-color.md) | [diff](patches/0060-satellites-validate-default-hint-color.patch) |
 
 ## License
 

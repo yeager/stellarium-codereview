@@ -57,3 +57,4 @@ patches/0056-core-skip-malformed-iso-language-records.patch
 patches/0057-solar-system-editor-guard-anonymous-comet-name.patch
 patches/0058-core-validate-old-style-landscape-configuration.patch
 patches/0059-tui-ignore-enter-for-empty-enum.patch
+patches/0060-satellites-validate-default-hint-color.patch

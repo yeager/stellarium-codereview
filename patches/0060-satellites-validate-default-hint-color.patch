@@ -1,0 +1,92 @@
+diff --git a/plugins/Satellites/src/Satellites.cpp b/plugins/Satellites/src/Satellites.cpp
+index 48476e7..afe7c1a 100644
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -1499,6 +1499,25 @@ QVariantMap Satellites::loadDataMap(QString path)
+ 	return map;
+ }
+ 
++bool Satellites::parseHintColor(const QVariant& value, Vec3f& color)
++{
++	const QVariantList values = value.toList();
++	if (values.size() != 3)
++		return false;
++
++	bool redOk = false;
++	bool greenOk = false;
++	bool blueOk = false;
++	const float red = values.at(0).toFloat(&redOk);
++	const float green = values.at(1).toFloat(&greenOk);
++	const float blue = values.at(2).toFloat(&blueOk);
++	if (!redOk || !greenOk || !blueOk)
++		return false;
++
++	color.set(red, green, blue);
++	return true;
++}
++
+ void Satellites::setDataMap(const QVariantMap& map)
+ {
+ 	QVariantList defaultHintColorMap;
+@@ -1506,8 +1525,15 @@ void Satellites::setDataMap(const QVariantMap& map)
+ 
+ 	if (map.contains("hintColor"))
+ 	{
+-		defaultHintColorMap = map.value("hintColor").toList();
+-		defaultHintColor.set(defaultHintColorMap.at(0).toFloat(), defaultHintColorMap.at(1).toFloat(), defaultHintColorMap.at(2).toFloat());
++		const QVariant value = map.value("hintColor");
++		Vec3f parsedColor;
++		if (parseHintColor(value, parsedColor))
++		{
++			defaultHintColorMap = value.toList();
++			defaultHintColor = parsedColor;
++		}
++		else
++			qWarning() << "[Satellites] Invalid default hintColor in catalog; using the current default color.";
+ 	}
+ 
+ 	if (satelliteListModel)
+diff --git a/plugins/Satellites/src/Satellites.hpp b/plugins/Satellites/src/Satellites.hpp
+index 62bad6a..e2c78cf 100644
+--- a/plugins/Satellites/src/Satellites.hpp
++++ b/plugins/Satellites/src/Satellites.hpp
+@@ -788,6 +788,7 @@ private slots:
+ 
+ private:
+ 	friend class TestSatellites;
++	static bool parseHintColor(const QVariant& value, Vec3f& color);
+ 	//! The actual implementation of #remove, but without resetting
+ 	//! #satelliteListModel.
+ 	int removeWithoutModelReset(const QStringList& idList);
+diff --git a/plugins/Satellites/src/test/testSatellites.cpp b/plugins/Satellites/src/test/testSatellites.cpp
+index c7113a2..a96c4c4 100644
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -139,3 +139,15 @@ void TestSatellites::testGuessGroupsForIncompleteIridiumName()
+ 
+     QCOMPARE(Satellites::guessGroups(data, {}), QStringList({"iridium", "communications"}));
+ }
++
++void TestSatellites::testParseHintColor()
++{
++	Vec3f color(9.f, 9.f, 9.f);
++	QVERIFY(!Satellites::parseHintColor(QVariantList{}, color));
++	QVERIFY(!Satellites::parseHintColor(QVariantList{0.1, 0.2}, color));
++	QVERIFY(!Satellites::parseHintColor(QVariantList{0.1, "invalid", 0.3}, color));
++	QCOMPARE(color, Vec3f(9.f, 9.f, 9.f));
++
++	QVERIFY(Satellites::parseHintColor(QVariantList{0.1, 0.2, 0.3}, color));
++	QCOMPARE(color, Vec3f(0.1f, 0.2f, 0.3f));
++}
+diff --git a/plugins/Satellites/src/test/testSatellites.hpp b/plugins/Satellites/src/test/testSatellites.hpp
+index 13835f1..d915813 100644
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -35,6 +35,7 @@ private slots:
+     void testParseDataFileResult_data();
+     void testParseDataFileResult();
+     void testGuessGroupsForIncompleteIridiumName();
++    void testParseHintColor();
+ };
+ 
+ #endif // TESTSATELLITES_HPP

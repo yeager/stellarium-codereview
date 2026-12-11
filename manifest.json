@@ -672,6 +672,19 @@
         "plugins/TextUserInterface/src/TuiNodeEnum.cpp",
         "plugins/TextUserInterface/src/test/testTuiNodeEnum.cpp"
       ]
+    },
+    {
+      "id": "0060",
+      "title": "Validate the default satellite hint color",
+      "patch": "patches/0060-satellites-validate-default-hint-color.patch",
+      "report": "reports/0060-satellites-validate-default-hint-color.md",
+      "sha256": "83bf4a61fd488b00aa0cb1de66d738ef597c242764f865f8c4d6a75653f98efb",
+      "files": [
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/Satellites.hpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }
