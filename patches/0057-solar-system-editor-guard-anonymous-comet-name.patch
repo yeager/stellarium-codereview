@@ -1,0 +1,75 @@
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+index 5ec0271..2170d3b 100644
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -576,6 +576,15 @@ bool SolarSystemEditor::parseCometDiscoveryRecord(const QStringList& fields, QSt
+ 	return true;
+ }
+ 
++bool SolarSystemEditor::hasValidAnonymousMpcCometName(const QString& mpcName)
++{
++	if (mpcName.length() != 9 || mpcName.startsWith("A/"))
++		return false;
++
++	const QStringList nameList = mpcName.split('/');
++	return nameList.size() == 2 && !nameList.at(0).isEmpty() && !nameList.at(1).trimmed().isEmpty();
++}
++
+ bool SolarSystemEditor::decodePermanentMinorPlanetNumber(const QString& designation, int& number)
+ {
+ 	if (designation.size() != 5 || designation.at(0) != QChar('~'))
+@@ -824,8 +833,10 @@ SsoElements SolarSystemEditor::readMpcOneLineCometElements(const QString &oneLin
+ 	}
+ 	else if (mpcName.length()==9 && !mpcName.startsWith("A/") && periodicNumberString.isEmpty()) // anonymous?
+ 	{
+-		QStringList nameList=mpcName.split('/');
+-		name=QString("%1/%2 (%3)").arg(orbitType, nameList.at(1).trimmed(), q_("Anonymous")); // "C/1500 H1 (Anonymous)"
++		if (!hasValidAnonymousMpcCometName(mpcName))
++			return result;
++		const QStringList nameList = mpcName.split('/');
++		name = QString("%1/%2 (%3)").arg(orbitType, nameList.at(1).trimmed(), q_("Anonymous")); // "C/1500 H1 (Anonymous)"
+ 	}
+ 	else // "332P-C/Ikeya-Murakami" style
+ 	{
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp b/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp
+index 6f9a042..d41d943 100644
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp
+@@ -243,6 +243,7 @@ private:
+ 	static bool parseMinorPlanetDiscoveryRecord(const QStringList& fields, int& number, DiscoveryCircumstances& discovery);
+ 	static bool decodePermanentMinorPlanetNumber(const QString& designation, int& number);
+ 	static bool parseCometDiscoveryRecord(const QStringList& fields, QString& designation, CometDiscoveryData& comet);
++	static bool hasValidAnonymousMpcCometName(const QString& mpcName);
+ 
+ 	bool isInitialized;
+ 
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+index 334ccb0..91c245d 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -85,6 +85,13 @@ void TestSolarSystemEditor::testUnpackingComets()
+ 	QCOMPARE(SolarSystemEditor::unpackCometIAUDesignation("K21H00S"), QString("2021 HS"));
+ }
+ 
++void TestSolarSystemEditor::testAnonymousMpcCometName()
++{
++	QVERIFY(!SolarSystemEditor::hasValidAnonymousMpcCometName("123456789"));
++	QVERIFY(SolarSystemEditor::hasValidAnonymousMpcCometName("C/1500 H1"));
++	QVERIFY(!SolarSystemEditor::hasValidAnonymousMpcCometName("A/1500 H1"));
++}
++
+ 
+ void TestSolarSystemEditor::testRenderCometsHTML()
+ {
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+index 19e859c..e9e58cc 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+@@ -31,6 +31,7 @@ private slots:
+ 	void testUnpackingAsteroidsHTML();
+ 	void testRenderAsteroidsHTML();
+ 	void testUnpackingComets();
++	void testAnonymousMpcCometName();
+ 	void testRenderCometsHTML();
+ 	void testMinorPlanetDiscoveryRecords();
+ 	void testPermanentMinorPlanetNumberDecoding();

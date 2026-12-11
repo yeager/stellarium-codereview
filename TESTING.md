@@ -50,6 +50,8 @@ The settings, selection and initialization harnesses extract production code and
 
 For the indexed vertex-array regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelVertexArray" testIndexedTriangleCounts`.
 
+For the anonymous MPC comet-name regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/SolarSystemEditor/src/test/testSolarSystemEditor" testAnonymousMpcCometName`.
+
 For the ISO date regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testDates" testInvalidISO8601Fields`.
 
 ## Before-fix evidence

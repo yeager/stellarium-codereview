@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-56 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+57 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -73,6 +73,7 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 | 0054 | [Validate spherical region operator arguments](reports/0054-core-validate-spherical-region-arguments.md) | [diff](patches/0054-core-validate-spherical-region-arguments.patch) |
 | 0055 | [Reject short serialized location lines](reports/0055-core-reject-short-location-lines.md) | [diff](patches/0055-core-reject-short-location-lines.patch) |
 | 0056 | [Skip malformed ISO 639 language records](reports/0056-core-skip-malformed-iso-language-records.md) | [diff](patches/0056-core-skip-malformed-iso-language-records.patch) |
+| 0057 | [Guard malformed anonymous comet names](reports/0057-solar-system-editor-guard-anonymous-comet-name.md) | [diff](patches/0057-solar-system-editor-guard-anonymous-comet-name.patch) |
 
 ## License
 

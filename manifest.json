@@ -634,6 +634,19 @@
         "src/core/StelTranslator.cpp",
         "src/tests/testStelTranslator.cpp"
       ]
+    },
+    {
+      "id": "0057",
+      "title": "Guard malformed anonymous comet names",
+      "patch": "patches/0057-solar-system-editor-guard-anonymous-comet-name.patch",
+      "report": "reports/0057-solar-system-editor-guard-anonymous-comet-name.md",
+      "sha256": "bb4c9aa9c9400a8f9b698210e4d5892c3e5e2d673ccc947638ac1f6eb369beca",
+      "files": [
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.hpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
+      ]
     }
   ]
 }
