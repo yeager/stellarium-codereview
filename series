@@ -48,3 +48,4 @@ patches/0047-solar-system-editor-validate-packed-number-length.patch
 patches/0048-solar-system-editor-preserve-comet-discoverer-field.patch
 patches/0049-solar-system-editor-reject-invalid-comet-designation.patch
 patches/0050-satellites-handle-incomplete-iridium-name.patch
+patches/0051-meteor-showers-reject-empty-activity-list.patch

@@ -1,10 +1,10 @@
 # Stellarium source-code review
 
-50 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+51 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
-The full series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 41 test executables pass. Additional checks include application scripts under Xvfb and extracted-code tests; each report states which evidence applies and its limits. Before/after dialog frames were inspected for patches 0025, 0027, 0035, 0036, 0037 and 0039. Other rendering paths have not been visually audited.
+The full series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 42 test executables pass. Additional checks include application scripts under Xvfb and extracted-code tests; each report states which evidence applies and its limits. Before/after dialog frames were inspected for patches 0025, 0027, 0035, 0036, 0037 and 0039. Other rendering paths have not been visually audited.
 
 Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and reproduction commands. [manifest.json](manifest.json) records patch checksums, affected files and report paths; [series](series) lists the application order. [Evidence](evidence/) contains sanitized test output, not complete application logs.
 
@@ -67,6 +67,7 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 
 | 0049 | [Reject invalid packed comet designations](reports/0049-solar-system-editor-reject-invalid-comet-designation.md) | [diff](patches/0049-solar-system-editor-reject-invalid-comet-designation.patch) |
 | 0050 | [Handle incomplete Iridium TLE names](reports/0050-satellites-handle-incomplete-iridium-name.md) | [diff](patches/0050-satellites-handle-incomplete-iridium-name.patch) |
+| 0051 | [Reject meteor-shower records with no activity periods](reports/0051-meteor-showers-reject-empty-activity-list.md) | [diff](patches/0051-meteor-showers-reject-empty-activity-list.patch) |
 
 ## License
 

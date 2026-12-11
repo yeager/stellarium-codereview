@@ -561,6 +561,20 @@
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
       ]
+    },
+    {
+      "id": "0051",
+      "title": "Reject meteor-shower records with no activity periods",
+      "patch": "patches/0051-meteor-showers-reject-empty-activity-list.patch",
+      "report": "reports/0051-meteor-showers-reject-empty-activity-list.md",
+      "sha256": "a8a89c291c4e13db1227e03f5f9249c3ee6895792ab50429a648196b6bfe07c4",
+      "files": [
+        "plugins/MeteorShowers/src/CMakeLists.txt",
+        "plugins/MeteorShowers/src/MeteorShower.cpp",
+        "plugins/MeteorShowers/src/test/CMakeLists.txt",
+        "plugins/MeteorShowers/src/test/testMeteorShowers.cpp",
+        "plugins/MeteorShowers/src/test/testMeteorShowers.hpp"
+      ]
     }
   ]
 }

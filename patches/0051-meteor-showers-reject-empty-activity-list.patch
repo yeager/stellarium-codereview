@@ -1,0 +1,118 @@
+diff --git a/plugins/MeteorShowers/src/CMakeLists.txt b/plugins/MeteorShowers/src/CMakeLists.txt
+index 9eb4878..bee4aa4 100644
+--- a/plugins/MeteorShowers/src/CMakeLists.txt
++++ b/plugins/MeteorShowers/src/CMakeLists.txt
+@@ -33,6 +33,10 @@ SET(MeteorShowersDialog_UIS
+ ENDIF (STELLARIUM_GUI_MODE STREQUAL "Standard")
+ 
+ SET(MeteorShowers_RES ../resources/MeteorShower.qrc)
++IF(ENABLE_TESTING)
++     ADD_SUBDIRECTORY(test)
++ENDIF(ENABLE_TESTING)
++
+ IF (${QT_VERSION_MAJOR} EQUAL "5")
+      IF (STELLARIUM_GUI_MODE STREQUAL "Standard")
+           QT5_WRAP_UI(MeteorShowersDialog_UIS_H ${MeteorShowersDialog_UIS})
+diff --git a/plugins/MeteorShowers/src/MeteorShower.cpp b/plugins/MeteorShowers/src/MeteorShower.cpp
+index cb32ea8..e7a0bab 100644
+--- a/plugins/MeteorShowers/src/MeteorShower.cpp
++++ b/plugins/MeteorShowers/src/MeteorShower.cpp
+@@ -54,6 +54,13 @@ MeteorShower::MeteorShower(MeteorShowersMgr* mgr, const QVariantMap& map)
+ 	}
+ 
+ 	m_showerID = map.value("showerID").toString();
++	QList<QVariant> activities = map.value("activity").toList();
++	if (activities.isEmpty())
++	{
++		qWarning() << "[MeteorShower] INVALID data for" << m_showerID << "(empty activity list)";
++		return;
++	}
++
+ 	m_designation  = map.value("designation").toString();
+ 	m_IAUNumber = map.value("IAUNo").toString();
+ 	m_speed = map.value("speed").toInt();
+@@ -93,7 +100,6 @@ MeteorShower::MeteorShower(MeteorShowersMgr* mgr, const QVariantMap& map)
+ 	eclJ2000 = GETSTELMODULE(SolarSystem)->getEarth()->getRotObliquity(2451545.0);
+ 
+ 	// build the activity list
+-	QList<QVariant> activities = map.value("activity").toList();
+ 	for (const auto& ms : activities)
+ 	{
+ 		QVariantMap activityMap = ms.toMap();
+diff --git a/plugins/MeteorShowers/src/test/CMakeLists.txt b/plugins/MeteorShowers/src/test/CMakeLists.txt
+new file mode 100644
+index 0000000..65aa824
+--- /dev/null
++++ b/plugins/MeteorShowers/src/test/CMakeLists.txt
+@@ -0,0 +1,9 @@
++set(CMAKE_INCLUDE_CURRENT_DIR ON)
++set(CMAKE_AUTOMOC ON)
++
++FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++
++ADD_EXECUTABLE(testMeteorShowers testMeteorShowers.cpp testMeteorShowers.hpp)
++TARGET_LINK_LIBRARIES(testMeteorShowers Qt${QT_VERSION_MAJOR}::Test MeteorShowers-static stelMain)
++ADD_TEST(testMeteorShowers testMeteorShowers)
++SET_TARGET_PROPERTIES(testMeteorShowers PROPERTIES FOLDER "plugins/MeteorShowers/test")
+diff --git a/plugins/MeteorShowers/src/test/testMeteorShowers.cpp b/plugins/MeteorShowers/src/test/testMeteorShowers.cpp
+new file mode 100644
+index 0000000..6e429e5
+--- /dev/null
++++ b/plugins/MeteorShowers/src/test/testMeteorShowers.cpp
+@@ -0,0 +1,25 @@
++/*
++ * Stellarium: Meteor Showers Plug-in
++ * Copyright (C) 2013-2015 Marcos Cardinot
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#include "testMeteorShowers.hpp"
++
++QTEST_GUILESS_MAIN(TestMeteorShowers)
++
++void TestMeteorShowers::testRejectsEmptyActivityList()
++{
++	QVariantMap data;
++	data.insert("showerID", "TEST");
++	data.insert("activity", QVariantList());
++	data.insert("radiantAlpha", 0.0);
++	data.insert("radiantDelta", 0.0);
++
++	MeteorShower shower(nullptr, data);
++	QCOMPARE(shower.getStatus(), MeteorShower::INVALID);
++}
+diff --git a/plugins/MeteorShowers/src/test/testMeteorShowers.hpp b/plugins/MeteorShowers/src/test/testMeteorShowers.hpp
+new file mode 100644
+index 0000000..02faddc
+--- /dev/null
++++ b/plugins/MeteorShowers/src/test/testMeteorShowers.hpp
+@@ -0,0 +1,25 @@
++/*
++ * Stellarium: Meteor Showers Plug-in
++ * Copyright (C) 2013-2015 Marcos Cardinot
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef TESTMETEORSHOWERS_HPP
++#define TESTMETEORSHOWERS_HPP
++
++#include <QtTest>
++
++#include "MeteorShower.hpp"
++
++class TestMeteorShowers : public QObject
++{
++Q_OBJECT
++private slots:
++	void testRejectsEmptyActivityList();
++};
++
++#endif // TESTMETEORSHOWERS_HPP
