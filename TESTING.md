@@ -62,7 +62,7 @@ Each report links to recorded failures where available. To rerun a Qt regression
 
 ## Evidence limits
 
-The final full build and all 38 test executables passed. This does not establish that every GUI or hardware path works. Before/after dialog frames were inspected for patches 0025, 0027, 0035, 0036 and 0037. Other dialogs/rendering paths have not been visually audited, and no telescope/GPU hardware testing has been performed. Application logs in `evidence/runtime-tests/` are excerpts containing relevant test markers and failures; unrelated startup, location and hardware details are omitted. Source/build/home paths are replaced with placeholders.
+The final full build and all 39 test executables passed. This does not establish that every GUI or hardware path works. Before/after dialog frames were inspected for patches 0025, 0027, 0035, 0036 and 0037. Other dialogs/rendering paths have not been visually audited, and no telescope/GPU hardware testing has been performed. Application logs in `evidence/runtime-tests/` are excerpts containing relevant test markers and failures; unrelated startup, location and hardware details are omitted. Source/build/home paths are replaced with placeholders.
 
 For a debugger backtrace, set `STELLARIUM_TEST_GDB=1` when running the Mosaic Camera application helper. This requires GDB. The normal helper run does not use a debugger.
 
@@ -79,3 +79,5 @@ STELLARIUM_TEST_SCREENSHOT_DIR=/tmp/stellarium-dialog-check python3 tests/runtim
 `location-delete-failure.py` also requires ImageMagick `convert` and Tesseract for the list-row OCR check.
 
 For the binary-orbit record regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testBinaryOrbitData"`.
+
+For the WDS record parser regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStarCatalogRecords"`.

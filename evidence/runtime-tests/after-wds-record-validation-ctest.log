@@ -1,0 +1,10 @@
+35/39 Test  #6: testStelIniParser ................   Passed    0.01 sec
+      Start 26: testPrecession
+36/39 Test #34: testHistoricalSupernovae .........   Passed    0.01 sec
+37/39 Test #22: testGeomMath .....................   Passed    0.01 sec
+38/39 Test #26: testPrecession ...................   Passed    0.01 sec
+39/39 Test #38: testTelescopeControl_Alpaca ......   Passed    5.76 sec
+
+100% tests passed, 0 tests failed out of 39
+
+Total Test time (real) =   5.76 sec

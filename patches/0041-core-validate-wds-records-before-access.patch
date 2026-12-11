@@ -1,0 +1,149 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -925,6 +925,12 @@
+      ADD_TEST(testBinaryOrbitData testBinaryOrbitData)
+      SET_TARGET_PROPERTIES(testBinaryOrbitData PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testStarCatalogRecords tests/testStarCatalogRecords.cpp)
++     TARGET_LINK_LIBRARIES(testStarCatalogRecords ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testStarCatalogRecords)
++     ADD_TEST(testStarCatalogRecords testStarCatalogRecords)
++     SET_TARGET_PROPERTIES(testStarCatalogRecords PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testComparisons_SRCS
+           tests/testComparisons.hpp
+           tests/testComparisons.cpp
+--- a/src/core/modules/StarMgr.cpp
++++ b/src/core/modules/StarMgr.cpp
+@@ -1126,6 +1126,28 @@
+ }
+ 
+ // Load WDS from file
++bool StarMgr::parseWdsRecord(const QStringList& fields, StarId& hip, wds& record)
++{
++	if (fields.size() != 5)
++		return false;
++
++	bool hipOK;
++	const StarId parsedHip = fields.at(0).toULongLong(&hipOK);
++	bool yearOK;
++	const int observation = fields.at(2).toInt(&yearOK);
++	bool angleOK;
++	const float positionAngle = fields.at(3).toFloat(&angleOK);
++	bool separationOK;
++	const float separation = fields.at(4).toFloat(&separationOK);
++	const QString designation = fields.at(1).trimmed();
++	if (!hipOK || !yearOK || !angleOK || !separationOK || designation.isEmpty())
++		return false;
++
++	hip = parsedHip;
++	record = {designation, observation, positionAngle, separation};
++	return true;
++}
++
+ void StarMgr::loadWds(const QString& WdsFileName)
+ {
+ 	wdsStarsMap.clear();
+@@ -1155,13 +1177,12 @@
+ 
+ 		++totalRecords;
+ 		const QStringList& fields = record.split('\t');
+-
+-		bool ok;
+-		StarId hip = fields.at(0).toLongLong(&ok);
+-		if (!ok)
++		StarId hip;
++		wds doubleStar;
++		if (!parseWdsRecord(fields, hip, doubleStar))
+ 		{
+ 			qWarning() << "Parse error at line" << lineNumber << "in" << QDir::toNativeSeparators(WdsFileName)
+-				   << " - failed to convert " << fields.at(0) << "to a number";
++				   << " - invalid WDS record; skipping line";
+ 			continue;
+ 		}
+ 
+@@ -1172,7 +1193,6 @@
+ 			continue;
+ 		}
+ 
+-		wds doubleStar = {fields.at(1).trimmed(), fields.at(2).toInt(), fields.at(3).toFloat(),fields.at(4).toFloat()};
+ 		wdsStarsMap[hip] = doubleStar;
+ 		wdsStarsIndex[QString("WDS J%1").arg(doubleStar.designation.toUpper())] = hip;
+ 		++readOk;
+--- a/src/core/modules/StarMgr.hpp
++++ b/src/core/modules/StarMgr.hpp
+@@ -511,6 +511,8 @@
+ private:
+ 	friend class TestBinaryOrbitData;
+ 	static bool storeBinaryOrbitRecord(const QStringList& fields, QHash<StarId, binaryorbitstar>& destination);
++	friend class TestStarCatalogRecords;
++	static bool parseWdsRecord(const QStringList& fields, StarId& hip, wds& record);
+ 
+ 	void setCheckFlag(const QString& catalogId, bool b);
+ 
+--- a/src/tests/testStarCatalogRecords.cpp
++++ b/src/tests/testStarCatalogRecords.cpp
+@@ -0,0 +1,63 @@
++#include <QtTest>
++
++#include "core/modules/StarMgr.hpp"
++
++class TestStarCatalogRecords : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void rejectsIncompleteWdsRecords();
++	void rejectsInvalidWdsValues();
++	void parsesWdsRecords();
++};
++
++QTEST_GUILESS_MAIN(TestStarCatalogRecords)
++
++void TestStarCatalogRecords::rejectsIncompleteWdsRecords()
++{
++	const QList<QStringList> incompleteRecords = {
++		QStringList{"3", "00000+3852", "2015", "108"},
++		QStringList{"3", "00000+3852", "2015"},
++		QStringList{"3", "00000+3852"}
++	};
++	for (const QStringList& fields : incompleteRecords)
++	{
++		StarId hip = 99;
++		wds record{};
++		QVERIFY(!StarMgr::parseWdsRecord(fields, hip, record));
++		QCOMPARE(hip, StarId(99));
++	}
++}
++
++void TestStarCatalogRecords::rejectsInvalidWdsValues()
++{
++	const QList<QStringList> malformedRecords = {
++		QStringList{"3", "00000+3852", "year", "108", "6.6"},
++		QStringList{"3", "00000+3852", "2015", "angle", "6.6"},
++		QStringList{"3", "00000+3852", "2015", "108", "separation"},
++		QStringList{"3", " ", "2015", "108", "6.6"}
++	};
++	for (const QStringList& fields : malformedRecords)
++	{
++		StarId hip = 99;
++		wds record{};
++		QVERIFY(!StarMgr::parseWdsRecord(fields, hip, record));
++		QCOMPARE(hip, StarId(99));
++	}
++}
++
++void TestStarCatalogRecords::parsesWdsRecords()
++{
++	const QStringList fields = {"3", "00000+3852", "2015", "108", "6.6"};
++	StarId hip = 0;
++	wds record{};
++	QVERIFY(StarMgr::parseWdsRecord(fields, hip, record));
++	QCOMPARE(hip, StarId(3));
++	QCOMPARE(record.designation, QString("00000+3852"));
++	QCOMPARE(record.observation, 2015);
++	QCOMPARE(record.positionAngle, 108.f);
++	QCOMPARE(record.separation, 6.6f);
++}
++
++#include "testStarCatalogRecords.moc"

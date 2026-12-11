@@ -436,6 +436,19 @@
         "src/core/modules/StarMgr.hpp",
         "src/tests/testBinaryOrbitData.cpp"
       ]
+    },
+    {
+      "id": "0041",
+      "title": "Validate WDS records before accessing fields",
+      "patch": "patches/0041-core-validate-wds-records-before-access.patch",
+      "report": "reports/0041-core-validate-wds-records-before-access.md",
+      "sha256": "19a4e6e5fa0ee81926030d656244553b52731c9a5148c6677ea32f681470a904",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/StarMgr.cpp",
+        "src/core/modules/StarMgr.hpp",
+        "src/tests/testStarCatalogRecords.cpp"
+      ]
     }
   ]
 }
