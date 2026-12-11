@@ -1,0 +1,173 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 1fe0c52..cdbb088 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -859,6 +859,15 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testSphericMirrorCalculator testSphericMirrorCalculator)
+      SET_TARGET_PROPERTIES(testSphericMirrorCalculator PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testStelSkyCultureSkyPartition
++          tests/testStelSkyCultureSkyPartition.hpp
++          tests/testStelSkyCultureSkyPartition.cpp
++     )
++     TARGET_LINK_LIBRARIES(testStelSkyCultureSkyPartition ${TESTS_LIBRARIES} stellarium)
++     ADD_DEPENDENCIES(buildTests testStelSkyCultureSkyPartition)
++     ADD_TEST(testStelSkyCultureSkyPartition testStelSkyCultureSkyPartition)
++     SET_TARGET_PROPERTIES(testStelSkyCultureSkyPartition PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testLandscapeOldStyle tests/testLandscapeOldStyle.cpp)
+      TARGET_LINK_LIBRARIES(testLandscapeOldStyle ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testLandscapeOldStyle)
+diff --git a/src/core/StelSkyCultureSkyPartition.cpp b/src/core/StelSkyCultureSkyPartition.cpp
+index cff619c..24e8fd0 100644
+--- a/src/core/StelSkyCultureSkyPartition.cpp
++++ b/src/core/StelSkyCultureSkyPartition.cpp
+@@ -22,6 +22,8 @@
+ #include <QJsonArray>
+ #include <QFont>
+ #include <QFontMetrics>
++#include <cmath>
++#include <limits>
+ 
+ #include "StarMgr.hpp"
+ #include "StelLocaleMgr.hpp"
+@@ -31,6 +33,20 @@
+ #include "StelSkyCultureSkyPartition.hpp"
+ #include "GridLinesMgr.hpp"
+ 
++bool isValidSkyCultureGridLineCount(const QList<int> &partitions, int maximum)
++{
++	if (partitions.isEmpty() || partitions.first() < 1 || maximum < 360)
++		return false;
++	qint64 count = 1;
++	for (int value : partitions)
++	{
++		if (value < 1 || count > maximum / value)
++			return false;
++		count *= value;
++	}
++	return count <= maximum;
++}
++
+ StelSkyCultureSkyPartition::StelSkyCultureSkyPartition(const QJsonObject &json):
+ 	frameType(StelCore::FrameObservercentricEclipticOfDate),
+ 	partitions(),
+@@ -82,7 +98,20 @@ StelSkyCultureSkyPartition::StelSkyCultureSkyPartition(const QJsonObject &json):
+ 	{
+ 		QJsonArray p = json["partitions"].toArray();
+ 		for (unsigned int i=0; i<p.size(); ++i)
+-			partitions.append(p.at(i).toDouble());
++		{
++			const double value=p.at(i).toDouble(-1.);
++			if (!std::isfinite(value) || value < 1. || value > std::numeric_limits<int>::max() || std::floor(value)!=value)
++			{
++				partitions.clear();
++				break;
++			}
++			partitions.append(static_cast<int>(value));
++		}
++		if (!isValidSkyCultureGridLineCount(partitions))
++		{
++			qWarning() << "Invalid or excessive partition counts in JSON data for zodiac or lunar system.";
++			partitions.clear();
++		}
+ 
+ 		// From this definition, build the list of sub-tick lists for the central line.
+ 		QList<QList<double>>cParts;
+@@ -96,10 +125,10 @@ StelSkyCultureSkyPartition::StelSkyCultureSkyPartition(const QJsonObject &json):
+ 				partNum*=partitions[j];
+ 			}
+ 			//qDebug() << "partNum" << partNum;
+-			while (angle <360.)
++			while (angle < 360.)
+ 			{
+ 				partList.append(angle);
+-				angle+=360./partNum;
++				angle += 360. / partNum;
+ 				bool take=true;
+ 				// build test...
+ 				for (int j=0; j<=i; ++j)
+@@ -115,7 +144,8 @@ StelSkyCultureSkyPartition::StelSkyCultureSkyPartition(const QJsonObject &json):
+ 			}
+ 			cParts.append(partList);
+ 		}
+-		centerLine->setCulturalPartitions(cParts);
++		if (!partitions.isEmpty())
++			centerLine->setCulturalPartitions(cParts);
+ 	}
+ 	else if (json.contains("defining_stars"))
+ 	{
+diff --git a/src/core/StelSkyCultureSkyPartition.hpp b/src/core/StelSkyCultureSkyPartition.hpp
+index bd65bd0..968bc43 100644
+--- a/src/core/StelSkyCultureSkyPartition.hpp
++++ b/src/core/StelSkyCultureSkyPartition.hpp
+@@ -22,6 +22,7 @@
+ 
+ #include <QObject>
+ #include <QMap>
++#include <QList>
+ #include <QString>
+ #include <QStringList>
+ 
+@@ -33,6 +34,9 @@ class ConstellationMgr;
+ class StelTranslator;
+ class QJsonObject;
+ 
++//! Bound the number of grid lines generated from a partition sequence.
++bool isValidSkyCultureGridLineCount(const QList<int> &partitions, int maximum=360000);
++
+ //! @class StelSkyCultureSkyPartition
+ //! An optional skyculture element, configurable in the index.json.
+ //! Currently Stellarium supports two optional such systems per skyculture: Zodiac and LunarSystem.
+diff --git a/src/tests/testStelSkyCultureSkyPartition.cpp b/src/tests/testStelSkyCultureSkyPartition.cpp
+new file mode 100644
+index 0000000..3672b37
+--- /dev/null
++++ b/src/tests/testStelSkyCultureSkyPartition.cpp
+@@ -0,0 +1,25 @@
++#include <QtTest>
++
++#include "core/StelSkyCultureSkyPartition.hpp"
++#include "testStelSkyCultureSkyPartition.hpp"
++
++void TestStelSkyCultureSkyPartition::rejectsInvalidCounts()
++{
++	QVERIFY(!isValidSkyCultureGridLineCount({}));
++	QVERIFY(!isValidSkyCultureGridLineCount({0}));
++	QVERIFY(!isValidSkyCultureGridLineCount({-1}));
++	QVERIFY(!isValidSkyCultureGridLineCount({12, 0}));
++	QVERIFY(!isValidSkyCultureGridLineCount({12, 30001}));
++	QVERIFY(!isValidSkyCultureGridLineCount({std::numeric_limits<int>::max()}));
++}
++
++void TestStelSkyCultureSkyPartition::acceptsSupportedCounts()
++{
++	QVERIFY(isValidSkyCultureGridLineCount({12, 30}));
++	QVERIFY(isValidSkyCultureGridLineCount({27, 4}));
++	QVERIFY(isValidSkyCultureGridLineCount({28, 3, 2}));
++	QVERIFY(isValidSkyCultureGridLineCount({27}));
++}
++
++QTEST_GUILESS_MAIN(TestStelSkyCultureSkyPartition)
++#include "testStelSkyCultureSkyPartition.moc"
+diff --git a/src/tests/testStelSkyCultureSkyPartition.hpp b/src/tests/testStelSkyCultureSkyPartition.hpp
+new file mode 100644
+index 0000000..1f57ce6
+--- /dev/null
++++ b/src/tests/testStelSkyCultureSkyPartition.hpp
+@@ -0,0 +1,15 @@
++#ifndef TESTSTELSKYCULTURESKYPARTITION_HPP
++#define TESTSTELSKYCULTURESKYPARTITION_HPP
++
++#include <QObject>
++
++class TestStelSkyCultureSkyPartition : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void rejectsInvalidCounts();
++	void acceptsSupportedCounts();
++};
++
++#endif

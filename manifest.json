@@ -874,6 +874,20 @@
         "src/core/SphericMirrorCalculator.cpp",
         "src/tests/testSphericMirrorCalculator.cpp"
       ]
+    },
+    {
+      "id": "0076",
+      "title": "Bound sky-culture partition counts",
+      "patch": "patches/0076-core-bound-skyculture-partition-counts.patch",
+      "report": "reports/0076-core-bound-skyculture-partition-counts.md",
+      "sha256": "0fe422a1dea9fb44866e2caae918cc9d37f8163d3b5d63985fbcc3acf1b1d0fb",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelSkyCultureSkyPartition.cpp",
+        "src/core/StelSkyCultureSkyPartition.hpp",
+        "src/tests/testStelSkyCultureSkyPartition.cpp",
+        "src/tests/testStelSkyCultureSkyPartition.hpp"
+      ]
     }
   ]
 }
