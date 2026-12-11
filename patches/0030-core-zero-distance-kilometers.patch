@@ -1,0 +1,13 @@
+diff --git a/src/core/StelLocation.cpp b/src/core/StelLocation.cpp
+--- a/src/core/StelLocation.cpp
++++ b/src/core/StelLocation.cpp
+@@ -252,6 +252,9 @@
+ }
+ double StelLocation::distanceKm(const Planet& planet, const double long1, const double lat1, const double long2, const double lat2)
+ {
++	if (long1 == long2 && lat1 == lat2)
++		return 0.0;
++
+ 	static const double DEGREES=M_PI/180.0;
+ 	const double f = 1.0 - planet.getOneMinusOblateness(); // flattening
+ 	const double a = planet.getEquatorialRadius()*AU;

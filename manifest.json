@@ -315,6 +315,16 @@
         "src/core/StelLocation.cpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0030",
+      "title": "Return zero kilometers for identical coordinates",
+      "patch": "patches/0030-core-zero-distance-kilometers.patch",
+      "report": "reports/0030-core-zero-distance-kilometers.md",
+      "sha256": "86899871e0d7f0cd9477c04fcd9f06153b2a17ceb15ca218a1382cf14ccf96d8",
+      "files": [
+        "src/core/StelLocation.cpp"
+      ]
     }
   ]
 }
