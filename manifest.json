@@ -270,6 +270,17 @@
       "files": [
         "plugins/MosaicCamera/src/gui/MosaicCameraDialog.cpp"
       ]
+    },
+    {
+      "id": "0026",
+      "title": "Trim coordinate input before parsing",
+      "patch": "patches/0026-core-trim-coordinate-input-before-parsing.patch",
+      "report": "reports/0026-core-trim-coordinate-input-before-parsing.md",
+      "sha256": "e01dd01d7629d154a5103e95fe79c21c5e868e470c311efe3e0af9b11770f052",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testConversions.cpp"
+      ]
     }
   ]
 }

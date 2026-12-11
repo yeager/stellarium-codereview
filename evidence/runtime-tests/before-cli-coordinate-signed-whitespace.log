@@ -1,0 +1,4 @@
+Application-log excerpt; unrelated startup, location and hardware details omitted.
+[     4.808][DBG ] [stel.Scripting] script:  "latitude=0 longitude=0"
+[     4.808][DBG ] [stel.Scripting] script:  "FAIL: CLI compass coordinates"
+[     4.808][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

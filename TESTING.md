@@ -31,6 +31,7 @@ python3 tests/runtime/pointer-config-unit.py
 python3 tests/runtime/mosaic-initialization.py
 python3 tests/runtime/pointer-config-runtime.py
 python3 tests/runtime/mosaic-camera-runtime.py
+python3 tests/runtime/cli-coordinate-whitespace.py
 python3 tests/runtime/mosaic-dialog-list.py
 /usr/bin/python3 tests/runtime/mosaic-dialog-input.py
 ```

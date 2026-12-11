@@ -1,0 +1,4 @@
+Application-log excerpt; unrelated startup, location and hardware details omitted.
+[     4.300][DBG ] [stel.Scripting] script:  "latitude=-59.5 longitude=-18.5"
+[     4.300][DBG ] [stel.Scripting] script:  "PASS: CLI compass coordinates"
+[     4.300][DBG ] [stel.Scripting] script:  "REGRESSION_DONE"

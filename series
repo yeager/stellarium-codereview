@@ -23,3 +23,4 @@ patches/0022-mosaic-camera-apply-restored-settings-immediately.patch
 patches/0023-mosaic-camera-preserve-selection-when-populating-dialog.patch
 patches/0024-mosaic-camera-guard-dialog-updates-during-list-replacement.patch
 patches/0025-mosaic-camera-refresh-dialog-when-shown.patch
+patches/0026-core-trim-coordinate-input-before-parsing.patch

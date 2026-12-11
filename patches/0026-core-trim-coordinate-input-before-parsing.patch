@@ -1,0 +1,41 @@
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -651,6 +651,7 @@
+ 
+ double getDecAngle(const QString& str)
+ {
++	const QString input = str.trimmed();
+ 	static const QString reStr("([-+]?)\\s*"                         // [sign]  (1)
+ 				   "(?:"                                 // either
+ 				   "(\\d+(?:\\.\\d+)?)\\s*"              //  fract  (2)
+@@ -669,13 +670,13 @@
+ 
+ 	#if (QT_VERSION >= QT_VERSION_CHECK(5, 12, 0))
+ 	QRegularExpression rex(QRegularExpression::anchoredPattern(reStr), QRegularExpression::CaseInsensitiveOption);
+-	QRegularExpressionMatch match=rex.match(str);
++	QRegularExpressionMatch match=rex.match(input);
+ 	if( match.hasMatch() )
+ 	{
+ 		QStringList caps = match.capturedTexts();
+ 	#else
+ 	QRegExp rex(reStr, Qt::CaseInsensitive);
+-	if( rex.exactMatch(str) )
++	if( rex.exactMatch(input) )
+ 	{
+ 		QStringList caps = rex.capturedTexts();
+ 	#endif
+--- a/src/tests/testConversions.cpp
++++ b/src/tests/testConversions.cpp
+@@ -766,6 +766,12 @@
+ 	data << "123.567°E"   << a( 123.567, 0, 0) << "degrees East";
+ 	data << "123.567°W"   << a(-123.567, 0, 0) << "degrees West";
+ 	data << "+400d0m5s"   << a(400, 0, 5) << ">360°";
++	data << "59N "        << a(59,0,0) << "trailing space after north";
++	data << "18E\t"       << a(18,0,0) << "trailing tab after east";
++	data << " 59N\t "     << a(59,0,0) << "outer whitespace with compass direction";
++	data << "59d30mS "    << a(-59,30,0) << "trailing space after south";
++	data << "18d30m0sW "  << a(-18,30,0) << "trailing space after west";
++	data << " \t-59.5d "   << a(-59.5,0,0) << "outer whitespace with explicit sign";
+ 
+ 	while (data.count()>=3)
+ 	{

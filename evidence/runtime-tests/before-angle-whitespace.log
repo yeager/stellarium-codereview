@@ -1,0 +1,18 @@
+********* Start testing of TestConversions *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestConversions::initTestCase()
+QDEBUG : TestConversions::testStringCoordinateToRad() getDecAngle failed to parse angle string:  "-80r25m10s"
+QDEBUG : TestConversions::testStringCoordinateToRad() getDecAngle failed to parse angle string:  "-10.5°1.5'1\""
+QDEBUG : TestConversions::testStringCoordinateToRad() getDecAngle failed to parse angle string:  "1.2.3°4.5'1\""
+QDEBUG : TestConversions::testStringCoordinateToRad() getDecAngle does not accept ...H...N/S:  "1h2m3sN"
+QDEBUG : TestConversions::testStringCoordinateToRad() getDecAngle failed to parse angle string:  "2x3m4s"
+QDEBUG : TestConversions::testStringCoordinateToRad() getDecAngle failed to parse angle string:  "2d3n4s"
+QDEBUG : TestConversions::testStringCoordinateToRad() getDecAngle failed to parse angle string:  "2d3m4m"
+QDEBUG : TestConversions::testStringCoordinateToRad() getDecAngle failed to parse angle string:  "-"
+QDEBUG : TestConversions::testStringCoordinateToRad() getDecAngle failed to parse angle string:  "W"
+QDEBUG : TestConversions::testStringCoordinateToRad() getDecAngle failed to parse angle string:  "59N "
+FAIL!  : TestConversions::testStringCoordinateToRad() 'std::abs((angle) - (expectedValue)) < LIM' returned FALSE. (59N  = 0 radians (expected 1.02974 radians) - trailing space after north)
+   Loc: [<SOURCE>/src/tests/testConversions.cpp(785)]
+PASS   : TestConversions::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 9ms
+********* Finished testing of TestConversions *********
