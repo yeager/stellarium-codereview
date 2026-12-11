@@ -303,6 +303,18 @@
         "src/core/StelObjectMgr.cpp",
         "src/tests/testObjectModuleIds.cpp"
       ]
+    },
+    {
+      "id": "0029",
+      "title": "Clamp the location distance cosine",
+      "patch": "patches/0029-core-clamp-location-angular-distance.patch",
+      "report": "reports/0029-core-clamp-location-angular-distance.md",
+      "sha256": "4f75aee535f100de56c8537ed364f05fca51b474381cb9fe77614a47965e4c1d",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelLocation.cpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }

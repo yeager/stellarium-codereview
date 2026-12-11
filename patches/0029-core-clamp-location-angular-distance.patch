@@ -1,0 +1,71 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index de233a1..46dbb52 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -907,12 +907,18 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testComputations testComputations)
+      SET_TARGET_PROPERTIES(testComputations PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testLocationDistance tests/testLocationDistance.cpp)
++     TARGET_LINK_LIBRARIES(testLocationDistance ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testLocationDistance)
++     ADD_TEST(testLocationDistance testLocationDistance)
++     SET_TARGET_PROPERTIES(testLocationDistance PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testObjectModuleIds tests/testObjectModuleIds.cpp)
+      TARGET_LINK_LIBRARIES(testObjectModuleIds ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testObjectModuleIds)
+      ADD_TEST(testObjectModuleIds testObjectModuleIds)
+      SET_TARGET_PROPERTIES(testObjectModuleIds PROPERTIES FOLDER "src/tests")
+ 
+      SET(tests_testComparisons_SRCS
+           tests/testComparisons.hpp
+           tests/testComparisons.cpp
+diff --git a/src/core/StelLocation.cpp b/src/core/StelLocation.cpp
+index 283f678..1f70eef 100644
+--- a/src/core/StelLocation.cpp
++++ b/src/core/StelLocation.cpp
+@@ -245,9 +245,10 @@ Vec3d StelLocation::pointAtDistanceDegrees(const double centerLon, const double
+ float StelLocation::distanceDegrees(const float long1, const float lat1, const float long2, const float lat2)
+ {
+ 	static const float DEGREES=M_PIf/180.0f;
+-	return std::acos( std::sin(lat1*DEGREES)*std::sin(lat2*DEGREES) +
+-			  std::cos(lat1*DEGREES)*std::cos(lat2*DEGREES) *
+-			  std::cos((long1-long2)*DEGREES) ) / DEGREES;
++	const double cosine = std::sin(lat1*DEGREES)*std::sin(lat2*DEGREES) +
++					  std::cos(lat1*DEGREES)*std::cos(lat2*DEGREES) *
++					  std::cos((long1-long2)*DEGREES);
++	return std::acos(qBound(-1.0, cosine, 1.0)) / DEGREES;
+ }
+ double StelLocation::distanceKm(const Planet& planet, const double long1, const double lat1, const double long2, const double lat2)
+ {
+diff --git a/src/tests/testLocationDistance.cpp b/src/tests/testLocationDistance.cpp
+new file mode 100644
+index 0000000..257d668
+--- /dev/null
++++ b/src/tests/testLocationDistance.cpp
+@@ -0,0 +1,24 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "StelLocation.hpp"
++#include <QtTest>
++#include <cmath>
++
++class TestLocationDistance : public QObject
++{
++	Q_OBJECT
++private slots:
++	void identicalCoordinatesHaveZeroDistance()
++	{
++		const float distance = StelLocation::distanceDegrees(144.38f, -88.92f, 144.38f, -88.92f);
++		QVERIFY(std::isfinite(distance));
++		QCOMPARE(distance, 0.0f);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestLocationDistance)
++#include "testLocationDistance.moc"
