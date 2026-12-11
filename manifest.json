@@ -461,6 +461,19 @@
         "src/core/modules/StarMgr.hpp",
         "src/tests/testStarCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0043",
+      "title": "Validate DSO discovery records before field access",
+      "patch": "patches/0043-core-validate-dso-discovery-records.patch",
+      "report": "reports/0043-core-validate-dso-discovery-records.md",
+      "sha256": "8911d56eff118506d13338a104ccfb883c88bae6a104d8dedee23ba1040217f4",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/NebulaMgr.cpp",
+        "src/core/modules/NebulaMgr.hpp",
+        "src/tests/testNebulaCatalogRecords.cpp"
+      ]
     }
   ]
 }

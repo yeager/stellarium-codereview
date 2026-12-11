@@ -1,0 +1,99 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 1ee8a2a..dd5fd27 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -931,6 +931,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStarCatalogRecords testStarCatalogRecords)
+      SET_TARGET_PROPERTIES(testStarCatalogRecords PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testNebulaCatalogRecords tests/testNebulaCatalogRecords.cpp)
++     TARGET_LINK_LIBRARIES(testNebulaCatalogRecords ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testNebulaCatalogRecords)
++     ADD_TEST(testNebulaCatalogRecords testNebulaCatalogRecords)
++     SET_TARGET_PROPERTIES(testNebulaCatalogRecords PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testComparisons_SRCS
+           tests/testComparisons.hpp
+           tests/testComparisons.cpp
+diff --git a/src/core/modules/NebulaMgr.cpp b/src/core/modules/NebulaMgr.cpp
+index e614ab5..0a7d7e5 100644
+--- a/src/core/modules/NebulaMgr.cpp
++++ b/src/core/modules/NebulaMgr.cpp
+@@ -1833,6 +1833,11 @@ bool NebulaMgr::loadDSONames(const QString &filename)
+ 	return true;
+ }
+ 
++bool NebulaMgr::isValidDSODiscoveryRecord(const QStringList& fields)
++{
++	return fields.size() == 3;
++}
++
+ bool NebulaMgr::loadDSODiscoveryData(const QString &filename)
+ {
+ 	qInfo() << "Loading DSO discovery data ...";
+@@ -1859,6 +1864,11 @@ bool NebulaMgr::loadDSODiscoveryData(const QString &filename)
+ 		#else
+ 		QStringList list=record.split("\t", QString::KeepEmptyParts);
+ 		#endif
++		if (!isValidDSODiscoveryRecord(list))
++		{
++			qWarning() << "Skipping malformed DSO discovery record" << totalRecords;
++			continue;
++		}
+ 
+ 		dso	= list.at(0).trimmed();
+ 		dYear	= list.at(1).trimmed();
+diff --git a/src/core/modules/NebulaMgr.hpp b/src/core/modules/NebulaMgr.hpp
+index f7f94bd..9a36bd2 100644
+--- a/src/core/modules/NebulaMgr.hpp
++++ b/src/core/modules/NebulaMgr.hpp
+@@ -1016,6 +1016,9 @@ private slots:
+ 	void setFontSizeFromApp(int size){fontSize = size;}
+ 
+ private:
++	friend class TestNebulaCatalogRecords;
++	static bool isValidDSODiscoveryRecord(const QStringList& fields);
++
+ 	//! Search for a nebula object by name, e.g. M83, NGC 1123, IC 1234.
+ 	NebulaP searchForCommonName(const QString& name);
+ 
+diff --git a/src/tests/testNebulaCatalogRecords.cpp b/src/tests/testNebulaCatalogRecords.cpp
+new file mode 100644
+index 0000000..0022e34
+--- /dev/null
++++ b/src/tests/testNebulaCatalogRecords.cpp
+@@ -0,0 +1,34 @@
++#include <QtTest>
++
++#include "core/modules/NebulaMgr.hpp"
++
++class TestNebulaCatalogRecords : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void rejectsIncompleteRecords();
++	void rejectsExtraFields();
++	void acceptsThreeFieldsIncludingEmptyValues();
++};
++
++QTEST_GUILESS_MAIN(TestNebulaCatalogRecords)
++
++void TestNebulaCatalogRecords::rejectsIncompleteRecords()
++{
++	QVERIFY(!NebulaMgr::isValidDSODiscoveryRecord(QStringList{"M31"}));
++	QVERIFY(!NebulaMgr::isValidDSODiscoveryRecord(QStringList{"M31", "1923"}));
++}
++
++void TestNebulaCatalogRecords::rejectsExtraFields()
++{
++	QVERIFY(!NebulaMgr::isValidDSODiscoveryRecord(QStringList{"M31", "1923", "Edwin Hubble", "extra"}));
++}
++
++void TestNebulaCatalogRecords::acceptsThreeFieldsIncludingEmptyValues()
++{
++	QVERIFY(NebulaMgr::isValidDSODiscoveryRecord(QStringList{"M31", "", ""}));
++	QVERIFY(NebulaMgr::isValidDSODiscoveryRecord(QStringList{"M31", "1923", "Edwin Hubble"}));
++}
++
++#include "testNebulaCatalogRecords.moc"

@@ -1,10 +1,10 @@
 # Stellarium source-code review
 
-42 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+43 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
-The full series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 39 test executables pass. Additional checks include application scripts under Xvfb and extracted-code tests; each report states which evidence applies and its limits. Before/after dialog frames were inspected for patches 0025, 0027, 0035, 0036, 0037 and 0039. Other rendering paths have not been visually audited.
+The full series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 40 test executables pass. Additional checks include application scripts under Xvfb and extracted-code tests; each report states which evidence applies and its limits. Before/after dialog frames were inspected for patches 0025, 0027, 0035, 0036, 0037 and 0039. Other rendering paths have not been visually audited.
 
 Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and reproduction commands. [manifest.json](manifest.json) records patch checksums, affected files and report paths; [series](series) lists the application order. [Evidence](evidence/) contains sanitized test output, not complete application logs.
 
@@ -70,3 +70,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0041 | [Validate WDS records before accessing fields](reports/0041-core-validate-wds-records-before-access.md) | [diff](patches/0041-core-validate-wds-records-before-access.patch) |
 
 | 0042 | [Validate GCVS records before accessing fields](reports/0042-core-validate-gcvs-records-before-access.md) | [diff](patches/0042-core-validate-gcvs-records-before-access.patch) |
+
+| 0043 | [Validate DSO discovery records before field access](reports/0043-core-validate-dso-discovery-records.md) | [diff](patches/0043-core-validate-dso-discovery-records.patch) |

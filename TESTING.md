@@ -83,3 +83,5 @@ For the binary-orbit record regression, run `QT_QPA_PLATFORM=offscreen "$STELLAR
 For the WDS record parser regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStarCatalogRecords"`.
 
 For the GCVS and WDS record parser regressions, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStarCatalogRecords"`.
+
+For the DSO discovery record regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testNebulaCatalogRecords"`.

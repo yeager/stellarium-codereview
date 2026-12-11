@@ -40,3 +40,4 @@ patches/0039-core-use-index-count-for-vertex-arrays.patch
 patches/0040-core-reject-invalid-binary-orbit-records.patch
 patches/0041-core-validate-wds-records-before-access.patch
 patches/0042-core-validate-gcvs-records-before-access.patch
+patches/0043-core-validate-dso-discovery-records.patch
