@@ -32,4 +32,4 @@ All 32 patches apply in order to the recorded base and reproduce the affected wo
 
 ## Limits
 
-The regression calls the geometry function directly. It does not exercise a specific sky-rendering path.
+The regression calls the geometry function directly under Qt 6. The region-grouping caller is compiled only with Qt 5 in this source, so this run does not exercise that caller or a sky-rendering path.
