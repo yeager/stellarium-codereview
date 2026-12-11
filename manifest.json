@@ -647,6 +647,19 @@
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
       ]
+    },
+    {
+      "id": "0058",
+      "title": "Validate old-style landscape configuration",
+      "patch": "patches/0058-core-validate-old-style-landscape-configuration.patch",
+      "report": "reports/0058-core-validate-old-style-landscape-configuration.md",
+      "sha256": "03721c3ec8a358428eb710d7b9cd3c7be71840faaa06c9ce2617c68d9ba06515",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/Landscape.cpp",
+        "src/core/modules/Landscape.hpp",
+        "src/tests/testLandscapeOldStyle.cpp"
+      ]
     }
   ]
 }

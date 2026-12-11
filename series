@@ -55,3 +55,4 @@ patches/0054-core-validate-spherical-region-arguments.patch
 patches/0055-core-reject-short-location-lines.patch
 patches/0056-core-skip-malformed-iso-language-records.patch
 patches/0057-solar-system-editor-guard-anonymous-comet-name.patch
+patches/0058-core-validate-old-style-landscape-configuration.patch

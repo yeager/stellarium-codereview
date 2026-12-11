@@ -1,0 +1,217 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 2ccd9c5..767d08d 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -853,6 +853,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStelTranslator testStelTranslator)
+      SET_TARGET_PROPERTIES(testStelTranslator PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testLandscapeOldStyle tests/testLandscapeOldStyle.cpp)
++     TARGET_LINK_LIBRARIES(testLandscapeOldStyle ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testLandscapeOldStyle)
++     ADD_TEST(testLandscapeOldStyle testLandscapeOldStyle)
++     SET_TARGET_PROPERTIES(testLandscapeOldStyle PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testStelTextureLoadQueue_SRCS
+           tests/testStelTextureLoadQueue.hpp
+           tests/testStelTextureLoadQueue.cpp
+diff --git a/src/core/modules/Landscape.cpp b/src/core/modules/Landscape.cpp
+index 0fc41f1..6c4d673 100644
+--- a/src/core/modules/Landscape.cpp
++++ b/src/core/modules/Landscape.cpp
+@@ -41,6 +41,7 @@
+ #include <QRegularExpression>
+ #include <QOpenGLShaderProgram>
+ #include <QOpenGLVertexArrayObject>
++#include <limits>
+ 
+ namespace
+ {
+@@ -519,6 +520,40 @@ LandscapeOldStyle::~LandscapeOldStyle()
+ 	landscapeLabels.clear();
+ }
+ 
++bool LandscapeOldStyle::parseSideDefinition(const QString& definition, unsigned int sideTextureCount, unsigned int& textureIndex, std::array<float, 4>& textureCoordinates)
++{
++	const QStringList parameters = definition.split(':');
++	if (parameters.size() != 5 || !parameters.at(0).startsWith("tex"))
++		return false;
++
++	bool textureIndexOk = false;
++	const unsigned int parsedTextureIndex = parameters.at(0).mid(3).toUInt(&textureIndexOk);
++	if (!textureIndexOk || parsedTextureIndex >= sideTextureCount)
++		return false;
++
++	std::array<float, 4> parsedCoordinates;
++	for (qsizetype i = 0; i < 4; ++i)
++	{
++		bool coordinateOk = false;
++		parsedCoordinates[static_cast<size_t>(i)] = parameters.at(i + 1).toFloat(&coordinateOk);
++		if (!coordinateOk)
++			return false;
++	}
++
++	textureIndex = parsedTextureIndex;
++	textureCoordinates = parsedCoordinates;
++	return true;
++}
++
++bool LandscapeOldStyle::isValidSideRepeatCount(unsigned int sideCount, unsigned int decorRepeatCount)
++{
++	if (sideCount == 0 || decorRepeatCount == 0)
++		return false;
++
++	const unsigned long long sideRepeatCount = static_cast<unsigned long long>(sideCount) * decorRepeatCount;
++	return sideRepeatCount <= std::numeric_limits<unsigned short>::max();
++}
++
+ void LandscapeOldStyle::load(const QSettings& landscapeIni, const QString& landscapeId)
+ {
+ 	// TODO: put values into hash and call create() method to consolidate code
+@@ -588,21 +623,30 @@ void LandscapeOldStyle::load(const QSettings& landscapeIni, const QString& lands
+ 	QMap<unsigned int, unsigned int> texToSide;
+ 	// Init sides parameters
+ 	nbSide = static_cast<unsigned short>(landscapeIni.value("landscape/nbside", 0).toUInt());
++	if (!isValidSideRepeatCount(nbSide, nbDecorRepeat))
++	{
++		qWarning() << "Landscape" << landscapeId << "has invalid side or decor-repeat counts. No landscape in use.";
++		validLandscape = false;
++		return;
++	}
++	const unsigned int sideRepeatCount = static_cast<unsigned int>(nbSide) * nbDecorRepeat;
+ 	sides = new landscapeTexCoord[static_cast<size_t>(nbSide)];
+ 	for (unsigned int i=0;i<nbSide;++i)
+ 	{
+ 		const QString key = QString("landscape/side%1").arg(i);                             // e.g. side0
+ 		//sscanf(s.toLocal8Bit(),"tex%d:%f:%f:%f:%f",&texnum,&a,&b,&c,&d);
+-		const QStringList parameters = landscapeIni.value(key).toString().split(':');  // e.g. tex0:0:0:1:1
+-		//TODO: How should be handled an invalid texture description?
+-		QString textureName = parameters.value(0);                                    // tex0
+-		unsigned int texnum = textureName.right(textureName.length() - 3).toUInt();             // 0
++		unsigned int texnum = 0;
++		std::array<float, 4> texCoords;
++		if (!parseSideDefinition(landscapeIni.value(key).toString(), nbSideTexs, texnum, texCoords))
++		{
++			qWarning() << "Landscape" << landscapeId << "has an invalid side definition:" << key;
++			validLandscape = false;
++			return;
++		}
+ 		sides[i].tex = sideTexs[texnum];
+-		sides[i].tex_illum = sideTexs[nbSide+texnum];
+-		sides[i].texCoords[0] = parameters.at(1).toFloat();
+-		sides[i].texCoords[1] = parameters.at(2).toFloat();
+-		sides[i].texCoords[2] = parameters.at(3).toFloat();
+-		sides[i].texCoords[3] = parameters.at(4).toFloat();
++		sides[i].tex_illum = sideTexs[nbSideTexs+texnum];
++		for (size_t coordinate = 0; coordinate < texCoords.size(); ++coordinate)
++			sides[i].texCoords[coordinate] = texCoords[coordinate];
+ 		//qDebug() << i << texnum << sides[i].texCoords[0] << sides[i].texCoords[1] << sides[i].texCoords[2] << sides[i].texCoords[3];
+ 
+ 		// Prior to precomputing the sides, we used to match E to side0.
+@@ -631,12 +675,12 @@ void LandscapeOldStyle::load(const QSettings& landscapeIni, const QString& lands
+ 	//const int slices_per_side = 3*64/(nbDecorRepeat*nbSide);
+ 	//if (slices_per_side<=0) // GZ: How can negative ever happen?
+ 	//	slices_per_side = 1;
+-	const auto slices_per_side = static_cast<unsigned short>(qMax(3u*64u/(nbDecorRepeat*nbSide), 1u));
++	const auto slices_per_side = static_cast<unsigned short>(qMax(3u*64u/sideRepeatCount, 1u));
+ 
+ 	// draw a fan disk instead of a ordinary disk to that the inner slices
+ 	// are not so slender. When they are too slender, culling errors occur
+ 	// in cylinder projection mode.
+-	unsigned short int slices_inside = nbSide*slices_per_side*nbDecorRepeat;
++	unsigned short int slices_inside = static_cast<unsigned short>(sideRepeatCount*slices_per_side);
+ 	uint level = 0;
+ 	while ((slices_inside&1)==0 && slices_inside > 4)
+ 	{
+@@ -752,10 +796,10 @@ void LandscapeOldStyle::load(const QSettings& landscapeIni, const QString& lands
+ 				tx0 = tx1;
+ 			}
+ 			precomputedSides.append(precompSide);
+-			if (sideTexs[ti+nbSide])
++			if (sideTexs[ti+nbSideTexs])
+ 			{
+ 				precompSide.light=true;
+-				precompSide.tex=sideTexs[ti+nbSide];
++				precompSide.tex=sideTexs[ti+nbSideTexs];
+ 				precomputedSides.append(precompSide);	// These sides are not called by strict index!
+ 									// May be 9 for 8 sidetexs plus 1-only light panel
+ 			}
+diff --git a/src/core/modules/Landscape.hpp b/src/core/modules/Landscape.hpp
+index b5c510f..2dc2c54 100644
+--- a/src/core/modules/Landscape.hpp
++++ b/src/core/modules/Landscape.hpp
+@@ -30,6 +30,7 @@
+ #include "StelSphereGeometry.hpp"
+ 
+ #include <memory>
++#include <array>
+ 
+ #include <QMap>
+ #include <QImage>
+@@ -308,6 +309,9 @@ protected:
+ 	} landscapeTexCoord;
+ 
+ private:
++	friend class TestLandscapeOldStyle;
++	static bool isValidSideRepeatCount(unsigned int sideCount, unsigned int decorRepeatCount);
++	static bool parseSideDefinition(const QString& definition, unsigned int sideTextureCount, unsigned int& textureIndex, std::array<float, 4>& textureCoordinates);
+ 	// Low-GL versions draw in the bad old way, suitable for low OpenGL versions like GL<3 or GLES2.
+ 	// This makes polygons stick in all directions on large FoV in some projections.
+ 	void drawLowGL(StelCore* core, bool onlyPolygon);
+diff --git a/src/tests/testLandscapeOldStyle.cpp b/src/tests/testLandscapeOldStyle.cpp
+new file mode 100644
+index 0000000..3591b74
+--- /dev/null
++++ b/src/tests/testLandscapeOldStyle.cpp
+@@ -0,0 +1,51 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026 Stellarium Developers
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#include <QtTest>
++#include <array>
++
++#include "core/modules/Landscape.hpp"
++
++class TestLandscapeOldStyle : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void testSideRepeatCount();
++	void testSideDefinition();
++};
++
++QTEST_GUILESS_MAIN(TestLandscapeOldStyle)
++
++void TestLandscapeOldStyle::testSideDefinition()
++{
++	unsigned int textureIndex = 99;
++	std::array<float, 4> coordinates{9.f, 9.f, 9.f, 9.f};
++	QVERIFY(!LandscapeOldStyle::parseSideDefinition("tex0:0:1", 1, textureIndex, coordinates));
++	QVERIFY(!LandscapeOldStyle::parseSideDefinition("tex1:0:0:1:1", 1, textureIndex, coordinates));
++	QVERIFY(!LandscapeOldStyle::parseSideDefinition("texX:0:0:1:1", 1, textureIndex, coordinates));
++	QVERIFY(!LandscapeOldStyle::parseSideDefinition("tex0:0:no:1:1", 1, textureIndex, coordinates));
++	QCOMPARE(textureIndex, 99u);
++	QCOMPARE((coordinates), (std::array<float, 4>{9.f, 9.f, 9.f, 9.f}));
++
++	QVERIFY(LandscapeOldStyle::parseSideDefinition("tex1:0:0.25:0.75:1", 2, textureIndex, coordinates));
++	QCOMPARE(textureIndex, 1u);
++	QCOMPARE((coordinates), (std::array<float, 4>{0.f, 0.25f, 0.75f, 1.f}));
++}
++
++void TestLandscapeOldStyle::testSideRepeatCount()
++{
++	QVERIFY(!LandscapeOldStyle::isValidSideRepeatCount(0, 1));
++	QVERIFY(!LandscapeOldStyle::isValidSideRepeatCount(1, 0));
++	QVERIFY(!LandscapeOldStyle::isValidSideRepeatCount(256, 256));
++	QVERIFY(LandscapeOldStyle::isValidSideRepeatCount(8, 8));
++}
++
++#include "testLandscapeOldStyle.moc"
