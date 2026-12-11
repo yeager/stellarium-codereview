@@ -1,10 +1,10 @@
 # Stellarium source-code review
 
-67 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+68 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
-The full series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 47 test executables pass. Additional checks include application scripts under Xvfb and extracted-code tests; each report states which evidence applies and its limits. Before/after dialog frames were inspected for patches 0025, 0027, 0035, 0036, 0037 and 0039. Other rendering paths have not been visually audited.
+The full series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 47 test executables passed before patch 0068; the Remote Control test executable also passes with patch 0068. Additional checks include application scripts under Xvfb and extracted-code tests; each report states which evidence applies and its limits. Before/after dialog frames were inspected for patches 0025, 0027, 0035, 0036, 0037 and 0039. Other rendering paths have not been visually audited.
 
 Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and reproduction commands. [manifest.json](manifest.json) records patch checksums, affected files and report paths; [series](series) lists the application order. [Evidence](evidence/) contains sanitized test output, not complete application logs.
 
@@ -102,3 +102,4 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0065 | [Reject invalid serialized location coordinates](reports/0065-core-reject-invalid-location-coordinates.md) | [diff](patches/0065-core-reject-invalid-location-coordinates.patch) |
 | 0066 | [Handle empty Mosaic Camera polygon-set files](reports/0066-mosaic-camera-handle-empty-polygon-set-files.md) | [diff](patches/0066-mosaic-camera-handle-empty-polygon-set-files.patch) |
 | 0067 | [Preserve fractional TUI values when negating](reports/0067-tui-preserve-float-values-when-negating.md) | [diff](patches/0067-tui-preserve-float-values-when-negating.patch) |
+| 0068 | [Validate coordinates in Remote Control location updates](reports/0068-remotectrl-validate-location-coordinates.md) | [diff](patches/0068-remotectrl-validate-location-coordinates.patch) |

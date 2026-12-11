@@ -771,6 +771,20 @@
         "plugins/TextUserInterface/src/TuiNodeFloat.cpp",
         "plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp"
       ]
+    },
+    {
+      "id": "0068",
+      "title": "Validate coordinates in Remote Control location updates",
+      "patch": "patches/0068-remotectrl-validate-location-coordinates.patch",
+      "report": "reports/0068-remotectrl-validate-location-coordinates.md",
+      "sha256": "453fcbec322ffe8f7561a1a1ba810ccce92bdd87845dfef281927a54b1406ccf",
+      "files": [
+        "plugins/RemoteControl/include/LocationCoordinate.hpp",
+        "plugins/RemoteControl/src/CMakeLists.txt",
+        "plugins/RemoteControl/src/LocationService.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }

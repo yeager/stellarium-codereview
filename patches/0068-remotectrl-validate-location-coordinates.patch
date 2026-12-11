@@ -1,0 +1,169 @@
+diff --git a/plugins/RemoteControl/include/LocationCoordinate.hpp b/plugins/RemoteControl/include/LocationCoordinate.hpp
+new file mode 100644
+index 0000000..1b4e278
+--- /dev/null
++++ b/plugins/RemoteControl/include/LocationCoordinate.hpp
+@@ -0,0 +1,36 @@
++/*
++ * Stellarium Remote Control plugin
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef LOCATIONCOORDINATE_HPP
++#define LOCATIONCOORDINATE_HPP
++
++#include <QString>
++#include <cmath>
++
++namespace LocationCoordinate
++{
++inline bool parse(const QString& text, const float minimum, const float maximum, float& value)
++{
++	QString normalized = text;
++	bool ok = false;
++	float parsed = normalized.toFloat(&ok);
++	if (!ok)
++	{
++		normalized.replace(',', '.');
++		parsed = normalized.toFloat(&ok);
++	}
++	if (!ok || !std::isfinite(parsed) || parsed < minimum || parsed > maximum)
++		return false;
++	value = parsed;
++	return true;
++}
++}
++
++#endif
+diff --git a/plugins/RemoteControl/src/CMakeLists.txt b/plugins/RemoteControl/src/CMakeLists.txt
+index 830fb64..d885573 100644
+--- a/plugins/RemoteControl/src/CMakeLists.txt
++++ b/plugins/RemoteControl/src/CMakeLists.txt
+@@ -54,6 +54,7 @@ SET(RemoteControl_SRCS
+   ViewService.hpp
+   ViewService.cpp
+   ../include/RemoteControlServiceInterface.hpp # added here just so that it shows up in Qt creator
++  ../include/LocationCoordinate.hpp
+ )
+ IF (STELLARIUM_GUI_MODE STREQUAL "Standard")
+ LIST(APPEND RemoteControl_SRCS
+diff --git a/plugins/RemoteControl/src/LocationService.cpp b/plugins/RemoteControl/src/LocationService.cpp
+index af26ed7..0c7a73f 100644
+--- a/plugins/RemoteControl/src/LocationService.cpp
++++ b/plugins/RemoteControl/src/LocationService.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "LocationService.hpp"
++#include "LocationCoordinate.hpp"
+ 
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+@@ -170,29 +171,29 @@ void LocationService::post(const QByteArray& operation, const APIParameters &par
+ 
+ 		//check each field
+ 		bool doneSomething = false;
+-		bool ok = false;
+-		float latitude = sLatitude.toFloat(&ok);
+-		if (!ok)
++		float latitude = 0.f;
++		if (parameters.contains("latitude") && !LocationCoordinate::parse(sLatitude, -90.f, 90.f, latitude))
+ 		{
+-			sLatitude.replace(",", ".");
+-			latitude = sLatitude.toFloat(&ok);
++			response.writeRequestError("invalid latitude; expected a value from -90 to 90 degrees");
++			return;
+ 		}
+-		if(ok && (latitude - loc.getLatitude()) != 0.0f)
++		if(parameters.contains("latitude") && (latitude - loc.getLatitude()) != 0.0f)
+ 		{
+ 			loc.setLatitude(latitude);
+ 			doneSomething = true;
+ 		}
+-		float longitude = sLongitude.toFloat(&ok);
+-		if (!ok)
++		float longitude = 0.f;
++		if (parameters.contains("longitude") && !LocationCoordinate::parse(sLongitude, -180.f, 180.f, longitude))
+ 		{
+-			sLongitude.replace(",", ".");
+-			longitude = sLongitude.toFloat(&ok);
++			response.writeRequestError("invalid longitude; expected a value from -180 to 180 degrees");
++			return;
+ 		}
+-		if(ok && (longitude - loc.getLongitude()) != 0.0f)
++		if(parameters.contains("longitude") && (longitude - loc.getLongitude()) != 0.0f)
+ 		{
+ 			loc.setLongitude(longitude);
+ 			doneSomething = true;
+ 		}
++		bool ok = false;
+ 		int altitude = sAltitude.toInt(&ok);
+ 		if(ok && altitude != loc.altitude)
+ 		{
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+index eda7e82..20b8a9f 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -26,6 +26,7 @@
+ #include "qtwebapp/httpserver/httprequest.h"
+ #include "qtwebapp/httpserver/httpresponse.h"
+ #include "qtwebapp/httpserver/staticfilecontroller.h"
++#include "LocationCoordinate.hpp"
+ 
+ QTEST_GUILESS_MAIN(TestRemoteControl)
+ 
+@@ -154,3 +155,36 @@ void TestRemoteControl::testMultipartFile()
+     QCOMPARE(request.getParameter("file"), QByteArray("upload.txt"));
+     QCOMPARE(uploadedFile->readAll(), expectedContents);
+ }
++
++void TestRemoteControl::testLocationCoordinate_data()
++{
++	QTest::addColumn<QString>("text");
++	QTest::addColumn<float>("minimum");
++	QTest::addColumn<float>("maximum");
++	QTest::addColumn<bool>("expectedValid");
++	QTest::addColumn<float>("expectedValue");
++
++	QTest::newRow("minimum latitude") << QString("-90") << -90.f << 90.f << true << -90.f;
++	QTest::newRow("maximum latitude") << QString("90") << -90.f << 90.f << true << 90.f;
++	QTest::newRow("comma decimal") << QString("18,5") << -180.f << 180.f << true << 18.5f;
++	QTest::newRow("latitude too high") << QString("90.01") << -90.f << 90.f << false << 0.f;
++	QTest::newRow("longitude too low") << QString("-180.01") << -180.f << 180.f << false << 0.f;
++	QTest::newRow("not numeric") << QString("north") << -90.f << 90.f << false << 0.f;
++	QTest::newRow("infinity") << QString("inf") << -90.f << 90.f << false << 0.f;
++}
++
++void TestRemoteControl::testLocationCoordinate()
++{
++	QFETCH(QString, text);
++	QFETCH(float, minimum);
++	QFETCH(float, maximum);
++	QFETCH(bool, expectedValid);
++	QFETCH(float, expectedValue);
++
++	float value = 123.f;
++	QCOMPARE(LocationCoordinate::parse(text, minimum, maximum, value), expectedValid);
++	if (expectedValid)
++		QCOMPARE(value, expectedValue);
++	else
++		QCOMPARE(value, 123.f);
++}
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.hpp b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+index 8ff317b..15b1efa 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -34,6 +34,8 @@ private slots:
+     void testPaths();
+     void testMultipartFile_data();
+     void testMultipartFile();
++    void testLocationCoordinate_data();
++    void testLocationCoordinate();
+ 
+ private:
+     QTemporaryDir tempDir;
