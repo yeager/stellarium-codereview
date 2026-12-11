@@ -698,6 +698,18 @@
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
       ]
+    },
+    {
+      "id": "0062",
+      "title": "Validate HiPS image polygon coordinates",
+      "patch": "patches/0062-core-validate-sky-image-polygon-coordinates.patch",
+      "report": "reports/0062-core-validate-sky-image-polygon-coordinates.md",
+      "sha256": "47a6e04d634041ba1c11fe44b399b0f8e9a0f0ba562b1c2472e997dacaeece35",
+      "files": [
+        "src/core/StelSkyImageTile.cpp",
+        "src/tests/testStelSkyImageTile.cpp",
+        "src/tests/testStelSkyImageTile.hpp"
+      ]
     }
   ]
 }
