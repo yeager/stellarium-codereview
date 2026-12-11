@@ -1,0 +1,7 @@
+TestStarCatalogRecords (Qt 6.11.2, GCC 15.3.0)
+PASS rejectsIncompleteGcvsRecords
+PASS parsesGcvsRecordsWithOptionalFields
+PASS rejectsIncompleteWdsRecords
+PASS rejectsInvalidWdsValues
+PASS parsesWdsRecords
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted

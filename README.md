@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-41 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+42 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -68,3 +68,5 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 The patches modify Stellarium source code under its upstream license terms. See [NOTICE.md](NOTICE.md) and [LICENSE](LICENSE).
 | 0040 | [Reject invalid binary-orbit records before storing](reports/0040-core-reject-invalid-binary-orbit-records.md) | [diff](patches/0040-core-reject-invalid-binary-orbit-records.patch) |
 | 0041 | [Validate WDS records before accessing fields](reports/0041-core-validate-wds-records-before-access.md) | [diff](patches/0041-core-validate-wds-records-before-access.patch) |
+
+| 0042 | [Validate GCVS records before accessing fields](reports/0042-core-validate-gcvs-records-before-access.md) | [diff](patches/0042-core-validate-gcvs-records-before-access.patch) |

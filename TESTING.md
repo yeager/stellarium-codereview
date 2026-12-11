@@ -81,3 +81,5 @@ STELLARIUM_TEST_SCREENSHOT_DIR=/tmp/stellarium-dialog-check python3 tests/runtim
 For the binary-orbit record regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testBinaryOrbitData"`.
 
 For the WDS record parser regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStarCatalogRecords"`.
+
+For the GCVS and WDS record parser regressions, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStarCatalogRecords"`.

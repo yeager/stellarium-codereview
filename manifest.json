@@ -449,6 +449,18 @@
         "src/core/modules/StarMgr.hpp",
         "src/tests/testStarCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0042",
+      "title": "Validate GCVS records before accessing fields",
+      "patch": "patches/0042-core-validate-gcvs-records-before-access.patch",
+      "report": "reports/0042-core-validate-gcvs-records-before-access.md",
+      "sha256": "c951e07ccdd49eb1fb3499977ec469f84104f84ce67f831782b7d78bf503a00e",
+      "files": [
+        "src/core/modules/StarMgr.cpp",
+        "src/core/modules/StarMgr.hpp",
+        "src/tests/testStarCatalogRecords.cpp"
+      ]
     }
   ]
 }

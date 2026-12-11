@@ -39,3 +39,4 @@ patches/0038-core-reject-invalid-iso-dates.patch
 patches/0039-core-use-index-count-for-vertex-arrays.patch
 patches/0040-core-reject-invalid-binary-orbit-records.patch
 patches/0041-core-validate-wds-records-before-access.patch
+patches/0042-core-validate-gcvs-records-before-access.patch

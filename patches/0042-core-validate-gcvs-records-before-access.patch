@@ -1,0 +1,132 @@
+diff --git a/src/core/modules/StarMgr.cpp b/src/core/modules/StarMgr.cpp
+index 289c43f..9702165 100644
+--- a/src/core/modules/StarMgr.cpp
++++ b/src/core/modules/StarMgr.cpp
+@@ -1045,6 +1045,34 @@ void StarMgr::loadSciDesignations(const QString& sciNameFile, QHash<StarId, QStr
+ 	qInfo().noquote() << "Loaded" << readOk << "/" << totalRecords << "scientific designations";
+ }
+ 
++bool StarMgr::parseGcvsRecord(const QStringList& fields, StarId& hip, varstar& record)
++{
++	if (fields.size() != 12)
++		return false;
++
++	bool hipOK;
++	const StarId parsedHip = fields.at(0).toLongLong(&hipOK);
++	if (!hipOK)
++		return false;
++
++	varstar parsed;
++	parsed.designation = fields.at(1).trimmed();
++	parsed.vtype = fields.at(2).trimmed();
++	parsed.maxmag = fields.at(3).isEmpty() ? 99.f : fields.at(3).toFloat();
++	parsed.mflag = fields.at(4).toInt();
++	parsed.min1mag = fields.at(5).isEmpty() ? 99.f : fields.at(5).toFloat();
++	parsed.min2mag = fields.at(6).isEmpty() ? 99.f : fields.at(6).toFloat();
++	parsed.photosys = fields.at(7).trimmed();
++	parsed.epoch = fields.at(8).toDouble();
++	parsed.period = fields.at(9).toDouble();
++	parsed.Mm = fields.at(10).toInt();
++	parsed.stype = fields.at(11).trimmed();
++
++	hip = parsedHip;
++	record = parsed;
++	return true;
++}
++
+ // Load GCVS from file
+ void StarMgr::loadGcvs(const QString& GcvsFileName)
+ {
+@@ -1092,30 +1120,15 @@ void StarMgr::loadGcvs(const QString& GcvsFileName)
+ 
+ 		totalRecords++;
+ 		const QStringList& fields = record.split('\t');
+-
+-		bool ok;
+-		StarId hip = fields.at(0).toLongLong(&ok);
+-		if (!ok)
++		StarId hip;
++		varstar variableStar;
++		if (!parseGcvsRecord(fields, hip, variableStar))
+ 			continue;
+ 
+ 		// Don't set the star if it's already set
+ 		if (varStarsMap.contains(hip))
+ 			continue;
+ 
+-		varstar variableStar;
+-
+-		variableStar.designation = fields.at(1).trimmed();
+-		variableStar.vtype = fields.at(2).trimmed();
+-		variableStar.maxmag = fields.at(3).isEmpty() ? 99.f : fields.at(3).toFloat();
+-		variableStar.mflag = fields.at(4).toInt();
+-		variableStar.min1mag = fields.at(5).isEmpty() ? 99.f : fields.at(5).toFloat();
+-		variableStar.min2mag = fields.at(6).isEmpty() ? 99.f : fields.at(6).toFloat();
+-		variableStar.photosys = fields.at(7).trimmed();
+-		variableStar.epoch = fields.at(8).toDouble();
+-		variableStar.period = fields.at(9).toDouble();
+-		variableStar.Mm = fields.at(10).toInt();
+-		variableStar.stype = fields.at(11).trimmed();
+-
+ 		varStarsMap[hip] = variableStar;
+ 		varStarsIndex[variableStar.designation.toUpper()] = hip;
+ 		++readOk;
+diff --git a/src/core/modules/StarMgr.hpp b/src/core/modules/StarMgr.hpp
+index ed5a200..9d83335 100644
+--- a/src/core/modules/StarMgr.hpp
++++ b/src/core/modules/StarMgr.hpp
+@@ -512,6 +512,7 @@ private:
+ 	friend class TestBinaryOrbitData;
+ 	static bool storeBinaryOrbitRecord(const QStringList& fields, QHash<StarId, binaryorbitstar>& destination);
+ 	friend class TestStarCatalogRecords;
++	static bool parseGcvsRecord(const QStringList& fields, StarId& hip, varstar& record);
+ 	static bool parseWdsRecord(const QStringList& fields, StarId& hip, wds& record);
+ 
+ 	void setCheckFlag(const QString& catalogId, bool b);
+diff --git a/src/tests/testStarCatalogRecords.cpp b/src/tests/testStarCatalogRecords.cpp
+index 3ed8ad0..44edf76 100644
+--- a/src/tests/testStarCatalogRecords.cpp
++++ b/src/tests/testStarCatalogRecords.cpp
+@@ -7,6 +7,8 @@ class TestStarCatalogRecords : public QObject
+ 	Q_OBJECT
+ 
+ private slots:
++	void rejectsIncompleteGcvsRecords();
++	void parsesGcvsRecordsWithOptionalFields();
+ 	void rejectsIncompleteWdsRecords();
+ 	void rejectsInvalidWdsValues();
+ 	void parsesWdsRecords();
+@@ -14,6 +16,33 @@ private slots:
+ 
+ QTEST_GUILESS_MAIN(TestStarCatalogRecords)
+ 
++void TestStarCatalogRecords::rejectsIncompleteGcvsRecords()
++{
++	const QList<QStringList> incompleteRecords = {
++		QStringList{"1901", "R And", "M", "5.8"},
++		QStringList{"1901", "R And", "M", "5.8", "0", "15.2", "", "V", "53820.", "409.2", "38"}
++	};
++	for (const QStringList& fields : incompleteRecords)
++	{
++		StarId hip = 99;
++		varstar record{};
++		QVERIFY(!StarMgr::parseGcvsRecord(fields, hip, record));
++		QCOMPARE(hip, StarId(99));
++	}
++}
++
++void TestStarCatalogRecords::parsesGcvsRecordsWithOptionalFields()
++{
++	const QStringList fields = {"1901", "R And", "M", "5.8", "0", "15.2", "", "V", "53820.", "409.2", "38", "S3,5e-S8,8e(M7e)"};
++	StarId hip = 0;
++	varstar record{};
++	QVERIFY(StarMgr::parseGcvsRecord(fields, hip, record));
++	QCOMPARE(hip, StarId(1901));
++	QCOMPARE(record.designation, QString("R And"));
++	QCOMPARE(record.min2mag, 99.f);
++	QCOMPARE(record.period, 409.2);
++}
++
+ void TestStarCatalogRecords::rejectsIncompleteWdsRecords()
+ {
+ 	const QList<QStringList> incompleteRecords = {
