@@ -1,0 +1,4 @@
+Qt 6.11.2, standalone reproduction of field access on a two-field discovery row
+Compiled with QT_DEBUG
+ASSERT failure in QList::at: "index out of range", qlist.h line 513
+Process aborted; exit status 134

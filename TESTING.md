@@ -89,3 +89,5 @@ For the DSO discovery record regression, run `QT_QPA_PLATFORM=offscreen "$STELLA
 For the empty location role regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testLocationDistance" createFromLineDefaultsEmptyRole`.
 
 For the Exoplanets chart range regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testExoplanetChartRange"`.
+
+For the Solar System Editor discovery-record regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/SolarSystemEditor/src/test/testSolarSystemEditor" testMinorPlanetDiscoveryRecords`.

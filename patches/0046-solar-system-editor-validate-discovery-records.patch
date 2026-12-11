@@ -1,0 +1,91 @@
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+index 4b3a180..9f0e88a 100644
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -542,6 +542,21 @@ void SolarSystemEditor::initCometCrossref()
+ 	}
+ }
+ 
++bool SolarSystemEditor::parseMinorPlanetDiscoveryRecord(const QStringList& fields, int& number, DiscoveryCircumstances& discovery)
++{
++	if (fields.size() != 3)
++		return false;
++
++	bool numberOK;
++	const int parsedNumber = fields.at(0).trimmed().toInt(&numberOK);
++	if (!numberOK)
++		return false;
++
++	number = parsedNumber;
++	discovery = DiscoveryCircumstances(fields.at(1).trimmed(), fields.at(2).trimmed());
++	return true;
++}
++
+ void SolarSystemEditor::initMinorPlanetData()
+ {
+ 	Q_ASSERT(numberedMinorPlanets.isEmpty());
+@@ -575,9 +590,13 @@ void SolarSystemEditor::initMinorPlanetData()
+ 
+ 			numLines++;
+ 			QStringList list=line.split("\t");
+-			int number = list.at(0).trimmed().toInt();
+-			// The first entry is the date of discovery, the second is the name of discoverer
+-			DiscoveryCircumstances discovery(list.at(1).trimmed(), list.at(2).trimmed());
++			int number;
++			DiscoveryCircumstances discovery;
++			if (!parseMinorPlanetDiscoveryRecord(list, number, discovery))
++			{
++				qWarning() << "Skipping malformed minor-planet discovery record" << numLines;
++				continue;
++			}
+ 
+ 			numberedMinorPlanets.insert(number, discovery);
+ 		}
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp b/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp
+index f1413e5..ba4f608 100644
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp
+@@ -239,6 +239,9 @@ private slots:
+ 	void updateI18n();
+ 
+ private:
++	friend class TestSolarSystemEditor;
++	static bool parseMinorPlanetDiscoveryRecord(const QStringList& fields, int& number, DiscoveryCircumstances& discovery);
++
+ 	bool isInitialized;
+ 
+ 	//! Main window of the module's GUI
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+index 7698907..f5bd005 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -90,3 +90,17 @@ void TestSolarSystemEditor::testRenderCometsHTML()
+ 	QCOMPARE(Comet::renderDiscoveryDesignationHtml("1999a1"), QString("1999a<sub>1</sub>"));
+ 	QCOMPARE(Comet::renderDiscoveryDesignationHtml("2000f12"), QString("2000f<sub>12</sub>"));
+ }
++
++void TestSolarSystemEditor::testMinorPlanetDiscoveryRecords()
++{
++	int number = 42;
++	DiscoveryCircumstances discovery;
++	QVERIFY(!SolarSystemEditor::parseMinorPlanetDiscoveryRecord(QStringList{"123", "2000"}, number, discovery));
++	QCOMPARE(number, 42);
++	QVERIFY(!SolarSystemEditor::parseMinorPlanetDiscoveryRecord(QStringList{"invalid", "2000", "Discoverer"}, number, discovery));
++	QCOMPARE(number, 42);
++	QVERIFY(SolarSystemEditor::parseMinorPlanetDiscoveryRecord(QStringList{"123", "2000", "Discoverer"}, number, discovery));
++	QCOMPARE(number, 123);
++	QCOMPARE(discovery.first, QString("2000"));
++	QCOMPARE(discovery.second, QString("Discoverer"));
++}
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+index 9c74338..116b0b4 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+@@ -32,6 +32,7 @@ private slots:
+ 	void testRenderAsteroidsHTML();
+ 	void testUnpackingComets();
+ 	void testRenderCometsHTML();
++	void testMinorPlanetDiscoveryRecords();
+ };
+ 
+ #endif // TESTSOLARSYSTEMEDITOR_HPP

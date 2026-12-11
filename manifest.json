@@ -498,6 +498,19 @@
         "src/CMakeLists.txt",
         "src/tests/testExoplanetChartRange.cpp"
       ]
+    },
+    {
+      "id": "0046",
+      "title": "Validate minor-planet discovery records",
+      "patch": "patches/0046-solar-system-editor-validate-discovery-records.patch",
+      "report": "reports/0046-solar-system-editor-validate-discovery-records.md",
+      "sha256": "9e1236171716bab125eeccf78184d06d2faae756e9bfb76bb9df7863cefd1f4b",
+      "files": [
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.hpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
+      ]
     }
   ]
 }

@@ -1,0 +1,4 @@
+TestSolarSystemEditor testMinorPlanetDiscoveryRecords (Qt 6.11.2, GCC 15.3.0)
+PASS testMinorPlanetDiscoveryRecords
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted
+Full CTest: 41/41 passed

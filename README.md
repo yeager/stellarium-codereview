@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-45 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+46 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -76,3 +76,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0044 | [Handle empty location roles](reports/0044-core-handle-empty-location-role.md) | [diff](patches/0044-core-handle-empty-location-role.patch) |
 
 | 0045 | [Handle empty Exoplanets chart data](reports/0045-exoplanets-handle-empty-chart-data.md) | [diff](patches/0045-exoplanets-handle-empty-chart-data.patch) |
+
+| 0046 | [Validate minor-planet discovery records](reports/0046-solar-system-editor-validate-discovery-records.md) | [diff](patches/0046-solar-system-editor-validate-discovery-records.patch) |
