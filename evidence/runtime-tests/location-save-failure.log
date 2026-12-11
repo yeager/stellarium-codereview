@@ -1,0 +1,5 @@
+PASS: save failure reached in Location dialog
+File-open failure observed; application exited normally.
+Before fix: unsaved entry appeared and Add button was disabled.
+After fix: unsaved entry absent and Add button remained enabled.
+GUI states visually inspected; automated helper checks the file-open failure and normal exit.

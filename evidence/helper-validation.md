@@ -4,7 +4,7 @@ Checked on 2026-12-11. The source and build locations were supplied through `STE
 
 | Check | Result | Last checked series |
 | --- | --- | --- |
-| Patch/report/checksum verifier with working-tree comparison | Passed; 34 patches, 25 affected files | 0001–0034 |
+| Patch/report/checksum verifier with working-tree comparison | Passed; 35 patches, 26 affected files | 0001–0035 |
 | `oculars-settings.py` | Passed | 0001–0022 |
 | `oculars-selection.py` | Three groups passed | 0001–0022 |
 | `pointer-config-unit.py` | Nine cases passed | 0001–0022 |
@@ -23,6 +23,7 @@ Checked on 2026-12-11. The source and build locations were supplied through `STE
 | `testStelSphereGeometry` point cap case | Previous series NaN; fixed series passes | 0001–0032 |
 | `malformed-country-table.py` | Original startup aborts; patched startup completes | 0001–0033 |
 | `malformed-region-table.py` | Original startup crashes; patched startup completes | 0001–0034 |
-| Existing CTest suite | All 37 test executables passed; see `ctest.log` | 0001–0034 |
+| `location-save-failure.py` | File-open failure reproduced; fixed dialog state visually inspected | 0001–0035 |
+| Existing CTest suite | All 37 test executables passed; see `ctest.log` | 0001–0035 |
 
 Application helpers ran under Xvfb/X11 with software rendering and temporary user directories. Three general scenarios open the real Mosaic Camera dialog; the separate input scenario reopens it and edits a field. Before/after dialog frames were inspected for patches 0025 and 0027. Other rendering paths have not been visually audited. Extracted-code harnesses retain the limits stated in the reports.

@@ -368,6 +368,17 @@
       "files": [
         "src/core/StelLocationMgr.cpp"
       ]
+    },
+    {
+      "id": "0035",
+      "title": "Preserve the location list when saving fails",
+      "patch": "patches/0035-core-preserve-location-list-on-save-failure.patch",
+      "report": "reports/0035-core-preserve-location-list-on-save-failure.md",
+      "sha256": "304940e6a64477a4d4948557d1dcb749eb0624de81af5f1fc748fe251488e0fa",
+      "files": [
+        "src/core/StelLocationMgr.cpp",
+        "src/gui/LocationDialog.cpp"
+      ]
     }
   ]
 }

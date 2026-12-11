@@ -1,0 +1,45 @@
+--- a/src/core/StelLocationMgr.cpp
++++ b/src/core/StelLocationMgr.cpp
+@@ -813,12 +813,6 @@
+ 	if (!canSaveUserLocation(loc))
+ 		return false;
+ 
+-	// Add in the program
+-	locations[loc.getID()]=loc;
+-
+-	//emit before saving the list
+-	emit locationListChanged();
+-
+ 	// Append to the user location file
+ 	QString cityDataPath = StelFileMgr::findFile("data/user_locations.txt", StelFileMgr::Flags(StelFileMgr::Writable|StelFileMgr::File));
+ 	if (cityDataPath.isEmpty())
+@@ -851,7 +845,17 @@
+ 	outstream.setCodec("UTF-8");
+ #endif
+ 	outstream << loc.serializeToLine() << '\n';
++	outstream.flush();
++	const bool written = outstream.status()==QTextStream::Ok && sourcefile.flush();
+ 	sourcefile.close();
++	if (!written)
++	{
++		qWarning() << "ERROR: Could not write location data file: " << QDir::toNativeSeparators(cityDataPath);
++		return false;
++	}
++
++	locations[loc.getID()]=loc;
++	emit locationListChanged();
+ 
+ 	return true;
+ }
+--- a/src/gui/LocationDialog.cpp
++++ b/src/gui/LocationDialog.cpp
+@@ -794,7 +794,8 @@
+ {
+ 	const StelLocation& loc = locationFromFields();
+ 	ui->citySearchLineEdit->setText(""); // https://wiki.qt.io/Technical_FAQ#Why_does_the_memory_keep_increasing_when_repeatedly_pasting_text_and_calling_clear.28.29_in_a_QLineEdit.3F
+-	StelApp::getInstance().getLocationMgr().saveUserLocation(loc);
++	if (!StelApp::getInstance().getLocationMgr().saveUserLocation(loc))
++		return;
+ 	isEditingNew=false;
+ 	ui->addLocationToListPushButton->setEnabled(false);
+ 
