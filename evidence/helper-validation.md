@@ -4,7 +4,7 @@ Checked on 2026-12-11. The source and build locations were supplied through `STE
 
 | Check | Result | Last checked series |
 | --- | --- | --- |
-| Patch/report/checksum verifier with working-tree comparison | Passed; 37 patches, 26 affected files | 0001–0037 |
+| Patch/report/checksum verifier with working-tree comparison | Passed; 38 patches, 26 affected files | 0001–0038 |
 | `oculars-settings.py` | Passed | 0001–0022 |
 | `oculars-selection.py` | Three groups passed | 0001–0022 |
 | `pointer-config-unit.py` | Nine cases passed | 0001–0022 |
@@ -26,6 +26,7 @@ Checked on 2026-12-11. The source and build locations were supplied through `STE
 | `location-save-failure.py` | File-open failure reproduced; fixed dialog state visually inspected | 0001–0035 |
 | `location-delete-failure.py` | Failure preserves list/file; writable case deletes both | 0001–0036 |
 | `location-edit-save.py` | One elevation edit enables saving; original stays disabled | 0001–0037 |
-| Existing CTest suite | All 37 test executables passed; see `ctest.log` | 0001–0037 |
+| `testDates::testInvalidISO8601Fields` | Original accepts February 30; patched parser rejects invalid fields | 0001–0038 |
+| Existing CTest suite | All 37 test executables passed; see `ctest.log` | 0001–0038 |
 
 Application helpers ran under Xvfb/X11 with software rendering and temporary user directories. Three general scenarios open the real Mosaic Camera dialog; the separate input scenario reopens it and edits a field. Before/after dialog frames were inspected for patches 0025 and 0027. Other rendering paths have not been visually audited. Extracted-code harnesses retain the limits stated in the reports.

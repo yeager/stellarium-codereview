@@ -399,6 +399,18 @@
       "files": [
         "src/gui/LocationDialog.cpp"
       ]
+    },
+    {
+      "id": "0038",
+      "title": "Reject invalid ISO date and time fields",
+      "patch": "patches/0038-core-reject-invalid-iso-dates.patch",
+      "report": "reports/0038-core-reject-invalid-iso-dates.md",
+      "sha256": "40d2a4d5d6090014f8118066cf82c88862cd509d85420e6741f5a422b9be2bbb",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testDates.cpp",
+        "src/tests/testDates.hpp"
+      ]
     }
   ]
 }

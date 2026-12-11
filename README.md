@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-37 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+38 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -58,6 +58,8 @@ Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and repr
 | 0036 | [Preserve the location list when deletion fails](reports/0036-core-preserve-location-list-on-delete-failure.md) | [diff](patches/0036-core-preserve-location-list-on-delete-failure.patch) |
 
 | 0037 | [Recheck save eligibility after clearing a location name](reports/0037-gui-recheck-location-after-clearing-name.md) | [diff](patches/0037-gui-recheck-location-after-clearing-name.patch) |
+
+| 0038 | [Reject invalid ISO date and time fields](reports/0038-core-reject-invalid-iso-dates.md) | [diff](patches/0038-core-reject-invalid-iso-dates.patch) |
 
 ## License
 

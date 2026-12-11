@@ -1,0 +1,8 @@
+********* Start testing of TestDates *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestDates::initTestCase()
+FAIL!  : TestDates::testInvalidISO8601Fields() '!ok' returned FALSE. (2024-02-30T12:00:00)
+   Loc: [<SOURCE>/src/tests/testDates.cpp(117)]
+PASS   : TestDates::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestDates *********

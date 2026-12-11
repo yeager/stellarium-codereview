@@ -48,6 +48,8 @@ Application helpers use temporary user directories, Xvfb/X11, software rendering
 
 The settings, selection and initialization harnesses extract production code and compile it with limited stubs. The reports distinguish these tests from full-application runs. The Mosaic Camera initialization harness uses UBSan; it is not a full-application sanitizer build.
 
+For the ISO date regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testDates" testInvalidISO8601Fields`.
+
 ## Before-fix evidence
 
 Each report links to recorded failures where available. To rerun a Qt regression before its source fix, start from the recorded base plus preceding patches, apply only that patch's test-file hunks, build the relevant test executable, and run the test named in its report. For example, Git accepts `--include='src/tests/*'` to apply only test hunks. Apply the remaining source hunks before checking the fixed result.
