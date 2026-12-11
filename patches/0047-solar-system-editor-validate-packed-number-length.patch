@@ -1,0 +1,92 @@
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+index 9f0e88a..7e84896 100644
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -557,6 +557,23 @@ bool SolarSystemEditor::parseMinorPlanetDiscoveryRecord(const QStringList& field
+ 	return true;
+ }
+ 
++bool SolarSystemEditor::decodePermanentMinorPlanetNumber(const QString& designation, int& number)
++{
++	if (designation.size() != 5 || designation.at(0) != QChar('~'))
++		return false;
++
++	static const QString base62("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
++	const int q4 = base62.indexOf(designation.at(1));
++	const int q3 = base62.indexOf(designation.at(2));
++	const int q2 = base62.indexOf(designation.at(3));
++	const int q1 = base62.indexOf(designation.at(4));
++	if (q4 < 0 || q3 < 0 || q2 < 0 || q1 < 0)
++		return false;
++
++	number = ((q4*62 + q3)*62 + q2)*62 + q1 + 620000;
++	return true;
++}
++
+ void SolarSystemEditor::initMinorPlanetData()
+ {
+ 	Q_ASSERT(numberedMinorPlanets.isEmpty());
+@@ -1004,17 +1021,11 @@ SsoElements SolarSystemEditor::readMpcOneLineMinorPlanetElements(const QString &
+ 	else if (column[0]==QChar('~'))
+ 	{
+ 		// permanent number >= 620000. https://minorplanetcenter.net/iau/info/PackedDes.html
+-		static const QString base62("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
+-		const int q4 = base62.indexOf(column[1]);
+-		const int q3 = base62.indexOf(column[2]);
+-		const int q2 = base62.indexOf(column[3]);
+-		const int q1 = base62.indexOf(column[4]);
+-		if (QList<int>({q4, q3, q2, q1}).contains(-1))
++		if (!decodePermanentMinorPlanetNumber(column, minorPlanetNumber))
+ 		{
+ 			qCritical() << "Error in MPC large number decoding of " << column;
+ 			return result;
+ 		}
+-		minorPlanetNumber=((q4*62 + q3)*62 + q2)*62 + q1 + 620000;
+ 	}
+ 	else
+ 	{
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp b/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp
+index ba4f608..634df39 100644
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp
+@@ -241,6 +241,7 @@ private slots:
+ private:
+ 	friend class TestSolarSystemEditor;
+ 	static bool parseMinorPlanetDiscoveryRecord(const QStringList& fields, int& number, DiscoveryCircumstances& discovery);
++	static bool decodePermanentMinorPlanetNumber(const QString& designation, int& number);
+ 
+ 	bool isInitialized;
+ 
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+index f5bd005..5a00be8 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -104,3 +104,16 @@ void TestSolarSystemEditor::testMinorPlanetDiscoveryRecords()
+ 	QCOMPARE(discovery.first, QString("2000"));
+ 	QCOMPARE(discovery.second, QString("Discoverer"));
+ }
++
++void TestSolarSystemEditor::testPermanentMinorPlanetNumberDecoding()
++{
++	int number = 42;
++	QVERIFY(!SolarSystemEditor::decodePermanentMinorPlanetNumber("~", number));
++	QVERIFY(!SolarSystemEditor::decodePermanentMinorPlanetNumber("~001", number));
++	QVERIFY(!SolarSystemEditor::decodePermanentMinorPlanetNumber("~00!1", number));
++	QCOMPARE(number, 42);
++	QVERIFY(SolarSystemEditor::decodePermanentMinorPlanetNumber("~0000", number));
++	QCOMPARE(number, 620000);
++	QVERIFY(SolarSystemEditor::decodePermanentMinorPlanetNumber("~0001", number));
++	QCOMPARE(number, 620001);
++}
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+index 116b0b4..0fc3638 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+@@ -33,6 +33,7 @@ private slots:
+ 	void testUnpackingComets();
+ 	void testRenderCometsHTML();
+ 	void testMinorPlanetDiscoveryRecords();
++	void testPermanentMinorPlanetNumberDecoding();
+ };
+ 
+ #endif // TESTSOLARSYSTEMEDITOR_HPP

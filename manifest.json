@@ -511,6 +511,19 @@
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
       ]
+    },
+    {
+      "id": "0047",
+      "title": "Validate packed permanent minor-planet number length",
+      "patch": "patches/0047-solar-system-editor-validate-packed-number-length.patch",
+      "report": "reports/0047-solar-system-editor-validate-packed-number-length.md",
+      "sha256": "defa4265eef71141dd66125f83d817f049bf57e5547fe6b617e48ef9d46e3725",
+      "files": [
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.hpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
+      ]
     }
   ]
 }

@@ -91,3 +91,5 @@ For the empty location role regression, run `QT_QPA_PLATFORM=offscreen "$STELLAR
 For the Exoplanets chart range regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testExoplanetChartRange"`.
 
 For the Solar System Editor discovery-record regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/SolarSystemEditor/src/test/testSolarSystemEditor" testMinorPlanetDiscoveryRecords`.
+
+For the packed permanent minor-planet number regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/SolarSystemEditor/src/test/testSolarSystemEditor" testPermanentMinorPlanetNumberDecoding`.

@@ -1,0 +1,4 @@
+Qt 6.11.2, standalone reproduction of indexing position 1 in QString("~")
+Compiled with QT_DEBUG
+ASSERT: "n <= d.size - pos" in qstring.h, line 1226
+Process aborted; exit status 134
