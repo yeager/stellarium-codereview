@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–056, 1 800 rader). Samtliga 1 918 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 508; totalt **550 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–057, 1 850 rader). Samtliga 1 968 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 511; totalt **553 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 672 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 622 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -51,7 +51,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 054 | 50 | 1 |
 | Planetary Features 055 | 50 | 0 |
 | Planetary Features 056 | 50 | 3 |
-| **Totalt** | **1918** | **550** |
+| Planetary Features 057 | 50 | 3 |
+| **Totalt** | **1968** | **553** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -619,6 +620,10 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 056 | `aa3e5c28de0141e4e166452ffdd1216c` | Windfall | other: Vinster | other: Windfall |
 | Planetary Features 056 | `bcce3e39a1561fdf5c65e2a5d8314c34` | Wink | other: Flirta | other: Wink |
 | Planetary Features 056 | `98280d5b165e08cee71d90210f17e36e` | Australian launch site. | other: Australiensisk uppskjutningsplats. | other: Australisk uppskjutningsplats. |
+
+| Planetary Features 057 | `0a6f71b406b2e4ea1d3351af26f6c2c1` | Leon P.; French meteorologist (1855-1913). | other: Leon P.; fransk meteorolog (1855–1913). | other: Léon P.; fransk meteorolog (1855–1913). |
+| Planetary Features 057 | `617db3dc19a55126d5b3df663dbba655` | Francois J.; Belgian astronomer (1846-1911). | other: Francois J.; belgisk astronom (1846–1911). | other: François J.; belgisk astronom (1846–1911). |
+| Planetary Features 057 | `ef42ec2acc4dbe99be2ca197f4a411f0` | Tile | other: Sida vid sida | other: Tile |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
