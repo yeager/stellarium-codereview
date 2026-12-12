@@ -3288,6 +3288,18 @@
         "src/core/modules/CustomObjectMgr.cpp",
         "src/core/modules/StarMgr.cpp"
       ]
+    },
+    {
+      "id": "0271",
+      "title": "Write script output as UTF-8",
+      "patch": "patches/0271-write-script-output-as-utf8.patch",
+      "report": "reports/0271-write-script-output-as-utf8.md",
+      "sha256": "c2487c0cc26b87dd26f10f98fb830da1b3a211ad39829f6a2c2ca876e4511d23",
+      "files": [
+        "src/scripting/StelScriptOutput.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testStelScriptOutput.cpp"
+      ]
     }
   ]
 }

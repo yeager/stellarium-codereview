@@ -1,0 +1,65 @@
+diff --git a/src/scripting/StelScriptOutput.cpp b/src/scripting/StelScriptOutput.cpp
+--- a/src/scripting/StelScriptOutput.cpp
++++ b/src/scripting/StelScriptOutput.cpp
+@@ -43,7 +43,9 @@
+ void StelScriptOutput::writeLog(QString msg)
+ {
+ 	msg += "\n";
+-	outputFile.write(qPrintable(msg), msg.size());
++	const QByteArray utf8 = msg.toUtf8();
++	if (outputFile.write(utf8) != utf8.size())
++		qCWarning(Scripting) << "ERROR: Cannot write complete script output line";
+ 	outputText += msg;
+ }
+ 
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -870,6 +870,12 @@
+      ADD_TEST(testStelTranslator testStelTranslator)
+      SET_TARGET_PROPERTIES(testStelTranslator PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testStelScriptOutput tests/testStelScriptOutput.cpp scripting/StelScriptOutput.cpp)
++     TARGET_LINK_LIBRARIES(testStelScriptOutput ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testStelScriptOutput)
++     ADD_TEST(testStelScriptOutput testStelScriptOutput)
++     SET_TARGET_PROPERTIES(testStelScriptOutput PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testSphericMirrorCalculator tests/testSphericMirrorCalculator.cpp)
+      TARGET_LINK_LIBRARIES(testSphericMirrorCalculator ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testSphericMirrorCalculator)
+diff --git a/src/tests/testStelScriptOutput.cpp b/src/tests/testStelScriptOutput.cpp
+new file mode 100644
+--- /dev/null
++++ b/src/tests/testStelScriptOutput.cpp
+@@ -0,0 +1,30 @@
++#include <QFile>
++#include <QObject>
++#include <QTemporaryDir>
++#include <QtTest>
++
++#include "scripting/StelScriptOutput.hpp"
++
++class TestStelScriptOutput : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void writesUtf8WithoutTruncation()
++	{
++		QTemporaryDir directory;
++		QVERIFY(directory.isValid());
++		const QString path = directory.filePath("output.txt");
++		StelScriptOutput::init(path);
++		StelScriptOutput::writeLog(QString::fromUtf8("\xF0\x9F\x8C\x8C"));
++		StelScriptOutput::deinit();
++
++		QFile output(path);
++		QVERIFY(output.open(QIODevice::ReadOnly));
++		QCOMPARE(output.readAll(), QString::fromUtf8("\xF0\x9F\x8C\x8C\n").toUtf8());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestStelScriptOutput)
++
++#include "testStelScriptOutput.moc"

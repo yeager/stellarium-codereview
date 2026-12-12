@@ -479,3 +479,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testStelJsonParser
 "$STELLARIUM_BUILD_DIR/src/testStelJsonParser" testWritePartialDevice
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testStelJsonParser$' --output-on-failure
 ```
+
+For Unicode script output, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelScriptOutput
+"$STELLARIUM_BUILD_DIR/src/testStelScriptOutput"
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testStelScriptOutput$' --output-on-failure
+```
