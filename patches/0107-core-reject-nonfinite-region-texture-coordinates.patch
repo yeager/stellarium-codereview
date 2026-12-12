@@ -1,0 +1,46 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index c359202..c8a5891 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -1497,8 +1497,8 @@ SphericalRegionP SphericalRegionP::loadFromQVariant(const QVariantMap& map)
+ 				bool yOK = false;
+ 				const float x = vl.at(0).toFloat(&xOK);
+ 				const float y = vl.at(1).toFloat(&yOK);
+-				if (!xOK || !yOK)
+-					throw std::runtime_error("invalid texture coordinate pair (expect 2 double values in degree)");
++				if (!xOK || !yOK || !std::isfinite(x) || !std::isfinite(y))
++					throw std::runtime_error("invalid texture coordinate pair (expect 2 finite double values)");
+ 				vertices[n].texCoord.set(x, y);
+ 			}
+ 			contours.append(vertices);
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 4ab7c0c..55e166f 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -410,6 +410,14 @@ void TestStelSphericalGeometry::testLoadingRejectsInvalidTextureCoordinateCompon
+ 	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(invalidY), std::runtime_error);
+ }
+ 
++void TestStelSphericalGeometry::testLoadingRejectsNonFiniteTextureCoordinates()
++{
++	const QByteArray nanX = "{\"worldCoords\":[[[0,0],[10,0],[10,10]]],\"textureCoords\":[[[\"nan\",0],[1,0],[1,1]]]}";
++	const QByteArray infiniteY = "{\"worldCoords\":[[[0,0],[10,0],[10,10]]],\"textureCoords\":[[[0,\"inf\"],[1,0],[1,1]]]}";
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(nanX), std::runtime_error);
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(infiniteY), std::runtime_error);
++}
++
+ void TestStelSphericalGeometry::testRegionOperatorsRejectMissingArguments()
+ {
+ 	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index ede7792..d1332f4 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -54,6 +54,7 @@ private slots:
+ 	void testRejectsNonFiniteRegionAngles();
+ 	void testCapRejectsInvalidApertures();
+ 	void testUnknownRegionOperatorsAreRejected();
++	void testLoadingRejectsNonFiniteTextureCoordinates();
+ 	void testLoadingRejectsInvalidTextureCoordinateComponents();
+ 	void testRegionOperatorsRejectMissingArguments();
+ 	void testEnlarge();

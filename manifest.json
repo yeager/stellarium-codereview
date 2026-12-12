@@ -1251,6 +1251,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0107",
+      "title": "Reject non-finite region texture coordinates",
+      "patch": "patches/0107-core-reject-nonfinite-region-texture-coordinates.patch",
+      "report": "reports/0107-core-reject-nonfinite-region-texture-coordinates.md",
+      "sha256": "96d8d628f41843ce7b1e8aedf74286c452a6f94f13922a2ee070726d23a0b501",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

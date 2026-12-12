@@ -104,3 +104,4 @@ patches/0103-core-reject-nonfinite-sky-tile-data.patch
 patches/0104-core-validate-sky-tile-birth-jd.patch
 patches/0105-core-reject-invalid-spherical-cap-apertures.patch
 patches/0106-core-reject-unknown-spherical-region-operators.patch
+patches/0107-core-reject-nonfinite-region-texture-coordinates.patch
