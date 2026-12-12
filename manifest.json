@@ -2989,6 +2989,16 @@
         "src/tests/testStelIniParser.cpp",
         "src/tests/testStelIniParser.hpp"
       ]
+    },
+    {
+      "id": "0247",
+      "title": "Separate comet discovery fields in INI output",
+      "patch": "patches/0247-separate-comet-discovery-fields.patch",
+      "report": "reports/0247-separate-comet-discovery-fields.md",
+      "sha256": "3b9cb76aa87db654495afbec79eddeb585f5912e976445df8a7e28f30b0dde2b",
+      "files": [
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp"
+      ]
     }
   ]
 }

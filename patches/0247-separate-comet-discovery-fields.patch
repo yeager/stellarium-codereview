@@ -1,0 +1,13 @@
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+index 4b3a180..63ebc6f 100644
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -1448,7 +1448,7 @@ bool SolarSystemEditor::appendToSolarSystemConfigurationFile(const QList<SsoElem
+ 			for (const auto &ed : extraData)
+ 			{
+ 				// formatting strings
+-				output << QString("%1 = %2").arg(ed.first, width).arg(ed.second); // << StelUtils::getEndLineChar();
++				output << QString("%1 = %2").arg(ed.first, width).arg(ed.second) << "\n";
+ 			}
+ 
+ 			output.flush();

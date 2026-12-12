@@ -244,3 +244,4 @@ patches/0243-save-observing-lists-atomically.patch
 patches/0244-save-satellite-catalog-atomically.patch
 patches/0245-save-recent-searches-atomically.patch
 patches/0246-parse-empty-ini-values.patch
+patches/0247-separate-comet-discovery-fields.patch
