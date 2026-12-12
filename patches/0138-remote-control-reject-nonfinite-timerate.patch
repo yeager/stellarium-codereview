@@ -1,0 +1,24 @@
+--- a/plugins/RemoteControl/src/MainService.cpp
++++ b/plugins/RemoteControl/src/MainService.cpp
+@@ -320,8 +320,8 @@
+ 			if(!raw.isEmpty())
+ 			{
+ 				//parse timerate and set it
+-				double rate = raw.toDouble(&ok);
+-				if(ok)
++				double rate;
++				if(RemoteControlNumeric::parseFiniteDouble(QString::fromLatin1(raw), rate))
+ 				{
+ 					doneSomething = true;
+ 					//set new time rate
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -207,6 +207,8 @@
+ 	QTest::newRow("nan") << QString("nan") << false << 0.0;
+ 	QTest::newRow("positive infinity") << QString("inf") << false << 0.0;
+ 	QTest::newRow("negative infinity") << QString("-inf") << false << 0.0;
++	QTest::newRow("nan timerate") << QString("nan") << false << 0.0;
++	QTest::newRow("infinite timerate") << QString("inf") << false << 0.0;
+ 	QTest::newRow("overflow") << QString("1e9999") << false << 0.0;
+ 	QTest::newRow("invalid text") << QString("fov") << false << 0.0;
+ }

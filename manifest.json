@@ -1641,6 +1641,17 @@
         "src/CMakeLists.txt",
         "src/tests/testExoplanetChartData.cpp"
       ]
+    },
+    {
+      "id": "0138",
+      "title": "Reject non-finite Remote Control time rates",
+      "patch": "patches/0138-remote-control-reject-nonfinite-timerate.patch",
+      "report": "reports/0138-remote-control-reject-nonfinite-timerate.md",
+      "sha256": "caa914169aed8471cb5066b7802abd9d4ad8ea36e52dbdcd9b54fcb39c654bef",
+      "files": [
+        "plugins/RemoteControl/src/MainService.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp"
+      ]
     }
   ]
 }
