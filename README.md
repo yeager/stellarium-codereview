@@ -280,4 +280,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0224 | Medium | [Map all landscape horizon modes](reports/0224-map-all-landscape-horizon-modes.md) | [patch](patches/0224-map-all-landscape-horizon-modes.patch) |
 | 0225 | Medium | [Handle poles in the Mollweide projection](reports/0225-handle-mollweide-projection-poles.md) | [patch](patches/0225-handle-mollweide-projection-poles.patch) |
 | 0226 | Medium | [Bound trigonometry in navigational azimuth calculations](reports/0226-bound-navigation-azimuth-trigonometry.md) | [patch](patches/0226-bound-navigation-azimuth-trigonometry.patch) |
+| 0227 | Low | [Reject invalid Remote Control location altitudes](reports/0227-reject-invalid-location-altitude.md) | [patch](patches/0227-reject-invalid-location-altitude.patch) |
 </details>

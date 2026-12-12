@@ -1,0 +1,86 @@
+diff --git a/plugins/RemoteControl/include/RemoteControlNumeric.hpp b/plugins/RemoteControl/include/RemoteControlNumeric.hpp
+index 963761a..a27945a 100644
+--- a/plugins/RemoteControl/include/RemoteControlNumeric.hpp
++++ b/plugins/RemoteControl/include/RemoteControlNumeric.hpp
+@@ -35,6 +35,16 @@ inline bool parsePositiveInt(const QString& text, int& value)
+ 	value = parsed;
+ 	return true;
+ }
++
++inline bool parseInt(const QString& text, int& value)
++{
++	bool ok = false;
++	const int parsed = text.toInt(&ok);
++	if (!ok)
++		return false;
++	value = parsed;
++	return true;
++}
+ }
+ 
+ #endif
+diff --git a/plugins/RemoteControl/src/LocationService.cpp b/plugins/RemoteControl/src/LocationService.cpp
+index 0c7a73f..3539e4e 100644
+--- a/plugins/RemoteControl/src/LocationService.cpp
++++ b/plugins/RemoteControl/src/LocationService.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "LocationService.hpp"
+ #include "LocationCoordinate.hpp"
++#include "RemoteControlNumeric.hpp"
+ 
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+@@ -193,9 +194,13 @@ void LocationService::post(const QByteArray& operation, const APIParameters &par
+ 			loc.setLongitude(longitude);
+ 			doneSomething = true;
+ 		}
+-		bool ok = false;
+-		int altitude = sAltitude.toInt(&ok);
+-		if(ok && altitude != loc.altitude)
++		int altitude = 0;
++		if (parameters.contains("altitude") && !RemoteControlNumeric::parseInt(sAltitude, altitude))
++		{
++			response.writeRequestError("invalid altitude; expected an integer value in meters");
++			return;
++		}
++		if(parameters.contains("altitude") && altitude != loc.altitude)
+ 		{
+ 			loc.altitude = altitude;
+ 			doneSomething = true;
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+index a9b24de..054630c 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -338,6 +338,19 @@ void TestRemoteControl::testPositiveIntDimensions()
+ 	}
+ }
+ 
++void TestRemoteControl::testSignedIntegerParsing()
++{
++	int value = 77;
++	QVERIFY(RemoteControlNumeric::parseInt("-430", value));
++	QCOMPARE(value, -430);
++	for (const QString& text : {QString(""), QString("abc"), QString("1.5"), QString("2147483648")})
++	{
++		value = 77;
++		QVERIFY(!RemoteControlNumeric::parseInt(text, value));
++		QCOMPARE(value, 77);
++	}
++}
++
+ void TestRemoteControl::testFiniteDouble_data()
+ {
+ 	QTest::addColumn<QString>("text");
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.hpp b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+index 094f5cb..07a06f3 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -43,6 +43,7 @@ private slots:
+     void testLocationCoordinate_data();
+     void testLocationCoordinate();
+     void testPositiveIntDimensions();
++    void testSignedIntegerParsing();
+     void testFiniteDouble_data();
+     void testFiniteDouble();
+     void testFiniteJsonVector3_data();

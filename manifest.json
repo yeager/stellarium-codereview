@@ -2753,6 +2753,19 @@
         "plugins/NavStars/src/test/testNavStars.cpp",
         "plugins/NavStars/src/test/testNavStars.hpp"
       ]
+    },
+    {
+      "id": "0227",
+      "title": "Reject invalid Remote Control location altitudes",
+      "patch": "patches/0227-reject-invalid-location-altitude.patch",
+      "report": "reports/0227-reject-invalid-location-altitude.md",
+      "sha256": "f09abfcbe2f3becb4bdcfda29302c36cf0a37de4291a04646a9908327e25b5d5",
+      "files": [
+        "plugins/RemoteControl/include/RemoteControlNumeric.hpp",
+        "plugins/RemoteControl/src/LocationService.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }
