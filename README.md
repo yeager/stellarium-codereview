@@ -259,14 +259,13 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0203 | Medium | [Include nearby Time Navigator events](reports/0203-include-nearby-time-navigator-events.md) | [patch](patches/0203-include-nearby-time-navigator-events.patch) |
 | 0204 | Medium | [Handle meteor shower activity across solar longitude zero](reports/0204-handle-meteor-shower-longitude-wrap.md) | [patch](patches/0204-handle-meteor-shower-longitude-wrap.patch) |
 | 0205 | Low | [Include heightmap maximum boundaries](reports/0205-include-heightmap-maximum-boundaries.md) | [patch](patches/0205-include-heightmap-maximum-boundaries.patch) |
-| 0207 | Low | [Reject invalid aircraft coordinates](reports/0207-reject-invalid-aircraft-coordinates.md) | [patch](patches/0207-reject-invalid-aircraft-coordinates.patch) |
 | 0206 | Low | [Fix malformed meteor-shower help HTML](reports/0206-fix-meteor-shower-help-html.md) | [patch](patches/0206-fix-meteor-shower-help-html.patch) |
+| 0207 | Low | [Reject invalid aircraft coordinates](reports/0207-reject-invalid-aircraft-coordinates.md) | [patch](patches/0207-reject-invalid-aircraft-coordinates.patch) |
 | 0208 | Low | [Round-trip quoted LensDistortionEstimator CSV fields](reports/0208-round-trip-lens-distortion-csv-fields.md) | [patch](patches/0208-round-trip-lens-distortion-csv-fields.patch) |
 | 0209 | Medium | [Check all polygons when resolving nebula texture conflicts](reports/0209-check-all-nebula-texture-polygons.md) | [patch](patches/0209-check-all-nebula-texture-polygons.patch) |
 | 0210 | Medium | [Save nebula texture configuration atomically](reports/0210-save-nebula-texture-config-atomically.md) | [patch](patches/0210-save-nebula-texture-config-atomically.patch) |
 | 0211 | Medium | [Default invalid RemoteSync reconnect intervals](reports/0211-default-invalid-remotesync-reconnect-interval.md) | [patch](patches/0211-default-invalid-remotesync-reconnect-interval.patch) |
 | 0212 | Medium | [Reject impossible nova declinations](reports/0212-reject-impossible-nova-declinations.md) | [patch](patches/0212-reject-impossible-nova-declinations.patch) |
-</details>
 | 0213 | Medium | [Reject malformed catalog coordinates](reports/0213-reject-malformed-catalog-coordinates.md) | [patch](patches/0213-reject-malformed-catalog-coordinates.patch) |
 | 0214 | Medium | [Ignore invalid command-line coordinates](reports/0214-ignore-invalid-cli-coordinates.md) | [patch](patches/0214-ignore-invalid-cli-coordinates.patch) |
 | 0215 | Medium | [Reject invalid scripted sky coordinates](reports/0215-reject-invalid-scripted-sky-coordinates.md) | [patch](patches/0215-reject-invalid-scripted-sky-coordinates.patch) |
@@ -276,3 +275,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0219 | Medium | [Reject invalid TLE epochs](reports/0219-reject-invalid-tle-epochs.md) | [patch](patches/0219-reject-invalid-tle-epochs.patch) |
 | 0220 | High | [Protect satellite records from truncated updates](reports/0220-protect-satellites-from-truncated-updates.md) | [patch](patches/0220-protect-satellites-from-truncated-updates.patch) |
 | 0221 | High | [Protect satellite records from partial CSV updates](reports/0221-protect-satellites-from-partial-csv-updates.md) | [patch](patches/0221-protect-satellites-from-partial-csv-updates.patch) |
+| 0222 | Low | [Ignore invalid Scenery3d start views](reports/0222-ignore-invalid-scenery3d-start-view.md) | [patch](patches/0222-ignore-invalid-scenery3d-start-view.patch) |
+</details>

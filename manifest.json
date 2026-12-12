@@ -2689,6 +2689,19 @@
         "plugins/Satellites/src/Satellites.cpp",
         "plugins/Satellites/src/test/testSatellites.cpp"
       ]
+    },
+    {
+      "id": "0222",
+      "title": "Ignore invalid Scenery3d start views",
+      "patch": "patches/0222-ignore-invalid-scenery3d-start-view.patch",
+      "report": "reports/0222-ignore-invalid-scenery3d-start-view.md",
+      "sha256": "c95e8e31a33c03efeceb31e9b0180ad224eb71784247847da2d17d8a6f4b35da",
+      "files": [
+        "plugins/Scenery3d/src/SceneInfo.cpp",
+        "plugins/Scenery3d/src/SceneStartView.hpp",
+        "src/CMakeLists.txt",
+        "src/tests/testSceneStartView.cpp"
+      ]
     }
   ]
 }

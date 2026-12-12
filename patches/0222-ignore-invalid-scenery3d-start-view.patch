@@ -1,0 +1,151 @@
+diff --git a/plugins/Scenery3d/src/SceneInfo.cpp b/plugins/Scenery3d/src/SceneInfo.cpp
+index e5ff1f0..cc6c149 100644
+--- a/plugins/Scenery3d/src/SceneInfo.cpp
++++ b/plugins/Scenery3d/src/SceneInfo.cpp
+@@ -31,6 +31,7 @@
+ #include "StelUtils.hpp"
+ #include "SceneTransform.hpp"
+ #include "SceneCameraClipPlanes.hpp"
++#include "SceneStartView.hpp"
+ 
+ #include <QDebug>
+ #include <QDir>
+@@ -262,9 +263,18 @@ bool SceneInfo::loadByID(const QString &id,SceneInfo& info)
+ 
+ 	if (ini.contains("start_az_alt_fov") && !(GETSTELPROPERTYVALUE("Scenery3d.ignoreInitialView").toBool()))
+ 	{
+-		qCDebug(sceneInfo) << "scenery3d.ini: setting initial dir/fov.";
+-		info.lookAt_fov=Vec3f(ini.value("start_az_alt_fov").toString());
+-		info.lookAt_fov[0]=180.0f-info.lookAt_fov[0]; // fix azimuth
++		SceneStartView startView;
++		if (parseSceneStartView(ini.value("start_az_alt_fov").toString(), startView))
++		{
++			qCDebug(sceneInfo) << "scenery3d.ini: setting initial dir/fov.";
++			info.lookAt_fov = Vec3f(startView.azimuth, startView.altitude, startView.fov);
++			info.lookAt_fov[0] = 180.0f - info.lookAt_fov[0]; // fix azimuth
++		}
++		else
++		{
++			qCWarning(sceneInfo) << "Invalid start_az_alt_fov; ignoring initial view";
++			info.lookAt_fov = Vec3f(0.f, 0.f, -1000.f);
++		}
+ 	}
+ 	else
+ 	{
+diff --git a/plugins/Scenery3d/src/SceneStartView.hpp b/plugins/Scenery3d/src/SceneStartView.hpp
+new file mode 100644
+index 0000000..d073eb2
+--- /dev/null
++++ b/plugins/Scenery3d/src/SceneStartView.hpp
+@@ -0,0 +1,42 @@
++/*
++ * Stellarium Scenery3d Plug-in
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SCENESTARTVIEW_HPP
++#define SCENESTARTVIEW_HPP
++
++#include <cmath>
++
++#include <QString>
++
++struct SceneStartView
++{
++	float azimuth;
++	float altitude;
++	float fov;
++};
++
++inline bool parseSceneStartView(const QString& text, SceneStartView& view)
++{
++	const QStringList fields = text.split(QLatin1Char(','));
++	if (fields.size() != 3)
++		return false;
++
++	bool azimuthOk = false;
++	bool altitudeOk = false;
++	bool fovOk = false;
++	const float azimuth = fields.at(0).toFloat(&azimuthOk);
++	const float altitude = fields.at(1).toFloat(&altitudeOk);
++	const float fov = fields.at(2).toFloat(&fovOk);
++	if (!(azimuthOk && altitudeOk && fovOk) ||
++	    !std::isfinite(azimuth) || !std::isfinite(altitude) || !std::isfinite(fov) ||
++	    altitude < -90.f || altitude > 90.f || fov <= 0.f || fov > 360.f)
++		return false;
++
++	view = {azimuth, altitude, fov};
++	return true;
++}
++
++#endif // SCENESTARTVIEW_HPP
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 27a34d6..6c179d3 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1229,6 +1229,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testSceneCameraClipPlanes testSceneCameraClipPlanes)
+      SET_TARGET_PROPERTIES(testSceneCameraClipPlanes PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testSceneStartView tests/testSceneStartView.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testSceneStartView PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Scenery3d/src)
++     TARGET_LINK_LIBRARIES(testSceneStartView Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testSceneStartView)
++     ADD_TEST(testSceneStartView testSceneStartView)
++     SET_TARGET_PROPERTIES(testSceneStartView PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testPoly5DistortionLimit tests/testPoly5DistortionLimit.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testPoly5DistortionLimit PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
+      TARGET_LINK_LIBRARIES(testPoly5DistortionLimit Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+diff --git a/src/tests/testSceneStartView.cpp b/src/tests/testSceneStartView.cpp
+new file mode 100644
+index 0000000..36260db
+--- /dev/null
++++ b/src/tests/testSceneStartView.cpp
+@@ -0,0 +1,45 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest/QtTest>
++
++#include "SceneStartView.hpp"
++
++class TestSceneStartView : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsValidView();
++	void rejectsInvalidView();
++};
++
++void TestSceneStartView::acceptsValidView()
++{
++	SceneStartView view{};
++	QVERIFY(parseSceneStartView("25,-10,60", view));
++	QCOMPARE(view.azimuth, 25.f);
++	QCOMPARE(view.altitude, -10.f);
++	QCOMPARE(view.fov, 60.f);
++	QVERIFY(parseSceneStartView("180,90,180", view));
++	QVERIFY(parseSceneStartView("720,0,360", view));
++	QVERIFY(parseSceneStartView("0,-90,0.01", view));
++}
++
++void TestSceneStartView::rejectsInvalidView()
++{
++	SceneStartView view{};
++	QVERIFY(!parseSceneStartView("nan,0,60", view));
++	QVERIFY(!parseSceneStartView("0,inf,60", view));
++	QVERIFY(!parseSceneStartView("0,0,nan", view));
++	QVERIFY(!parseSceneStartView("0,91,60", view));
++	QVERIFY(!parseSceneStartView("0,0,0", view));
++	QVERIFY(!parseSceneStartView("0,0,361", view));
++	QVERIFY(!parseSceneStartView("0,60", view));
++}
++
++QTEST_APPLESS_MAIN(TestSceneStartView)
++#include "testSceneStartView.moc"

@@ -219,3 +219,4 @@ patches/0218-reject-invalid-tle-orbital-elements.patch
 patches/0219-reject-invalid-tle-epochs.patch
 patches/0220-protect-satellites-from-truncated-updates.patch
 patches/0221-protect-satellites-from-partial-csv-updates.patch
+patches/0222-ignore-invalid-scenery3d-start-view.patch
