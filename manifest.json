@@ -1133,6 +1133,18 @@
         "src/core/StelLocation.cpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0097",
+      "title": "Reject malformed DMS location input",
+      "patch": "patches/0097-location-reject-malformed-dms-input.patch",
+      "report": "reports/0097-location-reject-malformed-dms-input.md",
+      "sha256": "4703ca73dd63942454d07c7722f5b7ce6adf530c4c93f2070f4dc6bdd3459513",
+      "files": [
+        "src/core/LocationCoordinateParser.hpp",
+        "src/core/StelLocationMgr.cpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }

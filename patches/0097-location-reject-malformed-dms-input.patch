@@ -1,0 +1,146 @@
+diff --git a/src/core/LocationCoordinateParser.hpp b/src/core/LocationCoordinateParser.hpp
+new file mode 100644
+index 0000000..6cf23f0
+--- /dev/null
++++ b/src/core/LocationCoordinateParser.hpp
+@@ -0,0 +1,44 @@
++/*
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef LOCATION_COORDINATE_PARSER_HPP
++#define LOCATION_COORDINATE_PARSER_HPP
++
++#include <QRegularExpression>
++#include <QString>
++
++namespace StelLocationCoordinates
++{
++inline float parseAngle(const QString& text, bool* ok)
++{
++	const float decimal = text.toFloat(ok);
++	if (*ok)
++		return decimal;
++
++	// Accept decimal degrees or GPS coordinates such as +121°33'38.28".
++	static const QRegularExpression reg("^([+-]?[\\d.]+)°(?:([\\d.]+)')?(?:([\\d.]+)\\\")?$");
++	const QRegularExpressionMatch match = reg.match(text);
++	if (!match.hasMatch())
++	{
++		*ok = false;
++		return 0.f;
++	}
++
++	bool degreesOK = false;
++	bool minutesOK = true;
++	bool secondsOK = true;
++	const float degrees = match.captured(1).toFloat(&degreesOK);
++	const float minutes = match.captured(2).isEmpty() ? 0.f : match.captured(2).toFloat(&minutesOK);
++	const float seconds = match.captured(3).isEmpty() ? 0.f : match.captured(3).toFloat(&secondsOK);
++	*ok = degreesOK && minutesOK && secondsOK;
++	if (!*ok)
++		return 0.f;
++
++	return degrees < 0.f ? degrees - minutes / 60.f - seconds / 3600.f
++	                     : degrees + minutes / 60.f + seconds / 3600.f;
++}
++}
++
++#endif
+diff --git a/src/core/StelLocationMgr.cpp b/src/core/StelLocationMgr.cpp
+index a13e389..0746a42 100644
+--- a/src/core/StelLocationMgr.cpp
++++ b/src/core/StelLocationMgr.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "StelLocationMgr.hpp"
++#include "LocationCoordinateParser.hpp"
+ #include "LandscapeMgr.hpp"
+ #include "SolarSystem.hpp"
+ #include "StelLocationMgr_p.hpp"
+@@ -681,31 +682,6 @@ LocationMap StelLocationMgr::loadCities(const QString& fileName, bool isUserLoca
+ 	return locations;
+ }
+ 
+-static float parseAngle(const QString& s, bool* ok)
+-{
+-	float ret;
+-	// First try normal decimal value.
+-	ret = s.toFloat(ok);
+-	if (*ok) return ret;
+-	// Try GPS coordinate like +121°33'38.28"
+-	static const QRegularExpression reg("([+-]?[\\d.]+)°(?:([\\d.]+)')?(?:([\\d.]+)\")?");
+-	QRegularExpressionMatch match=reg.match(s);
+-	if (match.hasMatch())
+-	{
+-		float deg = match.captured(1).toFloat(ok);
+-		if (!*ok) return 0;
+-		float min = match.captured(2).isEmpty()? 0 : match.captured(2).toFloat(ok);
+-		if (!*ok) return 0;
+-		float sec = match.captured(3).isEmpty()? 0 : match.captured(3).toFloat(ok);
+-		if (!*ok) return 0;
+-		if (deg < 0)
+-			return deg - min / 60 - sec / 3600;
+-		else
+-			return deg + min / 60 + sec / 3600;
+-	}
+-	return 0;
+-}
+-
+ const StelLocation StelLocationMgr::locationForString(const QString& s) const
+ {
+ 	if (locations.contains(s))
+@@ -738,9 +714,9 @@ const StelLocation StelLocationMgr::locationForString(const QString& s) const
+ 		ret.role='X';
+ 		bool ok;
+ 		// We have a set of coordinates
+-		ret.setLatitude(parseAngle(csMatch.captured(1).trimmed(), &ok));
++		ret.setLatitude(StelLocationCoordinates::parseAngle(csMatch.captured(1).trimmed(), &ok));
+ 		if (!ok) ret.role = '!';
+-		ret.setLongitude(parseAngle(csMatch.captured(2).trimmed(), &ok));
++		ret.setLongitude(StelLocationCoordinates::parseAngle(csMatch.captured(2).trimmed(), &ok));
+ 		if (!ok) ret.role = '!';
+ 		ret.altitude = csMatch.captured(3).trimmed().toInt(&ok);
+ 		if (!ok) ret.role = '!';
+@@ -757,9 +733,9 @@ const StelLocation StelLocationMgr::locationForString(const QString& s) const
+ 		ret.role='X';
+ 		bool ok;
+ 		// We have a set of coordinates
+-		ret.setLatitude(parseAngle(match.captured(2).trimmed(), &ok));
++		ret.setLatitude(StelLocationCoordinates::parseAngle(match.captured(2).trimmed(), &ok));
+ 		if (!ok) ret.role = '!';
+-		ret.setLongitude(parseAngle(match.captured(3).trimmed(), &ok));
++		ret.setLongitude(StelLocationCoordinates::parseAngle(match.captured(3).trimmed(), &ok));
+ 		if (!ok) ret.role = '!';
+ 		ret.name = match.captured(1).trimmed();
+ 		ret.planetName = "Earth";
+diff --git a/src/tests/testLocationDistance.cpp b/src/tests/testLocationDistance.cpp
+index 913f648..edb61a9 100644
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include "StelLocation.hpp"
++#include "LocationCoordinateParser.hpp"
+ #include <QtTest>
+ #include <cmath>
+ #include <limits>
+@@ -41,6 +42,15 @@ private slots:
+ 		QVERIFY(!location.isValid());
+ 	}
+ 
++	void parsesCompleteAngleTokens()
++	{
++		bool ok = false;
++		QVERIFY(std::abs(StelLocationCoordinates::parseAngle("12°30'", &ok) - 12.5f) < 0.0001f);
++		QVERIFY(ok);
++		StelLocationCoordinates::parseAngle("12°junk", &ok);
++		QVERIFY(!ok);
++	}
++
+ 	void isValidRejectsOutOfRangeCoordinates()
+ 	{
+ 		StelLocation location;
