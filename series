@@ -173,3 +173,4 @@ patches/0172-preserve-equals-in-hips-properties.patch
 patches/0173-parse-tabs-in-hips-formats.patch
 patches/0174-parse-tab-separated-hips-status.patch
 patches/0175-bound-conjunction-search-results.patch
+patches/0176-reject-invalid-mount-modes.patch

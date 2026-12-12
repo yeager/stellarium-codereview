@@ -1,0 +1,47 @@
+--- a/src/core/StelMovementMgr.cpp
++++ b/src/core/StelMovementMgr.cpp
+@@ -313,6 +313,17 @@
+ 
+ void StelMovementMgr::setMountMode(MountMode m)
+ {
++	switch (m)
++	{
++		case MountAltAzimuthal:
++		case MountEquinoxEquatorial:
++		case MountGalactic:
++		case MountSupergalactic:
++			break;
++		default:
++			qWarning() << "StelMovementMgr: ignoring invalid mountMode" << static_cast<int>(m);
++			return;
++	}
+ 	mountMode = m;
+ 	setViewDirectionJ2000(viewDirectionJ2000);
+ 	// TODO: Decide whether re-setting Up-vector is required here.
+--- a/src/tests/testMovementDuration.cpp
++++ b/src/tests/testMovementDuration.cpp
+@@ -1,6 +1,7 @@
+ #include <QtTest>
+ 
+ #include "core/MovementDuration.hpp"
++#include "core/StelMovementMgr.hpp"
+ 
+ class TestMovementDuration : public QObject
+ {
+@@ -17,6 +18,16 @@
+ 	{
+ 		QCOMPARE(scaleMovementDuration(1.5f, 1.f), 1.5f);
+ 	}
++
++	void rejectsInvalidMountModes()
++	{
++		StelMovementMgr movementMgr(nullptr);
++		QCOMPARE(movementMgr.getMountMode(), StelMovementMgr::MountAltAzimuthal);
++		movementMgr.setMountMode(static_cast<StelMovementMgr::MountMode>(-1));
++		QCOMPARE(movementMgr.getMountMode(), StelMovementMgr::MountAltAzimuthal);
++		movementMgr.setMountMode(static_cast<StelMovementMgr::MountMode>(4));
++		QCOMPARE(movementMgr.getMountMode(), StelMovementMgr::MountAltAzimuthal);
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestMovementDuration)

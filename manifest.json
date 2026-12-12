@@ -2131,6 +2131,18 @@
         "plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp",
         "plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp"
       ]
+    },
+    {
+      "id": "0176",
+      "title": "Reject invalid mount modes",
+      "patch": "patches/0176-reject-invalid-mount-modes.patch",
+      "report": "reports/0176-reject-invalid-mount-modes.md",
+      "sha256": "da9d2d2c94ffbf26004f153cb97ec770962785fbbcd8ef372fedf6f2695e2275",
+      "files": [
+        "src/core/StelMovementMgr.cpp",
+        "src/core/StelMovementMgr.hpp",
+        "src/tests/testMovementDuration.cpp"
+      ]
     }
   ]
 }

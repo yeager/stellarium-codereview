@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-175 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+176 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
@@ -211,3 +211,4 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0173 | [Parse tabs in HiPS format lists](reports/0173-parse-tabs-in-hips-formats.md) | [diff](patches/0173-parse-tabs-in-hips-formats.patch) |
 | 0174 | [Parse tab-separated HiPS status values](reports/0174-parse-tab-separated-hips-status.md) | [diff](patches/0174-parse-tab-separated-hips-status.patch) |
 | 0175 | [Bound conjunction search results](reports/0175-bound-conjunction-search-results.md) | [diff](patches/0175-bound-conjunction-search-results.patch) |
+| 0176 | [Reject invalid mount modes](reports/0176-reject-invalid-mount-modes.md) | [diff](patches/0176-reject-invalid-mount-modes.patch) |
