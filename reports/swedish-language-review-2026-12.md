@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–055, 1 750 rader). Samtliga 1 868 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 505; totalt **547 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–056, 1 800 rader). Samtliga 1 918 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 508; totalt **550 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 722 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 672 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -50,7 +50,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 053 | 50 | 2 |
 | Planetary Features 054 | 50 | 1 |
 | Planetary Features 055 | 50 | 0 |
-| **Totalt** | **1868** | **547** |
+| Planetary Features 056 | 50 | 3 |
+| **Totalt** | **1918** | **550** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -614,6 +615,10 @@ Följande tabell innehåller varje granskad rad där den svenska måltexten änd
 | Planetary Features 054 | `3feaa6bf73a5bba7af6fa76c403cb6b5` | Ada | other: Ida | other: Ada |
 
 Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättningar verifierades och markerades som granskade.
+
+| Planetary Features 056 | `aa3e5c28de0141e4e166452ffdd1216c` | Windfall | other: Vinster | other: Windfall |
+| Planetary Features 056 | `bcce3e39a1561fdf5c65e2a5d8314c34` | Wink | other: Flirta | other: Wink |
+| Planetary Features 056 | `98280d5b165e08cee71d90210f17e36e` | Australian launch site. | other: Australiensisk uppskjutningsplats. | other: Australisk uppskjutningsplats. |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
