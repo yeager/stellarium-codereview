@@ -495,3 +495,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target Satellites-static testSatelliteDo
 "$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatelliteDownloadWriter"
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testSatelliteDownloadWriter$' --output-on-failure
 ```
+
+For Lens Distortion Estimator image-size bounds, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target LensDistortionEstimator-static testLensImageSize
+"$STELLARIUM_BUILD_DIR/src/testLensImageSize"
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testLensImageSize$' --output-on-failure
+```

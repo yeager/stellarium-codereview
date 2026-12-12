@@ -3313,6 +3313,19 @@
         "plugins/Satellites/src/SatelliteDownloadWriter.hpp",
         "plugins/Satellites/src/test/testSatelliteDownloadWriter.cpp"
       ]
+    },
+    {
+      "id": "0273",
+      "title": "Reject undersized lens-calibration images",
+      "patch": "patches/0273-reject-too-small-lens-images.patch",
+      "report": "reports/0273-reject-too-small-lens-images.md",
+      "sha256": "cc6574a16371a5bb78f3627eb1fca2d02851de17ed8deb71200a396db9e1e92c",
+      "files": [
+        "plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp",
+        "src/CMakeLists.txt",
+        "plugins/LensDistortionEstimator/src/LensImageSize.hpp",
+        "src/tests/testLensImageSize.cpp"
+      ]
     }
   ]
 }

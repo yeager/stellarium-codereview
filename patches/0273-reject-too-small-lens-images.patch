@@ -1,0 +1,106 @@
+diff --git a/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp b/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
+--- a/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
++++ b/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
+@@ -20,6 +20,7 @@
+ #include "LensDistortionEstimatorDialog.hpp"
+ #include "LensDistortionEstimator.hpp"
+ #include "LensDistortionCsv.hpp"
++#include "LensImageSize.hpp"
+ #include "Poly5DistortionLimit.hpp"
+ #include "PolynomialRoots.hpp"
+ #include "RadialPosition.hpp"
+@@ -1223,14 +1224,19 @@
+ {
+ 	const auto path = ui_->imageFilePath->text();
+ 	image_ = QImage(path).convertToFormat(QImage::Format_RGBA8888).mirrored(false, true);
++	if(image_.isNull() || !hasValidLensImageSize(image_.width(), image_.height()))
++	{
++		const bool tooSmall = !image_.isNull();
++		image_ = QImage();
++		updateRepositionButtons();
++		setupGenerateLensfunModelButton();
++		ui_->imageFilePath->setStyleSheet("color:red;");
++		if (tooSmall)
++			emitWarning(q_("Image must be at least 2 pixels wide and 2 pixels high."));
++		return;
++	}
++
+ 	updateRepositionButtons();
+-
+-	if(image_.isNull())
+-	{
+-		ui_->imageFilePath->setStyleSheet("color:red;");
+-		return;
+-	}
+-
+ 	ui_->imageFilePath->setStyleSheet("");
+ 	imageChanged_ = true;
+ 	setupGenerateLensfunModelButton();
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1199,6 +1199,13 @@
+      ADD_TEST(testLensDistortionCsv testLensDistortionCsv)
+      SET_TARGET_PROPERTIES(testLensDistortionCsv PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testLensImageSize tests/testLensImageSize.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testLensImageSize PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
++     TARGET_LINK_LIBRARIES(testLensImageSize Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testLensImageSize)
++     ADD_TEST(testLensImageSize testLensImageSize)
++     SET_TARGET_PROPERTIES(testLensImageSize PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testVtsProtocol tests/testVtsProtocol.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testVtsProtocol PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Vts/src)
+      TARGET_LINK_LIBRARIES(testVtsProtocol ${TESTS_LIBRARIES})
+diff --git a/plugins/LensDistortionEstimator/src/LensImageSize.hpp b/plugins/LensDistortionEstimator/src/LensImageSize.hpp
+new file mode 100644
+--- /dev/null
++++ b/plugins/LensDistortionEstimator/src/LensImageSize.hpp
+@@ -0,0 +1,15 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026 Stellarium contributors
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef LENS_IMAGE_SIZE_HPP
++#define LENS_IMAGE_SIZE_HPP
++
++constexpr bool hasValidLensImageSize(int width, int height)
++{
++	return width >= 2 && height >= 2;
++}
++
++#endif // LENS_IMAGE_SIZE_HPP
+diff --git a/src/tests/testLensImageSize.cpp b/src/tests/testLensImageSize.cpp
+new file mode 100644
+--- /dev/null
++++ b/src/tests/testLensImageSize.cpp
+@@ -0,0 +1,26 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026 Stellarium contributors
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++#include "LensImageSize.hpp"
++
++class TestLensImageSize : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void rejectsDimensionsThatMakeNormalizationDivideByZero()
++	{
++		QVERIFY(!hasValidLensImageSize(1, 1));
++		QVERIFY(!hasValidLensImageSize(1, 100));
++		QVERIFY(!hasValidLensImageSize(100, 1));
++		QVERIFY(hasValidLensImageSize(2, 2));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestLensImageSize)
++
++#include "testLensImageSize.moc"
