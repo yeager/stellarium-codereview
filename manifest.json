@@ -1444,6 +1444,16 @@
         "src/CMakeLists.txt",
         "src/tests/testMeteorShowerActivity.cpp"
       ]
+    },
+    {
+      "id": "0122",
+      "title": "Initialize the zenith up vector before the view direction",
+      "patch": "patches/0122-core-initialize-zenith-up-vector-first.patch",
+      "report": "reports/0122-core-initialize-zenith-up-vector-first.md",
+      "sha256": "c5c30f2016b4d17540d452ef3f13889d51afd8283104dc196ba59e3f6d9ed6a8",
+      "files": [
+        "src/core/StelMovementMgr.cpp"
+      ]
     }
   ]
 }

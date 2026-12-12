@@ -1,0 +1,22 @@
+diff --git a/src/core/StelMovementMgr.cpp b/src/core/StelMovementMgr.cpp
+--- a/src/core/StelMovementMgr.cpp
++++ b/src/core/StelMovementMgr.cpp
+@@ -231,7 +231,6 @@
+ 	if (tmp[2]>=1)
+ 	{
+ 		//qDebug() << "Special zenith setup:";
+-		setViewDirectionJ2000(mountFrameToJ2000(Vec3d(0., 0., 1.)));
+ 		initViewPos.set(0., 0., 1.);
+ 
+ 		// It is not good to code 0/0/1 as view vector: bottom azimuth is undefined. Use default-south:
+@@ -241,6 +240,10 @@
+ 		upVectorMountFrame.set(static_cast<double>(tmp[0]), static_cast<double>(tmp[1]), 0.);
+ 		upVectorMountFrame.normalize();
+ 		initViewUp=upVectorMountFrame;
++		// Set the up vector before the zenith direction. Setting the direction
++		// first would pass parallel vectors to lookAtJ2000() and produce a NaN
++		// view transform.
++		setViewDirectionJ2000(mountFrameToJ2000(Vec3d(0., 0., 1.)));
+ 		//qDebug() << "InitViewUp: " << initViewUp;
+ 	}
+ 	else
