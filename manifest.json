@@ -953,6 +953,18 @@
         "src/core/StelObjectMgr.cpp",
         "src/tests/testStelObjectSelection.cpp"
       ]
+    },
+    {
+      "id": "0082",
+      "title": "Enforce the global object-search limit",
+      "patch": "patches/0082-core-enforce-global-object-search-limit.patch",
+      "report": "reports/0082-core-enforce-global-object-search-limit.md",
+      "sha256": "a18da0de3bb392783284c8b0f80d97b8422ccaa70f65bc039b40041c67d75889",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelObjectMgr.cpp",
+        "src/tests/testObjectSearchLimit.cpp"
+      ]
     }
   ]
 }

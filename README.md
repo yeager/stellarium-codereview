@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-81 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+82 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed on 2026-12-11. Constellation texts are out of scope.
 
@@ -120,3 +120,4 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0079 | [Respect the search length-sorting setting](reports/0079-search-respect-length-sorting-setting.md) | [diff](patches/0079-search-respect-length-sorting-setting.patch) |
 | 0080 | [Scale movement durations once](reports/0080-core-scale-movement-duration-once.md) | [diff](patches/0080-core-scale-movement-duration-once.patch) |
 | 0081 | [Honor object-selection removal](reports/0081-core-honor-object-selection-removal.md) | [diff](patches/0081-core-honor-object-selection-removal.patch) |
+| 0082 | [Enforce the global object-search limit](reports/0082-core-enforce-global-object-search-limit.md) | [diff](patches/0082-core-enforce-global-object-search-limit.patch) |
