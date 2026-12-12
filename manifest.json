@@ -1811,6 +1811,17 @@
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
       ]
+    },
+    {
+      "id": "0152",
+      "title": "Reject non-finite satellite colors",
+      "patch": "patches/0152-reject-nonfinite-satellite-colors.patch",
+      "report": "reports/0152-reject-nonfinite-satellite-colors.md",
+      "sha256": "e2f666b8932b40eddd39b818a77093d182cc000cfe889962eb4cc43a0e8bac4e",
+      "files": [
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.cpp"
+      ]
     }
   ]
 }

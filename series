@@ -149,3 +149,4 @@ patches/0148-reject-obj-files-without-faces.patch
 patches/0149-parse-scenery3d-transform-matrices-atomically.patch
 patches/0150-validate-scenery3d-camera-clip-planes.patch
 patches/0151-guard-short-tle-designator-lines.patch
+patches/0152-reject-nonfinite-satellite-colors.patch
