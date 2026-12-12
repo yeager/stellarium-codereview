@@ -2814,6 +2814,17 @@
         "src/core/modules/StarMgr.cpp",
         "src/tests/testStarSearchIndex.cpp"
       ]
+    },
+    {
+      "id": "0232",
+      "title": "Bound power-of-two rounding at integer overflow",
+      "patch": "patches/0232-bound-power-of-two-overflow.patch",
+      "report": "reports/0232-bound-power-of-two-overflow.md",
+      "sha256": "395a89e3bf936734ebac206790a4d1810d17ec9ea3356e6c6c26540fefdae058",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testComputations.cpp"
+      ]
     }
   ]
 }

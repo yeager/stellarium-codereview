@@ -1,0 +1,39 @@
+diff --git a/src/core/StelUtils.cpp b/src/core/StelUtils.cpp
+index 6b4dad5..c4aa478 100644
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -856,10 +856,16 @@ bool naturalLessThan(const QString& a, const QString& b)
+ 
+ int getBiggerPowerOfTwo(int value)
+ {
+-	int p=1;
+-	while (p<value)
+-		p<<=1;
+-	return p;
++	if (value <= 1)
++		return 1;
++
++	unsigned int p = 1;
++	const auto unsignedValue = static_cast<unsigned int>(value);
++	while (p < unsignedValue)
++		p <<= 1;
++	return p <= static_cast<unsigned int>(std::numeric_limits<int>::max())
++	       ? static_cast<int>(p)
++	       : 0;
+ }
+ 
+ // Return the first power of two smaller than or equal to the given value
+diff --git a/src/tests/testComputations.cpp b/src/tests/testComputations.cpp
+index 4a0c6f6..883d260 100644
+--- a/src/tests/testComputations.cpp
++++ b/src/tests/testComputations.cpp
+@@ -117,6 +117,9 @@ void TestComputations::testGetBiggerPowerOfTwo()
+ 		QVERIFY2(r==e, qPrintable(QString("Number: %1 getBiggerPowerOfTwo(): %2 (expected: %3)")
+ 			.arg(n).arg(r).arg(e)));
+ 	}
++	QCOMPARE(StelUtils::getBiggerPowerOfTwo(1 << 30), 1 << 30);
++	QCOMPARE(StelUtils::getBiggerPowerOfTwo((1 << 30) + 1), 0);
++	QCOMPARE(StelUtils::getBiggerPowerOfTwo(std::numeric_limits<int>::max()), 0);
+ }
+ 
+ void TestComputations::testDayInYear()
