@@ -1,0 +1,356 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index e062751..a815a90 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1009,6 +1009,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testAtmosphereLayerSelection testAtmosphereLayerSelection)
+      SET_TARGET_PROPERTIES(testAtmosphereLayerSelection PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testStarSearchIndex tests/testStarSearchIndex.cpp)
++     TARGET_LINK_LIBRARIES(testStarSearchIndex Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testStarSearchIndex)
++     ADD_TEST(testStarSearchIndex testStarSearchIndex)
++     SET_TARGET_PROPERTIES(testStarSearchIndex PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testIpGeolocationCoordinates tests/testIpGeolocationCoordinates.cpp)
+      TARGET_LINK_LIBRARIES(testIpGeolocationCoordinates ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testIpGeolocationCoordinates)
+diff --git a/src/core/modules/StarMgr.cpp b/src/core/modules/StarMgr.cpp
+index dd9e065..aae1c50 100644
+--- a/src/core/modules/StarMgr.cpp
++++ b/src/core/modules/StarMgr.cpp
+@@ -44,6 +44,7 @@
+ #include "ConstellationMgr.hpp"
+ #include "Planet.hpp"
+ #include "StelUtils.hpp"
++#include "StarSearchIndex.hpp"
+ #include "StelHealpix.hpp"
+ #include "StelObject.hpp"
+ 
+@@ -2033,178 +2034,158 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listMatchingObjects(const QString&
+ 	if (objPrefixUpper.at(0).unicode() >= 0x0391 && objPrefixUpper.at(0).unicode() <= 0x03A9)
+ 		bayerRegExCI.setPattern(bayerPatternCI.insert(1,"\\d?"));
+ 
+-	QHashIterator<QString,StarId>it(sciDesignationsIndex);
+-	while (it.hasNext())
++	const auto sciDesignationsMatches = StarSearchIndex::matchingEntries(sciDesignationsIndex, [&](const QString& key) {
++		return key.indexOf(bayerRegEx) == 0 || key.indexOf(objPrefix) == 0;
++	});
++	for (const auto& entry : sciDesignationsMatches)
+ 	{
+-		it.next();
+-		if (it.key().indexOf(bayerRegEx)==0 || it.key().indexOf(objPrefix)==0)
++		if (maxNbItem <= 0)
++			break;
++		const StarId id = entry.second;
++		QStringList names = getSciDesignation(id).split(" - ");
++		for (const auto &name : std::as_const(names))
+ 		{
+-			if (maxNbItem<=0)
+-				break;
+-			const StarId id = it.value();
+-			QStringList names = getSciDesignation(id).split(" - ");
+-			for (const auto &name : std::as_const(names))
+-			{
+-				if (useStartOfWords && name.startsWith(objPrefix, Qt::CaseInsensitive))
+-					found = true;
+-				else found = (!useStartOfWords && name.contains(objPrefix, Qt::CaseInsensitive));
++			if (useStartOfWords && name.startsWith(objPrefix, Qt::CaseInsensitive))
++				found = true;
++			else found = (!useStartOfWords && name.contains(objPrefix, Qt::CaseInsensitive));
+ 
+-				if (!found) continue;
++			if (!found) continue;
+ 
+-				const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
+-				assert(star);
+-				if(star)
+-				{
+-					if (maxNbItem<=0)
+-						break;
+-					result.append({name, star});
+-					--maxNbItem;
+-				}
++			const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
++			assert(star);
++			if(star)
++			{
++				if (maxNbItem<=0)
++					break;
++				result.append({name, star});
++				--maxNbItem;
+ 			}
+ 		}
+-		else if (it.key().at(0) != objPrefix.at(0))
+-			break;
+ 	}
+ 
+-	it.toFront(); // reset
+-	while (it.hasNext())
++	const auto sciDesignationsUpperMatches = StarSearchIndex::matchingEntries(sciDesignationsIndex, [&](const QString& key) {
++		return key.indexOf(bayerRegExCI) == 0 || key.indexOf(objPrefixUpper) == 0;
++	});
++	for (const auto& entry : sciDesignationsUpperMatches)
+ 	{
+-		it.next();
+-		if (it.key().indexOf(bayerRegExCI)==0 || it.key().indexOf(objPrefixUpper)==0)
++		if (maxNbItem <= 0)
++			break;
++		const StarId id = entry.second;
++		QStringList names = getSciDesignation(id).split(" - ");
++		for (const auto &name : std::as_const(names))
+ 		{
+-			if (maxNbItem<=0)
+-				break;
+-			const StarId id = it.value();
+-			QStringList names = getSciDesignation(id).split(" - ");
+-			for (const auto &name : std::as_const(names))
+-			{
+-				if (useStartOfWords && name.startsWith(objPrefix, Qt::CaseInsensitive))
+-					found = true;
+-				else found = (!useStartOfWords && name.contains(objPrefix, Qt::CaseInsensitive));
++			if (useStartOfWords && name.startsWith(objPrefix, Qt::CaseInsensitive))
++				found = true;
++			else found = (!useStartOfWords && name.contains(objPrefix, Qt::CaseInsensitive));
+ 
+-				if (!found) continue;
++			if (!found) continue;
+ 
+-				const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
+-				assert(star);
+-				if(star)
+-				{
+-					if (maxNbItem<=0)
+-						break;
+-					result.append({name, star});
+-					--maxNbItem;
+-				}
++			const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
++			assert(star);
++			if(star)
++			{
++				if (maxNbItem<=0)
++					break;
++				result.append({name, star});
++				--maxNbItem;
+ 			}
+ 		}
+-		else if (it.key().at(0) != objPrefixUpper.at(0))
+-			break;
+ 	}
+ 
+-	QHashIterator<QString,StarId>ite(sciExtraDesignationsIndex);
+-	while (ite.hasNext())
++	const auto sciExtraDesignationMatches = StarSearchIndex::matchingEntries(sciExtraDesignationsIndex, [&](const QString& key) {
++		return key.indexOf(bayerRegEx) == 0 || key.indexOf(objPrefix) == 0;
++	});
++	for (const auto& entry : sciExtraDesignationMatches)
+ 	{
+-		ite.next();
+-		if (ite.key().indexOf(bayerRegEx)==0 || ite.key().indexOf(objPrefix)==0)
++		if (maxNbItem <= 0)
++			break;
++		const StarId id = entry.second;
++		QStringList names = getSciExtraDesignation(id).split(" - ");
++		for (const auto &name : std::as_const(names))
+ 		{
+-			if (maxNbItem<=0)
+-				break;
+-			const StarId id = ite.value();
+-			QStringList names = getSciExtraDesignation(id).split(" - ");
+-			for (const auto &name : std::as_const(names))
+-			{
+-				if (useStartOfWords && name.startsWith(objPrefix, Qt::CaseInsensitive))
+-					found = true;
+-				else found = (!useStartOfWords && name.contains(objPrefix, Qt::CaseInsensitive));
++			if (useStartOfWords && name.startsWith(objPrefix, Qt::CaseInsensitive))
++				found = true;
++			else found = (!useStartOfWords && name.contains(objPrefix, Qt::CaseInsensitive));
+ 
+-				if (!found) continue;
++			if (!found) continue;
+ 
+-				const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
+-				assert(star);
+-				if(star)
+-				{
+-					if (maxNbItem<=0)
+-						break;
+-					result.append({name, star});
+-					--maxNbItem;
+-				}
++			const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
++			assert(star);
++			if(star)
++			{
++				if (maxNbItem<=0)
++					break;
++				result.append({name, star});
++				--maxNbItem;
+ 			}
+ 		}
+-		else if (ite.key().at(0) != objPrefix.at(0))
+-			break;
+ 	}
+ 
+-	ite.toFront(); // reset
+-	while (ite.hasNext())
++	const auto sciExtraDesignationUpperMatches = StarSearchIndex::matchingEntries(sciExtraDesignationsIndex, [&](const QString& key) {
++		return key.indexOf(bayerRegExCI) == 0 || key.indexOf(objPrefixUpper) == 0;
++	});
++	for (const auto& entry : sciExtraDesignationUpperMatches)
+ 	{
+-		ite.next();
+-		if (ite.key().indexOf(bayerRegExCI)==0 || ite.key().indexOf(objPrefixUpper)==0)
++		if (maxNbItem <= 0)
++			break;
++		const StarId id = entry.second;
++		QStringList names = getSciExtraDesignation(id).split(" - ");
++		for (const auto &name : std::as_const(names))
+ 		{
+-			if (maxNbItem<=0)
+-				break;
+-			const StarId id = ite.value();
+-			QStringList names = getSciExtraDesignation(id).split(" - ");
+-			for (const auto &name : std::as_const(names))
+-			{
+-				if (useStartOfWords && name.startsWith(objPrefix, Qt::CaseInsensitive))
+-					found = true;
+-				else found = (!useStartOfWords && name.contains(objPrefix, Qt::CaseInsensitive));
+-
+-				if (!found) continue;
++			if (useStartOfWords && name.startsWith(objPrefix, Qt::CaseInsensitive))
++				found = true;
++			else found = (!useStartOfWords && name.contains(objPrefix, Qt::CaseInsensitive));
+ 
+-				const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
+-				assert(star);
+-				if(star)
+-				{
+-					if (maxNbItem<=0)
+-						break;
+-					result.append({name, star});
+-					--maxNbItem;
+-				}
+-			}
+-		}
+-		else if (ite.key().at(0) != objPrefixUpper.at(0))
+-			break;
+-	}
++			if (!found) continue;
+ 
+-	// Search for sci names for var stars
+-	QHashIterator<QString,StarId>itv(varStarsIndex);
+-	while (itv.hasNext())
+-	{
+-		itv.next();
+-		if (itv.key().startsWith(objPrefixUpper))
+-		{
+-			if (maxNbItem<=0)
+-				break;
+-			const StarId id = itv.value();
+ 			const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
+ 			assert(star);
+ 			if(star)
+ 			{
+-				result.append({getGcvsDesignation(itv.value()), star});
++				if (maxNbItem<=0)
++					break;
++				result.append({name, star});
+ 				--maxNbItem;
+ 			}
+ 		}
+-		else
++	}
++
++	// Search for sci names for var stars
++	const auto variableStarMatches = StarSearchIndex::matchingEntries(varStarsIndex, [&](const QString& key) {
++		return key.startsWith(objPrefixUpper);
++	});
++	for (const auto& entry : variableStarMatches)
++	{
++		if (maxNbItem <= 0)
+ 			break;
++		const StarId id = entry.second;
++		const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
++		assert(star);
++		if(star)
++		{
++			result.append({getGcvsDesignation(id), star});
++			--maxNbItem;
++		}
+ 	}
+ 
+-	StarId sid;
+-	// Add exact Hp catalogue numbers. The final part (A/B/...) is ignored
+-	static const QRegularExpression hpRx("^(HIP|HP)\\s*(\\d+)\\s*.*$", QRegularExpression::CaseInsensitiveOption);
+-	QRegularExpressionMatch match=hpRx.match(objPrefixUpper);
+-	if (match.hasMatch())
++StarId sid;
++// Add exact Hp catalogue numbers. The final part (A/B/...) is ignored
++static const QRegularExpression hpRx("^(HIP|HP)\\s*(\\d+)\\s*.*$", QRegularExpression::CaseInsensitiveOption);
++QRegularExpressionMatch match=hpRx.match(objPrefixUpper);
++if (match.hasMatch())
++{
++	bool ok;
++	int hpNum = match.captured(2).toInt(&ok);
++	if (ok)
+ 	{
+-		bool ok;
+-		int hpNum = match.captured(2).toInt(&ok);
+-		if (ok)
++		StelObjectP s = searchHP(hpNum);
++		if (s && maxNbItem>0)
+ 		{
+-			StelObjectP s = searchHP(hpNum);
+-			if (s && maxNbItem>0)
+-			{
+-				result.append({QString("HIP%1").arg(hpNum), s});
+-				maxNbItem--;
+-			}
++			result.append({QString("HIP%1").arg(hpNum), s});
++			maxNbItem--;
+ 		}
+ 	}
++	}
+ 
+ 	// Add exact SAO catalogue numbers
+ 	static const QRegularExpression saoRx("^(SAO)\\s*(\\d+)\\s*$", QRegularExpression::CaseInsensitiveOption);
+@@ -2264,25 +2245,21 @@ QVector<QPair<QString,StelObjectP>> StarMgr::listMatchingObjects(const QString&
+ 	static const QRegularExpression wdsRx("^(WDS)\\s*(\\S+)\\s*$", QRegularExpression::CaseInsensitiveOption);
+ 	if (wdsRx.match(objPrefixUpper).hasMatch())
+ 	{
+-		QHashIterator<QString, StarId>wds(wdsStarsIndex);
+-		while (wds.hasNext())
++		const auto wdsMatches = StarSearchIndex::matchingEntries(wdsStarsIndex, [&](const QString& key) {
++			return key.startsWith(objPrefixUpper);
++		});
++		for (const auto& entry : wdsMatches)
+ 		{
+-			wds.next();
+-			if (wds.key().startsWith(objPrefixUpper))
++			if (maxNbItem == 0)
++				break;
++			const StarId id = entry.second;
++			const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
++			assert(star);
++			if (star)
+ 			{
+-				if (maxNbItem==0)
+-					break;
+-				const StarId id = wds.value();
+-				const auto star = id <= NR_OF_HIP ? searchHP(id) : searchGaia(id);
+-				assert(star);
+-				if(star)
+-				{
+-					result.append({getWdsDesignation(wds.value()), star});
+-					--maxNbItem;
+-				}
++				result.append({getWdsDesignation(id), star});
++				--maxNbItem;
+ 			}
+-			else
+-				break;
+ 		}
+ 	}
+ 

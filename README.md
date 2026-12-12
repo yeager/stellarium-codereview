@@ -284,4 +284,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0228 | Medium | [Canonicalize Remote Control location planet names](reports/0228-canonicalize-location-planet-names.md) | [patch](patches/0228-canonicalize-location-planet-names.patch) |
 | 0229 | Low | [Stop recursive file listing at symlink cycles](reports/0229-stop-recursive-file-listing-symlink-cycles.md) | [patch](patches/0229-stop-recursive-file-listing-symlink-cycles.patch) |
 | 0230 | Medium | [Handle the zenith endpoint in lightweight atmosphere layers](reports/0230-handle-atmosphere-zenith-layer-selection.md) | [patch](patches/0230-handle-atmosphere-zenith-layer-selection.patch) |
+| 0231 | Low | [Do not stop star search at an unrelated QHash key](reports/0231-stop-star-search-early-exit-on-qhash-order.md) | [patch](patches/0231-stop-star-search-early-exit-on-qhash-order.patch) |
 </details>

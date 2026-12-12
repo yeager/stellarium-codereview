@@ -228,3 +228,4 @@ patches/0227-reject-invalid-location-altitude.patch
 patches/0228-canonicalize-location-planet-names.patch
 patches/0229-stop-recursive-file-listing-symlink-cycles.patch
 patches/0230-handle-atmosphere-zenith-layer-selection.patch
+patches/0231-stop-star-search-early-exit-on-qhash-order.patch
