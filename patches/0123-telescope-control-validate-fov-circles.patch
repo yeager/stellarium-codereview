@@ -1,0 +1,117 @@
+--- a/plugins/TelescopeControl/src/TelescopeControl.cpp
++++ b/plugins/TelescopeControl/src/TelescopeControl.cpp
+@@ -28,6 +28,7 @@
+ #include "StelUtils.hpp"
+ #include "StelVersion.hpp"
+ #include "TelescopeControl.hpp"
++#include "TelescopeOcularFov.hpp"
+ #include "TelescopeClient.hpp"
+ #include "TelescopeClientAlpaca.hpp"
+ #include "gui/TelescopeDialog.hpp"
+@@ -978,11 +979,13 @@
+ 		//Validation: FOV circles
+ 		QVariantList parsedJsonCircles = telescope.value("circles").toList();
+ 		QList<double> internalCircles;
+-		for(int i = 0; i< parsedJsonCircles.size(); i++)
+-		{
+-			if(i >= MAX_CIRCLE_COUNT)
++		for (const QVariant& circleValue : parsedJsonCircles)
++		{
++			double circle = 0.0;
++			if (internalCircles.size() >= MAX_CIRCLE_COUNT)
+ 				break;
+-			internalCircles.append(parsedJsonCircles.value(i, -1.0).toDouble());
++			if (parseTelescopeOcularFov(circleValue, circle))
++				internalCircles.append(circle);
+ 		}
+ 		if(internalCircles.isEmpty())
+ 		{
+--- a/plugins/TelescopeControl/src/TelescopeClient.hpp
++++ b/plugins/TelescopeControl/src/TelescopeClient.hpp
+@@ -36,6 +36,7 @@
+ #include "StelObject.hpp"
+ #include "StelTranslator.hpp"
+ #include "TelescopeControl.hpp"
++#include "TelescopeOcularFov.hpp"
+ #include "common/InterpolatedPosition.hpp"
+ 
+ class StelCore;
+@@ -116,7 +117,7 @@
+ 	virtual bool isConnected(void) const = 0;
+ 	virtual bool hasKnownPosition(void) const = 0;
+ 	//! Store field of view for an ocular circle (unrelated to Oculars plugin)
+-	void addOcular(double fov) {if (fov>=0.0) ocularFovs.push_back(fov);}
++	void addOcular(double fov) {if (isValidTelescopeOcularFov(fov)) ocularFovs.push_back(fov);}
+ 	//! Retrieve list of fields of view for this telescope
+ 	const QList<double> &getOculars(void) const {return ocularFovs;}
+ 	
+--- /dev/null
++++ b/plugins/TelescopeControl/src/TelescopeOcularFov.hpp
+@@ -0,0 +1,23 @@
++#ifndef TELESCOPEOCULARFOV_HPP
++#define TELESCOPEOCULARFOV_HPP
++
++#include <cmath>
++
++#include <QVariant>
++
++inline bool isValidTelescopeOcularFov(double fov)
++{
++	return std::isfinite(fov) && fov > 0.0 && fov <= 360.0;
++}
++
++inline bool parseTelescopeOcularFov(const QVariant& value, double& fov)
++{
++	bool ok = false;
++	const double parsed = value.toDouble(&ok);
++	if (!ok || !isValidTelescopeOcularFov(parsed))
++		return false;
++	fov = parsed;
++	return true;
++}
++
++#endif // TELESCOPEOCULARFOV_HPP
+--- a/src/tests/testComputations.hpp
++++ b/src/tests/testComputations.hpp
+@@ -29,6 +29,7 @@
+ 
+ private slots:
+ 	void testCircleIntersection();
++	void testTelescopeOcularFovValidation();
+ 	void testJDFromBesselianEpoch();
+ 	void testIsPowerOfTwo();
+ 	void testGetBiggerPowerOfTwo();
+--- a/src/tests/testComputations.cpp
++++ b/src/tests/testComputations.cpp
+@@ -24,9 +24,11 @@
+ #include <QtGlobal>
+ #include <QVariantList>
+ #include <QMap>
++#include <limits>
+ 
+ #include "StelUtils.hpp"
+ #include "VecMath.hpp"
++#include "../../plugins/TelescopeControl/src/TelescopeOcularFov.hpp"
+ 
+ #define ERROR_LOW_LIMIT 1e-3
+ #define ERROR_MID_LIMIT 1e-4
+@@ -1017,3 +1019,19 @@
+ 	const double expected = 2.0*M_PI/3.0 - std::sqrt(3.0)/2.0;
+ 	QVERIFY(std::abs(StelUtils::circlesIntersectionArea(1.0, 1.0, 1.0) - expected) < 1e-14);
+ }
++
++void TestComputations::testTelescopeOcularFovValidation()
++{
++	double fov = 0.0;
++	QVERIFY(parseTelescopeOcularFov(1.25, fov));
++	QCOMPARE(fov, 1.25);
++	QVERIFY(parseTelescopeOcularFov(360.0, fov));
++	QCOMPARE(fov, 360.0);
++
++	fov = 42.0;
++	for (const QVariant& value : {QVariant(0.0), QVariant(-1.0), QVariant(360.1),
++	                             QVariant(std::numeric_limits<double>::quiet_NaN()),
++	                             QVariant(std::numeric_limits<double>::infinity()), QVariant("bad")})
++		QVERIFY(!parseTelescopeOcularFov(value, fov));
++	QCOMPARE(fov, 42.0);
++}

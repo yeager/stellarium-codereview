@@ -120,3 +120,4 @@ patches/0119-lens-distortion-center-pixel-anchor.patch
 patches/0120-lens-distortion-handle-optical-center.patch
 patches/0121-meteor-showers-reject-invalid-zhr-activity.patch
 patches/0122-core-initialize-zenith-up-vector-first.patch
+patches/0123-telescope-control-validate-fov-circles.patch

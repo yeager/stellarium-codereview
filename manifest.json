@@ -1454,6 +1454,20 @@
       "files": [
         "src/core/StelMovementMgr.cpp"
       ]
+    },
+    {
+      "id": "0123",
+      "title": "Validate telescope field of view circles",
+      "patch": "patches/0123-telescope-control-validate-fov-circles.patch",
+      "report": "reports/0123-telescope-control-validate-fov-circles.md",
+      "sha256": "3883ac48e4211f319a5fcc579df332832191346b3750e357ab6a95a57561fda0",
+      "files": [
+        "plugins/TelescopeControl/src/TelescopeControl.cpp",
+        "plugins/TelescopeControl/src/TelescopeClient.hpp",
+        "plugins/TelescopeControl/src/TelescopeOcularFov.hpp",
+        "src/tests/testComputations.hpp",
+        "src/tests/testComputations.cpp"
+      ]
     }
   ]
 }
