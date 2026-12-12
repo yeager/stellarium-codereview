@@ -1,0 +1,101 @@
+diff --git a/plugins/SkyCultureMaker/src/CMakeLists.txt b/plugins/SkyCultureMaker/src/CMakeLists.txt
+index 655a148..15aa0ba 100644
+--- a/plugins/SkyCultureMaker/src/CMakeLists.txt
++++ b/plugins/SkyCultureMaker/src/CMakeLists.txt
+@@ -111,3 +111,7 @@ SET_TARGET_PROPERTIES(SkyCultureMaker-static PROPERTIES COMPILE_FLAGS "-DQT_STAT
+ ADD_DEPENDENCIES(AllStaticPlugins SkyCultureMaker-static)
+ 
+ SET_TARGET_PROPERTIES(SkyCultureMaker-static PROPERTIES FOLDER "plugins/SkyCultureMaker")
++
++IF(ENABLE_TESTING)
++     ADD_SUBDIRECTORY(test)
++ENDIF(ENABLE_TESTING)
+diff --git a/plugins/SkyCultureMaker/src/ScmSCLoader.cpp b/plugins/SkyCultureMaker/src/ScmSCLoader.cpp
+index 16a5315..0ebf187 100644
+--- a/plugins/SkyCultureMaker/src/ScmSCLoader.cpp
++++ b/plugins/SkyCultureMaker/src/ScmSCLoader.cpp
+@@ -127,8 +127,11 @@ void ScmSCLoader::parseIndexJsonBasicFields(const QJsonObject &root, const QDir
+ 	sc->setId(root["id"].toString(dir.dirName()));
+ 	sc->setFallbackToInternationalNames(root["fallback_to_international_names"].toBool(false));
+ 
+-	scm::Description desc;
+-	const QString classStr = root["classification"].toArray().first().toString().toLower().trimmed();
++	scm::Description desc{};
++	QString classStr;
++	const QJsonArray classifications = root["classification"].toArray();
++	if (!classifications.isEmpty())
++		classStr = classifications.first().toString().toLower().trimmed();
+ 	for (const auto &cl : scm::CLASSIFICATIONS)
+ 	{
+ 		if (cl.second.name.toLower() == classStr)
+@@ -138,8 +141,15 @@ void ScmSCLoader::parseIndexJsonBasicFields(const QJsonObject &root, const QDir
+ 		}
+ 	}
+ 
+-	const QString regionStr = root["region"].isArray() ? root["region"].toArray().first().toString()
+-	                                                   : root["region"].toString();
++	QString regionStr;
++	if (root["region"].isArray())
++	{
++		const QJsonArray regions = root["region"].toArray();
++		if (!regions.isEmpty())
++			regionStr = regions.first().toString();
++	}
++	else
++		regionStr = root["region"].toString();
+ 	for (const auto &rg : scm::REGIONS)
+ 	{
+ 		if (rg.second.name == regionStr)
+diff --git a/plugins/SkyCultureMaker/src/test/CMakeLists.txt b/plugins/SkyCultureMaker/src/test/CMakeLists.txt
+new file mode 100644
+index 0000000..0f8b8a0
+--- /dev/null
++++ b/plugins/SkyCultureMaker/src/test/CMakeLists.txt
+@@ -0,0 +1,9 @@
++set(CMAKE_INCLUDE_CURRENT_DIR ON)
++set(CMAKE_AUTOMOC ON)
++
++FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++
++ADD_EXECUTABLE(testScmSCLoader testScmSCLoader.cpp)
++TARGET_LINK_LIBRARIES(testScmSCLoader Qt${QT_VERSION_MAJOR}::Test SkyCultureMaker-static stelMain)
++ADD_TEST(testScmSCLoader testScmSCLoader)
++SET_TARGET_PROPERTIES(testScmSCLoader PROPERTIES FOLDER "plugins/SkyCultureMaker/test")
+diff --git a/plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp b/plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp
+new file mode 100644
+index 0000000..a55c4e2
+--- /dev/null
++++ b/plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp
+@@ -0,0 +1,32 @@
++#include <QtTest>
++#include <QFile>
++#include <QTemporaryDir>
++
++#include "ScmSCLoader.hpp"
++#include "ScmSkyCulture.hpp"
++
++class TestScmSCLoader : public QObject
++{
++Q_OBJECT
++private slots:
++	void emptyClassificationAndRegionArraysUseDefaults();
++};
++
++void TestScmSCLoader::emptyClassificationAndRegionArraysUseDefaults()
++{
++	QTemporaryDir directory;
++	QVERIFY(directory.isValid());
++	QFile indexFile(directory.filePath("index.json"));
++	QVERIFY(indexFile.open(QIODevice::WriteOnly | QIODevice::Text));
++	const QByteArray json = R"({"id":"empty-metadata","classification":[],"region":[],"constellations":[]})";
++	QCOMPARE(indexFile.write(json), qint64(json.size()));
++	indexFile.close();
++
++	std::unique_ptr<scm::ScmSkyCulture> culture(ScmSCLoader::loadFromDirectory(QDir(directory.path())));
++	QVERIFY(culture);
++	QCOMPARE(culture->getDescription().classification, scm::ClassificationType::NONE);
++	QCOMPARE(culture->getDescription().region, scm::RegionType::NONE);
++}
++
++QTEST_GUILESS_MAIN(TestScmSCLoader)
++#include "testScmSCLoader.moc"

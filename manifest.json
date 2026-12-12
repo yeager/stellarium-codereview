@@ -2999,6 +2999,19 @@
       "files": [
         "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp"
       ]
+    },
+    {
+      "id": "0248",
+      "title": "Default empty sky culture metadata",
+      "patch": "patches/0248-default-empty-sky-culture-metadata.patch",
+      "report": "reports/0248-default-empty-sky-culture-metadata.md",
+      "sha256": "878492280313672d82dc8429613dc0a56352fb3d6dcb26c6f1257857c678b4b1",
+      "files": [
+        "plugins/SkyCultureMaker/src/CMakeLists.txt",
+        "plugins/SkyCultureMaker/src/ScmSCLoader.cpp",
+        "plugins/SkyCultureMaker/src/test/CMakeLists.txt",
+        "plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp"
+      ]
     }
   ]
 }
