@@ -311,3 +311,9 @@ For invalid alt/az inputs to `getScreenXYFromAltAzi()`, run:
 ```bash
 python3 tests/runtime/script-invalid-screen-coordinates.py
 ```
+
+For malformed string coordinates passed to `loadSkyImage()`, run:
+
+```bash
+python3 tests/runtime/script-invalid-sky-image-coordinates.py
+```

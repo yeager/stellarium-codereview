@@ -214,3 +214,4 @@ patches/0213-reject-malformed-catalog-coordinates.patch
 patches/0214-ignore-invalid-cli-coordinates.patch
 patches/0215-reject-invalid-scripted-sky-coordinates.patch
 patches/0216-reject-invalid-screen-coordinate-input.patch
+patches/0217-reject-invalid-sky-image-coordinate-strings.patch

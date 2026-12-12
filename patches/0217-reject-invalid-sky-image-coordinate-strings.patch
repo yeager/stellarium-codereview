@@ -1,0 +1,56 @@
+diff --git a/src/scripting/StelMainScriptAPI.cpp b/src/scripting/StelMainScriptAPI.cpp
+index c3750d1..e10ce38 100644
+--- a/src/scripting/StelMainScriptAPI.cpp
++++ b/src/scripting/StelMainScriptAPI.cpp
+@@ -606,11 +606,27 @@ void StelMainScriptAPI::loadSkyImage(const QString& id, const QString& filename,
+ 				     const QString& lon3, const QString& lat3,
+ 				     double minRes, double maxBright, bool visible, const QString& frame, bool withAberration)
+ {
++	const QStringList longitudeStrings{lon0, lon1, lon2, lon3};
++	const QStringList latitudeStrings{lat0, lat1, lat2, lat3};
++	double longitudeDegrees[4];
++	double latitudeDegrees[4];
++	for (int i = 0; i < 4; ++i)
++	{
++		bool longitudeOk = false;
++		bool latitudeOk = false;
++		longitudeDegrees[i] = StelUtils::getDecAngle(longitudeStrings.at(i), &longitudeOk) * M_180_PI;
++		latitudeDegrees[i] = StelUtils::getDecAngle(latitudeStrings.at(i), &latitudeOk) * M_180_PI;
++		if (!longitudeOk || !latitudeOk || latitudeDegrees[i] < -90.0 || latitudeDegrees[i] > 90.0)
++		{
++			qWarning() << "Ignoring sky image with invalid string coordinates:" << id;
++			return;
++		}
++	}
+ 	loadSkyImage(id, filename,
+-		     StelUtils::getDecAngle(lon0) *M_180_PI, StelUtils::getDecAngle(lat0)*M_180_PI,
+-		     StelUtils::getDecAngle(lon1) *M_180_PI, StelUtils::getDecAngle(lat1)*M_180_PI,
+-		     StelUtils::getDecAngle(lon2) *M_180_PI, StelUtils::getDecAngle(lat2)*M_180_PI,
+-		     StelUtils::getDecAngle(lon3) *M_180_PI, StelUtils::getDecAngle(lat3)*M_180_PI,
++		     longitudeDegrees[0], latitudeDegrees[0],
++		     longitudeDegrees[1], latitudeDegrees[1],
++		     longitudeDegrees[2], latitudeDegrees[2],
++		     longitudeDegrees[3], latitudeDegrees[3],
+ 		     minRes, maxBright, visible, frame, withAberration);
+ }
+ 
+@@ -654,8 +670,17 @@ void StelMainScriptAPI::loadSkyImage(const QString& id, const QString& filename,
+ 				     double angSize, double rotation,
+ 				     double minRes, double maxBright, bool visible, const QString &frame, bool withAberration)
+ {
+-	loadSkyImage(id, filename, StelUtils::getDecAngle(lon)*M_180_PI,
+-		     StelUtils::getDecAngle(lat)*M_180_PI, angSize,
++	bool longitudeOk = false;
++	bool latitudeOk = false;
++	const double longitudeDegrees = StelUtils::getDecAngle(lon, &longitudeOk) * M_180_PI;
++	const double latitudeDegrees = StelUtils::getDecAngle(lat, &latitudeOk) * M_180_PI;
++	if (!longitudeOk || !latitudeOk || latitudeDegrees < -90.0 || latitudeDegrees > 90.0)
++	{
++		qWarning() << "Ignoring sky image with invalid string coordinates:" << id;
++		return;
++	}
++	loadSkyImage(id, filename, longitudeDegrees,
++		     latitudeDegrees, angSize,
+ 		     rotation, minRes, maxBright, visible, frame, withAberration);
+ }
+ 

@@ -2632,6 +2632,16 @@
       "files": [
         "src/scripting/StelMainScriptAPI.cpp"
       ]
+    },
+    {
+      "id": "0217",
+      "title": "Reject invalid sky image coordinate strings",
+      "patch": "patches/0217-reject-invalid-sky-image-coordinate-strings.patch",
+      "report": "reports/0217-reject-invalid-sky-image-coordinate-strings.md",
+      "sha256": "21b7b54ef79c929e17b7b8d897c8e30c644d1b22194f1aceb72284c17bc3b4fd",
+      "files": [
+        "src/scripting/StelMainScriptAPI.cpp"
+      ]
     }
   ]
 }
