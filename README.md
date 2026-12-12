@@ -275,3 +275,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0218 | Medium | [Reject invalid TLE orbital elements](reports/0218-reject-invalid-tle-orbital-elements.md) | [patch](patches/0218-reject-invalid-tle-orbital-elements.patch) |
 | 0219 | Medium | [Reject invalid TLE epochs](reports/0219-reject-invalid-tle-epochs.md) | [patch](patches/0219-reject-invalid-tle-epochs.patch) |
 | 0220 | High | [Protect satellite records from truncated updates](reports/0220-protect-satellites-from-truncated-updates.md) | [patch](patches/0220-protect-satellites-from-truncated-updates.patch) |
+| 0221 | High | [Protect satellite records from partial CSV updates](reports/0221-protect-satellites-from-partial-csv-updates.md) | [patch](patches/0221-protect-satellites-from-partial-csv-updates.patch) |

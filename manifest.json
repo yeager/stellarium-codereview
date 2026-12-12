@@ -2678,6 +2678,17 @@
         "plugins/Satellites/src/Satellites.cpp",
         "plugins/Satellites/src/test/testSatellites.cpp"
       ]
+    },
+    {
+      "id": "0221",
+      "title": "Protect satellite records from partial CSV updates",
+      "patch": "patches/0221-protect-satellites-from-partial-csv-updates.patch",
+      "report": "reports/0221-protect-satellites-from-partial-csv-updates.md",
+      "sha256": "89e05825075bc9ab08c2e513f2deeacd2a63b8ce37986432b462326c568dc060",
+      "files": [
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.cpp"
+      ]
     }
   ]
 }

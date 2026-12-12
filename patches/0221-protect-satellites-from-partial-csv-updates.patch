@@ -1,0 +1,76 @@
+diff --git a/plugins/Satellites/src/Satellites.cpp b/plugins/Satellites/src/Satellites.cpp
+index 77ed246..a4d973e 100644
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -3321,6 +3321,7 @@ bool Satellites::parseCsvFile(QFile& openFile, const QStringList& headerEntries,
+ 	}
+ 
+ 	bool parsedElements = false;
++	bool malformedRows = false;
+ 	while (!openFile.atEnd())
+ 	{
+ 		const auto lineEntries = QString(openFile.readLine()).trimmed().split(QLatin1Char(','));
+@@ -3330,6 +3331,7 @@ bool Satellites::parseCsvFile(QFile& openFile, const QStringList& headerEntries,
+ 		};
+ 		if (lineEntries.size() != headerEntries.size())
+ 		{
++			malformedRows = true;
+ 			warnAboutLine("Bad CSV line",
+ 			              QString("number of entries %1  doesn't match number of header entries %2")
+ 			                      .arg(lineEntries.size()).arg(headerEntries.size()));
+@@ -3344,6 +3346,7 @@ bool Satellites::parseCsvFile(QFile& openFile, const QStringList& headerEntries,
+ 		data.id.toUInt(&ok);
+ 		if (!ok)
+ 		{
++			malformedRows = true;
+ 			warnAboutLine("Bad CSV line", "failed to parse NORAD id of the object");
+ 			continue;
+ 		}
+@@ -3370,20 +3373,29 @@ bool Satellites::parseCsvFile(QFile& openFile, const QStringList& headerEntries,
+ 		entry.mean_motion_ddot    = lineEntries[MEAN_MOTION_DDOT].trimmed().toDouble(&mmddOK);
+ 		if (!(mmOK && eccOK && incOK && raaOK && aopOK && maOK && etOK && esnOK && raeOK && bsOK && mmdOK && mmddOK))
+ 		{
++			malformedRows = true;
+ 			warnAboutLine("Bad CSV line", "not all numbers are parsable");
+ 			continue;
+ 		}
+ 
+ 		data.first = generateTleLine1(entry, warnAboutLine);
+-		if (data.first.isEmpty()) continue;
++		if (data.first.isEmpty())
++		{
++			malformedRows = true;
++			continue;
++		}
+ 
+ 		data.second = generateTleLine2(entry, warnAboutLine);
+-		if (data.second.isEmpty()) continue;
++		if (data.second.isEmpty())
++		{
++			malformedRows = true;
++			continue;
++		}
+ 
+ 		parsedElements = true;
+ 		mergeTleData(tleList, data);
+ 	}
+-	return parsedElements;
++	return parsedElements && !malformedRows;
+ }
+ 
+ QString Satellites::decodeSatIDFromAlpha5(QString& satId)
+diff --git a/plugins/Satellites/src/test/testSatellites.cpp b/plugins/Satellites/src/test/testSatellites.cpp
+index d24f29f..a5a8215 100644
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -226,6 +226,10 @@ void TestSatellites::testParseDataFileResult_data()
+     QTest::newRow("duplicate CSV") << (csvHeader +
+         "SATELLITE,1974-089A,2026-01-01T00:00:00.000000,12.53641440,0.0012122,"
+         "101.7770,337.7317,318.4445,104.4962,0,U,7530,999,6562,0,0,0\n") << true;
++    QTest::newRow("truncated CSV record") << (csvHeader +
++        "SATELLITE A,1974-089A,2026-01-01T00:00:00.000000,12.53641440,0.0012122,"
++        "101.7770,337.7317,318.4445,104.4962,0,U,7530,999,6562,0,0,0\n"
++        "SATELLITE B,1974-089B,2026-01-01T00:00:00.000000,12.53641440,0.0012122\n") << false;
+ }
+ 
+ void TestSatellites::testParseDataFileResult()
