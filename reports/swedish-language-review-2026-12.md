@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–065, 2 250 rader). Samtliga 2 368 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 558; totalt **600 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–066, 2 300 rader). Samtliga 2 418 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 568; totalt **610 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 222 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 172 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -60,7 +60,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 063 | 50 | 9 |
 | Planetary Features 064 | 50 | 4 |
 | Planetary Features 065 | 50 | 9 |
-| **Totalt** | **2368** | **600** |
+| Planetary Features 066 | 50 | 10 |
+| **Totalt** | **2418** | **610** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -679,6 +680,16 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 065 | `6ce25c7e97fb3070db9f61b31b9674c4` | Port of Madeira Islands. | other: Madeira Islands hamn. | other: Hamn på Madeiraöarna. |
 | Planetary Features 065 | `59efeebc3aef6a9d411be60e6bd2864b` | Town in the Republic of Georgia. | other: Stad i Republiken Georgien. | other: Stad i Georgien. |
 | Planetary Features 065 | `80b5efbd0a02a26fbbf31ed8331e17f3` | Euskadi (Basque) town in Spain. | other: Euskadi (baskisk) stad i Spanien. | other: Stad i Baskien (Euskadi), Spanien. |
+| Planetary Features 066 | `f3d448eda7256860af75e25c325f3819` | Glide | other: Glid | other: Glide |
+| Planetary Features 066 | `913aed768f01ee86dacc8fd17de37f9c` | Globe | other: Jordglob | other: Globe |
+| Planetary Features 066 | `2b93e9719f0870955cd4c891135a17bf` | Gold | other: Guld | other: Gold |
+| Planetary Features 066 | `8f1e91283f98a19679e0b6a75655ec82` | Golden | other: Gyllene | other: Golden |
+| Planetary Features 066 | `d32b9c2d5f8fa217612bb8f067f3fde4` | town in the Republic of Georgia. | other: stad i Republiken Georgien. | other: Stad i Georgien. |
+| Planetary Features 066 | `54eaf6b2b795291fc0042687f8f7762f` | Green | other: Grön | other: Green |
+| Planetary Features 066 | `fbc9e6c3442826f2d1c7dc1b48b4a567` | Gulch | other: Klyfta | other: Gulch |
+| Planetary Features 066 | `76aef3fcf581fade6f704ed978f7cb9a` | John B.; British physiologist-geneticist (1892-1964). | other: John B.; brittisk fysiolog-genetiker (1892–1964). | other: John B.; brittisk fysiolog och genetiker (1892–1964). |
+| Planetary Features 066 | `9d5940e5930a8118ae82b294cabef6b2` | Ham | other: Skinka | other: Ham |
+| Planetary Features 066 | `a0c7d8db6a8c76cdf504d149ad367b4d` | Hamelin | other: Hameln | other: Hamelin |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
