@@ -3269,6 +3269,25 @@
         "plugins/TelescopeControl/src/gui/test/CMakeLists.txt",
         "plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp"
       ]
+    },
+    {
+      "id": "0270",
+      "title": "Complete partial JSON device writes",
+      "patch": "patches/0270-complete-partial-json-device-writes.patch",
+      "report": "reports/0270-complete-partial-json-device-writes.md",
+      "sha256": "0e2a51d8d399e5ee05bfa578634f5c5cf7023de75e461dd09561cca612186431",
+      "files": [
+        "src/core/StelJsonParser.cpp",
+        "src/core/StelJsonParser.hpp",
+        "src/tests/testStelJsonParser.cpp",
+        "src/tests/testStelJsonParser.hpp",
+        "plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp",
+        "src/gui/AstroCalcDialog.cpp",
+        "plugins/TelescopeControl/src/gui/SlewDialog.cpp",
+        "plugins/TelescopeControl/src/TelescopeControl.cpp",
+        "src/core/modules/CustomObjectMgr.cpp",
+        "src/core/modules/StarMgr.cpp"
+      ]
     }
   ]
 }

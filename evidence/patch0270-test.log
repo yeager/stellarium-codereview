@@ -1,0 +1,14 @@
+********* Start testing of TestStelJsonParser *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestStelJsonParser::initTestCase()
+PASS   : TestStelJsonParser::testBase()
+PASS   : TestStelJsonParser::benchmarkParse()
+RESULT : TestStelJsonParser::benchmarkParse():
+     0.041 msecs per iteration (total: 85, iterations: 2048)
+PASS   : TestStelJsonParser::testErrors()
+PASS   : TestStelJsonParser::testWriteParse()
+PASS   : TestStelJsonParser::testWritePartialDevice()
+PASS   : TestStelJsonParser::testWriteAtomically()
+PASS   : TestStelJsonParser::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 366ms
+********* Finished testing of TestStelJsonParser *********

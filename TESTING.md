@@ -471,3 +471,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target TelescopeControl_gui testTelescop
 "$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation"
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testTelescopeConfigurationValidation$' --output-on-failure
 ```
+
+For partial JSON device writes, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelJsonParser
+"$STELLARIUM_BUILD_DIR/src/testStelJsonParser" testWritePartialDevice
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testStelJsonParser$' --output-on-failure
+```

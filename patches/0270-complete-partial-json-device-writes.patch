@@ -1,0 +1,177 @@
+diff --git a/src/core/StelJsonParser.cpp b/src/core/StelJsonParser.cpp
+--- a/src/core/StelJsonParser.cpp
++++ b/src/core/StelJsonParser.cpp
+@@ -22,10 +22,18 @@
+ #include <QSaveFile>
+ #include <stdexcept>
+ 
+-void StelJsonParser::write(const QVariant& v, QIODevice* output, int indentLevel)
++bool StelJsonParser::write(const QVariant& v, QIODevice* output, int indentLevel)
+ {
+ 	QByteArray json = write(v, indentLevel);
+-	output->write(json);
++	qint64 written = 0;
++	while (written < json.size())
++	{
++		const qint64 count = output->write(json.constData() + written, json.size() - written);
++		if (count <= 0)
++			return false;
++		written += count;
++	}
++	return true;
+ }
+ 
+ bool StelJsonParser::writeAtomically(const QString& filePath, const QVariant& jsonObject, int indentLevel)
+diff --git a/src/core/StelJsonParser.hpp b/src/core/StelJsonParser.hpp
+--- a/src/core/StelJsonParser.hpp
++++ b/src/core/StelJsonParser.hpp
+@@ -46,7 +46,7 @@
+ 	static QVariant parse(const QByteArray& input);
+ 
+ 	//! Serialize the passed QVariant as JSON into the output QIODevice.
+-	static void write(const QVariant& jsonObject, QIODevice* output, int indentLevel=0);
++	static bool write(const QVariant& jsonObject, QIODevice* output, int indentLevel=0);
+ 	//! Serialize JSON to a file and replace it only after the complete write succeeds.
+ 	static bool writeAtomically(const QString& filePath, const QVariant& jsonObject, int indentLevel=0);
+ 
+diff --git a/src/tests/testStelJsonParser.cpp b/src/tests/testStelJsonParser.cpp
+--- a/src/tests/testStelJsonParser.cpp
++++ b/src/tests/testStelJsonParser.cpp
+@@ -24,9 +24,29 @@
+ #include <QBuffer>
+ #include <QFile>
+ #include <QTemporaryDir>
++#include <QIODevice>
+ #include <stdexcept>
+ 
+ #include "StelJsonParser.hpp"
++
++class LimitedWriteDevice : public QIODevice
++{
++public:
++	explicit LimitedWriteDevice(qint64 maxWriteSize) : maxWriteSize(maxWriteSize) { open(QIODevice::WriteOnly); }
++	QByteArray data;
++
++protected:
++	qint64 readData(char*, qint64) override { return -1; }
++	qint64 writeData(const char* buffer, qint64 size) override
++	{
++		const qint64 count = qMin(size, maxWriteSize);
++		data.append(buffer, count);
++		return count;
++	}
++
++private:
++	qint64 maxWriteSize;
++};
+ 
+ 
+ QTEST_GUILESS_MAIN(TestStelJsonParser);
+@@ -136,6 +156,14 @@
+ 	QVERIFY(ok==true);
+ }
+ 
++void TestStelJsonParser::testWritePartialDevice()
++{
++	const QVariantMap value{{"saved", true}, {"label", "partial writes"}};
++	LimitedWriteDevice device(3);
++	QVERIFY(StelJsonParser::write(value, &device));
++	QCOMPARE(device.data, StelJsonParser::write(value));
++}
++
+ void TestStelJsonParser::testWriteAtomically()
+ {
+ 	QTemporaryDir directory;
+diff --git a/src/tests/testStelJsonParser.hpp b/src/tests/testStelJsonParser.hpp
+--- a/src/tests/testStelJsonParser.hpp
++++ b/src/tests/testStelJsonParser.hpp
+@@ -32,6 +32,7 @@
+ 	void benchmarkParse();
+ 	void testErrors();
+ 	void testWriteParse();
++	void testWritePartialDevice();
+ 	void testWriteAtomically();
+ 
+ private:
+diff --git a/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp b/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
+--- a/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
++++ b/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
+@@ -1190,7 +1190,12 @@
+ 			saveBookmarksGroup(bookmarks[MpcComets], cometsObject);
+ 			jsonRoot.insert("mpcComets", cometsObject);
+ 
+-			StelJsonParser::write(jsonRoot, &bookmarksFile);
++			if (!StelJsonParser::write(jsonRoot, &bookmarksFile))
++			{
++				qWarning() << "Unable to finish writing bookmarks file to" << QDir::toNativeSeparators(bookmarksFilePath);
++				bookmarksFile.close();
++				return;
++			}
+ 			bookmarksFile.close();
+ 
+ 			qDebug() << "Bookmarks file saved to" << QDir::toNativeSeparators(bookmarksFilePath);
+diff --git a/src/gui/AstroCalcDialog.cpp b/src/gui/AstroCalcDialog.cpp
+--- a/src/gui/AstroCalcDialog.cpp
++++ b/src/gui/AstroCalcDialog.cpp
+@@ -9402,7 +9402,8 @@
+ 	bmList.insert("bookmarks", bookmarksDataList);
+ 
+ 	//Convert the tree to JSON
+-	StelJsonParser::write(bmList, &bookmarksFile);
++	if (!StelJsonParser::write(bmList, &bookmarksFile))
++		qWarning() << "Unable to finish writing AstroCalc bookmarks to" << QDir::toNativeSeparators(bookmarksFile.fileName());
+ 	bookmarksFile.flush();
+ 	bookmarksFile.close();
+ }
+diff --git a/plugins/TelescopeControl/src/gui/SlewDialog.cpp b/plugins/TelescopeControl/src/gui/SlewDialog.cpp
+--- a/plugins/TelescopeControl/src/gui/SlewDialog.cpp
++++ b/plugins/TelescopeControl/src/gui/SlewDialog.cpp
+@@ -410,7 +410,8 @@
+ 	//Add the version:
+ 	storedPointsDescriptions.insert("version", QString(TELESCOPE_CONTROL_CONFIG_VERSION));
+ 	//Convert the tree to JSON
+-	StelJsonParser::write(storedPointsDescriptions, &pointsJsonFile);
++	if (!StelJsonParser::write(storedPointsDescriptions, &pointsJsonFile))
++		qCWarning(Telescopes) << "Unable to finish writing stored points to" << QDir::toNativeSeparators(pointsJsonFile.fileName());
+ 	pointsJsonFile.flush();//Is this necessary?
+ 	pointsJsonFile.close();
+ }
+diff --git a/plugins/TelescopeControl/src/TelescopeControl.cpp b/plugins/TelescopeControl/src/TelescopeControl.cpp
+--- a/plugins/TelescopeControl/src/TelescopeControl.cpp
++++ b/plugins/TelescopeControl/src/TelescopeControl.cpp
+@@ -719,7 +719,8 @@
+ 	telescopeDescriptions.insert("version", QString(TELESCOPE_CONTROL_CONFIG_VERSION));
+ 
+ 	//Convert the tree to JSON
+-	StelJsonParser::write(telescopeDescriptions, &telescopesJsonFile);
++	if (!StelJsonParser::write(telescopeDescriptions, &telescopesJsonFile))
++		qCWarning(Telescopes) << "Unable to finish writing telescope configuration to" << QDir::toNativeSeparators(telescopesJsonPath);
+ 	telescopesJsonFile.flush();//Is this necessary?
+ 	telescopesJsonFile.close();
+ }
+diff --git a/src/core/modules/CustomObjectMgr.cpp b/src/core/modules/CustomObjectMgr.cpp
+--- a/src/core/modules/CustomObjectMgr.cpp
++++ b/src/core/modules/CustomObjectMgr.cpp
+@@ -243,7 +243,8 @@
+ 		}
+ 		map["customObjects"] = pcObjects;
+ 
+-		StelJsonParser::write(map, &dataFile);
++		if (!StelJsonParser::write(map, &dataFile))
++			qWarning().noquote() << "CustomObjectMgr: cannot finish writing" << QDir::toNativeSeparators(persistentCOFile);
+ 		dataFile.flush();
+ 		dataFile.close();
+ 	}
+diff --git a/src/core/modules/StarMgr.cpp b/src/core/modules/StarMgr.cpp
+--- a/src/core/modules/StarMgr.cpp
++++ b/src/core/modules/StarMgr.cpp
+@@ -573,7 +573,8 @@
+ 	QFile tmp(starConfigFileFullPath);
+ 	if(tmp.open(QIODevice::WriteOnly))
+ 	{
+-		StelJsonParser::write(starSettings, &tmp);
++		if (!StelJsonParser::write(starSettings, &tmp))
++			qWarning().noquote() << "Star catalog: cannot finish writing" << QDir::toNativeSeparators(starConfigFileFullPath);
+ 		tmp.close();
+ 	}
+ }
