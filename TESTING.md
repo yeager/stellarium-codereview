@@ -326,3 +326,11 @@ For satellite TLE/CSV field and truncated-update validation, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testSatellites
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites"
 ```
+
+
+For the synchronized time timestamp overflow regression, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testTimeRateValidation stellarium
+"$STELLARIUM_BUILD_DIR/src/testTimeRateValidation"
+```

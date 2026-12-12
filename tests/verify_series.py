@@ -9,8 +9,11 @@ import tempfile
 import os
 
 review = Path(__file__).resolve().parents[1]
+default_source = review.parent/'stellarium'
+if not default_source.exists():
+    default_source = review.parent/'stellarium-bugfix'
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--source', type=Path, default=Path(os.environ.get('STELLARIUM_SOURCE_DIR', review.parent/'stellarium')))
+parser.add_argument('--source', type=Path, default=Path(os.environ.get('STELLARIUM_SOURCE_DIR', default_source)))
 parser.add_argument('--compare-working-tree', action='store_true', help='Compare all patched files with the supplied source checkout.')
 args = parser.parse_args()
 source = args.source.resolve()

@@ -1,0 +1,11 @@
+Reproducer: signed 64-bit elapsed-time calculation used by StelCore::updateTime before patch 0252.
+
+Compiler command:
+cc -fsanitize=undefined -fno-sanitize-recover=all repro.c -o repro
+
+Input:
+current = INT64_MAX
+previous = INT64_MIN
+
+Result:
+repro.c:7:36: runtime error: signed integer overflow: 9223372036854775807 - -9223372036854775808 cannot be represented in type 'long int'

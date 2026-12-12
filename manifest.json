@@ -3046,6 +3046,18 @@
       "files": [
         "plugins/OnlineQueries/src/OnlineQueries.cpp"
       ]
+    },
+    {
+      "id": "0252",
+      "title": "Avoid time sync timestamp overflow",
+      "patch": "patches/0252-avoid-time-sync-timestamp-overflow.patch",
+      "report": "reports/0252-avoid-time-sync-timestamp-overflow.md",
+      "sha256": "cd83982af739298b94789bba79070da87def74c39fd6003e3e201beb78d58ffc",
+      "files": [
+        "src/core/ElapsedMilliseconds.hpp",
+        "src/core/StelCore.cpp",
+        "src/tests/testTimeRateValidation.cpp"
+      ]
     }
   ]
 }

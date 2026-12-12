@@ -1,0 +1,79 @@
+diff --git a/src/core/ElapsedMilliseconds.hpp b/src/core/ElapsedMilliseconds.hpp
+new file mode 100644
+index 0000000..f312a2a
+--- /dev/null
++++ b/src/core/ElapsedMilliseconds.hpp
+@@ -0,0 +1,11 @@
++#ifndef ELAPSEDMILLISECONDS_HPP
++#define ELAPSEDMILLISECONDS_HPP
++
++#include <QtGlobal>
++
++inline double elapsedMilliseconds(qint64 current, qint64 previous) noexcept
++{
++	return static_cast<double>(current) - static_cast<double>(previous);
++}
++
++#endif // ELAPSEDMILLISECONDS_HPP
+diff --git a/src/core/StelCore.cpp b/src/core/StelCore.cpp
+index 3023d7f..4487254 100644
+--- a/src/core/StelCore.cpp
++++ b/src/core/StelCore.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "StelCore.hpp"
++#include "ElapsedMilliseconds.hpp"
+ #include "DeltaTAlgorithmValidation.hpp"
+ #include "TimeRateValidation.hpp"
+ #include "JulianDayValidation.hpp"
+@@ -2331,11 +2332,11 @@ void StelCore::updateTime(double deltaTime)
+ {
+ 	if (getRealTimeSpeed())
+ 	{
+-		JD.first = jdOfLastJDUpdate + (QDateTime::currentMSecsSinceEpoch() - milliSecondsOfLastJDUpdate) / 1000.0 * JD_SECOND;
++		JD.first = jdOfLastJDUpdate + elapsedMilliseconds(QDateTime::currentMSecsSinceEpoch(), milliSecondsOfLastJDUpdate) / 1000.0 * JD_SECOND;
+ 	}
+ 	else
+ 	{
+-		JD.first = jdOfLastJDUpdate + (QDateTime::currentMSecsSinceEpoch() - milliSecondsOfLastJDUpdate) / 1000.0 * timeSpeed;
++		JD.first = jdOfLastJDUpdate + elapsedMilliseconds(QDateTime::currentMSecsSinceEpoch(), milliSecondsOfLastJDUpdate) / 1000.0 * timeSpeed;
+ 	}
+ 
+ 	// Fix time limits to -200000 to +200000 to prevent bugs
+diff --git a/src/tests/testTimeRateValidation.cpp b/src/tests/testTimeRateValidation.cpp
+index b4164e5..71e278f 100644
+--- a/src/tests/testTimeRateValidation.cpp
++++ b/src/tests/testTimeRateValidation.cpp
+@@ -2,6 +2,7 @@
+ #include <limits>
+ 
+ #include "core/TimeRateValidation.hpp"
++#include "core/ElapsedMilliseconds.hpp"
+ 
+ class TestTimeRateValidation : public QObject
+ {
+@@ -9,6 +10,7 @@ class TestTimeRateValidation : public QObject
+ private slots:
+ 	void appliesFiniteRates();
+ 	void rejectsNonFiniteRatesWithoutChangingCurrentRate();
++	void calculatesElapsedMillisecondsWithoutSignedOverflow();
+ };
+ 
+ void TestTimeRateValidation::appliesFiniteRates()
+@@ -35,5 +37,15 @@ void TestTimeRateValidation::rejectsNonFiniteRatesWithoutChangingCurrentRate()
+ 	}
+ }
+ 
++void TestTimeRateValidation::calculatesElapsedMillisecondsWithoutSignedOverflow()
++{
++	const qint64 current = std::numeric_limits<qint64>::max();
++	const qint64 previous = std::numeric_limits<qint64>::min();
++	QCOMPARE(elapsedMilliseconds(current, previous),
++	         static_cast<double>(current) - static_cast<double>(previous));
++	QVERIFY(elapsedMilliseconds(current, previous) > 0.0);
++	QCOMPARE(elapsedMilliseconds(2000, 1000), 1000.0);
++}
++
+ QTEST_GUILESS_MAIN(TestTimeRateValidation)
+ #include "testTimeRateValidation.moc"

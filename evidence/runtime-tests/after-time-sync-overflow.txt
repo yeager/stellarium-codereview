@@ -1,0 +1,8 @@
+Regression test after patch 0252, Qt 6.11.2 / GCC 15.3.0:
+
+TestTimeRateValidation::calculatesElapsedMillisecondsWithoutSignedOverflow: PASS
+  qint64 maximum minus qint64 minimum remains positive and matches the double-domain result
+  2000 ms minus 1000 ms equals 1000 ms
+
+Totals: 5 passed, 0 failed, 0 skipped.
+Build: testTimeRateValidation and stellarium targets completed successfully.
