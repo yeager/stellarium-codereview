@@ -1468,6 +1468,19 @@
         "src/tests/testComputations.hpp",
         "src/tests/testComputations.cpp"
       ]
+    },
+    {
+      "id": "0124",
+      "title": "Validate MPC orbital dates",
+      "patch": "patches/0124-solar-system-editor-validate-mpc-dates.patch",
+      "report": "reports/0124-solar-system-editor-validate-mpc-dates.md",
+      "sha256": "fb75accfaa3b4ffbf6d0aa53fb9df16fe0577a1033e3c1ef71e1d7c976c416d9",
+      "files": [
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/MpcOrbitDate.hpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
+      ]
     }
   ]
 }

@@ -121,3 +121,4 @@ patches/0120-lens-distortion-handle-optical-center.patch
 patches/0121-meteor-showers-reject-invalid-zhr-activity.patch
 patches/0122-core-initialize-zenith-up-vector-first.patch
 patches/0123-telescope-control-validate-fov-circles.patch
+patches/0124-solar-system-editor-validate-mpc-dates.patch
