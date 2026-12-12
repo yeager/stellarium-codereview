@@ -1,0 +1,78 @@
+--- a/plugins/Satellites/src/gSatWrapper.cpp
++++ b/plugins/Satellites/src/gSatWrapper.cpp
+@@ -30,6 +30,7 @@
+ #include "gsatellite/mathUtils.hpp"
+ 
+ #include "gSatWrapper.hpp"
++#include "SatelliteShadow.hpp"
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+ #include "StelUtils.hpp"
+@@ -228,8 +229,7 @@
+ 			const double pearth = std::sqrt(std::pow(satECIPos[0], 2) + std::pow(satECIPos[1], 2) + std::pow(satECIPos[2], 2));
+ 			const double theta_e = std::asin((12742. / 2.) / pearth);
+ 			const double theta_s = std::asin((1391000. / 2.) / psun);
+-			const double dotproduct_peps = std::abs((satECIPos[0] * sunECIPos[0]) + (satECIPos[1] * sunECIPos[1]) + (satECIPos[2] * sunECIPos[2]));
+-			const double theta = std::acos(dotproduct_peps / (psun * pearth));
++			const double theta = earthSunAngularSeparationAtSatellite(satECIPos, sunECIPos);
+ 			if (theta_e > theta_s && theta < (theta_e - theta_s))
+ 			{
+ 				rval = RADAR_NIGHT;
+--- a/plugins/Satellites/src/SatelliteShadow.hpp
++++ b/plugins/Satellites/src/SatelliteShadow.hpp
+@@ -0,0 +1,18 @@
++#ifndef SATELLITESHADOW_HPP
++#define SATELLITESHADOW_HPP
++
++#include "VecMath.hpp"
++
++#include <algorithm>
++#include <cmath>
++
++inline double earthSunAngularSeparationAtSatellite(const Vec3d& satellitePosition, const Vec3d& sunPosition)
++{
++	const Vec3d satelliteToEarth = -satellitePosition;
++	const Vec3d satelliteToSun = sunPosition - satellitePosition;
++	const double denominator = satelliteToEarth.norm() * satelliteToSun.norm();
++	const double cosine = satelliteToEarth.dot(satelliteToSun) / denominator;
++	return std::acos(std::clamp(cosine, -1.0, 1.0));
++}
++
++#endif // SATELLITESHADOW_HPP
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -21,6 +21,9 @@
+ #include "testSatellites.hpp"
+ #include "SatelliteIdentity.hpp"
+ #include "TleEpoch.hpp"
++#include "SatelliteShadow.hpp"
++
++#include <cmath>
+ 
+ QTEST_GUILESS_MAIN(TestSatellites)
+ 
+@@ -49,6 +52,14 @@
+ 	QVERIFY(!parseTleEpoch(QStringLiteral("23"), QStringLiteral("366.00000000"), date, julianDay));
+ 	QVERIFY(!parseTleEpoch(QStringLiteral("24"), QStringLiteral("367.00000000"), date, julianDay));
+ 	QVERIFY(!parseTleEpoch(QStringLiteral("xx"), QStringLiteral("001.00000000"), date, julianDay));
++}
++
++void TestSatellites::testEarthSunAngleAtSatellite()
++{
++	const Vec3d sunPosition(149597870.7, 0.0, 0.0);
++	const double earthRadius = 7000.0;
++	QVERIFY(std::abs(earthSunAngularSeparationAtSatellite(Vec3d(-earthRadius, 0.0, 0.0), sunPosition)) < 1e-7);
++	QVERIFY(std::abs(earthSunAngularSeparationAtSatellite(Vec3d(earthRadius, 0.0, 0.0), sunPosition) - std::acos(-1.0)) < 1e-7);
+ }
+ 
+ void TestSatellites::testCsvEpochAcrossNewYear()
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -39,6 +39,7 @@
+     void testParseExtraDataLine();
+     void testInternationalSpaceStationIdentification();
+     void testTleEpochPrecisionAndValidation();
++    void testEarthSunAngleAtSatellite();
+ };
+ 
+ #endif // TESTSATELLITES_HPP

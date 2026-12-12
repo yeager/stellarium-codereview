@@ -1504,6 +1504,19 @@
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
       ]
+    },
+    {
+      "id": "0127",
+      "title": "Correct the satellite Earth-shadow angle",
+      "patch": "patches/0127-satellites-correct-earth-shadow-angle.patch",
+      "report": "reports/0127-satellites-correct-earth-shadow-angle.md",
+      "sha256": "5ff75a35d2201fcedb6d6158ded3ad4185399213745cddafe848f5688ed842c1",
+      "files": [
+        "plugins/Satellites/src/gSatWrapper.cpp",
+        "plugins/Satellites/src/SatelliteShadow.hpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }
