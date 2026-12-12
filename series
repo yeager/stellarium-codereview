@@ -97,3 +97,4 @@ patches/0096-location-reject-invalid-coordinate-ranges.patch
 patches/0097-location-reject-malformed-dms-input.patch
 patches/0098-location-reject-invalid-dms-components.patch
 patches/0099-core-reject-trailing-dms-text.patch
+patches/0100-core-reject-nonfinite-region-coordinates.patch

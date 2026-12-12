@@ -1167,6 +1167,18 @@
         "src/core/StelUtils.cpp",
         "src/tests/testConversions.cpp"
       ]
+    },
+    {
+      "id": "0100",
+      "title": "Reject non-finite spherical-region coordinates",
+      "patch": "patches/0100-core-reject-nonfinite-region-coordinates.patch",
+      "report": "reports/0100-core-reject-nonfinite-region-coordinates.md",
+      "sha256": "971cf16baffcc54c968dfe3d408c3661aac38a54b5e8c0628a2ff3674589489a",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

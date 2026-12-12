@@ -1,0 +1,54 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index fed697c..7136f57 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -24,6 +24,7 @@
+ #include <QDebug>
+ #include <QBuffer>
+ #include <stdexcept>
++#include <cmath>
+ 
+ // Definition of static constants.
+ int SphericalRegionP::metaTypeId = SphericalRegionP::initialize();
+@@ -1222,8 +1223,8 @@ inline void parseRaDec(const QVariant& vRaDec, Vec3d& v)
+ 	bool decOK = false;
+ 	const double ra = vl.at(0).toDouble(&raOK);
+ 	const double dec = vl.at(1).toDouble(&decOK);
+-	if (!raOK || !decOK)
+-		throw std::runtime_error(qPrintable(QString("invalid Ra,Dec pair: \"%1\" (expect 2 double values in degree)").arg(vRaDec.toString())));
++	if (!raOK || !decOK || !std::isfinite(ra) || !std::isfinite(dec))
++		throw std::runtime_error(qPrintable(QString("invalid Ra,Dec pair: \"%1\" (expect 2 finite double values in degree)").arg(vRaDec.toString())));
+ 	StelUtils::spheToRect(ra*M_PI/180., dec*M_PI/180., v);
+ }
+ 
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 0255b12..8aa1c9b 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -360,6 +360,14 @@ void TestStelSphericalGeometry::testLoadingRejectsInvalidRaComponent()
+ 	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(region), std::runtime_error);
+ }
+ 
++void TestStelSphericalGeometry::testLoadingRejectsNonFiniteRaDecComponents()
++{
++	const QByteArray nanRa = "{\"worldCoords\":[[[\"nan\",0],[10,0],[10,10],[0,10]]]}";
++	const QByteArray infiniteDec = "{\"worldCoords\":[[[0,\"inf\"],[10,0],[10,10],[0,10]]]}";
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(nanRa), std::runtime_error);
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(infiniteDec), std::runtime_error);
++}
++
+ void TestStelSphericalGeometry::testLoadingRejectsInvalidTextureCoordinateComponents()
+ {
+ 	const QByteArray invalidX = "{\"worldCoords\":[[[0,0],[10,0],[10,10]]],\"textureCoords\":[[[\"bad\",0],[1,0],[1,1]]]}";
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index 6a4c55b..d2b8f39 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -49,6 +49,7 @@ private slots:
+ 	void testPathRejectsMissingArguments();
+ 	void testPathAcceptsCompleteContour();
+ 	void testLoadingRejectsInvalidRaComponent();
++	void testLoadingRejectsNonFiniteRaDecComponents();
+ 	void testLoadingRejectsInvalidTextureCoordinateComponents();
+ 	void testRegionOperatorsRejectMissingArguments();
+ 	void testEnlarge();
