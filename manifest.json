@@ -2216,6 +2216,18 @@
         "plugins/TextUserInterface/src/TuiNodeDouble.cpp",
         "plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp"
       ]
+    },
+    {
+      "id": "0183",
+      "title": "Keep TUI dates within supported range",
+      "patch": "patches/0183-keep-tui-date-within-supported-range.patch",
+      "report": "reports/0183-keep-tui-date-within-supported-range.md",
+      "sha256": "2f74084e9a36adced241beef2a72275cc126b05cae631d6c495cbcb02889f254",
+      "files": [
+        "plugins/TextUserInterface/src/TuiNodeDateTime.cpp",
+        "plugins/TextUserInterface/src/CMakeLists.txt",
+        "plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp"
+      ]
     }
   ]
 }

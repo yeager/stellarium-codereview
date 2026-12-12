@@ -210,3 +210,4 @@ Apply patches in the order listed below. [series](series) contains the patch pat
 | 0180 | [Reject non-finite time rates](reports/0180-reject-nonfinite-time-rates.md) | [patch](patches/0180-reject-nonfinite-time-rates.patch) |
 | 0181 | [Bound Julian Day setters](reports/0181-bound-julian-day-setters.md) | [patch](patches/0181-bound-julian-day-setters.patch) |
 | 0182 | [Fix decimal-first double entry](reports/0182-fix-decimal-first-double-entry.md) | [patch](patches/0182-fix-decimal-first-double-entry.patch) |
+| 0183 | [Keep TUI dates within supported range](reports/0183-keep-tui-date-within-supported-range.md) | [patch](patches/0183-keep-tui-date-within-supported-range.patch) |

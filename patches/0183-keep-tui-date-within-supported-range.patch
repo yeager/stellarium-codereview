@@ -1,0 +1,109 @@
+diff --git a/plugins/TextUserInterface/src/TuiNodeDateTime.cpp b/plugins/TextUserInterface/src/TuiNodeDateTime.cpp
+--- a/plugins/TextUserInterface/src/TuiNodeDateTime.cpp
++++ b/plugins/TextUserInterface/src/TuiNodeDateTime.cpp
+@@ -19,6 +19,7 @@
+ #include "TuiNodeDateTime.hpp"
+ #include "StelUtils.hpp"
+ #include "StelCore.hpp"
++#include "core/JulianDayValidation.hpp"
+ #include "StelTranslator.hpp"
+ #include <QKeyEvent>
+ #include <QDebug>
+@@ -160,7 +161,8 @@
+ 	if (editingPart==0)
+ 	{
+ 		double newDate;
+-		if (StelUtils::getJDFromDate(&newDate, parts.at(editingPart) + diff, parts.at(1), parts.at(2), parts.at(3), parts.at(4), parts.at(5)))
++		if (StelUtils::getJDFromDate(&newDate, parts.at(editingPart) + diff, parts.at(1), parts.at(2), parts.at(3), parts.at(4), parts.at(5))
++		    && isValidJulianDay(newDate))
+ 			value = newDate;
+ 	}
+ 	else if (editingPart==1)
+@@ -169,24 +171,16 @@
+ 		int m = ((parts.at(editingPart)-1+diff) % 12) + 1;
+ 		if (m==0) m=12;
+ 		qDebug() << "new m is" << m;
+-		if (StelUtils::getJDFromDate(&newDate, parts.at(0), m, parts.at(2), parts.at(3), parts.at(4), parts.at(5)))
++		if (StelUtils::getJDFromDate(&newDate, parts.at(0), m, parts.at(2), parts.at(3), parts.at(4), parts.at(5))
++		    && isValidJulianDay(newDate))
+ 			value = newDate;
+ 	}
+-	else if (editingPart==2)
+-	{
+-		value += (diff * StelCore::JD_DAY);
+-	}
+-	else if (editingPart==3)
+-	{
+-		value += (diff * StelCore::JD_HOUR);
+-	}
+-	else if (editingPart==4)
+-	{
+-		value += (diff * StelCore::JD_MINUTE);
+-	}
+-	else if (editingPart==5)
+-	{
+-		value += (diff * StelCore::JD_SECOND);
++	else if (editingPart>=2 && editingPart<=5)
++	{
++		const double increments[] = {StelCore::JD_DAY, StelCore::JD_HOUR, StelCore::JD_MINUTE, StelCore::JD_SECOND};
++		const double newDate = value + diff * increments[editingPart - 2];
++		if (isValidJulianDay(newDate))
++			value = newDate;
+ 	}
+ }
+ 
+@@ -205,7 +199,8 @@
+ 	QList<int> parts = getParts(value);
+ 	parts.replace(part, val);
+ 	double newDate;
+-	if (StelUtils::getJDFromDate(&newDate, parts.at(0), parts.at(1), parts.at(2), parts.at(3), parts.at(4), parts.at(5)))
++	if (StelUtils::getJDFromDate(&newDate, parts.at(0), parts.at(1), parts.at(2), parts.at(3), parts.at(4), parts.at(5))
++	    && isValidJulianDay(newDate))
+ 	{
+ 		value = newDate;
+ 		return true;
+diff --git a/plugins/TextUserInterface/src/CMakeLists.txt b/plugins/TextUserInterface/src/CMakeLists.txt
+--- a/plugins/TextUserInterface/src/CMakeLists.txt
++++ b/plugins/TextUserInterface/src/CMakeLists.txt
+@@ -51,4 +51,9 @@
+      TARGET_LINK_LIBRARIES(testTuiNodeNumeric Qt${QT_VERSION_MAJOR}::Test TextUserInterface-static stelMain)
+      ADD_TEST(testTuiNodeNumeric testTuiNodeNumeric)
+      SET_TARGET_PROPERTIES(testTuiNodeNumeric PROPERTIES FOLDER "plugins/TextUserInterface/test")
++
++     ADD_EXECUTABLE(testTuiNodeDateTime test/testTuiNodeDateTime.cpp)
++     TARGET_LINK_LIBRARIES(testTuiNodeDateTime Qt${QT_VERSION_MAJOR}::Test TextUserInterface-static stelMain)
++     ADD_TEST(testTuiNodeDateTime testTuiNodeDateTime)
++     SET_TARGET_PROPERTIES(testTuiNodeDateTime PROPERTIES FOLDER "plugins/TextUserInterface/test")
+ ENDIF()
+diff --git a/plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp b/plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp
+new file mode 100644
+--- /dev/null
++++ b/plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp
+@@ -0,0 +1,27 @@
++#include <QtTest>
++#include <QSignalSpy>
++
++#include "TuiNodeDateTime.hpp"
++#include "core/JulianDayValidation.hpp"
++
++class TestTuiNodeDateTime : public QObject
++{
++	Q_OBJECT
++private slots:
++	void yearStepAtUpperLimitKeepsDateInRange();
++};
++
++void TestTuiNodeDateTime::yearStepAtUpperLimitKeepsDateInRange()
++{
++	QObject receiver;
++	TuiNodeDateTime node("date", &receiver, [](double) {}, MaximumJulianDay);
++	QSignalSpy valueSpy(&node, &TuiNodeDateTime::setValue);
++
++	QVERIFY(node.handleKey(Qt::Key_Right).accepted);
++	QVERIFY(node.handleEditingKey(Qt::Key_Up).accepted);
++	QCOMPARE(valueSpy.count(), 1);
++	QVERIFY(isValidJulianDay(valueSpy.takeFirst().at(0).toDouble()));
++}
++
++QTEST_GUILESS_MAIN(TestTuiNodeDateTime)
++#include "testTuiNodeDateTime.moc"
