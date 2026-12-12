@@ -1,0 +1,41 @@
+--- a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
++++ b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+@@ -401,8 +401,9 @@
+ 	int percentChar=buffer.indexOf('%');
+ 	while (percentChar>=0)
+ 	{
+-		bool ok;
+-		char byte=buffer.mid(percentChar+1,2).toInt(&ok,16);
++		bool ok = false;
++		const QByteArray escape = buffer.mid(percentChar+1,2);
++		const char byte = escape.size() == 2 ? static_cast<char>(escape.toInt(&ok,16)) : 0;
+ 		if (ok)
+ 		{
+ 			buffer.replace(percentChar,3,(char*)&byte,1);
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -282,6 +282,14 @@
+     QCOMPARE(request.getStatus(), HttpRequest::complete);
+     QCOMPARE(request.getPath(), QByteArray("/file+name"));
+     QCOMPARE(request.getParameter("query"), QByteArray("a b"));
++}
++
++void TestRemoteControl::testUrlDecodeMalformedEscapes()
++{
++    QCOMPARE(HttpRequest::urlDecode("encoded%20space"), QByteArray("encoded space"));
++    QCOMPARE(HttpRequest::urlDecode("truncated%2"), QByteArray("truncated%2"));
++    QCOMPARE(HttpRequest::urlDecode("truncated%"), QByteArray("truncated%"));
++    QCOMPARE(HttpRequest::urlDecode("invalid%G1"), QByteArray("invalid%G1"));
+ }
+ 
+ void TestRemoteControl::testLocationCoordinate_data()
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -39,6 +39,7 @@
+     void testCaseInsensitiveHeaders_data();
+     void testCaseInsensitiveHeaders();
+     void testPlusInPathAndQuery();
++    void testUrlDecodeMalformedEscapes();
+     void testLocationCoordinate_data();
+     void testLocationCoordinate();
+     void testFiniteDouble_data();

@@ -1699,6 +1699,18 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0143",
+      "title": "Reject truncated percent escapes during URL decoding",
+      "patch": "patches/0143-remote-control-reject-truncated-percent-escapes.patch",
+      "report": "reports/0143-remote-control-reject-truncated-percent-escapes.md",
+      "sha256": "5421b8e446ab7fc930f9c5bdcc2501d9502d5fc54139f38b3fb40f0975bbb214",
+      "files": [
+        "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }
