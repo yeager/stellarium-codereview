@@ -177,3 +177,4 @@ patches/0176-reject-invalid-mount-modes.patch
 patches/0177-reject-invalid-projection-enums.patch
 patches/0178-reject-invalid-delta-t-algorithms.patch
 patches/0179-emit-bounded-astro-factors.patch
+patches/0180-reject-nonfinite-time-rates.patch

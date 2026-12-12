@@ -1,0 +1,103 @@
+diff --git a/src/core/StelCore.cpp b/src/core/StelCore.cpp
+--- a/src/core/StelCore.cpp
++++ b/src/core/StelCore.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "StelCore.hpp"
+ #include "DeltaTAlgorithmValidation.hpp"
++#include "TimeRateValidation.hpp"
+ 
+ #include "StelProjector.hpp"
+ #include "StelProjectorClasses.hpp"
+@@ -1393,7 +1394,11 @@
+ 
+ void StelCore::setTimeRate(double ts)
+ {
+-	timeSpeed=ts;
++	if (!applyFiniteTimeRate(ts, timeSpeed))
++	{
++		qWarning() << "StelCore: ignoring non-finite time rate" << ts;
++		return;
++	}
+ 	resetSync();
+ 	emit timeRateChanged(timeSpeed);
+ }
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1065,6 +1065,12 @@
+      ADD_TEST(testFrameRateSettings testFrameRateSettings)
+      SET_TARGET_PROPERTIES(testFrameRateSettings PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testTimeRateValidation tests/testTimeRateValidation.cpp)
++     TARGET_LINK_LIBRARIES(testTimeRateValidation ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testTimeRateValidation)
++     ADD_TEST(testTimeRateValidation testTimeRateValidation)
++     SET_TARGET_PROPERTIES(testTimeRateValidation PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testCursorTimeout tests/testCursorTimeout.cpp)
+      TARGET_LINK_LIBRARIES(testCursorTimeout ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testCursorTimeout)
+diff --git a/src/core/TimeRateValidation.hpp b/src/core/TimeRateValidation.hpp
+new file mode 100644
+--- /dev/null
++++ b/src/core/TimeRateValidation.hpp
+@@ -0,0 +1,14 @@
++#ifndef TIMERATEVALIDATION_HPP
++#define TIMERATEVALIDATION_HPP
++
++#include <cmath>
++
++inline bool applyFiniteTimeRate(double candidate, double& current) noexcept
++{
++	if (!std::isfinite(candidate))
++		return false;
++	current = candidate;
++	return true;
++}
++
++#endif // TIMERATEVALIDATION_HPP
+diff --git a/src/tests/testTimeRateValidation.cpp b/src/tests/testTimeRateValidation.cpp
+new file mode 100644
+--- /dev/null
++++ b/src/tests/testTimeRateValidation.cpp
+@@ -0,0 +1,39 @@
++#include <QtTest>
++#include <limits>
++
++#include "core/TimeRateValidation.hpp"
++
++class TestTimeRateValidation : public QObject
++{
++	Q_OBJECT
++private slots:
++	void appliesFiniteRates();
++	void rejectsNonFiniteRatesWithoutChangingCurrentRate();
++};
++
++void TestTimeRateValidation::appliesFiniteRates()
++{
++	double currentRate = 2.0;
++	QVERIFY(applyFiniteTimeRate(0.0, currentRate));
++	QCOMPARE(currentRate, 0.0);
++	QVERIFY(applyFiniteTimeRate(-1.0, currentRate));
++	QCOMPARE(currentRate, -1.0);
++}
++
++void TestTimeRateValidation::rejectsNonFiniteRatesWithoutChangingCurrentRate()
++{
++	const double invalidRates[] = {
++		std::numeric_limits<double>::quiet_NaN(),
++		std::numeric_limits<double>::infinity(),
++		-std::numeric_limits<double>::infinity()
++	};
++	for (double invalidRate : invalidRates)
++	{
++		double currentRate = 2.0;
++		QVERIFY(!applyFiniteTimeRate(invalidRate, currentRate));
++		QCOMPARE(currentRate, 2.0);
++	}
++}
++
++QTEST_GUILESS_MAIN(TestTimeRateValidation)
++#include "testTimeRateValidation.moc"

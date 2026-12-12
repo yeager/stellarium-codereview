@@ -2179,6 +2179,19 @@
       "files": [
         "src/core/StelCore.cpp"
       ]
+    },
+    {
+      "id": "0180",
+      "title": "Reject non-finite time rates",
+      "patch": "patches/0180-reject-nonfinite-time-rates.patch",
+      "report": "reports/0180-reject-nonfinite-time-rates.md",
+      "sha256": "7d5337165004dbb432d9d635e48d3fa9187fe6a1ad07cb9d10a48e4b3ca1fd68",
+      "files": [
+        "src/core/StelCore.cpp",
+        "src/CMakeLists.txt",
+        "src/core/TimeRateValidation.hpp",
+        "src/tests/testTimeRateValidation.cpp"
+      ]
     }
   ]
 }
