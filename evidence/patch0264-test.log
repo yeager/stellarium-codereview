@@ -1,0 +1,5 @@
+$ ./plugins/RemoteControl/src/test/testRemoteControl testConflictingContentLengthsRejected
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted
+
+$ ./plugins/RemoteControl/src/test/testRemoteControl
+Totals: 61 passed, 0 failed, 0 skipped, 0 blacklisted

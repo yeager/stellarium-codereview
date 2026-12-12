@@ -423,3 +423,12 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testRemoteControl RemoteControl-s
 "$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl" testMultipartFile
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testRemoteControl$' --output-on-failure
 ```
+
+
+For conflicting HTTP `Content-Length` headers, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testRemoteControl RemoteControl-static
+"$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl" testConflictingContentLengthsRejected
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testRemoteControl$' --output-on-failure
+```

@@ -3195,6 +3195,18 @@
         "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.cpp"
       ]
+    },
+    {
+      "id": "0264",
+      "title": "Reject conflicting Content-Length headers",
+      "patch": "patches/0264-reject-conflicting-content-length.patch",
+      "report": "reports/0264-reject-conflicting-content-length.md",
+      "sha256": "ee39f2e5ff24962ddd8b36358d16ee9f2b1cc53e17213b2945e401c15e003a43",
+      "files": [
+        "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }

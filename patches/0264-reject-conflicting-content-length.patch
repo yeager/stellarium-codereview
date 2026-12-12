@@ -1,0 +1,71 @@
+diff --git a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+--- a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
++++ b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+@@ -131,6 +131,16 @@
+ 		QByteArray contentLength=getHeader("Content-Length");
+ 		if (headers.contains("content-length"))
+ 		{
++			const QList<QByteArray> contentLengths = headers.values("content-length");
++			for (const QByteArray& value : contentLengths)
++			{
++				if (value != contentLength)
++				{
++					qWarning("HttpRequest: conflicting Content-Length headers");
++					status=abort;
++					return;
++				}
++			}
+ 			bool ok = false;
+ 			const int bodySize = contentLength.toInt(&ok);
+ 			if (!ok || bodySize < 0)
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -236,6 +236,36 @@
+ 
+     HttpRequest request(4096, 4096);
+     while (request.getStatus() == HttpRequest::waitForRequest || request.getStatus() == HttpRequest::waitForHeader)
++    {
++        if (!peer->bytesAvailable())
++            QVERIFY(peer->waitForReadyRead());
++        request.readFromSocket(peer.data());
++    }
++    QCOMPARE(request.getStatus(), HttpRequest::abort);
++}
++
++void TestRemoteControl::testConflictingContentLengthsRejected()
++{
++    const QByteArray rawRequest = "POST /upload HTTP/1.1\r\n"
++                                  "Host: localhost\r\n"
++                                  "Content-Length: 3\r\n"
++                                  "Content-Length: 6\r\n\r\n"
++                                  "abcdef";
++
++    QTcpServer server;
++    QVERIFY(server.listen(QHostAddress::LocalHost));
++    QTcpSocket client;
++    client.connectToHost(QHostAddress::LocalHost, server.serverPort());
++    QVERIFY(client.waitForConnected());
++    QVERIFY(server.waitForNewConnection(2000));
++    QScopedPointer<QTcpSocket> peer(server.nextPendingConnection());
++    QVERIFY(peer);
++
++    QCOMPARE(client.write(rawRequest), qint64(rawRequest.size()));
++    QVERIFY(client.waitForBytesWritten());
++
++    HttpRequest request(4096, 4096);
++    while (request.getStatus() != HttpRequest::complete && request.getStatus() != HttpRequest::abort)
+     {
+         if (!peer->bytesAvailable())
+             QVERIFY(peer->waitForReadyRead());
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.hpp b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -36,6 +36,7 @@
+     void testMultipartFile();
+     void testInvalidContentLength_data();
+     void testInvalidContentLength();
++    void testConflictingContentLengthsRejected();
+     void testContentLengthIntegerLimitRejected();
+     void testFragmentedRequestFitsRequestLimit();
+     void testCaseInsensitiveHeaders_data();
