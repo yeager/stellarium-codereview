@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-100 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+101 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
@@ -149,3 +149,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0099 | [Reject trailing text in DMS conversion](reports/0099-core-reject-trailing-dms-text.md) | [diff](patches/0099-core-reject-trailing-dms-text.patch) |
 
 | 0100 | [Reject non-finite spherical-region coordinates](reports/0100-core-reject-nonfinite-region-coordinates.md) | [diff](patches/0100-core-reject-nonfinite-region-coordinates.patch) |
+
+| 0101 | [Reject out-of-range declination](reports/0101-core-reject-out-of-range-declination.md) | [diff](patches/0101-core-reject-out-of-range-declination.patch) |

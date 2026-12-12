@@ -1179,6 +1179,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0101",
+      "title": "Reject out-of-range declination",
+      "patch": "patches/0101-core-reject-out-of-range-declination.patch",
+      "report": "reports/0101-core-reject-out-of-range-declination.md",
+      "sha256": "4b6a124dd2e7a2f3c94e9a809ccba12dddfb665baf50b54c8a4d55add57e018d",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

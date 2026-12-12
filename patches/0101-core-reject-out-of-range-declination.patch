@@ -1,0 +1,46 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index 7136f57..ba36a4c 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -1223,8 +1223,8 @@ inline void parseRaDec(const QVariant& vRaDec, Vec3d& v)
+ 	bool decOK = false;
+ 	const double ra = vl.at(0).toDouble(&raOK);
+ 	const double dec = vl.at(1).toDouble(&decOK);
+-	if (!raOK || !decOK || !std::isfinite(ra) || !std::isfinite(dec))
+-		throw std::runtime_error(qPrintable(QString("invalid Ra,Dec pair: \"%1\" (expect 2 finite double values in degree)").arg(vRaDec.toString())));
++	if (!raOK || !decOK || !std::isfinite(ra) || !std::isfinite(dec) || dec < -90. || dec > 90.)
++		throw std::runtime_error(qPrintable(QString("invalid Ra,Dec pair: \"%1\" (expect finite RA and declination in [-90, 90] degrees)").arg(vRaDec.toString())));
+ 	StelUtils::spheToRect(ra*M_PI/180., dec*M_PI/180., v);
+ }
+ 
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 8aa1c9b..40f3edd 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -368,6 +368,14 @@ void TestStelSphericalGeometry::testLoadingRejectsNonFiniteRaDecComponents()
+ 	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(infiniteDec), std::runtime_error);
+ }
+ 
++void TestStelSphericalGeometry::testLoadingRejectsOutOfRangeDeclination()
++{
++	const QByteArray north = "{\"worldCoords\":[[[0,91],[10,0],[10,10],[0,10]]]}";
++	const QByteArray south = "{\"worldCoords\":[[[0,-91],[10,0],[10,10],[0,10]]]}";
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(north), std::runtime_error);
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(south), std::runtime_error);
++}
++
+ void TestStelSphericalGeometry::testLoadingRejectsInvalidTextureCoordinateComponents()
+ {
+ 	const QByteArray invalidX = "{\"worldCoords\":[[[0,0],[10,0],[10,10]]],\"textureCoords\":[[[\"bad\",0],[1,0],[1,1]]]}";
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index d2b8f39..276c4e0 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -50,6 +50,7 @@ private slots:
+ 	void testPathAcceptsCompleteContour();
+ 	void testLoadingRejectsInvalidRaComponent();
+ 	void testLoadingRejectsNonFiniteRaDecComponents();
++	void testLoadingRejectsOutOfRangeDeclination();
+ 	void testLoadingRejectsInvalidTextureCoordinateComponents();
+ 	void testRegionOperatorsRejectMissingArguments();
+ 	void testEnlarge();
