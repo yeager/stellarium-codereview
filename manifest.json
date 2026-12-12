@@ -1308,6 +1308,17 @@
         "plugins/Quasars/src/Quasars.cpp",
         "plugins/Supernovae/src/Supernovae.cpp"
       ]
+    },
+    {
+      "id": "0111",
+      "title": "Reject empty downloaded catalogues",
+      "patch": "patches/0111-reject-empty-downloaded-catalogues.patch",
+      "report": "reports/0111-reject-empty-downloaded-catalogues.md",
+      "sha256": "a375165649817bda75564b06290a0b3413253040a05c8e7d404516c3ef8e20fc",
+      "files": [
+        "src/core/CatalogDownload.hpp",
+        "src/tests/testCatalogDownload.cpp"
+      ]
     }
   ]
 }

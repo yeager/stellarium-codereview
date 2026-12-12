@@ -1,0 +1,29 @@
+diff --git a/src/core/CatalogDownload.hpp b/src/core/CatalogDownload.hpp
+index b2ffc19..8a0baf6 100644
+--- a/src/core/CatalogDownload.hpp
++++ b/src/core/CatalogDownload.hpp
+@@ -13,10 +13,10 @@ inline bool writeCatalogDownload(const QString& path, const QByteArray& data, co
+ {
+ 	QJsonParseError parseError;
+ 	const QJsonDocument document = QJsonDocument::fromJson(data, &parseError);
+-	if (parseError.error != QJsonParseError::NoError || !document.isObject() || !document.object().value(rootKey).isObject())
++	if (parseError.error != QJsonParseError::NoError || !document.isObject() || !document.object().value(rootKey).isObject() || document.object().value(rootKey).toObject().isEmpty())
+ 	{
+ 		if (error)
+-			*error = QStringLiteral("invalid JSON catalogue or missing object '%1'").arg(rootKey);
++			*error = QStringLiteral("invalid or empty JSON catalogue object '%1'").arg(rootKey);
+ 		return false;
+ 	}
+ 
+diff --git a/src/tests/testCatalogDownload.cpp b/src/tests/testCatalogDownload.cpp
+index 13cfe50..571b4af 100644
+--- a/src/tests/testCatalogDownload.cpp
++++ b/src/tests/testCatalogDownload.cpp
+@@ -28,6 +28,7 @@ private slots:
+ 		preserved.close();
+ 
+ 		QVERIFY(!writeCatalogDownload(path, R"({"other":{}})", "items", &error));
++		QVERIFY(!writeCatalogDownload(path, R"({"items":{}})", "items", &error));
+ 		QVERIFY(writeCatalogDownload(path, R"({"items":{"new":true}})", "items", &error));
+ 		QVERIFY(preserved.open(QIODevice::ReadOnly));
+ 		QCOMPARE(preserved.readAll(), QByteArray(R"({"items":{"new":true}})"));
