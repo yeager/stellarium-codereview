@@ -2667,6 +2667,17 @@
         "plugins/Satellites/src/TleEpoch.hpp",
         "plugins/Satellites/src/test/testSatellites.cpp"
       ]
+    },
+    {
+      "id": "0220",
+      "title": "Protect satellite records from truncated updates",
+      "patch": "patches/0220-protect-satellites-from-truncated-updates.patch",
+      "report": "reports/0220-protect-satellites-from-truncated-updates.md",
+      "sha256": "0cabb9ed106d455c67d4e8d30b4e6ac685fca0cd9ddc8b50ae041d37117f6d38",
+      "files": [
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.cpp"
+      ]
     }
   ]
 }

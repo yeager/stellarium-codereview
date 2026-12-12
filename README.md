@@ -274,3 +274,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0217 | Medium | [Reject invalid sky image coordinate strings](reports/0217-reject-invalid-sky-image-coordinate-strings.md) | [patch](patches/0217-reject-invalid-sky-image-coordinate-strings.patch) |
 | 0218 | Medium | [Reject invalid TLE orbital elements](reports/0218-reject-invalid-tle-orbital-elements.md) | [patch](patches/0218-reject-invalid-tle-orbital-elements.patch) |
 | 0219 | Medium | [Reject invalid TLE epochs](reports/0219-reject-invalid-tle-epochs.md) | [patch](patches/0219-reject-invalid-tle-epochs.patch) |
+| 0220 | High | [Protect satellite records from truncated updates](reports/0220-protect-satellites-from-truncated-updates.md) | [patch](patches/0220-protect-satellites-from-truncated-updates.patch) |

@@ -1,0 +1,109 @@
+diff --git a/plugins/Satellites/src/Satellites.cpp b/plugins/Satellites/src/Satellites.cpp
+index 95ce5bb..77ed246 100644
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -2962,19 +2962,26 @@ void Satellites::updateFromFiles(const QStringList &paths, bool deleteFiles)
+ {
+ 	// Container for the new data.
+ 	TleDataHash newTleSets;
++	bool parseError = false;
+ 	for (const auto& tleFilePath : paths)
+ 	{
+ 		QFile tleFile(tleFilePath);
+ 		if (tleFile.open(QIODevice::ReadOnly|QIODevice::Text))
+ 		{
+-			parseDataFile(tleFile, newTleSets, autoAddEnabled);
++			if (!parseDataFile(tleFile, newTleSets, autoAddEnabled))
++				parseError = true;
+ 			tleFile.close();
+ 
+ 			if (deleteFiles)
+ 				tleFile.remove();
+ 		}
++		else
++		{
++			parseError = true;
++			qWarning() << "[Satellites] Cannot read update file:" << tleFilePath << tleFile.errorString();
++		}
+ 	}
+-	weHadAnErrorDuringLastUpdate=false; // reset, assuming a case when an online update has failed, and user calls update from local files instead.
++	weHadAnErrorDuringLastUpdate = parseError;
+ 	updateSatellites(newTleSets);
+ }
+ 
+@@ -3155,6 +3162,7 @@ bool Satellites::parseTleFile(QFile& openFile, TleDataHash& tleList, bool addFla
+ 	int lineNumber = 0;
+ 	TleData lastData;
+ 	bool parsedElements = false;
++	bool incompleteRecord = false;
+ 
+ 	// Celestrak's "status code" list
+ 	const QMap<QString, Satellite::OptStatus> satOpStatusMap = {
+@@ -3173,6 +3181,8 @@ bool Satellites::parseTleFile(QFile& openFile, TleDataHash& tleList, bool addFla
+ 		QString line = QString(openFile.readLine()).trimmed();
+ 		if (line.length() < 65) // this is title line
+ 		{
++			if (!lastData.first.isEmpty() && lastData.second.isEmpty())
++				incompleteRecord = true;
+ 			// New entry in the list, so reset all fields
+ 			lastData = TleData();
+ 			lastData.addThis = addFlagValue;
+@@ -3199,7 +3209,11 @@ bool Satellites::parseTleFile(QFile& openFile, TleDataHash& tleList, bool addFla
+ 			static const QRegularExpression reL1("^1 .*");
+ 			static const QRegularExpression reL2("^2 .*");
+ 			if (reL1.match(line).hasMatch())
++			{
++				if (!lastData.first.isEmpty() && lastData.second.isEmpty())
++					incompleteRecord = true;
+ 				lastData.first = line;
++			}
+ 			else if (reL2.match(line).hasMatch())
+ 			{
+ 				lastData.second = line;
+@@ -3209,6 +3223,7 @@ bool Satellites::parseTleFile(QFile& openFile, TleDataHash& tleList, bool addFla
+ 				if (id.isEmpty())
+ 				{
+ 					qDebug() << "[Satellites] failed to extract SatId from \"" << line << "\"";
++					incompleteRecord = true;
+ 					continue;
+ 				}
+ 				lastData.id = id;
+@@ -3227,6 +3242,8 @@ bool Satellites::parseTleFile(QFile& openFile, TleDataHash& tleList, bool addFla
+ 					parsedElements = true;
+ 					mergeTleData(tleList, lastData);
+ 				}
++				else
++					incompleteRecord = true;
+ 				//TODO: Error warnings? --BM
+ 			}
+ 			else
+@@ -3234,7 +3251,11 @@ bool Satellites::parseTleFile(QFile& openFile, TleDataHash& tleList, bool addFla
+ 					<< QDir::toNativeSeparators(openFile.fileName()) << ": " << line;
+ 		}
+ 	}
+-	return parsedElements;
++	if (!lastData.name.isEmpty() && (lastData.first.isEmpty() || lastData.second.isEmpty()))
++		incompleteRecord = true;
++	if (incompleteRecord)
++		qWarning() << "[Satellites] TLE file contains an incomplete record:" << openFile.fileName();
++	return parsedElements && !incompleteRecord;
+ }
+ 
+ bool Satellites::parseCsvFile(QFile& openFile, const QStringList& headerEntries, TleDataHash& tleList,
+diff --git a/plugins/Satellites/src/test/testSatellites.cpp b/plugins/Satellites/src/test/testSatellites.cpp
+index 3d62701..d24f29f 100644
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -217,6 +217,12 @@ void TestSatellites::testParseDataFileResult_data()
+         "SATELLITE\n"
+         "1 07530U 74089A   26001.00000000  .00000000  00000-0  00000-0 0  9992\n"
+         "2 07530 101.7770 337.7317 0012122 318.4445 104.4962 12.53641440 65623\n") << true;
++    QTest::newRow("truncated TLE record") << QByteArray(
++        "SATELLITE A\n"
++        "1 07530U 74089A   26001.00000000  .00000000  00000-0  00000-0 0  9992\n"
++        "2 07530 101.7770 337.7317 0012122 318.4445 104.4962 12.53641440 65623\n"
++        "SATELLITE B\n"
++        "1 07531U 74089B   26001.00000000  .00000000  00000-0  00000-0 0  9993\n") << false;
+     QTest::newRow("duplicate CSV") << (csvHeader +
+         "SATELLITE,1974-089A,2026-01-01T00:00:00.000000,12.53641440,0.0012122,"
+         "101.7770,337.7317,318.4445,104.4962,0,U,7530,999,6562,0,0,0\n") << true;
