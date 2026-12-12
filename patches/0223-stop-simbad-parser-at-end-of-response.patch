@@ -1,0 +1,133 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 6c179d3..8707369 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1236,6 +1236,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testSceneStartView testSceneStartView)
+      SET_TARGET_PROPERTIES(testSceneStartView PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testSimbadResponse tests/testSimbadResponse.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testSimbadResponse PRIVATE ${CMAKE_SOURCE_DIR}/src)
++     TARGET_LINK_LIBRARIES(testSimbadResponse Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testSimbadResponse)
++     ADD_TEST(testSimbadResponse testSimbadResponse)
++     SET_TARGET_PROPERTIES(testSimbadResponse PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testPoly5DistortionLimit tests/testPoly5DistortionLimit.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testPoly5DistortionLimit PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
+      TARGET_LINK_LIBRARIES(testPoly5DistortionLimit Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+diff --git a/src/core/SimbadResponse.hpp b/src/core/SimbadResponse.hpp
+new file mode 100644
+index 0000000..44ad84f
+--- /dev/null
++++ b/src/core/SimbadResponse.hpp
+@@ -0,0 +1,30 @@
++/*
++ * Copyright (C) 2026
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ */
++
++#ifndef SIMBADRESPONSE_HPP
++#define SIMBADRESPONSE_HPP
++
++#include <QByteArray>
++#include <QIODevice>
++
++inline bool readSimbadIdentifierLine(QIODevice& device, QByteArray& line)
++{
++	while (!device.atEnd())
++	{
++		line = device.readLine();
++		if (line.endsWith('\n'))
++			line.chop(1);
++		if (!line.simplified().isEmpty())
++			return true;
++	}
++
++	line.clear();
++	return false;
++}
++
++#endif // SIMBADRESPONSE_HPP
+diff --git a/src/core/SimbadSearcher.cpp b/src/core/SimbadSearcher.cpp
+index cb2bd0a..0e8c0bb 100644
+--- a/src/core/SimbadSearcher.cpp
++++ b/src/core/SimbadSearcher.cpp
+@@ -20,6 +20,7 @@
+ 
+ #include "StelUtils.hpp"
+ #include "StelTranslator.hpp"
++#include "SimbadResponse.hpp"
+ #include <QNetworkReply>
+ #include <QNetworkAccessManager>
+ #include <QDebug>
+@@ -155,11 +156,13 @@ void SimbadLookupReply::httpQueryFinished()
+ 					QString objectType = line.simplified();
+ 					
+ 					// Read object identifiers
+-					line = reply->readLine();
+-					while (line.simplified().isEmpty())
+-					{   // for example SDSS J140312.52+542056.2 (i.e. M101) does not have HIP so an empty lines, need to check
+-						line = reply->readLine();
+-						line.chop(1); // Remove a line break at the end
++					// Some objects have no HIP identifier, so skip empty identifier lines.
++					if (!readSimbadIdentifierLine(*reply, line))
++					{
++						currentStatus = SimbadLookupErrorOccured;
++						errorString = q_("Incomplete response from SIMBAD");
++						emit statusChanged();
++						return;
+ 					}
+ 					line.replace("NAME " ,"");
+ 					QString objectName = line.simplified();
+diff --git a/src/tests/testSimbadResponse.cpp b/src/tests/testSimbadResponse.cpp
+new file mode 100644
+index 0000000..6f0e918
+--- /dev/null
++++ b/src/tests/testSimbadResponse.cpp
+@@ -0,0 +1,42 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest/QtTest>
++#include <QBuffer>
++
++#include "core/SimbadResponse.hpp"
++
++class TestSimbadResponse : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void readsIdentifierAfterEmptyLines();
++	void reportsEndAfterEmptyLines();
++};
++
++void TestSimbadResponse::readsIdentifierAfterEmptyLines()
++{
++	QByteArray data("\n \t\nNAME M 101\n");
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++	QByteArray line;
++	QVERIFY(readSimbadIdentifierLine(buffer, line));
++	QCOMPARE(line, QByteArray("NAME M 101"));
++}
++
++void TestSimbadResponse::reportsEndAfterEmptyLines()
++{
++	QByteArray data("\n \t\n");
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++	QByteArray line;
++	QVERIFY(!readSimbadIdentifierLine(buffer, line));
++	QVERIFY(line.isEmpty());
++}
++
++QTEST_APPLESS_MAIN(TestSimbadResponse)
++#include "testSimbadResponse.moc"

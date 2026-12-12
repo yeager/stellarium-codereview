@@ -220,3 +220,4 @@ patches/0219-reject-invalid-tle-epochs.patch
 patches/0220-protect-satellites-from-truncated-updates.patch
 patches/0221-protect-satellites-from-partial-csv-updates.patch
 patches/0222-ignore-invalid-scenery3d-start-view.patch
+patches/0223-stop-simbad-parser-at-end-of-response.patch

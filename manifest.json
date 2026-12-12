@@ -2702,6 +2702,19 @@
         "src/CMakeLists.txt",
         "src/tests/testSceneStartView.cpp"
       ]
+    },
+    {
+      "id": "0223",
+      "title": "Stop SIMBAD parsing at the end of a response",
+      "patch": "patches/0223-stop-simbad-parser-at-end-of-response.patch",
+      "report": "reports/0223-stop-simbad-parser-at-end-of-response.md",
+      "sha256": "3981850db091561eb5a1525463410b9e4053c36953be49cf2ea36cb240e61b6c",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/SimbadResponse.hpp",
+        "src/core/SimbadSearcher.cpp",
+        "src/tests/testSimbadResponse.cpp"
+      ]
     }
   ]
 }
