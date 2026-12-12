@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-113 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+114 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
@@ -175,3 +175,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0112 | [Recover MPC import after an empty download](reports/0112-recover-mpc-import-after-empty-download.md) | [diff](patches/0112-recover-mpc-import-after-empty-download.patch) |
 
 | 0113 | [Recover MPC queries after empty results](reports/0113-recover-mpc-query-after-empty-results.md) | [diff](patches/0113-recover-mpc-query-after-empty-results.patch) |
+
+| 0114 | [Limit MPC query redirects](reports/0114-limit-mpc-query-redirects.md) | [diff](patches/0114-limit-mpc-query-redirects.patch) |

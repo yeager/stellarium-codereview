@@ -1,0 +1,115 @@
+diff --git a/plugins/SolarSystemEditor/src/MpcQueryRedirect.hpp b/plugins/SolarSystemEditor/src/MpcQueryRedirect.hpp
+new file mode 100644
+index 0000000..c103179
+--- /dev/null
++++ b/plugins/SolarSystemEditor/src/MpcQueryRedirect.hpp
+@@ -0,0 +1,11 @@
++#ifndef MPCQUERYREDIRECT_HPP
++#define MPCQUERYREDIRECT_HPP
++
++static constexpr int MpcQueryMaxRedirects = 5;
++
++inline bool canFollowMpcQueryRedirect(int redirectsFollowed)
++{
++	return redirectsFollowed >= 0 && redirectsFollowed < MpcQueryMaxRedirects;
++}
++
++#endif // MPCQUERYREDIRECT_HPP
+diff --git a/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp b/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
+index b1ca13c..6630add 100644
+--- a/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
++++ b/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
+@@ -21,6 +21,7 @@
+ #include "SolarSystemEditor.hpp"
+ 
+ #include "MpcImportWindow.hpp"
++#include "MpcQueryRedirect.hpp"
+ #include "ui_mpcImportWindow.h"
+ 
+ #include "StelApp.hpp"
+@@ -61,6 +62,7 @@ MpcImportWindow::MpcImportWindow()
+ 	, importType(ImportType())
+ 	, downloadReply(nullptr)
+ 	, queryReply(nullptr)
++	, queryRedirectsFollowed(0)
+ 	, downloadProgressBar(nullptr)
+ 	, queryProgressBar(nullptr)
+ 	, countdown(0)
+@@ -730,6 +732,7 @@ void MpcImportWindow::sendQuery()
+ 	query = ui->lineEditQuery->text().trimmed();
+ 	if (query.isEmpty())
+ 		return;
++	queryRedirectsFollowed = 0;
+ 
+ 	//Progress bar
+ 	queryProgressBar = StelApp::getInstance().addProgressBar();
+@@ -823,6 +826,21 @@ void MpcImportWindow::receiveQueryReply(QNetworkReply *reply)
+ 	int statusCode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+ 	if (statusCode == 301 || statusCode == 302 || statusCode == 307)
+ 	{
++		if (!canFollowMpcQueryRedirect(queryRedirectsFollowed))
++		{
++			qWarning() << "MPC query exceeded the redirect limit.";
++			deleteQueryProgressBar();
++			ui->pushButtonAbortQuery->setVisible(false);
++			ui->labelQueryMessage->setText(q_("Too many redirects."));
++			ui->labelQueryMessage->setVisible(true);
++			enableInterface(true);
++			reply->deleteLater();
++			queryReply = nullptr;
++			queryRedirectsFollowed = 0;
++			resetCountdown();
++			return;
++		}
++		++queryRedirectsFollowed;
+ 		QUrl rawUrl = reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
+ 		QUrl redirectUrl(rawUrl.toString(QUrl::RemoveQuery));
+ 		qDebug() << "The search query has been redirected to" << redirectUrl.toString();
+diff --git a/plugins/SolarSystemEditor/src/gui/MpcImportWindow.hpp b/plugins/SolarSystemEditor/src/gui/MpcImportWindow.hpp
+index 99eeb31..37557bc 100644
+--- a/plugins/SolarSystemEditor/src/gui/MpcImportWindow.hpp
++++ b/plugins/SolarSystemEditor/src/gui/MpcImportWindow.hpp
+@@ -120,6 +120,7 @@ private:
+ 	QNetworkAccessManager * networkManager;
+ 	QNetworkReply * downloadReply;
+ 	QNetworkReply * queryReply;
++	int queryRedirectsFollowed;
+ 	class StelProgressController * downloadProgressBar;
+ 	class StelProgressController * queryProgressBar;
+ 	void startDownload(const QString &url);
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+index 91c245d..0fbb800 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -21,6 +21,7 @@
+ #include "testSolarSystemEditor.hpp"
+ #include "MinorPlanet.hpp"
+ #include "Comet.hpp"
++#include "MpcQueryRedirect.hpp"
+ 
+ QTEST_GUILESS_MAIN(TestSolarSystemEditor)
+ 
+@@ -136,3 +137,11 @@ void TestSolarSystemEditor::testCometDiscoveryRecordWithEmptyField()
+ 	QCOMPARE(designation, QString("C/1972 E1"));
+ 	QCOMPARE(comet.discoverer, QString("W.A. Bradfield"));
+ }
++
++void TestSolarSystemEditor::testMpcQueryRedirectLimit()
++{
++	QVERIFY(canFollowMpcQueryRedirect(0));
++	QVERIFY(canFollowMpcQueryRedirect(MpcQueryMaxRedirects - 1));
++	QVERIFY(!canFollowMpcQueryRedirect(MpcQueryMaxRedirects));
++	QVERIFY(!canFollowMpcQueryRedirect(-1));
++}
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+index e9e58cc..e1c3564 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+@@ -36,6 +36,7 @@ private slots:
+ 	void testMinorPlanetDiscoveryRecords();
+ 	void testPermanentMinorPlanetNumberDecoding();
+ 	void testCometDiscoveryRecordWithEmptyField();
++	void testMpcQueryRedirectLimit();
+ };
+ 
+ #endif // TESTSOLARSYSTEMEDITOR_HPP

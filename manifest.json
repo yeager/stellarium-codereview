@@ -1339,6 +1339,20 @@
       "files": [
         "plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp"
       ]
+    },
+    {
+      "id": "0114",
+      "title": "Limit MPC query redirects",
+      "patch": "patches/0114-limit-mpc-query-redirects.patch",
+      "report": "reports/0114-limit-mpc-query-redirects.md",
+      "sha256": "f53a550f5f462f412f4019e09717458e16255efc5f9aab084ea0b2fe097573cd",
+      "files": [
+        "plugins/SolarSystemEditor/src/MpcQueryRedirect.hpp",
+        "plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp",
+        "plugins/SolarSystemEditor/src/gui/MpcImportWindow.hpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
+      ]
     }
   ]
 }

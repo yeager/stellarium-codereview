@@ -111,3 +111,4 @@ patches/0110-preserve-catalogues-on-invalid-downloads.patch
 patches/0111-reject-empty-downloaded-catalogues.patch
 patches/0112-recover-mpc-import-after-empty-download.patch
 patches/0113-recover-mpc-query-after-empty-results.patch
+patches/0114-limit-mpc-query-redirects.patch
