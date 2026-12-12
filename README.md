@@ -299,4 +299,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0243 | Medium | [Save observing-list JSON atomically](reports/0243-save-observing-lists-atomically.md) | [patch](patches/0243-save-observing-lists-atomically.patch) |
 | 0244 | Medium | [Save satellite catalogs atomically](reports/0244-save-satellite-catalog-atomically.md) | [patch](patches/0244-save-satellite-catalog-atomically.patch) |
 | 0245 | Low | [Save recent searches atomically](reports/0245-save-recent-searches-atomically.md) | [patch](patches/0245-save-recent-searches-atomically.patch) |
+| 0246 | Low | [Parse empty INI values](reports/0246-parse-empty-ini-values.md) | [patch](patches/0246-parse-empty-ini-values.patch) |
 </details>

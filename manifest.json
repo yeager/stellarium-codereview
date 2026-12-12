@@ -2977,6 +2977,18 @@
       "files": [
         "src/gui/SearchDialog.cpp"
       ]
+    },
+    {
+      "id": "0246",
+      "title": "Parse empty INI values",
+      "patch": "patches/0246-parse-empty-ini-values.patch",
+      "report": "reports/0246-parse-empty-ini-values.md",
+      "sha256": "4d9c28bbc174a7cb8ee7db5b19d8afe9a918e107fa2d44e77944c10e79b0d835",
+      "files": [
+        "src/core/StelIniParser.cpp",
+        "src/tests/testStelIniParser.cpp",
+        "src/tests/testStelIniParser.hpp"
+      ]
     }
   ]
 }

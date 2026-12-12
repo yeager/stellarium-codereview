@@ -1,0 +1,47 @@
+diff --git a/src/core/StelIniParser.cpp b/src/core/StelIniParser.cpp
+index b29bae7..0f458c3 100644
+--- a/src/core/StelIniParser.cpp
++++ b/src/core/StelIniParser.cpp
+@@ -42,7 +42,7 @@ bool readStelIniFile(QIODevice &device, QSettings::SettingsMap &map)
+ 
+ 	QString currentSection = "";
+ 	static const QRegularExpression sectionRe("^\\[(.+)\\]$");
+-	static const QRegularExpression keyRe("^([^=]+)\\s*=\\s*(.+)$");
++	static const QRegularExpression keyRe("^([^=]+)\\s*=\\s*(.*)$");
+ 	// Remove char ";" from list of chars for comments within config data
+ 	// Details: https://github.com/Stellarium/stellarium/issues/2571
+ 	static const QRegularExpression cleanComment("\\s+#.*$");
+diff --git a/src/tests/testStelIniParser.cpp b/src/tests/testStelIniParser.cpp
+index c92c490..17e239d 100644
+--- a/src/tests/testStelIniParser.cpp
++++ b/src/tests/testStelIniParser.cpp
+@@ -61,6 +61,17 @@ void TestStelIniParser::testHashInValue()
+ 	QCOMPARE(map.value("with_comment").toString(), QString("value"));
+ }
+ 
++void TestStelIniParser::testEmptyValue()
++{
++	QByteArray data("[group]\nempty=\n");
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++	QSettings::SettingsMap map;
++	QVERIFY(readStelIniFile(buffer, map));
++	QVERIFY(map.contains("group/empty"));
++	QCOMPARE(map.value("group/empty").toString(), QString());
++}
++
+ void TestStelIniParser::testWriteFailure()
+ {
+ 	QBuffer buffer;
+diff --git a/src/tests/testStelIniParser.hpp b/src/tests/testStelIniParser.hpp
+index f7f150a..6425905 100644
+--- a/src/tests/testStelIniParser.hpp
++++ b/src/tests/testStelIniParser.hpp
+@@ -32,6 +32,7 @@ private slots:
+ 	void testBase();
+ 	void testHashInValue();
+ 	void testWriteFailure();
++	void testEmptyValue();
+ 
+ private:
+ 	QTemporaryDir tempDir;
