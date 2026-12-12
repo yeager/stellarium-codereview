@@ -941,6 +941,18 @@
         "src/core/MovementDuration.hpp",
         "src/tests/testMovementDuration.cpp"
       ]
+    },
+    {
+      "id": "0081",
+      "title": "Honor object-selection removal",
+      "patch": "patches/0081-core-honor-object-selection-removal.patch",
+      "report": "reports/0081-core-honor-object-selection-removal.md",
+      "sha256": "70444c57778edebd2854a9f5b3288e123ce593a2ceb2135d9512b4bb4a250ea2",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelObjectMgr.cpp",
+        "src/tests/testStelObjectSelection.cpp"
+      ]
     }
   ]
 }

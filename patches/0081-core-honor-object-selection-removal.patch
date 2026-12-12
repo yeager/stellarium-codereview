@@ -1,0 +1,92 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 7e0adc7527f6e3dcbff21c30b40d13f406f93197..fe281fd1cd787b2a5cdc1d15e8f9243449c2fcf0 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -971,6 +971,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testObjectModuleIds testObjectModuleIds)
+      SET_TARGET_PROPERTIES(testObjectModuleIds PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testStelObjectSelection tests/testStelObjectSelection.cpp)
++     TARGET_LINK_LIBRARIES(testStelObjectSelection ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testStelObjectSelection)
++     ADD_TEST(testStelObjectSelection testStelObjectSelection)
++     SET_TARGET_PROPERTIES(testStelObjectSelection PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testBinaryOrbitData tests/testBinaryOrbitData.cpp)
+      TARGET_LINK_LIBRARIES(testBinaryOrbitData ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testBinaryOrbitData)
+diff --git a/src/core/StelObjectMgr.cpp b/src/core/StelObjectMgr.cpp
+index c8014b220dffd3a679fed576e9cd7315a9535ac4..a3bcae6acff171b8f32446bded36c68503b26105 100644
+--- a/src/core/StelObjectMgr.cpp
++++ b/src/core/StelObjectMgr.cpp
+@@ -568,8 +568,13 @@ bool StelObjectMgr::setSelectedObject(const QList<StelObjectP>& objs, StelModule
+ {
+ 	if (action==StelModule::AddToSelection)
+ 		lastSelectedObjects.append(objs);
+-	else
++	else if (action==StelModule::ReplaceSelection)
+ 		lastSelectedObjects = objs;
++	else if (action==StelModule::RemoveFromSelection)
++	{
++		for (const auto& obj : objs)
++			lastSelectedObjects.removeAll(obj);
++	}
+ 	emit selectedObjectChanged(action);
+ 	return true;
+ }
+diff --git a/src/tests/testStelObjectSelection.cpp b/src/tests/testStelObjectSelection.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..6434e594051b95db4951e6910eea6d62b0c1e0f8
+--- /dev/null
++++ b/src/tests/testStelObjectSelection.cpp
+@@ -0,0 +1,50 @@
++/*
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "StelObjectMgr.hpp"
++#include <QtTest>
++
++namespace
++{
++class TestObject : public StelObject
++{
++public:
++	SphericalRegionP getRegion() const override { return {}; }
++	QString getInfoString(const StelCore*, const InfoStringGroup&) const override { return {}; }
++	QString getType() const override { return QStringLiteral("TestObject"); }
++	QString getObjectType() const override { return QStringLiteral("test"); }
++	QString getObjectTypeI18n() const override { return QStringLiteral("test"); }
++	QString getID() const override { return {}; }
++	QString getEnglishName() const override { return {}; }
++	QString getNameI18n() const override { return {}; }
++	Vec3d getJ2000EquatorialPos(const StelCore*) const override { return Vec3d(1., 0., 0.); }
++};
++}
++
++class TestStelObjectSelection : public QObject
++{
++	Q_OBJECT
++private slots:
++	void removesObjectsFromSelection()
++	{
++		TestObject first;
++		TestObject second;
++		TestObject third;
++		const StelObjectP firstPtr(&first);
++		const StelObjectP secondPtr(&second);
++		const StelObjectP thirdPtr(&third);
++		StelObjectMgr manager;
++
++		QVERIFY(manager.setSelectedObject({firstPtr, secondPtr, thirdPtr}));
++		QVERIFY(manager.setSelectedObject(secondPtr, StelModule::RemoveFromSelection));
++		QCOMPARE(manager.getSelectedObject(), QList<StelObjectP>({firstPtr, thirdPtr}));
++
++		QVERIFY(manager.setSelectedObject(QList<StelObjectP>{firstPtr, thirdPtr}, StelModule::RemoveFromSelection));
++		QVERIFY(manager.getSelectedObject().isEmpty());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestStelObjectSelection)
++#include "testStelObjectSelection.moc"
