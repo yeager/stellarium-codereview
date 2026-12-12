@@ -2367,6 +2367,18 @@
         "src/tests/testStelSkyImageTile.cpp",
         "src/tests/testStelSkyImageTile.hpp"
       ]
+    },
+    {
+      "id": "0195",
+      "title": "Round-trip convex polygon JSON",
+      "patch": "patches/0195-round-trip-convex-polygon-json.patch",
+      "report": "reports/0195-round-trip-convex-polygon-json.md",
+      "sha256": "35d334fe0628a2a423074f161ddee762681a3c270c9e3cf848b384ee38732e5f",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

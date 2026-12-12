@@ -192,3 +192,4 @@ patches/0191-triangulate-concave-obj-faces.patch
 patches/0192-serialize-server-credits-correctly.patch
 patches/0193-separate-octahedron-json-values.patch
 patches/0194-serialize-sky-image-tile-polygons.patch
+patches/0195-round-trip-convex-polygon-json.patch

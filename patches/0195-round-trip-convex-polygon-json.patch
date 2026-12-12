@@ -1,0 +1,123 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index 4c4f352..8120ac4 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -1086,7 +1086,7 @@ QVariantList SphericalConvexPolygon::toQVariant() const
+ 		vv << ra*M_180_PI << dec*M_180_PI;
+ 		cv.append(static_cast<QVariant>(vv));
+ 	}
+-	res << cv;
++	res << QVariant::fromValue(cv);
+ 	return res;
+ }
+ 
+@@ -1126,15 +1126,25 @@ StelVertexArray SphericalTexturedConvexPolygon::getFillVertexArray() const
+ 
+ QVariantList SphericalTexturedConvexPolygon::toQVariant() const
+ {
+-	QVariantList res = SphericalConvexPolygon::toQVariant();
+-	QVariantList cv;
++	QVariantList res;
++	res << "TEXTURED_CONVEX_POLYGON";
++	QVariantList contourCoords;
++	double ra = 0.0;
++	double dec = 0.0;
++	for (const auto& vertex : contour)
++	{
++		StelUtils::rectToSphe(&ra, &dec, vertex);
++		contourCoords.append(QVariant::fromValue(QVariantList{ra * M_180_PI, dec * M_180_PI}));
++	}
++	res << QVariant::fromValue(contourCoords);
++	QVariantList textureCoordsList;
+ 	for (const auto& v : textureCoords)
+ 	{
+ 		QVariantList vv;
+ 		vv << v[0] << v[1];
+-		cv.append(static_cast<QVariant>(vv));
++		textureCoordsList.append(QVariant::fromValue(vv));
+ 	}
+-	res << cv;
++	res << QVariant::fromValue(textureCoordsList);
+ 	return res;
+ }
+ 
+@@ -1443,6 +1453,31 @@ SphericalRegionP SphericalRegionP::loadFromQVariant(const QVariantList& l)
+ 			throw std::runtime_error("invalid CONVEX_POLYGON description: one contour is required");
+ 		return SphericalRegionP(new SphericalConvexPolygon(singleContourFromQVariantList(l.at(1).toList())));
+ 	}
++	else if (code=="TEXTURED_CONVEX_POLYGON")
++	{
++		if (l.size() != 3)
++			throw std::runtime_error("invalid TEXTURED_CONVEX_POLYGON description: one contour and one texture coordinate list are required");
++		const QVector<Vec3d> contour = singleContourFromQVariantList(l.at(1).toList());
++		const QVariantList textureList = l.at(2).toList();
++		if (textureList.size() != contour.size())
++			throw std::runtime_error("TEXTURED_CONVEX_POLYGON vertex and texture coordinate counts differ");
++		QVector<Vec2f> textureCoords;
++		textureCoords.reserve(textureList.size());
++		for (const QVariant& texture : textureList)
++		{
++			const QVariantList pair = texture.toList();
++			if (pair.size() != 2)
++				throw std::runtime_error("invalid TEXTURED_CONVEX_POLYGON texture coordinate pair");
++			bool xOk = false;
++			bool yOk = false;
++			const float x = pair.at(0).toFloat(&xOk);
++			const float y = pair.at(1).toFloat(&yOk);
++			if (!xOk || !yOk || !std::isfinite(x) || !std::isfinite(y))
++				throw std::runtime_error("TEXTURED_CONVEX_POLYGON texture coordinates must be finite numbers");
++			textureCoords.append(Vec2f(x, y));
++		}
++		return SphericalRegionP(new SphericalTexturedConvexPolygon(contour, textureCoords));
++	}
+ 
+ 	throw std::runtime_error(qPrintable(QString("invalid region definition: unsupported operator \"%1\"").arg(code)));
+ }
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 0f1c452..59db599 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -45,6 +45,31 @@ void TestStelSphericalGeometry::testOctahedronPolygonJsonIsValid()
+ 	}
+ }
+ 
++void TestStelSphericalGeometry::testConvexPolygonVariantRoundTrip()
++{
++	const QVariant decoded = QJsonDocument::fromJson(bigSquareConvex.toJSON()).toVariant();
++	QVERIFY(decoded.canConvert<QVariantList>());
++	const SphericalRegionP restored = SphericalRegionP::loadFromQVariant(decoded.toList());
++	QCOMPARE(restored->getType(), SphericalRegion::ConvexPolygon);
++	QVERIFY(std::abs(restored->getArea() - bigSquareConvex.getArea()) < 1e-10);
++
++	const QVector<Vec2f> textureCoords{Vec2f(0.f, 0.f), Vec2f(1.f, 0.f), Vec2f(1.f, 1.f), Vec2f(0.f, 1.f)};
++	const SphericalTexturedConvexPolygon textured(bigSquareConvex.getFillVertexArray().vertex, textureCoords);
++	const QVariant texturedDecoded = QJsonDocument::fromJson(textured.toJSON()).toVariant();
++	QVERIFY(texturedDecoded.canConvert<QVariantList>());
++	const SphericalRegionP restoredTextured = SphericalRegionP::loadFromQVariant(texturedDecoded.toList());
++	const auto* restoredTexturedPolygon = dynamic_cast<const SphericalTexturedConvexPolygon*>(restoredTextured.data());
++	QVERIFY(restoredTexturedPolygon != nullptr);
++	QVERIFY(std::abs(restoredTexturedPolygon->getArea() - textured.getArea()) < 1e-10);
++	const QVector<Vec2f> restoredTextureCoords = restoredTexturedPolygon->getFillVertexArray().texCoords;
++	QCOMPARE(restoredTextureCoords.size(), textureCoords.size());
++	for (int i = 0; i < textureCoords.size(); ++i)
++	{
++		QCOMPARE(restoredTextureCoords.at(i)[0], textureCoords.at(i)[0]);
++		QCOMPARE(restoredTextureCoords.at(i)[1], textureCoords.at(i)[1]);
++	}
++}
++
+ void TestStelSphericalGeometry::initTestCase()
+ {
+ 	// Testing code for new polygon code
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index db0d0c1..4cf648e 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -66,6 +66,7 @@ private slots:
+ 	void benchmarkGetIntersection();
+ 	void testSerialize();
+ 	void testOctahedronPolygonJsonIsValid();
++	void testConvexPolygonVariantRoundTrip();
+ 	void benchmarkCreatePolygon();
+ private:
+ 	// define a few polygonal shapes on the unit sphere. These should be Counterclockwise as seen from the inside.

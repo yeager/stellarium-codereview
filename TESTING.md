@@ -166,3 +166,10 @@ For sky image tile polygon serialization, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain testStelSkyImageTile
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelSkyImageTile"
 ```
+
+For convex polygon JSON round trips, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain testStelSphereGeometry
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry"
+```
