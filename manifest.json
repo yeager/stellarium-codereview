@@ -2044,6 +2044,20 @@
         "src/core/ScreenshotDimension.hpp",
         "src/tests/testScreenshotDimension.cpp"
       ]
+    },
+    {
+      "id": "0169",
+      "title": "Bound RemoteSync message payloads",
+      "patch": "patches/0169-bound-remote-sync-message-payloads.patch",
+      "report": "reports/0169-bound-remote-sync-message-payloads.md",
+      "sha256": "76011feb234cf7a38344b5b554d97c0e58ec4293a7cb316f14bca4b471f22b99",
+      "files": [
+        "plugins/RemoteSync/src/CMakeLists.txt",
+        "plugins/RemoteSync/src/SyncPayload.hpp",
+        "plugins/RemoteSync/src/SyncProtocol.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testRemoteSyncPayload.cpp"
+      ]
     }
   ]
 }

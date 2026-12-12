@@ -1,0 +1,169 @@
+diff --git a/plugins/RemoteSync/src/CMakeLists.txt b/plugins/RemoteSync/src/CMakeLists.txt
+index af49ae9..d6a66cd 100644
+--- a/plugins/RemoteSync/src/CMakeLists.txt
++++ b/plugins/RemoteSync/src/CMakeLists.txt
+@@ -12,6 +12,7 @@ SET(RemoteSync_SRCS
+   SyncMessages.cpp
+   SyncProtocol.hpp
+   SyncProtocol.cpp
++  SyncPayload.hpp
+   SyncServer.hpp
+   SyncServer.cpp
+   SyncServerEventSenders.hpp
+diff --git a/plugins/RemoteSync/src/SyncPayload.hpp b/plugins/RemoteSync/src/SyncPayload.hpp
+new file mode 100644
+index 0000000..12bd051
+--- /dev/null
++++ b/plugins/RemoteSync/src/SyncPayload.hpp
+@@ -0,0 +1,37 @@
++/*
++ * Stellarium Remote Sync plugin
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SYNCPAYLOAD_HPP
++#define SYNCPAYLOAD_HPP
++
++#include <QByteArray>
++#include <QDataStream>
++#include <QIODevice>
++
++namespace SyncProtocol
++{
++
++inline bool readPayload(QDataStream &stream, quint16 size, QByteArray &payload)
++{
++	payload.resize(size);
++	if (size == 0)
++		return stream.status() == QDataStream::Ok;
++
++	if (stream.readRawData(payload.data(), size) != size || stream.status() != QDataStream::Ok)
++	{
++		payload.clear();
++		return false;
++	}
++	return true;
++}
++
++inline bool isPayloadFullyConsumed(const QDataStream &stream)
++{
++	return stream.status() == QDataStream::Ok && stream.device() && stream.device()->atEnd();
++}
++
++}
++
++#endif
+diff --git a/plugins/RemoteSync/src/SyncProtocol.cpp b/plugins/RemoteSync/src/SyncProtocol.cpp
+index d246a64..6669c47 100644
+--- a/plugins/RemoteSync/src/SyncProtocol.cpp
++++ b/plugins/RemoteSync/src/SyncProtocol.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "SyncProtocol.hpp"
+ #include "SyncMessages.hpp"
++#include "SyncPayload.hpp"
+ 
+ #include <QDateTime>
+ #include <QHostAddress>
+@@ -250,7 +251,17 @@ void SyncRemotePeer::receiveMessage()
+ 			waitingForBody = false;
+ 			peerLog(QtDebugMsg, "received body, processing");
+ 
+-			//full packet available, pass to handler
++			// Isolate each body so a malformed length-prefixed field cannot consume the next frame.
++			QByteArray payload;
++			if (!readPayload(stream, msgHeader.dataSize, payload))
++			{
++				writeError("could not read message payload");
++				return;
++			}
++			QDataStream payloadStream(payload);
++			payloadStream.setVersion(SYNC_DATASTREAM_VERSION);
++
++			//full packet available, pass it to the handler
+ 			SyncMessageHandler* handler = handlerHash[static_cast<SyncMessageType>(msgHeader.msgType)];
+ 			if(!handler)
+ 			{
+@@ -258,9 +269,11 @@ void SyncRemotePeer::receiveMessage()
+ 				writeError("unregistered message type " + QString::number(msgHeader.msgType));
+ 				return;
+ 			}
+-			if(!handlerHash[static_cast<SyncMessageType>(msgHeader.msgType)]->handleMessage(stream, msgHeader.dataSize, *this))
++			if(!handler->handleMessage(payloadStream, msgHeader.dataSize, *this)
++			   || !isPayloadFullyConsumed(payloadStream))
+ 			{
+ 				writeError("last message of type " + QString::number(msgHeader.msgType) + " was rejected");
++				return;
+ 			}
+ 		}
+ 	}
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 3b6bf2c..c53d07d 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1014,6 +1014,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testToastMaxLevel testToastMaxLevel)
+      SET_TARGET_PROPERTIES(testToastMaxLevel PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testRemoteSyncPayload tests/testRemoteSyncPayload.cpp)
++     TARGET_LINK_LIBRARIES(testRemoteSyncPayload ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testRemoteSyncPayload)
++     ADD_TEST(testRemoteSyncPayload testRemoteSyncPayload)
++     SET_TARGET_PROPERTIES(testRemoteSyncPayload PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testScreenshotDimension tests/testScreenshotDimension.cpp)
+      TARGET_LINK_LIBRARIES(testScreenshotDimension ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testScreenshotDimension)
+diff --git a/src/tests/testRemoteSyncPayload.cpp b/src/tests/testRemoteSyncPayload.cpp
+new file mode 100644
+index 0000000..e934f44
+--- /dev/null
++++ b/src/tests/testRemoteSyncPayload.cpp
+@@ -0,0 +1,47 @@
++#include "../../plugins/RemoteSync/src/SyncPayload.hpp"
++
++#include <QtTest/QtTest>
++
++using namespace SyncProtocol;
++
++class TestRemoteSyncPayload : public QObject
++{
++	Q_OBJECT
++private slots:
++	void extractsOnlyTheDeclaredPayload()
++	{
++		// The trailing bytes stand in for the next protocol frame.
++		QByteArray wire("abcdNEXT", 8);
++		QDataStream input(&wire, QIODevice::ReadOnly);
++		QByteArray payload;
++
++		QVERIFY(readPayload(input, 4, payload));
++		QCOMPARE(payload, QByteArray("abcd", 4));
++		QCOMPARE(input.device()->pos(), qint64(4));
++	}
++
++	void rejectsAnIncompletePayload()
++	{
++		QByteArray wire("abc", 3);
++		QDataStream input(&wire, QIODevice::ReadOnly);
++		QByteArray payload;
++
++		QVERIFY(!readPayload(input, 4, payload));
++		QVERIFY(payload.isEmpty());
++	}
++
++	void detectsUnconsumedPayloadBytes()
++	{
++		QByteArray payloadBytes("abcd", 4);
++		QDataStream payload(payloadBytes);
++		quint16 firstField = 0;
++		payload >> firstField;
++
++		QVERIFY(!isPayloadFullyConsumed(payload));
++		payload.skipRawData(2);
++		QVERIFY(isPayloadFullyConsumed(payload));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestRemoteSyncPayload)
++#include "testRemoteSyncPayload.moc"
