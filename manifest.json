@@ -1822,6 +1822,19 @@
         "plugins/Satellites/src/Satellites.cpp",
         "plugins/Satellites/src/test/testSatellites.cpp"
       ]
+    },
+    {
+      "id": "0153",
+      "title": "Pad short TLE buffers",
+      "patch": "patches/0153-pad-short-tle-buffers.patch",
+      "report": "reports/0153-pad-short-tle-buffers.md",
+      "sha256": "dc24c617dca069130aa5b8e4a08f91133ba22abcd0d62f61e670c68226917368",
+      "files": [
+        "plugins/Satellites/src/gSatWrapper.cpp",
+        "plugins/Satellites/src/TleLineBuffer.hpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }

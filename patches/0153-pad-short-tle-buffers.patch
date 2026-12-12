@@ -1,0 +1,86 @@
+--- a/plugins/Satellites/src/gSatWrapper.cpp
++++ b/plugins/Satellites/src/gSatWrapper.cpp
+@@ -33,6 +33,7 @@
+ #include "SatelliteShadow.hpp"
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
++#include "TleLineBuffer.hpp"
+ #include "StelUtils.hpp"
+ 
+ #include "SolarSystem.hpp"
+@@ -46,13 +47,10 @@
+ 	// The TLE library actually modifies the TLE strings, which is annoying (because
+ 	// when we get updates, we want to check if there has been a change by using ==
+ 	// with the original.  Thus we make a copy to send to the TLE library.
+-	QByteArray t1(tle1.toLatin1().data()), t2(tle2.toLatin1().data());
+-
+-	// Also, the TLE library expects no more than 130 characters length input.  We
+-	// shouldn't have sane input with a TLE longer than about 80, but just in case
+-	// we have a mal-formed input, we will truncate here to be safe
+-	t1.truncate(130);
+-	t2.truncate(130);
++	// twoline2rv accesses fields through column 69, so both mutable buffers need
++	// at least that many bytes. It also expects no more than 130 characters.
++	QByteArray t1 = makeTleLineBuffer(tle1);
++	QByteArray t2 = makeTleLineBuffer(tle2);
+ 
+ 	pSatellite = new gSatTEME(designation.toLatin1().data(), t1.data(), t2.data());
+ 	setEpoch(StelApp::getInstance().getCore()->getJD());
+--- a/plugins/Satellites/src/TleLineBuffer.hpp
++++ b/plugins/Satellites/src/TleLineBuffer.hpp
+@@ -0,0 +1,16 @@
++#ifndef TLELINEBUFFER_HPP
++#define TLELINEBUFFER_HPP
++
++#include <QByteArray>
++#include <QString>
++
++inline QByteArray makeTleLineBuffer(const QString& line)
++{
++	QByteArray buffer = line.toLatin1();
++	buffer.truncate(130);
++	if (buffer.size() < 69)
++		buffer.append(QByteArray(69 - buffer.size(), ' '));
++	return buffer;
++}
++
++#endif // TLELINEBUFFER_HPP
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -21,6 +21,7 @@
+ #include "testSatellites.hpp"
+ #include "SatelliteIdentity.hpp"
+ #include "SatelliteDesignator.hpp"
++#include "TleLineBuffer.hpp"
+ #include "TleEpoch.hpp"
+ #include "SatelliteTleEpoch.hpp"
+ #include "SatelliteShadow.hpp"
+@@ -42,6 +43,18 @@
+ 	QCOMPARE(satelliteInternationalDesignatorToken(QString()), QString());
+ 	QCOMPARE(satelliteInternationalDesignatorToken(QStringLiteral("1 25544")), QString());
+ 	QCOMPARE(satelliteInternationalDesignatorToken(QStringLiteral("1 25544U 98067A")), QStringLiteral("98067A"));
++}
++
++void TestSatellites::testTleLineBufferLength()
++{
++	const QByteArray shortLine = makeTleLineBuffer(QStringLiteral("1 25544"));
++	QCOMPARE(shortLine.size(), 69);
++	QCOMPARE(shortLine.left(7), QByteArray("1 25544"));
++	QCOMPARE(shortLine.at(68), ' ');
++
++	const QByteArray validLine = QByteArray(69, 'X');
++	QCOMPARE(makeTleLineBuffer(QString::fromLatin1(validLine)), validLine);
++	QCOMPARE(makeTleLineBuffer(QString()).size(), 69);
+ }
+ 
+ void TestSatellites::testTleEpochPrecisionAndValidation()
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -39,6 +39,7 @@
+     void testParseExtraDataLine();
+     void testInternationalSpaceStationIdentification();
+     void testMalformedTleDesignatorToken();
++    void testTleLineBufferLength();
+     void testTleEpochPrecisionAndValidation();
+     void testEarthSunAngleAtSatellite();
+     void testCompleteSatelliteFileWrite();
