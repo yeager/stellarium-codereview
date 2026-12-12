@@ -1075,6 +1075,17 @@
         "src/core/modules/NebulaMgr.cpp",
         "src/tests/testNebulaCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0092",
+      "title": "Reject non-finite binary-star orbital data",
+      "patch": "patches/0092-starmgr-reject-nonfinite-orbital-data.patch",
+      "report": "reports/0092-starmgr-reject-nonfinite-orbital-data.md",
+      "sha256": "9d09b42efcda4685fe77af13482b3faf34bd50ffb1b011128828e98d9f81995b",
+      "files": [
+        "src/core/modules/StarMgr.cpp",
+        "src/tests/testBinaryOrbitData.cpp"
+      ]
     }
   ]
 }

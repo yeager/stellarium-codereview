@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-91 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+92 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
@@ -130,3 +130,4 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0089 | [Validate screenshot DPI values](reports/0089-mainview-validate-screenshot-dpi.md) | [diff](patches/0089-mainview-validate-screenshot-dpi.patch) |
 | 0090 | [Validate DSO size limits](reports/0090-nebula-validate-size-limits.md) | [diff](patches/0090-nebula-validate-size-limits.patch) |
 | 0091 | [Validate DSO catalog numeric fields](reports/0091-nebula-validate-catalog-numeric-fields.md) | [diff](patches/0091-nebula-validate-catalog-numeric-fields.patch) |
+| 0092 | [Reject non-finite binary-star orbital data](reports/0092-starmgr-reject-nonfinite-orbital-data.md) | [diff](patches/0092-starmgr-reject-nonfinite-orbital-data.patch) |

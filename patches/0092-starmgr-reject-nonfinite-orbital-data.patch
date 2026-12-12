@@ -1,0 +1,57 @@
+diff --git a/src/core/modules/StarMgr.cpp b/src/core/modules/StarMgr.cpp
+index d645b74fc20a4f683f425c9c509abfda1b9b228f..c8a23484365093020c00b8a7436a681753ef68fe 100644
+--- a/src/core/modules/StarMgr.cpp
++++ b/src/core/modules/StarMgr.cpp
+@@ -1339,7 +1339,15 @@ bool StarMgr::storeBinaryOrbitRecord(const QStringList& fields, QHash<StarId, bi
+ 	parsed.secondary_mass   = fields.at(17).toFloat(&ok);  allOK &= ok;
+ 	const StarId primaryHip = fields.at(0).toULongLong(&ok); allOK &= ok;
+ 	const StarId secondaryHip = fields.at(1).toULongLong(&ok); allOK &= ok;
+-	if (!allOK)
++	if (!allOK ||
++		!std::isfinite(parsed.binary_period) || !std::isfinite(parsed.eccentricity) ||
++		!std::isfinite(parsed.inclination) || !std::isfinite(parsed.big_omega) ||
++		!std::isfinite(parsed.small_omega) || !std::isfinite(parsed.periastron_epoch) ||
++		!std::isfinite(parsed.semi_major) || !std::isfinite(parsed.bary_distance) ||
++		!std::isfinite(parsed.data_epoch) || !std::isfinite(parsed.bary_ra) ||
++		!std::isfinite(parsed.bary_dec) || !std::isfinite(parsed.bary_rv) ||
++		!std::isfinite(parsed.bary_pmra) || !std::isfinite(parsed.bary_pmdec) ||
++		!std::isfinite(parsed.primary_mass) || !std::isfinite(parsed.secondary_mass))
+ 		return false;
+ 
+ 	parsed.hip = primaryHip;
+diff --git a/src/tests/testBinaryOrbitData.cpp b/src/tests/testBinaryOrbitData.cpp
+index 0bf217ef98a69e96fbc8b0dc34c086949aa65473..463e9b26e6d98f87752598b9ac61df0bf1eaa1b0 100644
+--- a/src/tests/testBinaryOrbitData.cpp
++++ b/src/tests/testBinaryOrbitData.cpp
+@@ -9,6 +9,7 @@ class TestBinaryOrbitData : public QObject
+ private slots:
+ 	void rejectsMalformedRecords();
+ 	void parsesUnsignedGaiaIds();
++	void rejectsNonFiniteOrbitalElements();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestBinaryOrbitData)
+@@ -59,3 +60,23 @@ void TestBinaryOrbitData::parsesUnsignedGaiaIds()
+ }
+ 
+ #include "testBinaryOrbitData.moc"
++
++void TestBinaryOrbitData::rejectsNonFiniteOrbitalElements()
++{
++	QStringList fields = {
++		"71683", "71681", "29133.0705", "0.51947", "1.3830512591578665", "3.5791990569423318",
++		"4.040768830924752", "2435314.751", "17.493", "1.3318948868555294", "2458667.375",
++		"3.8372620814033906", "-1.0617122668888785", "-22.39", "-3639.95", "700.4", "1.0788", "0.9092"
++	};
++	QHash<StarId, binaryorbitstar> records;
++	for (int column = 2; column < fields.size(); ++column)
++	{
++		const QString original = fields.at(column);
++		fields[column] = "nan";
++		QVERIFY(!StarMgr::storeBinaryOrbitRecord(fields, records));
++		fields[column] = "inf";
++		QVERIFY(!StarMgr::storeBinaryOrbitRecord(fields, records));
++		fields[column] = original;
++	}
++	QVERIFY(records.isEmpty());
++}

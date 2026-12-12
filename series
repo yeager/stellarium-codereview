@@ -89,3 +89,4 @@ patches/0088-mainview-validate-cursor-timeout.patch
 patches/0089-mainview-validate-screenshot-dpi.patch
 patches/0090-nebula-validate-size-limits.patch
 patches/0091-nebula-validate-catalog-numeric-fields.patch
+patches/0092-starmgr-reject-nonfinite-orbital-data.patch
