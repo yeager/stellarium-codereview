@@ -1,0 +1,87 @@
+diff --git a/plugins/LensDistortionEstimator/src/ImagePixelCoordinates.hpp b/plugins/LensDistortionEstimator/src/ImagePixelCoordinates.hpp
+new file mode 100644
+index 0000000..8a8dd21
+--- /dev/null
++++ b/plugins/LensDistortionEstimator/src/ImagePixelCoordinates.hpp
+@@ -0,0 +1,11 @@
++#ifndef IMAGEPIXELCOORDINATES_HPP
++#define IMAGEPIXELCOORDINATES_HPP
++
++#include "VecMath.hpp"
++
++inline Vec2d imagePixelCenter(const int width, const int height)
++{
++	return Vec2d((width - 1) / 2., (height - 1) / 2.);
++}
++
++#endif // IMAGEPIXELCOORDINATES_HPP
+diff --git a/plugins/LensDistortionEstimator/src/LensDistortionEstimator.cpp b/plugins/LensDistortionEstimator/src/LensDistortionEstimator.cpp
+index 71549ea..1824528 100644
+--- a/plugins/LensDistortionEstimator/src/LensDistortionEstimator.cpp
++++ b/plugins/LensDistortionEstimator/src/LensDistortionEstimator.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "LensDistortionEstimator.hpp"
++#include "ImagePixelCoordinates.hpp"
+ #include "LensDistortionEstimatorDialog.hpp"
+ #include "StelApp.hpp"
+ #include "StelGui.hpp"
+@@ -562,7 +563,7 @@ void LensDistortionEstimator::draw(StelCore* core)
+ 		imageTex_.reset(new QOpenGLTexture(image));
+ 		imageTex_->setMinMagFilters(QOpenGLTexture::LinearMipMapLinear, QOpenGLTexture::Linear);
+ 		imageTex_->setWrapMode(QOpenGLTexture::ClampToBorder);
+-		imgPointToRotateAbout_ = Vec2d(imageTex_->width(),imageTex_->height()) / 2.;
++		imgPointToRotateAbout_ = imagePixelCenter(imageTex_->width(), imageTex_->height());
+ 		dialog_->resetImageChangeFlag();
+ 	}
+ 	if(!imageTex_) return;
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 71ec159..aafbbc0 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1059,6 +1059,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testQuadraticRoots testQuadraticRoots)
+      SET_TARGET_PROPERTIES(testQuadraticRoots PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testImagePixelCoordinates tests/testImagePixelCoordinates.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testImagePixelCoordinates PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testImagePixelCoordinates Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Gui Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testImagePixelCoordinates)
++     ADD_TEST(testImagePixelCoordinates testImagePixelCoordinates)
++     SET_TARGET_PROPERTIES(testImagePixelCoordinates PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testComparisons_SRCS
+           tests/testComparisons.hpp
+           tests/testComparisons.cpp
+diff --git a/src/tests/testImagePixelCoordinates.cpp b/src/tests/testImagePixelCoordinates.cpp
+new file mode 100644
+index 0000000..01ddad4
+--- /dev/null
++++ b/src/tests/testImagePixelCoordinates.cpp
+@@ -0,0 +1,25 @@
++#include <QtTest>
++
++#include "ImagePixelCoordinates.hpp"
++
++class TestImagePixelCoordinates : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void centerUsesPixelCoordinates();
++};
++
++void TestImagePixelCoordinates::centerUsesPixelCoordinates()
++{
++	const auto evenImageCenter = imagePixelCenter(640, 480);
++	QCOMPARE(evenImageCenter[0], 319.5);
++	QCOMPARE(evenImageCenter[1], 239.5);
++
++	const auto oddImageCenter = imagePixelCenter(641, 481);
++	QCOMPARE(oddImageCenter[0], 320.);
++	QCOMPARE(oddImageCenter[1], 240.);
++}
++
++QTEST_APPLESS_MAIN(TestImagePixelCoordinates)
++#include "testImagePixelCoordinates.moc"

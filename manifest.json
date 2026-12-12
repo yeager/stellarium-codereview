@@ -1405,6 +1405,19 @@
         "src/CMakeLists.txt",
         "src/tests/testQuadraticRoots.cpp"
       ]
+    },
+    {
+      "id": "0119",
+      "title": "Center the image rotation anchor on a pixel",
+      "patch": "patches/0119-lens-distortion-center-pixel-anchor.patch",
+      "report": "reports/0119-lens-distortion-center-pixel-anchor.md",
+      "sha256": "88137852162712dbc63b531908ada0d729385be7e247e917ad19f4776aabd2d3",
+      "files": [
+        "plugins/LensDistortionEstimator/src/ImagePixelCoordinates.hpp",
+        "plugins/LensDistortionEstimator/src/LensDistortionEstimator.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testImagePixelCoordinates.cpp"
+      ]
     }
   ]
 }
