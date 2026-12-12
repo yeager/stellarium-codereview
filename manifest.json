@@ -1664,6 +1664,18 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0140",
+      "title": "Handle HTTP header names case-insensitively",
+      "patch": "patches/0140-remote-control-handle-http-header-names-case-insensitively.patch",
+      "report": "reports/0140-remote-control-handle-http-header-names-case-insensitively.md",
+      "sha256": "c7ae4d038a246d7ffd8347d7bb88bc8902166d7d824d478a009e8ef0b029af49",
+      "files": [
+        "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }

@@ -1,0 +1,136 @@
+--- a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
++++ b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+@@ -73,7 +73,7 @@
+ 	if (colon>0)
+ 	{
+ 		// Received a line with a colon - a header
+-		currentHeader=newData.left(colon);
++		currentHeader=newData.left(colon).trimmed().toLower();
+ 		QByteArray value=newData.mid(colon+1).trimmed();
+ 		headers.insert(currentHeader,value);
+ #ifdef SUPERVERBOSE
+@@ -99,7 +99,7 @@
+ #endif
+ 		// Empty line received, that means all headers have been received
+ 		// Check for multipart/form-data
+-		QByteArray contentType=headers.value("Content-Type");
++		QByteArray contentType=headers.value("content-type");
+ 		if (contentType.startsWith("multipart/form-data"))
+ 		{
+ 			int posi=contentType.indexOf("boundary=");
+@@ -112,7 +112,7 @@
+ 			}
+ 		}
+ 		QByteArray contentLength=getHeader("Content-Length");
+-		if (headers.contains("Content-Length"))
++		if (headers.contains("content-length"))
+ 		{
+ 			bool ok = false;
+ 			const int bodySize = contentLength.toInt(&ok);
+@@ -226,7 +226,7 @@
+ 	decodedPath = urlDecode(path);
+ 
+ 	// Get request body parameters
+-	QByteArray contentType=headers.value("Content-Type");
++	QByteArray contentType=headers.value("content-type");
+ 	if (!bodyData.isEmpty() && (contentType.isEmpty() || contentType.startsWith("application/x-www-form-urlencoded")))
+ 	{
+ 		if (!rawParameters.isEmpty())
+@@ -263,7 +263,7 @@
+ #ifdef SUPERVERBOSE
+ 	qDebug("HttpRequest: extract cookies");
+ #endif
+-	for (auto cookieStr : headers.values("Cookie"))
++	for (auto cookieStr : headers.values("cookie"))
+ 	{
+ 		QList<QByteArray> list=HttpCookie::splitCSV(cookieStr);
+ 		for (auto part : list)
+@@ -287,7 +287,7 @@
+ 			cookies.insert(name,value);
+ 		}
+ 	}
+-	headers.remove("Cookie");
++		headers.remove("cookie");
+ }
+ 
+ void HttpRequest::readFromSocket(QTcpSocket* socket)
+@@ -352,12 +352,12 @@
+ 
+ QByteArray HttpRequest::getHeader(const QByteArray& name) const
+ {
+-	return headers.value(name);
++	return headers.value(name.toLower());
+ }
+ 
+ QList<QByteArray> HttpRequest::getHeaders(const QByteArray& name) const
+ {
+-	return headers.values(name);
++	return headers.values(name.toLower());
+ }
+ 
+ QMultiMap<QByteArray,QByteArray> HttpRequest::getHeaderMap() const
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -201,6 +201,51 @@
+         request.readFromSocket(peer.data());
+     }
+     QCOMPARE(request.getStatus(), HttpRequest::abort);
++}
++
++void TestRemoteControl::testCaseInsensitiveHeaders_data()
++{
++    QTest::addColumn<QByteArray>("contentLengthHeader");
++    QTest::addColumn<QByteArray>("contentTypeHeader");
++
++    QTest::newRow("lowercase") << QByteArray("content-length") << QByteArray("content-type");
++    QTest::newRow("mixed case") << QByteArray("cOnTeNt-LeNgTh") << QByteArray("cOnTeNt-TyPe");
++}
++
++void TestRemoteControl::testCaseInsensitiveHeaders()
++{
++    QFETCH(QByteArray, contentLengthHeader);
++    QFETCH(QByteArray, contentTypeHeader);
++
++    const QByteArray body = "value=parsed";
++    const QByteArray rawRequest = "POST /api/test HTTP/1.1\r\nHost: localhost\r\n" +
++                                  contentTypeHeader + ": application/x-www-form-urlencoded\r\n" +
++                                  contentLengthHeader + ": " + QByteArray::number(body.size()) +
++                                  "\r\n\r\n" + body;
++
++    QTcpServer server;
++    QVERIFY(server.listen(QHostAddress::LocalHost));
++    QTcpSocket client;
++    client.connectToHost(QHostAddress::LocalHost, server.serverPort());
++    QVERIFY(client.waitForConnected());
++    QVERIFY(server.waitForNewConnection(2000));
++    QScopedPointer<QTcpSocket> peer(server.nextPendingConnection());
++    QVERIFY(peer);
++
++    QCOMPARE(client.write(rawRequest), qint64(rawRequest.size()));
++    QVERIFY(client.waitForBytesWritten());
++
++    HttpRequest request(4096, 4096);
++    while (request.getStatus() != HttpRequest::complete && request.getStatus() != HttpRequest::abort)
++    {
++        if (!peer->bytesAvailable())
++            QVERIFY(peer->waitForReadyRead());
++        request.readFromSocket(peer.data());
++    }
++    QCOMPARE(request.getStatus(), HttpRequest::complete);
++    QCOMPARE(request.getBody(), body);
++    QCOMPARE(request.getParameter("value"), QByteArray("parsed"));
++    QCOMPARE(request.getHeader("CONTENT-LENGTH"), QByteArray::number(body.size()));
+ }
+ 
+ void TestRemoteControl::testLocationCoordinate_data()
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -36,6 +36,8 @@
+     void testMultipartFile();
+     void testInvalidContentLength_data();
+     void testInvalidContentLength();
++    void testCaseInsensitiveHeaders_data();
++    void testCaseInsensitiveHeaders();
+     void testLocationCoordinate_data();
+     void testLocationCoordinate();
+     void testFiniteDouble_data();
