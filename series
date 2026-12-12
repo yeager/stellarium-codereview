@@ -162,3 +162,4 @@ patches/0161-reject-invalid-stored-telescope-points.patch
 patches/0162-prevent-exoplanet-update-interval-overflow.patch
 patches/0163-prevent-novae-update-interval-overflow.patch
 patches/0164-fix-satellite-and-meteor-shower-schedules.patch
+patches/0165-prevent-catalog-update-frequency-overflow.patch

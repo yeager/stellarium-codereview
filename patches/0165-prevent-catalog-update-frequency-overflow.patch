@@ -1,0 +1,250 @@
+diff --git a/plugins/Pulsars/src/Pulsars.cpp b/plugins/Pulsars/src/Pulsars.cpp
+index cce3b2e65457c1276ff47e2cd62884ca9767bbe5..769e467f21ca459703758bc976cc56ae85d05b55 100644
+--- a/plugins/Pulsars/src/Pulsars.cpp
++++ b/plugins/Pulsars/src/Pulsars.cpp
+@@ -632,7 +632,7 @@ void Pulsars::readSettingsFromConfig(void)
+ 	conf->beginGroup("Pulsars");
+ 
+ 	updateUrl = conf->value("url", "https://stellarium.org/json/pulsars.json").toString();
+-	updateFrequencyDays = conf->value("update_frequency_days", 100).toInt();
++	updateFrequencyDays = validCatalogUpdateFrequencyDays(conf->value("update_frequency_days", 100).toInt());
+ 	lastUpdate = QDateTime::fromString(conf->value("last_update", "2012-05-24T12:00:00").toString(), Qt::ISODate);
+ 	updatesEnabled = conf->value("updates_enabled", true).toBool();
+ 	setDisplayMode(conf->value("distribution_enabled", false).toBool());
+@@ -668,16 +668,16 @@ void Pulsars::saveSettingsToConfig(void)
+ 
+ int Pulsars::getSecondsToUpdate(void)
+ {
+-	QDateTime nextUpdate = lastUpdate.addSecs(updateFrequencyDays * 3600 * 24);
++	QDateTime nextUpdate = lastUpdate.addSecs(catalogUpdateIntervalSeconds(updateFrequencyDays));
+ 	return static_cast<int>(QDateTime::currentDateTime().secsTo(nextUpdate));
+ }
+ 
+ void Pulsars::checkForUpdate(void)
+ {
+ #if (QT_VERSION>=QT_VERSION_CHECK(6,0,0))
+-	if (updatesEnabled && lastUpdate.addSecs(updateFrequencyDays * 3600 * 24) <= QDateTime::currentDateTime())
++	if (updatesEnabled && lastUpdate.addSecs(catalogUpdateIntervalSeconds(updateFrequencyDays)) <= QDateTime::currentDateTime())
+ #else
+-	if (updatesEnabled && lastUpdate.addSecs(updateFrequencyDays * 3600 * 24) <= QDateTime::currentDateTime() && networkManager->networkAccessible()==QNetworkAccessManager::Accessible)
++	if (updatesEnabled && lastUpdate.addSecs(catalogUpdateIntervalSeconds(updateFrequencyDays)) <= QDateTime::currentDateTime() && networkManager->networkAccessible()==QNetworkAccessManager::Accessible)
+ #endif
+ 		updateJSON();
+ }
+diff --git a/plugins/Pulsars/src/Pulsars.hpp b/plugins/Pulsars/src/Pulsars.hpp
+index b6f784d65a436f25e318b8f871989f1740c8868c..32c42998ad7ff271154ce0b6854d7439ca728961 100644
+--- a/plugins/Pulsars/src/Pulsars.hpp
++++ b/plugins/Pulsars/src/Pulsars.hpp
+@@ -19,6 +19,8 @@
+ #ifndef PULSARS_HPP
+ #define PULSARS_HPP
+ 
++#include "core/CatalogUpdateFrequency.hpp"
++
+ #include "StelObjectModule.hpp"
+ #include "StelObject.hpp"
+ #include "StelTextureTypes.hpp"
+@@ -166,7 +168,7 @@ public:
+ 
+ 	//! get the update frequency in days
+ 	int getUpdateFrequencyDays(void) {return updateFrequencyDays;}
+-	void setUpdateFrequencyDays(int days) {updateFrequencyDays = days;}
++	void setUpdateFrequencyDays(int days) {updateFrequencyDays = validCatalogUpdateFrequencyDays(days);}
+ 
+ 	//! get the number of seconds till the next update
+ 	int getSecondsToUpdate(void);
+diff --git a/plugins/Quasars/src/Quasars.cpp b/plugins/Quasars/src/Quasars.cpp
+index af9907edc60a0cf4acd0b3ccbb50ea847fb45e5c..7ba5b1b8f2a83d89fa6eb502cde89a6be92d131b 100644
+--- a/plugins/Quasars/src/Quasars.cpp
++++ b/plugins/Quasars/src/Quasars.cpp
+@@ -594,7 +594,7 @@ void Quasars::readSettingsFromConfig(void)
+ 	conf->beginGroup("Quasars");
+ 
+ 	updateUrl = conf->value("url", "https://stellarium.org/json/quasars.json").toString();
+-	updateFrequencyDays = conf->value("update_frequency_days", 100).toInt();
++	updateFrequencyDays = validCatalogUpdateFrequencyDays(conf->value("update_frequency_days", 100).toInt());
+ 	lastUpdate = QDateTime::fromString(conf->value("last_update", "2012-05-24T12:00:00").toString(), Qt::ISODate);
+ 	updatesEnabled = conf->value("updates_enabled", true).toBool();
+ 	setDisplayMode(conf->value("distribution_enabled", false).toBool());
+@@ -624,16 +624,16 @@ void Quasars::saveSettingsToConfig(void)
+ 
+ int Quasars::getSecondsToUpdate(void)
+ {
+-	QDateTime nextUpdate = lastUpdate.addSecs(updateFrequencyDays * 3600 * 24);
++	QDateTime nextUpdate = lastUpdate.addSecs(catalogUpdateIntervalSeconds(updateFrequencyDays));
+ 	return static_cast<int>(QDateTime::currentDateTime().secsTo(nextUpdate));
+ }
+ 
+ void Quasars::checkForUpdate(void)
+ {
+ #if (QT_VERSION>=QT_VERSION_CHECK(6,0,0))
+-	if (updatesEnabled && lastUpdate.addSecs(updateFrequencyDays * 3600 * 24) <= QDateTime::currentDateTime())
++	if (updatesEnabled && lastUpdate.addSecs(catalogUpdateIntervalSeconds(updateFrequencyDays)) <= QDateTime::currentDateTime())
+ #else
+-	if (updatesEnabled && lastUpdate.addSecs(updateFrequencyDays * 3600 * 24) <= QDateTime::currentDateTime() && networkManager->networkAccessible()==QNetworkAccessManager::Accessible)
++	if (updatesEnabled && lastUpdate.addSecs(catalogUpdateIntervalSeconds(updateFrequencyDays)) <= QDateTime::currentDateTime() && networkManager->networkAccessible()==QNetworkAccessManager::Accessible)
+ #endif
+ 		updateJSON();
+ }
+diff --git a/plugins/Quasars/src/Quasars.hpp b/plugins/Quasars/src/Quasars.hpp
+index de82ec2c1bd9afa4808c96672c9cf3e329f7dc80..d6482e69596ca7b6482784dba25d789871ae638d 100644
+--- a/plugins/Quasars/src/Quasars.hpp
++++ b/plugins/Quasars/src/Quasars.hpp
+@@ -19,6 +19,8 @@
+ #ifndef QUASARS_HPP
+ #define QUASARS_HPP
+ 
++#include "core/CatalogUpdateFrequency.hpp"
++
+ #include "StelObjectModule.hpp"
+ #include "StelObject.hpp"
+ #include "StelTextureTypes.hpp"
+@@ -165,7 +167,7 @@ public:
+ 
+ 	//! get the update frequency in days
+ 	int getUpdateFrequencyDays(void) {return updateFrequencyDays;}
+-	void setUpdateFrequencyDays(int days) {updateFrequencyDays = days;}
++	void setUpdateFrequencyDays(int days) {updateFrequencyDays = validCatalogUpdateFrequencyDays(days);}
+ 
+ 	//! get the number of seconds till the next update
+ 	int getSecondsToUpdate(void);
+diff --git a/plugins/Supernovae/src/Supernovae.cpp b/plugins/Supernovae/src/Supernovae.cpp
+index 15a90dce6dde79a6a84c45c5900e709b17931377..508fad1c25b873f3170e444f721146f8e30f8625 100644
+--- a/plugins/Supernovae/src/Supernovae.cpp
++++ b/plugins/Supernovae/src/Supernovae.cpp
+@@ -562,7 +562,7 @@ void Supernovae::readSettingsFromConfig(void)
+ 	conf->beginGroup("Supernovae");
+ 
+ 	updateUrl = conf->value("url", "https://stellarium.org/json/supernovae.json").toString();
+-	updateFrequencyDays = conf->value("update_frequency_days", 100).toInt();
++	updateFrequencyDays = validCatalogUpdateFrequencyDays(conf->value("update_frequency_days", 100).toInt());
+ 	lastUpdate = QDateTime::fromString(conf->value("last_update", "2012-06-11T12:00:00").toString(), Qt::ISODate);
+ 	updatesEnabled = conf->value("updates_enabled", true).toBool();
+ 
+@@ -582,16 +582,16 @@ void Supernovae::saveSettingsToConfig(void)
+ 
+ int Supernovae::getSecondsToUpdate(void)
+ {
+-	QDateTime nextUpdate = lastUpdate.addSecs(updateFrequencyDays * 3600 * 24);
++	QDateTime nextUpdate = lastUpdate.addSecs(catalogUpdateIntervalSeconds(updateFrequencyDays));
+ 	return static_cast<int>(QDateTime::currentDateTime().secsTo(nextUpdate));
+ }
+ 
+ void Supernovae::checkForUpdate(void)
+ {
+ #if (QT_VERSION>=QT_VERSION_CHECK(6,0,0))
+-	if (updatesEnabled && lastUpdate.addSecs(updateFrequencyDays * 3600 * 24) <= QDateTime::currentDateTime())
++	if (updatesEnabled && lastUpdate.addSecs(catalogUpdateIntervalSeconds(updateFrequencyDays)) <= QDateTime::currentDateTime())
+ #else
+-	if (updatesEnabled && lastUpdate.addSecs(updateFrequencyDays * 3600 * 24) <= QDateTime::currentDateTime() && networkManager->networkAccessible()==QNetworkAccessManager::Accessible)
++	if (updatesEnabled && lastUpdate.addSecs(catalogUpdateIntervalSeconds(updateFrequencyDays)) <= QDateTime::currentDateTime() && networkManager->networkAccessible()==QNetworkAccessManager::Accessible)
+ #endif
+ 		updateJSON();
+ }
+diff --git a/plugins/Supernovae/src/Supernovae.hpp b/plugins/Supernovae/src/Supernovae.hpp
+index 84a7c344cb91cddde110627d352d1abcdd7f3634..e20d74ce14d73ce389e053da269da0a0d06498f9 100644
+--- a/plugins/Supernovae/src/Supernovae.hpp
++++ b/plugins/Supernovae/src/Supernovae.hpp
+@@ -19,6 +19,8 @@
+ #ifndef SUPERNOVAE_HPP
+ #define SUPERNOVAE_HPP
+ 
++#include "core/CatalogUpdateFrequency.hpp"
++
+ #include "StelObjectModule.hpp"
+ #include "StelObject.hpp"
+ #include "StelTextureTypes.hpp"
+@@ -148,7 +150,7 @@ public:
+ 
+ 	//! Get the update frequency in days
+ 	int getUpdateFrequencyDays(void) {return updateFrequencyDays;}
+-	void setUpdateFrequencyDays(int days) {updateFrequencyDays = days;}
++	void setUpdateFrequencyDays(int days) {updateFrequencyDays = validCatalogUpdateFrequencyDays(days);}
+ 
+ 	//! Get the number of seconds till the next update
+ 	int getSecondsToUpdate(void);
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index c8cf19860155336c4b0b2ebc407fc15211ebd201..473a050266312537bd5188d543239991e8199f8c 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1001,6 +1001,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testObjectSearchLimit testObjectSearchLimit)
+      SET_TARGET_PROPERTIES(testObjectSearchLimit PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testCatalogUpdateFrequency tests/testCatalogUpdateFrequency.cpp)
++     TARGET_LINK_LIBRARIES(testCatalogUpdateFrequency ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testCatalogUpdateFrequency)
++     ADD_TEST(testCatalogUpdateFrequency testCatalogUpdateFrequency)
++     SET_TARGET_PROPERTIES(testCatalogUpdateFrequency PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testGreekName tests/testGreekName.cpp)
+      TARGET_LINK_LIBRARIES(testGreekName ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testGreekName)
+diff --git a/src/core/CatalogUpdateFrequency.hpp b/src/core/CatalogUpdateFrequency.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..4635a53a16cf05e05811f439148d50cc6cee2731
+--- /dev/null
++++ b/src/core/CatalogUpdateFrequency.hpp
+@@ -0,0 +1,24 @@
++/*
++ * Stellarium source-code review
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef CATALOGUPDATEFREQUENCY_HPP
++#define CATALOGUPDATEFREQUENCY_HPP
++
++#include <QtGlobal>
++
++constexpr int CatalogMinimumUpdateFrequencyDays = 1;
++constexpr int CatalogMaximumUpdateFrequencyDays = 9999;
++
++inline int validCatalogUpdateFrequencyDays(int days)
++{
++	return qBound(CatalogMinimumUpdateFrequencyDays, days, CatalogMaximumUpdateFrequencyDays);
++}
++
++inline qint64 catalogUpdateIntervalSeconds(int days)
++{
++	return static_cast<qint64>(validCatalogUpdateFrequencyDays(days)) * 86400;
++}
++
++#endif // CATALOGUPDATEFREQUENCY_HPP
+diff --git a/src/tests/testCatalogUpdateFrequency.cpp b/src/tests/testCatalogUpdateFrequency.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..f3d592cad0ca09f36eccec3f8a5b7a02a847c9e2
+--- /dev/null
++++ b/src/tests/testCatalogUpdateFrequency.cpp
+@@ -0,0 +1,32 @@
++/*
++ * Stellarium source-code review
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "core/CatalogUpdateFrequency.hpp"
++#include <QtTest>
++
++#include <limits>
++
++class TestCatalogUpdateFrequency : public QObject
++{
++	Q_OBJECT
++private slots:
++	void clampsToTheSettingsRange()
++	{
++		QCOMPARE(validCatalogUpdateFrequencyDays(std::numeric_limits<int>::min()), 1);
++		QCOMPARE(validCatalogUpdateFrequencyDays(0), 1);
++		QCOMPARE(validCatalogUpdateFrequencyDays(100), 100);
++		QCOMPARE(validCatalogUpdateFrequencyDays(9999), 9999);
++		QCOMPARE(validCatalogUpdateFrequencyDays(std::numeric_limits<int>::max()), 9999);
++	}
++
++	void calculatesIntervalsWithoutIntegerOverflow()
++	{
++		QCOMPARE(catalogUpdateIntervalSeconds(100), qint64(8640000));
++		QCOMPARE(catalogUpdateIntervalSeconds(std::numeric_limits<int>::max()), qint64(9999) * 86400);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestCatalogUpdateFrequency)
++#include "testCatalogUpdateFrequency.moc"

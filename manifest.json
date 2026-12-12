@@ -1984,6 +1984,24 @@
         "plugins/MeteorShowers/src/test/CMakeLists.txt",
         "plugins/MeteorShowers/src/test/testMeteorShowerUpdateSchedule.cpp"
       ]
+    },
+    {
+      "id": "0165",
+      "title": "Prevent catalog update frequency overflow",
+      "patch": "patches/0165-prevent-catalog-update-frequency-overflow.patch",
+      "report": "reports/0165-prevent-catalog-update-frequency-overflow.md",
+      "sha256": "9f58d8c82b12387298181c33ce2835a8198e0b74d1eaacfd76c0027c4e1eaa37",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/CatalogUpdateFrequency.hpp",
+        "src/tests/testCatalogUpdateFrequency.cpp",
+        "plugins/Pulsars/src/Pulsars.cpp",
+        "plugins/Pulsars/src/Pulsars.hpp",
+        "plugins/Quasars/src/Quasars.cpp",
+        "plugins/Quasars/src/Quasars.hpp",
+        "plugins/Supernovae/src/Supernovae.cpp",
+        "plugins/Supernovae/src/Supernovae.hpp"
+      ]
     }
   ]
 }
