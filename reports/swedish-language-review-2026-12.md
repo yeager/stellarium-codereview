@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–047, 1 350 rader). Samtliga 1 468 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 478; totalt **520 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–048, 1 400 rader). Samtliga 1 518 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 485; totalt **527 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 20 122 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 20 072 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -42,7 +42,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 045 | 50 | 22 |
 | Planetary Features 046 | 50 | 12 |
 | Planetary Features 047 | 50 | 13 |
-| **Totalt** | **1468** | **520** |
+| Planetary Features 048 | 50 | 7 |
+| **Totalt** | **1518** | **527** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -570,6 +571,14 @@ Följande tabell innehåller varje granskad rad där den svenska måltexten änd
 | Planetary Features 047 | `b73601f9372cd0c02b85ff5c5aee0bba` | Province of the Roman Empire at the time of Lutetia, its location corresponds to present-day central Italy. | other: Provinsen var en del av det romerska riket vid tiden för Lutetia och dess läge motsvarar dagens centrala Italien. | other: Romersk provins under Lutetias tid, i dagens centrala Italien. |
 | Planetary Features 047 | `b32e9293f8afc8dfcf9749ac701d6fa8` | Baetica Regio | other: Baetica-regionen | other: Baetica Regio |
 | Planetary Features 047 | `b45af3b61ba4ce71fcb9a0acbed13b89` | Province of the Roman Empire at the time of Lutetia, its location corresponds to present-day Andalusia province, Spain. | other: Provinsen tillhörde det romerska riket vid tiden för Lutetia och dess läge motsvarar den nuvarande provinsen Andalusien i Spanien. | other: Romersk provins under Lutetias tid, i dagens Andalusien i Spanien. |
+
+| Planetary Features 048 | `3e5092f6e08261622aa001d9de1fab25` | (Töretam) Township in Kazakhstan. | other: (Töretam) Township i Kazakstan. | other: (Töretam) Tätort i Kazakstan. |
+| Planetary Features 048 | `631054799838f69f92fccb5276dbfca0` | American colonial town (North Carolina). | other: Amerikansk kolonialstad (North Carolina). | other: Amerikansk stad från kolonialtiden (North Carolina). |
+| Planetary Features 048 | `738a78b1e59fa0fe94500d86773456eb` | American colonial town (New Hampshire). | other: Amerikansk kolonialstad (New Hampshire). | other: Amerikansk stad från kolonialtiden (New Hampshire). |
+| Planetary Features 048 | `7a6778bd48393daa2d283063a23ba822` | Port of Hispaniola Island, Haiti. | other: Hamnen på ön Hispaniola, Haiti. | other: Hamn på Hispaniola i Haiti. |
+| Planetary Features 048 | `a2e49423afb3b11b2debb2f7d0a65ef1` | Strutt, John W., third Baron Rayleigh; British physicist (1842-1919). | other: Strutt, John W., tredje baron Rayleigh; brittisk fysiker (1842–1919). | other: Strutt, John W., tredje baronen Rayleigh; brittisk fysiker (1842–1919). |
+| Planetary Features 048 | `eb3be8fc757c3f4c47b181a3c5940c21` | Puerto Rican port. | other: Puerto Ricas hamn. | other: Hamn i Puerto Rico. |
+| Planetary Features 048 | `e63a80d776680de8c6e4648a808fad1a` | American colonial town (Georgia). | other: Amerikansk kolonialstad (Georgia). | other: Amerikansk stad från kolonialtiden (Georgia, USA). |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
