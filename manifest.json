@@ -1392,6 +1392,19 @@
         "src/CMakeLists.txt",
         "src/tests/testPoly5DistortionLimit.cpp"
       ]
+    },
+    {
+      "id": "0118",
+      "title": "Handle zero-constant quadratic roots",
+      "patch": "patches/0118-lens-distortion-handle-zero-constant-roots.patch",
+      "report": "reports/0118-lens-distortion-handle-zero-constant-roots.md",
+      "sha256": "5aea0ea0a2b4d6aa80c10063367e9868842fe6c2ddc8f901b133b7867b6e0449",
+      "files": [
+        "plugins/LensDistortionEstimator/src/PolynomialRoots.hpp",
+        "plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testQuadraticRoots.cpp"
+      ]
     }
   ]
 }

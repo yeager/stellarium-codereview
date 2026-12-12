@@ -1,0 +1,134 @@
+diff --git a/plugins/LensDistortionEstimator/src/PolynomialRoots.hpp b/plugins/LensDistortionEstimator/src/PolynomialRoots.hpp
+new file mode 100644
+index 0000000..3dcd4c8
+--- /dev/null
++++ b/plugins/LensDistortionEstimator/src/PolynomialRoots.hpp
+@@ -0,0 +1,40 @@
++#ifndef POLYNOMIALROOTS_HPP
++#define POLYNOMIALROOTS_HPP
++
++#include <algorithm>
++#include <cmath>
++#include <vector>
++
++//! Finds real roots of the polynomial ax^2+bx+c, sorted in ascending order.
++inline std::vector<double> solveQuadratic(const double a, const double b, const double c)
++{
++	if (a == 0.)
++	{
++		if (b == 0.)
++			return {};
++		return {-c / b};
++	}
++	if (c == 0.)
++	{
++		const double otherRoot = -b / a;
++		if (otherRoot < 0.)
++			return {otherRoot, 0.};
++		if (otherRoot > 0.)
++			return {0., otherRoot};
++		return {0.};
++	}
++
++	const double discriminant = b * b - 4. * a * c;
++	if (discriminant < 0.)
++		return {};
++	const double sqrtDiscriminant = std::sqrt(discriminant);
++	const double signB = b < 0. ? -1. : 1.;
++	const double q = -b - signB * sqrtDiscriminant;
++	const double x1 = q / (2. * a);
++	const double x2 = 2. * c / q;
++	if (!std::isfinite(x1))
++		return {x2}; // a is close to zero, so the equation is effectively linear.
++	return x1 < x2 ? std::vector<double>{x1, x2} : std::vector<double>{x2, x1};
++}
++
++#endif // POLYNOMIALROOTS_HPP
+diff --git a/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp b/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
+index 4f67c48..5ba245c 100644
+--- a/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
++++ b/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
+@@ -20,6 +20,7 @@
+ #include "LensDistortionEstimatorDialog.hpp"
+ #include "LensDistortionEstimator.hpp"
+ #include "Poly5DistortionLimit.hpp"
++#include "PolynomialRoots.hpp"
+ #include "StarMgr.hpp"
+ #include "StelApp.hpp"
+ #include "StelGui.hpp"
+@@ -82,21 +83,6 @@ template<typename T> auto sqr(T x) { return x*x; }
+ template<typename T> auto cube(T x) { return x*x*x; }
+ using DistortionModel = LensDistortionEstimator::DistortionModel;
+ 
+-//! Finds real roots of the polynomial ax^2+bx+c, sorted in ascending order
+-std::vector<double> solveQuadratic(const double a, const double b, const double c)
+-{
+-	if(a==0 && b==0) return {};
+-	const auto D = b*b - 4*a*c;
+-	if(D < 0) return {};
+-	const auto sqrtD = std::sqrt(D);
+-	const auto signB = b < 0 ? -1. : 1.;
+-	const auto u = -b - signB * sqrtD;
+-	const auto x1 = u / (2*a);
+-	const auto x2 = 2*c / u;
+-	if(!std::isfinite(x1)) return {x2}; // a~0, the equation is linear
+-	return x1 < x2 ? std::vector<double>{x1, x2} : std::vector<double>{x2, x1};
+-}
+-
+ // Locates the root t in [tMin, tMax] of the equation t^3+Bt^2+Ct-1=0. The root must be unique.
+ double locateRootInCubicPoly(const double B, const double C, double tMin, double tMax)
+ {
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 5d31620..71ec159 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1052,6 +1052,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testPoly5DistortionLimit testPoly5DistortionLimit)
+      SET_TARGET_PROPERTIES(testPoly5DistortionLimit PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testQuadraticRoots tests/testQuadraticRoots.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testQuadraticRoots PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
++     TARGET_LINK_LIBRARIES(testQuadraticRoots Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testQuadraticRoots)
++     ADD_TEST(testQuadraticRoots testQuadraticRoots)
++     SET_TARGET_PROPERTIES(testQuadraticRoots PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testComparisons_SRCS
+           tests/testComparisons.hpp
+           tests/testComparisons.cpp
+diff --git a/src/tests/testQuadraticRoots.cpp b/src/tests/testQuadraticRoots.cpp
+new file mode 100644
+index 0000000..1ffc2ef
+--- /dev/null
++++ b/src/tests/testQuadraticRoots.cpp
+@@ -0,0 +1,30 @@
++#include <QtTest>
++
++#include "PolynomialRoots.hpp"
++
++class TestQuadraticRoots : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void zeroConstantProducesFiniteRoots();
++	void linearEquationProducesItsRoot();
++};
++
++void TestQuadraticRoots::zeroConstantProducesFiniteRoots()
++{
++	const auto roots = solveQuadratic(2., 0., 0.);
++	QCOMPARE(roots.size(), std::size_t(1));
++	QCOMPARE(roots.front(), 0.);
++	QVERIFY(std::all_of(roots.begin(), roots.end(), [](double root) { return std::isfinite(root); }));
++}
++
++void TestQuadraticRoots::linearEquationProducesItsRoot()
++{
++	const auto roots = solveQuadratic(0., 2., -4.);
++	QCOMPARE(roots.size(), std::size_t(1));
++	QCOMPARE(roots.front(), 2.);
++}
++
++QTEST_APPLESS_MAIN(TestQuadraticRoots)
++#include "testQuadraticRoots.moc"

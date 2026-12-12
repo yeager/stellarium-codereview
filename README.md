@@ -183,3 +183,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0116 | [Identify the ISS by catalog number](reports/0116-satellites-identify-iss-by-catalog-number.md) | [diff](patches/0116-satellites-identify-iss-by-catalog-number.patch) |
 
 | 0117 | [Handle a zero quadratic distortion term](reports/0117-lens-distortion-handle-zero-quadratic-term.md) | [diff](patches/0117-lens-distortion-handle-zero-quadratic-term.patch) |
+
+| 0118 | [Handle zero-constant quadratic roots](reports/0118-lens-distortion-handle-zero-constant-roots.md) | [diff](patches/0118-lens-distortion-handle-zero-constant-roots.patch) |
