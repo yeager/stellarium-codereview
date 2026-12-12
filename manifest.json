@@ -1580,6 +1580,17 @@
         "src/tests/testStelVertexArray.cpp",
         "src/tests/testStelVertexArray.hpp"
       ]
+    },
+    {
+      "id": "0133",
+      "title": "Serialize empty polygon contours safely",
+      "patch": "patches/0133-core-serialize-empty-subcontours.patch",
+      "report": "reports/0133-core-serialize-empty-subcontours.md",
+      "sha256": "2c4dcd81e974934c56218d1026f263aed26bd177a33f302f5789ba176fa67903",
+      "files": [
+        "src/core/OctahedronPolygon.cpp",
+        "src/tests/testStelSphereGeometry.cpp"
+      ]
     }
   ]
 }

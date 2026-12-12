@@ -130,3 +130,4 @@ patches/0129-satellites-select-newest-tle-epoch.patch
 patches/0130-remote-control-validate-json-directions.patch
 patches/0131-core-reject-out-of-range-obj-face-indices.patch
 patches/0132-core-handle-short-line-arrays.patch
+patches/0133-core-serialize-empty-subcontours.patch

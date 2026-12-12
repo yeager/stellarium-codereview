@@ -1,0 +1,23 @@
+--- a/src/core/OctahedronPolygon.cpp
++++ b/src/core/OctahedronPolygon.cpp
+@@ -93,6 +93,9 @@
+ 
+ QString SubContour::toJSON() const
+ {
++	if (isEmpty())
++		return QStringLiteral("[]");
++
+ 	QString res("[");
+ 	double ra, dec;
+ 	for (const auto& v : *this)
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -558,6 +558,8 @@
+ 
+ void TestStelSphericalGeometry::testOctahedronPolygon()
+ {
++	QCOMPARE(SubContour().toJSON(), QStringLiteral("[]"));
++
+ 	QVERIFY(OctahedronPolygon::triangleContains2D(Vec3d(0,0,0), Vec3d(1,0,0), Vec3d(1,1,0), Vec3d(0.8,0.1,0)));
+ 	QVERIFY(OctahedronPolygon::triangleContains2D(Vec3d(0,0,0), Vec3d(1,0,0), Vec3d(1,1,0), Vec3d(1,0.1,0)));
+ 	QVERIFY(OctahedronPolygon::triangleContains2D(Vec3d(0,0,0), Vec3d(1,0,0), Vec3d(1,1,0), Vec3d(0.5,0.,0)));
