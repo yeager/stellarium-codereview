@@ -123,3 +123,4 @@ patches/0122-core-initialize-zenith-up-vector-first.patch
 patches/0123-telescope-control-validate-fov-circles.patch
 patches/0124-solar-system-editor-validate-mpc-dates.patch
 patches/0125-solar-system-editor-match-network-replies.patch
+patches/0126-satellites-preserve-tle-epoch-fraction.patch

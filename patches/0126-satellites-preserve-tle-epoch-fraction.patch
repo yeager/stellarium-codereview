@@ -1,0 +1,131 @@
+--- a/plugins/Satellites/src/Satellite.cpp
++++ b/plugins/Satellites/src/Satellite.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "Satellite.hpp"
++#include "TleEpoch.hpp"
+ #include "SatelliteIdentity.hpp"
+ 
+ #include "StelApp.hpp"
+@@ -523,24 +524,23 @@
+ // Calculate epoch of TLE
+ void Satellite::calculateEpochFromLine1(const QString &tle)
+ {
+-	QString epochStr;
+-	// Details: https://celestrak.org/columns/v04n03/ or https://en.wikipedia.org/wiki/Two-line_element_set
+-	int year = tle.left(20).right(2).toInt();
+-	if (year>=0 && year<57)
+-		year += 2000;
+-	else
+-		year += 1900;
+-	const double dayOfYear = tle.left(32).right(12).toDouble();
+-	QDate epoch = QDate(year, 1, 1).addDays(dayOfYear - 1);
+-	if (!epoch.isValid())
+-		epochStr = qc_("unknown", "unknown date");
+-	else
+-		epochStr = QString("%1 %2 %3, %4 UTC").arg(epoch.day())
+-				.arg(StelLocaleMgr::longGenitiveMonthName(epoch.month())).arg(year)
+-				.arg(StelUtils::hoursToHmsStr(24.*(dayOfYear-static_cast<int>(dayOfYear)), true));
+-
+-	tleEpoch = epochStr;
+-	tleEpochJD = epoch.toJulianDay();
++	QDate epoch;
++	double epochJulianDay = 0.0;
++	const QString yearField = tle.mid(18, 2);
++	const QString dayField = tle.mid(20, 12);
++	if (!parseTleEpoch(yearField, dayField, epoch, epochJulianDay))
++	{
++		tleEpoch = qc_("unknown", "unknown date");
++		tleEpochJD = 0.0;
++		return;
++	}
++
++	const double dayOfYear = dayField.toDouble();
++	const int year = epoch.year();
++	tleEpoch = QString("%1 %2 %3, %4 UTC").arg(epoch.day())
++			.arg(StelLocaleMgr::longGenitiveMonthName(epoch.month())).arg(year)
++			.arg(StelUtils::hoursToHmsStr(24. * (dayOfYear - std::floor(dayOfYear)), true));
++	tleEpochJD = epochJulianDay;
+ }
+ 
+ QVariantMap Satellite::getInfoMap(const StelCore *core) const
+--- a/plugins/Satellites/src/TleEpoch.hpp
++++ b/plugins/Satellites/src/TleEpoch.hpp
+@@ -0,0 +1,29 @@
++#ifndef TLEEPOCH_HPP
++#define TLEEPOCH_HPP
++
++#include <QDate>
++#include <QString>
++
++#include <cmath>
++
++inline bool parseTleEpoch(const QString& yearField, const QString& dayField, QDate& epochDate, double& epochJulianDay)
++{
++	bool yearOk = false;
++	bool dayOk = false;
++	const int twoDigitYear = yearField.toInt(&yearOk);
++	const double dayOfYear = dayField.toDouble(&dayOk);
++	if (!yearOk || twoDigitYear < 0 || twoDigitYear > 99 || !dayOk || !std::isfinite(dayOfYear))
++		return false;
++
++	const int year = twoDigitYear < 57 ? twoDigitYear + 2000 : twoDigitYear + 1900;
++	const QDate firstOfYear(year, 1, 1);
++	if (!firstOfYear.isValid() || dayOfYear < 1.0 || dayOfYear >= firstOfYear.daysInYear() + 1.0)
++		return false;
++
++	const int wholeDay = static_cast<int>(std::floor(dayOfYear));
++	epochDate = firstOfYear.addDays(wholeDay - 1);
++	epochJulianDay = firstOfYear.toJulianDay() + dayOfYear - 1.0;
++	return epochDate.isValid();
++}
++
++#endif // TLEEPOCH_HPP
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -20,6 +20,7 @@
+ #include <QTemporaryFile>
+ #include "testSatellites.hpp"
+ #include "SatelliteIdentity.hpp"
++#include "TleEpoch.hpp"
+ 
+ QTEST_GUILESS_MAIN(TestSatellites)
+ 
+@@ -28,6 +29,26 @@
+ 	QVERIFY(isInternationalSpaceStationId(QStringLiteral("25544")));
+ 	QVERIFY(!isInternationalSpaceStationId(QStringLiteral("12345")));
+ 	QVERIFY(!isInternationalSpaceStationId(QStringLiteral("ISS (ZARYA)")));
++}
++
++void TestSatellites::testTleEpochPrecisionAndValidation()
++{
++	QDate date;
++	double julianDay = 0.0;
++	QVERIFY(parseTleEpoch(QStringLiteral("24"), QStringLiteral("060.25000000"), date, julianDay));
++	QCOMPARE(date, QDate(2024, 2, 29));
++	QCOMPARE(julianDay, QDate(2024, 1, 1).toJulianDay() + 59.25);
++
++	QVERIFY(parseTleEpoch(QStringLiteral("56"), QStringLiteral("001.50000000"), date, julianDay));
++	QCOMPARE(date, QDate(2056, 1, 1));
++	QCOMPARE(julianDay, QDate(2056, 1, 1).toJulianDay() + 0.5);
++	QVERIFY(parseTleEpoch(QStringLiteral("57"), QStringLiteral("365.99999999"), date, julianDay));
++	QCOMPARE(date, QDate(1957, 12, 31));
++
++	QVERIFY(!parseTleEpoch(QStringLiteral("24"), QStringLiteral("000.50000000"), date, julianDay));
++	QVERIFY(!parseTleEpoch(QStringLiteral("23"), QStringLiteral("366.00000000"), date, julianDay));
++	QVERIFY(!parseTleEpoch(QStringLiteral("24"), QStringLiteral("367.00000000"), date, julianDay));
++	QVERIFY(!parseTleEpoch(QStringLiteral("xx"), QStringLiteral("001.00000000"), date, julianDay));
+ }
+ 
+ void TestSatellites::testCsvEpochAcrossNewYear()
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -38,6 +38,7 @@
+     void testParseHintColor();
+     void testParseExtraDataLine();
+     void testInternationalSpaceStationIdentification();
++    void testTleEpochPrecisionAndValidation();
+ };
+ 
+ #endif // TESTSATELLITES_HPP

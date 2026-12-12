@@ -1491,6 +1491,19 @@
       "files": [
         "plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp"
       ]
+    },
+    {
+      "id": "0126",
+      "title": "Preserve the fractional TLE epoch",
+      "patch": "patches/0126-satellites-preserve-tle-epoch-fraction.patch",
+      "report": "reports/0126-satellites-preserve-tle-epoch-fraction.md",
+      "sha256": "272b12432b5ee1d6302d69254fb675cb6295ceeff2315616aefa7292ffd625d9",
+      "files": [
+        "plugins/Satellites/src/Satellite.cpp",
+        "plugins/Satellites/src/TleEpoch.hpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }
