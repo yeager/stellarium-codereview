@@ -1,0 +1,60 @@
+--- a/plugins/SkyCultureMaker/src/types/Description.hpp
++++ b/plugins/SkyCultureMaker/src/types/Description.hpp
+@@ -54,9 +54,9 @@
+ 	QString authors;                         // content of author section (L2)
+ 	QString about;                           // content of subsection (L3) in author section
+ 	QString acknowledgements;                // content of subsection (L3) in author section
+-	scm::LicenseType license;                // license code
+-	scm::ClassificationType classification;  // classification code
+-	scm::RegionType region;					 // region code (delete this when multiple regions are used)
++	scm::LicenseType license = scm::LicenseType::NONE; // license code
++	scm::ClassificationType classification = scm::ClassificationType::NONE; // classification code
++	scm::RegionType region = scm::RegionType::NONE;				 // region code (delete this when multiple regions are used)
+ 	//std::vector<scm::RegionType> region;	 // region code (uncomment this when multiple regions are used)
+ };
+ } // namespace scm
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1072,6 +1072,13 @@
+      ADD_TEST(testAsterismData testAsterismData)
+      SET_TARGET_PROPERTIES(testAsterismData PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testSkyCultureDescription tests/testSkyCultureDescription.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testSkyCultureDescription PRIVATE ${CMAKE_SOURCE_DIR}/plugins/SkyCultureMaker/src)
++     TARGET_LINK_LIBRARIES(testSkyCultureDescription Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testSkyCultureDescription)
++     ADD_TEST(testSkyCultureDescription testSkyCultureDescription)
++     SET_TARGET_PROPERTIES(testSkyCultureDescription PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testPoly5DistortionLimit tests/testPoly5DistortionLimit.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testPoly5DistortionLimit PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
+      TARGET_LINK_LIBRARIES(testPoly5DistortionLimit Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+--- a/src/tests/testSkyCultureDescription.cpp
++++ b/src/tests/testSkyCultureDescription.cpp
+@@ -0,0 +1,26 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "types/Description.hpp"
++
++class TestSkyCultureDescription : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void defaultsToUnspecifiedMetadata()
++	{
++		scm::Description description;
++		QCOMPARE(description.license, scm::LicenseType::NONE);
++		QCOMPARE(description.classification, scm::ClassificationType::NONE);
++		QCOMPARE(description.region, scm::RegionType::NONE);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestSkyCultureDescription)
++#include "testSkyCultureDescription.moc"

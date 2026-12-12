@@ -1737,6 +1737,18 @@
         "src/core/modules/Asterism.cpp",
         "src/tests/testAsterismData.cpp"
       ]
+    },
+    {
+      "id": "0146",
+      "title": "Initialize Sky Culture Maker metadata enums",
+      "patch": "patches/0146-initialize-sky-culture-description-metadata.patch",
+      "report": "reports/0146-initialize-sky-culture-description-metadata.md",
+      "sha256": "c7efab776e04c7632a2839a2b8672cf79c4f56bb2ac9955853989c62eb205fb1",
+      "files": [
+        "plugins/SkyCultureMaker/src/types/Description.hpp",
+        "src/CMakeLists.txt",
+        "src/tests/testSkyCultureDescription.cpp"
+      ]
     }
   ]
 }
