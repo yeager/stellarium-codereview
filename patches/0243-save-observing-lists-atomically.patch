@@ -1,0 +1,282 @@
+diff --git a/src/core/StelJsonParser.cpp b/src/core/StelJsonParser.cpp
+index ebd3d8b..48303dc 100644
+--- a/src/core/StelJsonParser.cpp
++++ b/src/core/StelJsonParser.cpp
+@@ -19,6 +19,7 @@
+ #include "StelJsonParser.hpp"
+ #include <QDebug>
+ #include <QJsonDocument>
++#include <QSaveFile>
+ #include <stdexcept>
+ 
+ void StelJsonParser::write(const QVariant& v, QIODevice* output, int indentLevel)
+@@ -27,6 +28,21 @@ void StelJsonParser::write(const QVariant& v, QIODevice* output, int indentLevel
+ 	output->write(json);
+ }
+ 
++bool StelJsonParser::writeAtomically(const QString& filePath, const QVariant& jsonObject, int indentLevel)
++{
++	QSaveFile output(filePath);
++	if (!output.open(QIODevice::WriteOnly))
++		return false;
++
++	const QByteArray json = write(jsonObject, indentLevel);
++	if (output.write(json) != json.size())
++	{
++		output.cancelWriting();
++		return false;
++	}
++	return output.commit();
++}
++
+ QByteArray StelJsonParser::write(const QVariant& jsonObject, int indentLevel)
+ {
+ 	Q_UNUSED(indentLevel)
+diff --git a/src/core/StelJsonParser.hpp b/src/core/StelJsonParser.hpp
+index d93a4f7..9294296 100644
+--- a/src/core/StelJsonParser.hpp
++++ b/src/core/StelJsonParser.hpp
+@@ -47,6 +47,8 @@ public:
+ 
+ 	//! Serialize the passed QVariant as JSON into the output QIODevice.
+ 	static void write(const QVariant& jsonObject, QIODevice* output, int indentLevel=0);
++	//! Serialize JSON to a file and replace it only after the complete write succeeds.
++	static bool writeAtomically(const QString& filePath, const QVariant& jsonObject, int indentLevel=0);
+ 
+ 	//! Serialize the passed QVariant as JSON in a QByteArray.
+ 	static QByteArray write(const QVariant& jsonObject, int indentLevel=0);
+diff --git a/src/gui/ObsListDialog.cpp b/src/gui/ObsListDialog.cpp
+index 5adbd14..8149e7a 100644
+--- a/src/gui/ObsListDialog.cpp
++++ b/src/gui/ObsListDialog.cpp
+@@ -77,19 +77,10 @@ ObsListDialog::~ObsListDialog() {
+ 	if (tainted)
+ 	{
+ 		// At this point we have added our lists to the observingLists map. Now update the jsonMap and store to file.
+-		QFile jsonFile(observingListJsonPath);
+-		if (!jsonFile.open(QIODevice::ReadWrite | QIODevice::Text)) {
+-			qCWarning(ObsLists) << "[ObservingList] bookmarks list can not be saved. A file can not be open for reading and writing:"
+-				   << QDir::toNativeSeparators(observingListJsonPath);
+-			messageBox(q_("Error"), q_("Cannot open observingLists.json to write"));
+-			return;
+-		}
+-		// Update the jsonMap and store
+ 		jsonMap.insert(KEY_OBSERVING_LISTS, observingLists);
+-		jsonFile.resize(0);
+-		StelJsonParser::write(jsonMap, &jsonFile);
+-		jsonFile.flush();
+-		jsonFile.close();
++		if (!StelJsonParser::writeAtomically(observingListJsonPath, jsonMap))
++			qCWarning(ObsLists) << "[ObservingList] Failed to save observing lists to"
++					    << QDir::toNativeSeparators(observingListJsonPath);
+ 	}
+ 
+ 	delete ui;
+@@ -209,10 +200,10 @@ void ObsListDialog::createDialogContent()
+ 		//else
+ 		//	qCDebug(ObsLists) << "Bookmark list exists. We can skip the import.";
+ 
+-		jsonFile.resize(0);
+-		StelJsonParser::write(jsonMap, &jsonFile);
+-		jsonFile.flush();
+ 		jsonFile.close();
++		if (!StelJsonParser::writeAtomically(observingListJsonPath, jsonMap))
++			qCWarning(ObsLists) << "[ObservingList] Failed to save migrated bookmarks to"
++					    << QDir::toNativeSeparators(observingListJsonPath);
+ 		tainted=false;
+ 	}
+ 	// Now we certainly have a json file and have parsed everything that exists.
+@@ -1003,22 +994,12 @@ void ObsListDialog::exportListButtonPressed()
+ 	if (exportListJsonPath.isEmpty()) // cancel pressed.
+ 		return;
+ 
+-	QFile jsonFile(exportListJsonPath);
+-	if (!jsonFile.open(QIODevice::ReadWrite | QIODevice::Text))
+-	{
+-		qCWarning(ObsLists) << "[ObservingList Creation/Edition] Error exporting observing list. "
+-			   << "File cannot be opened for reading and writing:"
+-			   << QDir::toNativeSeparators(exportListJsonPath);
+-		messageBox(q_("Error"), q_("Cannot export. See logfile for details."));
+-		return;
+-	}
+-
+-	jsonFile.resize(0);
++	QVariantMap exportJsonMap;
+ 	QFileInfo fi(exportListJsonPath);
+ 	if (fi.suffix()=="sol")
+ 	{
+ 		// Prepare a new json-able map
+-		QVariantMap exportJsonMap={
++		exportJsonMap={
+ 			{KEY_DEFAULT_LIST_OLUD, ""}, // Do not set a default in this list!
+ 			{KEY_SHORT_NAME, SHORT_NAME_VALUE},
+ 			{KEY_VERSION, FILE_VERSION}};
+@@ -1027,16 +1008,19 @@ void ObsListDialog::exportListButtonPressed()
+ 		//QVariantMap oneListMap={{KEY_OBSERVING_LISTS, currentListMap}};
+ 		//exportJsonMap.insert(KEY_OBSERVING_LISTS, oneListMap);
+ 		exportJsonMap.insert(KEY_OBSERVING_LISTS, currentListMap);
+-		StelJsonParser::write(exportJsonMap, &jsonFile);
+ 	}
+ 	else
+ 	{
+ 		// just export complete map.
+-		StelJsonParser::write(jsonMap, &jsonFile);
++		exportJsonMap = jsonMap;
+ 	}
+ 
+-	jsonFile.flush();
+-	jsonFile.close();
++	if (!StelJsonParser::writeAtomically(exportListJsonPath, exportJsonMap))
++	{
++		qCWarning(ObsLists) << "[ObservingList Creation/Edition] Failed to export observing list to"
++				    << QDir::toNativeSeparators(exportListJsonPath);
++		messageBox(q_("Error"), q_("Cannot export. See logfile for details."));
++	}
+ }
+ 
+ /*
+@@ -1132,19 +1116,16 @@ void ObsListDialog::importListButtonPressed()
+ 			}
+ 
+ 			// At this point we have added our lists to the observingLists map. Now update the jsonMap and store to file.
+-			QFile jsonFile(observingListJsonPath);
+-			if (!jsonFile.open(QIODevice::ReadWrite | QIODevice::Text)) {
+-				qCWarning(ObsLists) << "[ObservingList] bookmarks list can not be saved. A file can not be open for reading and writing:"
+-					   << QDir::toNativeSeparators(observingListJsonPath);
+-				messageBox(q_("Error"), q_("Cannot open observingLists.json to write"));
+-				return;
+-			}
+ 			// Update the jsonMap and store
+ 			jsonMap.insert(KEY_OBSERVING_LISTS, observingLists);
+-			jsonFile.resize(0);
+-			StelJsonParser::write(jsonMap, &jsonFile);
+-			jsonFile.flush();
+-			jsonFile.close();
++			if (!StelJsonParser::writeAtomically(observingListJsonPath, jsonMap))
++			{
++				qCWarning(ObsLists) << "[ObservingList] Failed to save imported observing lists to"
++						    << QDir::toNativeSeparators(observingListJsonPath);
++				messageBox(q_("Error"), q_("Cannot save observingLists.json"));
++				tainted = true;
++				return;
++			}
+ 			tainted=false;
+ 
+ 			// Now we have stored to file, but the program is not aware of the new lists!
+@@ -1170,24 +1151,22 @@ void ObsListDialog::deleteListButtonPressed()
+ 		if (!askConfirmation()) // place inside to avoid error message below.
+ 			return;
+ 
+-		QFile jsonFile(observingListJsonPath);
+-		if (!jsonFile.open(QIODevice::ReadWrite | QIODevice::Text)) {
+-			qCWarning(ObsLists) << "[ObservingList] bookmarks list can not be saved. A file can not be open for reading and writing:"
+-				   << QDir::toNativeSeparators(observingListJsonPath);
+-			messageBox(q_("Error"), q_("Cannot open JSON output file. Will not delete."));
++		auto updatedObservingLists = observingLists;
++		updatedObservingLists.remove(selectedOlud);
++		QVariantMap updatedJsonMap = jsonMap;
++		updatedJsonMap.insert(KEY_OBSERVING_LISTS, updatedObservingLists);
++		if (!StelJsonParser::writeAtomically(observingListJsonPath, updatedJsonMap))
++		{
++			qCWarning(ObsLists) << "[ObservingList] Failed to save after deleting a list to"
++					    << QDir::toNativeSeparators(observingListJsonPath);
++			messageBox(q_("Error"), q_("Cannot save JSON output file. The list was not deleted."));
+ 			return;
+ 		}
+-
+-		observingLists.remove(selectedOlud);
++		observingLists = updatedObservingLists;
++		jsonMap = updatedJsonMap;
+ 		currentItemCollection.clear();
+ 
+ 		selectedOlud=defaultOlud;
+-		// Update the jsonMap and store
+-		jsonMap.insert(KEY_OBSERVING_LISTS, observingLists);
+-		jsonFile.resize(0);
+-		StelJsonParser::write(jsonMap, &jsonFile);
+-		jsonFile.flush();
+-		jsonFile.close();
+ 		tainted=false;
+ 
+ 		// Clean up UI
+@@ -1365,23 +1344,17 @@ void ObsListDialog::saveButtonPressed()
+ 	currentListName=listName;
+ 	currentListDescription=listDescription;
+ 
+-	QFile jsonFile(observingListJsonPath);
+-	if (!jsonFile.open(QIODevice::ReadWrite | QIODevice::Text))
+-	{
+-		qCWarning(ObsLists) << "[ObservingList Save] Error saving observing list. "
+-			   << "File cannot be opened for reading and writing:"
+-			   << QDir::toNativeSeparators(observingListJsonPath);
+-		return;
+-	}
+-
+ 	QVariantMap currentList=prepareCurrentList(currentItemCollection);
+ 	observingLists.insert(selectedOlud, currentList);
+ 	jsonMap.insert(KEY_OBSERVING_LISTS, observingLists);
+ 
+-	jsonFile.resize(0);
+-	StelJsonParser::write(jsonMap, &jsonFile);
+-	jsonFile.flush();
+-	jsonFile.close();
++	if (!StelJsonParser::writeAtomically(observingListJsonPath, jsonMap))
++	{
++		qCWarning(ObsLists) << "[ObservingList Save] Failed to save observing list to"
++				    << QDir::toNativeSeparators(observingListJsonPath);
++		messageBox(q_("Error"), q_("Cannot save observingLists.json"));
++		return;
++	}
+ 
+ 	tainted=false;
+ 	switchEditMode(false, false); // Set GUI to normal mode
+diff --git a/src/tests/testStelJsonParser.cpp b/src/tests/testStelJsonParser.cpp
+index 72db147..6df8bc9 100644
+--- a/src/tests/testStelJsonParser.cpp
++++ b/src/tests/testStelJsonParser.cpp
+@@ -22,6 +22,8 @@
+ #include <QObject>
+ #include <QDebug>
+ #include <QBuffer>
++#include <QFile>
++#include <QTemporaryDir>
+ #include <stdexcept>
+ 
+ #include "StelJsonParser.hpp"
+@@ -133,3 +135,24 @@ void TestStelJsonParser::testWriteParse()
+ 	QVERIFY(result.toMap().value("val").toInt(&ok)==280113);
+ 	QVERIFY(ok==true);
+ }
++
++void TestStelJsonParser::testWriteAtomically()
++{
++	QTemporaryDir directory;
++	QVERIFY(directory.isValid());
++	const QString filePath = directory.filePath("settings.json");
++	const QVariantMap value{{"saved", true}};
++	QVERIFY(StelJsonParser::writeAtomically(filePath, value));
++	QFile file(filePath);
++	QVERIFY(file.open(QIODevice::ReadOnly));
++	QCOMPARE(StelJsonParser::parse(file.readAll()).toMap().value("saved").toBool(), true);
++
++	const QString markerPath = directory.filePath("marker");
++	QFile marker(markerPath);
++	QVERIFY(marker.open(QIODevice::WriteOnly));
++	QCOMPARE(marker.write("keep"), qint64(4));
++	marker.close();
++	QVERIFY(!StelJsonParser::writeAtomically(directory.path(), value));
++	QVERIFY(marker.open(QIODevice::ReadOnly));
++	QCOMPARE(marker.readAll(), QByteArray("keep"));
++}
+diff --git a/src/tests/testStelJsonParser.hpp b/src/tests/testStelJsonParser.hpp
+index 950f95d..83b6c01 100644
+--- a/src/tests/testStelJsonParser.hpp
++++ b/src/tests/testStelJsonParser.hpp
+@@ -32,6 +32,7 @@ private slots:
+ 	void benchmarkParse();
+ 	void testErrors();
+ 	void testWriteParse();
++	void testWriteAtomically();
+ 
+ private:
+ 	QByteArray largeJsonBuff;

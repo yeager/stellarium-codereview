@@ -296,4 +296,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0240 | Medium | [Parse inline comments in OBJ and MTL files](reports/0240-support-inline-obj-comments.md) | [patch](patches/0240-support-inline-obj-comments.patch) |
 | 0241 | Medium | [Preserve hash characters in INI values](reports/0241-preserve-hash-in-ini-values.md) | [patch](patches/0241-preserve-hash-in-ini-values.patch) |
 | 0242 | Medium | [Report INI write failures](reports/0242-report-ini-write-failures.md) | [patch](patches/0242-report-ini-write-failures.patch) |
+| 0243 | Medium | [Save observing-list JSON atomically](reports/0243-save-observing-lists-atomically.md) | [patch](patches/0243-save-observing-lists-atomically.patch) |
 </details>

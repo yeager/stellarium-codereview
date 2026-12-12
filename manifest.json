@@ -2943,6 +2943,20 @@
         "src/tests/testStelIniParser.cpp",
         "src/tests/testStelIniParser.hpp"
       ]
+    },
+    {
+      "id": "0243",
+      "title": "Save observing-list JSON atomically",
+      "patch": "patches/0243-save-observing-lists-atomically.patch",
+      "report": "reports/0243-save-observing-lists-atomically.md",
+      "sha256": "50779e66578fa7ad9f0de2cd99a7ffdcad36c73f530f0046f207cd24141d2f36",
+      "files": [
+        "src/core/StelJsonParser.cpp",
+        "src/core/StelJsonParser.hpp",
+        "src/gui/ObsListDialog.cpp",
+        "src/tests/testStelJsonParser.cpp",
+        "src/tests/testStelJsonParser.hpp"
+      ]
     }
   ]
 }
