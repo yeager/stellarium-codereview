@@ -2296,6 +2296,19 @@
         "src/core/modules/SolarSystem.cpp",
         "src/tests/testMoonScaleFovRange.cpp"
       ]
+    },
+    {
+      "id": "0189",
+      "title": "Validate Solar System display scales",
+      "patch": "patches/0189-validate-solar-system-display-scales.patch",
+      "report": "reports/0189-validate-solar-system-display-scales.md",
+      "sha256": "29a640bfa30e425bb98f13eedb804eb8e12b08a4f4233a50f61e91b1353bf2d9",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/DisplayScale.hpp",
+        "src/core/modules/SolarSystem.cpp",
+        "src/tests/testDisplayScale.cpp"
+      ]
     }
   ]
 }

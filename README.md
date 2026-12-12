@@ -200,7 +200,7 @@ Each report describes the defect, the fix, and the available validation. Severit
 </details>
 
 <details>
-<summary>0151–0188</summary>
+<summary>0151–0189</summary>
 
 | ID | Severity | Report | Patch |
 | --- | --- | --- | --- |
@@ -242,4 +242,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0186 | Medium | [Skip AngleMeasure endpoints without a valid projection](reports/0186-angle-measure-ignore-invalid-endpoints.md) | [patch](patches/0186-angle-measure-ignore-invalid-endpoints.patch) |
 | 0187 | Medium | [Reject invalid tone-mapping parameters](reports/0187-reject-invalid-tonemapping-parameters.md) | [patch](patches/0187-reject-invalid-tonemapping-parameters.patch) |
 | 0188 | Medium | [Validate dynamic Moon scale FOV limits](reports/0188-validate-dynamic-moon-fov-range.md) | [patch](patches/0188-validate-dynamic-moon-fov-range.patch) |
+| 0189 | Medium | [Validate Solar System display scales](reports/0189-validate-solar-system-display-scales.md) | [patch](patches/0189-validate-solar-system-display-scales.patch) |
 </details>

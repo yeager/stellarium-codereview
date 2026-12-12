@@ -124,3 +124,10 @@ For dynamic Moon scale FOV limit validation, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testMoonScaleFovRange
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testMoonScaleFovRange"
 ```
+
+For Solar System display scale validation, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testDisplayScale
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testDisplayScale"
+```

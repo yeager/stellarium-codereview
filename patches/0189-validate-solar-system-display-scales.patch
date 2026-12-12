@@ -1,0 +1,135 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 11618fe..c7b4a54 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -251,6 +251,7 @@ SET(stellarium_lib_SRCS
+      core/modules/SolarSystem.cpp
+      core/modules/SolarSystem.hpp
+      core/MoonScaleFovRange.hpp
++     core/DisplayScale.hpp
+      core/modules/NomenclatureItem.cpp
+      core/modules/NomenclatureItem.hpp
+      core/modules/NomenclatureMgr.cpp
+@@ -1044,6 +1045,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testMoonScaleFovRange testMoonScaleFovRange)
+      SET_TARGET_PROPERTIES(testMoonScaleFovRange PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testDisplayScale tests/testDisplayScale.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testDisplayScale PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testDisplayScale Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testDisplayScale)
++     ADD_TEST(testDisplayScale testDisplayScale)
++     SET_TARGET_PROPERTIES(testDisplayScale PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testToastMaxLevel tests/testToastMaxLevel.cpp)
+      TARGET_LINK_LIBRARIES(testToastMaxLevel ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testToastMaxLevel)
+diff --git a/src/core/DisplayScale.hpp b/src/core/DisplayScale.hpp
+new file mode 100644
+index 0000000..37f8963
+--- /dev/null
++++ b/src/core/DisplayScale.hpp
+@@ -0,0 +1,16 @@
++/*
++ * Stellarium source-code review
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef DISPLAYSCALE_HPP
++#define DISPLAYSCALE_HPP
++
++#include <cmath>
++
++inline bool isValidDisplayScale(double scale, double maximum)
++{
++	return std::isfinite(scale) && scale >= 1.0 && scale <= maximum;
++}
++
++#endif // DISPLAYSCALE_HPP
+diff --git a/src/core/modules/SolarSystem.cpp b/src/core/modules/SolarSystem.cpp
+index 2c2ab01..f1b42b9 100644
+--- a/src/core/modules/SolarSystem.cpp
++++ b/src/core/modules/SolarSystem.cpp
+@@ -24,6 +24,7 @@
+ #endif
+ 
+ #include "SolarSystem.hpp"
++#include "DisplayScale.hpp"
+ #include "MoonScaleFovRange.hpp"
+ #include "StelTexture.hpp"
+ #include "EphemWrapper.hpp"
+@@ -4139,7 +4140,7 @@ void SolarSystem::setFlagMoonScale(bool b)
+ // Set/Get Moon display scaling factor. This goes directly to the Moon object.
+ void SolarSystem::setMoonScale(double f)
+ {
+-	if(!fuzzyEquals(moonScale, f))
++	if(isValidDisplayScale(f, 100.0) && !fuzzyEquals(moonScale, f))
+ 	{
+ 		moonScale = f;
+ 		if (flagMoonScale)
+@@ -4172,7 +4173,7 @@ void SolarSystem::setFlagMinorBodyScale(bool b)
+ // Set minor body display scaling factor. This will be queried by all Planet objects except for the Moon.
+ void SolarSystem::setMinorBodyScale(double f)
+ {
+-	if(!fuzzyEquals(minorBodyScale, f))
++	if(isValidDisplayScale(f, 1000.0) && !fuzzyEquals(minorBodyScale, f))
+ 	{
+ 		minorBodyScale = f;
+ 		if(flagMinorBodyScale) //update the bodies with the new scale
+@@ -4209,7 +4210,7 @@ void SolarSystem::setFlagPlanetScale(bool b)
+ // Set Moon display scaling factor.
+ void SolarSystem::setPlanetScale(double f)
+ {
+-	if(!fuzzyEquals(planetScale, f))
++	if(isValidDisplayScale(f, 500.0) && !fuzzyEquals(planetScale, f))
+ 	{
+ 		planetScale = f;
+ 		if (flagPlanetScale)
+@@ -4239,7 +4240,7 @@ void SolarSystem::setFlagSunScale(bool b)
+ // Set Sun display scaling factor. This goes directly to the Sun object.
+ void SolarSystem::setSunScale(double f)
+ {
+-	if(!fuzzyEquals(sunScale, f))
++	if(isValidDisplayScale(f, 100.0) && !fuzzyEquals(sunScale, f))
+ 	{
+ 		sunScale = f;
+ 		if (flagSunScale)
+diff --git a/src/tests/testDisplayScale.cpp b/src/tests/testDisplayScale.cpp
+new file mode 100644
+index 0000000..21fa0c8
+--- /dev/null
++++ b/src/tests/testDisplayScale.cpp
+@@ -0,0 +1,33 @@
++#include "DisplayScale.hpp"
++
++#include <QtTest>
++#include <limits>
++
++class TestDisplayScale : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsValuesWithinLimits();
++	void rejectsInvalidValues();
++};
++
++void TestDisplayScale::acceptsValuesWithinLimits()
++{
++	QVERIFY(isValidDisplayScale(1.0, 100.0));
++	QVERIFY(isValidDisplayScale(4.0, 100.0));
++	QVERIFY(isValidDisplayScale(100.0, 100.0));
++	QVERIFY(isValidDisplayScale(1000.0, 1000.0));
++}
++
++void TestDisplayScale::rejectsInvalidValues()
++{
++	QVERIFY(!isValidDisplayScale(0.0, 100.0));
++	QVERIFY(!isValidDisplayScale(-1.0, 100.0));
++	QVERIFY(!isValidDisplayScale(100.1, 100.0));
++	QVERIFY(!isValidDisplayScale(std::numeric_limits<double>::quiet_NaN(), 100.0));
++	QVERIFY(!isValidDisplayScale(std::numeric_limits<double>::infinity(), 100.0));
++}
++
++QTEST_GUILESS_MAIN(TestDisplayScale)
++#include "testDisplayScale.moc"
