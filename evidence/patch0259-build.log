@@ -1,0 +1,13 @@
+[  0%] Built target testExoplanetCoordinates_autogen_timestamp_deps
+[100%] Automatic MOC and UIC for target testExoplanetCoordinates
+[100%] Built target testExoplanetCoordinates_autogen
+[100%] Building CXX object plugins/Exoplanets/src/test/CMakeFiles/testExoplanetCoordinates.dir/testExoplanetCoordinates_autogen/mocs_compilation.cpp.o
+[100%] Building CXX object plugins/Exoplanets/src/test/CMakeFiles/testExoplanetCoordinates.dir/testExoplanetCoordinates.cpp.o
+[100%] Linking CXX executable testExoplanetCoordinates
+[100%] Built target testExoplanetCoordinates
+[  0%] Built target Exoplanets-static_autogen_timestamp_deps
+[  0%] Automatic MOC and UIC for target Exoplanets-static
+[  0%] Built target Exoplanets-static_autogen
+[  0%] Building CXX object plugins/Exoplanets/src/CMakeFiles/Exoplanets-static.dir/Exoplanet.cpp.o
+[  0%] Linking CXX static library libExoplanets.a
+[100%] Built target Exoplanets-static

@@ -1,0 +1,90 @@
+-- Found CMake 4.3.4
+-- Platform: Linux-7.3.0-15-generic (x86_64)
+-- Found Git 2.55.0
+-- Building Stellarium 26.3+ (v26.3.346; Mode: Release)
+-- Found Qt6: /usr/bin/x86_64-linux-gnu-qmake6 (found suitable version 6.11.2)
+-- Building an OpenGL/OpenGL ES build
+-- CPM: Adding package ShowMySky-Qt6@0.4.0 (0.4.0)
+CMake Deprecation Warning at /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation/_deps/showmysky-qt6-src/CMakeLists.txt:3 (cmake_policy):
+  The OLD behavior for policy CMP0110 will be removed from a future version
+  of CMake.
+
+  The cmake-policies(7) manual explains that the OLD behaviors of all
+  policies are deprecated and that a policy should be set to OLD only under
+  specific short-term circumstances.  Projects should be ported to the NEW
+  behavior and not rely on setting a policy to OLD.
+
+
+-- Looking for C++ include glm/glm.hpp
+-- Looking for C++ include glm/glm.hpp - not found
+-- CPM: Adding package glm@1.0.1 (1.0.1)
+CMake Deprecation Warning at /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation/_deps/glm-src/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Deprecation Warning at /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation/_deps/glm-src/CMakeLists.txt:2 (cmake_policy):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- GLM: Version 1.0.1
+-- GLM: Build with C++ features auto detection
+-- CPM: Adding package Eigen3@3.4.0 (3.4.0)
+-- Populating eigen3
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation/_deps/eigen3-subbuild
+[100%] Built target eigen3-populate
+-- ABI version: 15
+-- Will build ShowMySky library
+-- GPS: support by Qt's NMEA handling enabled.
+-- GPS: using GPS library at /usr/lib/x86_64-linux-gnu/libgps.so (found suitable GPSD API version: 16.1)
+-- Unit tests support: enabled
+-- Using system-provided zlib at /usr/lib/x86_64-linux-gnu/libz.so
+-- Using bundled qtcompress at /home/yeager/Dokument/ChatGPT/Github/stellarium-validation-source/src/external/qtcompress
+-- CPM: Adding package QXlsxQt6@1.5.1.1 (1.5.1.1)
+-- CPM: Adding package md4c@0.5.2 (0.5.2)
+CMake Deprecation Warning at /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation/_deps/md4c-src/CMakeLists.txt:2 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Checking that std::from_chars for floats is supported by the C++ library
+-- Checking that std::from_chars for floats is supported by the C++ library - yes
+-- Checking that std::execution::par is supported by the C++ library
+-- Checking that std::execution::par is supported by the C++ library - yes
+-- CPM: Adding package indiclient@2.1.3 (2.1.3)
+-- Populating indiclient
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation/_deps/indiclient-subbuild
+[100%] Built target indiclient-populate
+-- Adding Speech output.
+-- CPM: Adding package NLopt@2.9.0 (2.9.0)
+-- NLopt version 2.9.0
+CMake Warning at /usr/share/cmake-4.3/Modules/CPack.cmake:541 (message):
+  CPack.cmake has already been included!!
+Call Stack (most recent call first):
+  /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation/_deps/nlopt-src/CMakeLists.txt:389 (include)
+
+
+-- Found exiv2 0.28.8
+-- Sky Culture Converter is DISABLED.
+-- Found lupdate: /usr/lib/qt6/bin/lupdate
+-- Found lconvert: /usr/lib/qt6/bin/lconvert
+-- Configuring done (3.1s)
+-- Generating done (1.5s)
+-- Build files have been written to: /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation

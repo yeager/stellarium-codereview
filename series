@@ -256,3 +256,4 @@ patches/0255-reject-nonfinite-imported-pixel-coordinates.patch
 patches/0256-skip-nonfinite-exoplanet-chart-points.patch
 patches/0257-reject-nonfinite-simbad-recent-coordinates.patch
 patches/0258-fix-leading-decimal-css-pixel-scaling.patch
+patches/0259-reject-invalid-exoplanet-coordinates.patch

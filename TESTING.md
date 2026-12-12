@@ -382,3 +382,11 @@ For GUI stylesheet pixel scaling, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testStelGuiStyle
 "$STELLARIUM_BUILD_DIR/src/testStelGuiStyle"
 ```
+
+
+For invalid exoplanet catalog coordinates, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testExoplanetCoordinates Exoplanets-static
+"$STELLARIUM_BUILD_DIR/plugins/Exoplanets/src/test/testExoplanetCoordinates"
+```

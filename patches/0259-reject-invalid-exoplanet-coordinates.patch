@@ -1,0 +1,126 @@
+diff --git a/plugins/Exoplanets/src/CMakeLists.txt b/plugins/Exoplanets/src/CMakeLists.txt
+index 7719b52..32b6523 100644
+--- a/plugins/Exoplanets/src/CMakeLists.txt
++++ b/plugins/Exoplanets/src/CMakeLists.txt
+@@ -12,6 +12,7 @@ SET(Exoplanets_SRCS
+      Exoplanets.cpp
+      Exoplanet.hpp
+      Exoplanet.cpp
++     ExoplanetCoordinates.hpp
+      ExoplanetChartData.hpp
+ )
+ IF (STELLARIUM_GUI_MODE STREQUAL "Standard")
+diff --git a/plugins/Exoplanets/src/Exoplanet.cpp b/plugins/Exoplanets/src/Exoplanet.cpp
+index 9471d7b..bb2bf83 100644
+--- a/plugins/Exoplanets/src/Exoplanet.cpp
++++ b/plugins/Exoplanets/src/Exoplanet.cpp
+@@ -18,6 +18,7 @@
+ 
+ 
+ #include "Exoplanet.hpp"
++#include "ExoplanetCoordinates.hpp"
+ #include "StelObject.hpp"
+ #include "StelPainter.hpp"
+ #include "StelApp.hpp"
+@@ -75,8 +76,15 @@ Exoplanet::Exoplanet(const QVariantMap& map)
+ 	designation  = map.value("designation").toString();
+ 	starProperName = map.value("starProperName").toString();
+ 	starAltNames = map.value("starAltNames").toString();
+-	RA = StelUtils::getDecAngle(map.value("RA").toString());
+-	DE = StelUtils::getDecAngle(map.value("DE").toString());
++	bool rightAscensionParsed = false;
++	bool declinationParsed = false;
++	RA = StelUtils::getDecAngle(map.value("RA").toString(), &rightAscensionParsed);
++	DE = StelUtils::getDecAngle(map.value("DE").toString(), &declinationParsed);
++	if (!isValidExoplanetCoordinates(rightAscensionParsed, RA, declinationParsed, DE))
++	{
++		qWarning() << "[Exoplanets] Invalid coordinates for" << designation;
++		return;
++	}
+ 	StelUtils::spheToRect(RA, DE, XYZ);
+ 	distance = map.value("distance").toDouble();
+ 	stype = map.value("stype").toString();
+diff --git a/plugins/Exoplanets/src/ExoplanetCoordinates.hpp b/plugins/Exoplanets/src/ExoplanetCoordinates.hpp
+new file mode 100644
+index 0000000..6df4397
+--- /dev/null
++++ b/plugins/Exoplanets/src/ExoplanetCoordinates.hpp
+@@ -0,0 +1,21 @@
++/*
++ * Stellarium Exoplanets plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef EXOPLANETCOORDINATES_HPP
++#define EXOPLANETCOORDINATES_HPP
++
++#include <cmath>
++
++inline bool isValidExoplanetCoordinates(const bool rightAscensionParsed, const double rightAscension,
++                                        const bool declinationParsed, const double declination)
++{
++	constexpr double halfPi = 1.57079632679489661923;
++	constexpr double twoPi = 6.28318530717958647692;
++	return rightAscensionParsed && declinationParsed &&
++	       std::isfinite(rightAscension) && rightAscension >= 0.0 && rightAscension <= twoPi &&
++	       std::isfinite(declination) && declination >= -halfPi && declination <= halfPi;
++}
++
++#endif // EXOPLANETCOORDINATES_HPP
+diff --git a/plugins/Exoplanets/src/test/CMakeLists.txt b/plugins/Exoplanets/src/test/CMakeLists.txt
+index 53ee5d0..e8f5784 100644
+--- a/plugins/Exoplanets/src/test/CMakeLists.txt
++++ b/plugins/Exoplanets/src/test/CMakeLists.txt
+@@ -4,3 +4,8 @@ ADD_EXECUTABLE(testExoplanetUpdateSchedule testExoplanetUpdateSchedule.cpp)
+ TARGET_LINK_LIBRARIES(testExoplanetUpdateSchedule Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+ ADD_TEST(testExoplanetUpdateSchedule testExoplanetUpdateSchedule)
+ SET_TARGET_PROPERTIES(testExoplanetUpdateSchedule PROPERTIES FOLDER "plugins/Exoplanets/test")
++
++ADD_EXECUTABLE(testExoplanetCoordinates testExoplanetCoordinates.cpp)
++TARGET_LINK_LIBRARIES(testExoplanetCoordinates Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testExoplanetCoordinates testExoplanetCoordinates)
++SET_TARGET_PROPERTIES(testExoplanetCoordinates PROPERTIES FOLDER "plugins/Exoplanets/test")
+diff --git a/plugins/Exoplanets/src/test/testExoplanetCoordinates.cpp b/plugins/Exoplanets/src/test/testExoplanetCoordinates.cpp
+new file mode 100644
+index 0000000..f18187a
+--- /dev/null
++++ b/plugins/Exoplanets/src/test/testExoplanetCoordinates.cpp
+@@ -0,0 +1,38 @@
++/*
++ * Stellarium Exoplanets plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++#include <limits>
++
++#include "../ExoplanetCoordinates.hpp"
++
++class TestExoplanetCoordinates : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsCatalogCoordinateBounds()
++	{
++		QVERIFY(isValidExoplanetCoordinates(true, 0.0, true, -1.57079632679489661923));
++		QVERIFY(isValidExoplanetCoordinates(true, 6.28318530717958647692, true, 1.57079632679489661923));
++	}
++
++	void rejectsUnparsedCoordinates()
++	{
++		QVERIFY(!isValidExoplanetCoordinates(false, 0.0, true, 0.0));
++		QVERIFY(!isValidExoplanetCoordinates(true, 0.0, false, 0.0));
++	}
++
++	void rejectsInvalidCoordinateRangesAndNonFiniteValues()
++	{
++		QVERIFY(!isValidExoplanetCoordinates(true, -0.01, true, 0.0));
++		QVERIFY(!isValidExoplanetCoordinates(true, 6.29, true, 0.0));
++		QVERIFY(!isValidExoplanetCoordinates(true, 0.0, true, 1.5709));
++		QVERIFY(!isValidExoplanetCoordinates(true, 0.0, true, std::numeric_limits<double>::quiet_NaN()));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestExoplanetCoordinates)
++#include "testExoplanetCoordinates.moc"

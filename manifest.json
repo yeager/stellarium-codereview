@@ -3133,6 +3133,20 @@
         "src/gui/StelGuiStyle.hpp",
         "src/tests/testStelGuiStyle.cpp"
       ]
+    },
+    {
+      "id": "0259",
+      "title": "Reject invalid exoplanet coordinates",
+      "patch": "patches/0259-reject-invalid-exoplanet-coordinates.patch",
+      "report": "reports/0259-reject-invalid-exoplanet-coordinates.md",
+      "sha256": "029972f0627295d3528ff6f908b51200150f390258982e27d18ae66a230875b9",
+      "files": [
+        "plugins/Exoplanets/src/CMakeLists.txt",
+        "plugins/Exoplanets/src/Exoplanet.cpp",
+        "plugins/Exoplanets/src/ExoplanetCoordinates.hpp",
+        "plugins/Exoplanets/src/test/CMakeLists.txt",
+        "plugins/Exoplanets/src/test/testExoplanetCoordinates.cpp"
+      ]
     }
   ]
 }
