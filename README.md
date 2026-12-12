@@ -257,7 +257,7 @@ Each report describes the defect, the fix, and the available validation. Severit
 </details>
 
 <details>
-<summary>0201–0268</summary>
+<summary>0201–0269</summary>
 
 | ID | Severity | Report | Patch |
 | --- | --- | --- | --- |
@@ -329,4 +329,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0266 | Medium | [Reject ISO dates outside the supported range](reports/0266-reject-out-of-range-iso-dates.md) | [patch](patches/0266-reject-out-of-range-iso-dates.patch) |
 | 0267 | Medium | [Preserve light pollution in serialized locations](reports/0267-preserve-location-light-pollution.md) | [patch](patches/0267-preserve-location-light-pollution.patch) |
 | 0268 | Medium | [Reject invalid Astrometry submission IDs](reports/0268-reject-invalid-astrometry-submission-id.md) | [patch](patches/0268-reject-invalid-astrometry-submission-id.patch) |
+| 0269 | Medium | [Keep invalid telescope configurations open](reports/0269-keep-invalid-telescope-configs-open.md) | [patch](patches/0269-keep-invalid-telescope-configs-open.patch) |
 </details>

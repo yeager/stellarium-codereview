@@ -1,0 +1,146 @@
+diff --git a/plugins/TelescopeControl/src/gui/TelescopeConfigurationDialog.cpp b/plugins/TelescopeControl/src/gui/TelescopeConfigurationDialog.cpp
+--- a/plugins/TelescopeControl/src/gui/TelescopeConfigurationDialog.cpp
++++ b/plugins/TelescopeControl/src/gui/TelescopeConfigurationDialog.cpp
+@@ -611,7 +611,7 @@
+ 	if (ui->radioButtonJNow->isChecked()) equinox = "JNow";
+ 
+ 	// Type and server properties
+-	// TODO: When adding, check for success!
++	bool saved = false;
+ 	TelescopeControl::ConnectionType type = TelescopeControl::ConnectionNA;
+ 	if (ui->radioButtonTelescopeLocal->isChecked())
+ 	{
+@@ -625,14 +625,14 @@
+ 			int devicePort = ui->spinBoxDevicePort->value();
+ 			// Pass an empty serial port so the slot is stored/started as a
+ 			// network connection.
+-			telescopeManager->addTelescopeAtSlot(configuredSlot, type, name, equinox, deviceHost, devicePort, delay,
++			saved = telescopeManager->addTelescopeAtSlot(configuredSlot, type, name, equinox, deviceHost, devicePort, delay,
+ 			  connectAtStartup, circles, ui->comboBoxDeviceModel->currentText(), QString());
+ 		}
+ 		else
+ 		{
+ 			// Read the serial port
+ 			QString serialPortName = ui->comboSerialPort->currentText();
+-			telescopeManager->addTelescopeAtSlot(configuredSlot, type, name, equinox, host, portTCP, delay,
++			saved = telescopeManager->addTelescopeAtSlot(configuredSlot, type, name, equinox, host, portTCP, delay,
+ 			  connectAtStartup, circles, ui->comboBoxDeviceModel->currentText(), serialPortName);
+ 		}
+ 	}
+@@ -642,19 +642,19 @@
+ 			type = TelescopeControl::ConnectionLocal;
+ 		else
+ 			type = TelescopeControl::ConnectionRemote;
+-		telescopeManager->addTelescopeAtSlot(
++		saved = telescopeManager->addTelescopeAtSlot(
+ 		  configuredSlot, type, name, equinox, host, portTCP, delay, connectAtStartup, circles);
+ 	}
+ 	else if (ui->radioButtonTelescopeVirtual->isChecked())
+ 	{
+ 		type = TelescopeControl::ConnectionVirtual;
+-		telescopeManager->addTelescopeAtSlot(
++		saved = telescopeManager->addTelescopeAtSlot(
+ 		  configuredSlot, type, name, equinox, QString(), portTCP, delay, connectAtStartup, circles);
+ 	}
+ 	else if (ui->radioButtonTelescopeRTS2->isChecked())
+ 	{
+ 		type = TelescopeControl::ConnectionRTS2;
+-		telescopeManager->addTelescopeAtSlot(configuredSlot, type, name, equinox, host, portTCP, delay,
++		saved = telescopeManager->addTelescopeAtSlot(configuredSlot, type, name, equinox, host, portTCP, delay,
+ 		  connectAtStartup, circles, QString(), QString(), ui->lineEditRTS2Url->text(),
+ 		  ui->lineEditRTS2Username->text(), ui->lineEditRTS2Password->text(),
+ 		  qRound(MICROSECONDS_FROM_SECONDS(ui->doubleSpinBoxRTS2Refresh->value())));
+@@ -664,31 +664,33 @@
+ 		type = TelescopeControl::ConnectionAlpaca;
+ 		if (alpacaWidget->host().isEmpty())
+ 			return;
+-		if (!telescopeManager->addTelescopeAtSlot(configuredSlot, type, name, equinox, alpacaWidget->host(), alpacaWidget->port(),
++		saved = telescopeManager->addTelescopeAtSlot(configuredSlot, type, name, equinox, alpacaWidget->host(), alpacaWidget->port(),
+ 		  delay, connectAtStartup, circles, QString(), QString(), QString(), QString(), QString(), -1, QString(),
+-		  ui->radioButtonEquinoxAuto->isChecked(), alpacaWidget->deviceNumber()))
+-		{
+-			QMessageBox::warning(&StelMainView::getInstance(), q_("Telescope Control"),
+-			                     q_("Could not save the telescope \"%1\": check the host, port and device number.").arg(name));
+-			return;
+-		}
++		  ui->radioButtonEquinoxAuto->isChecked(), alpacaWidget->deviceNumber());
+ 	}
+ 	#ifdef ENABLE_INDI
+ 	else if (ui->radioButtonTelescopeINDI->isChecked())
+ 	{
+ 		type = TelescopeControl::ConnectionINDI;
+-		telescopeManager->addTelescopeAtSlot(configuredSlot, type, name, equinox, indiWidget->host(), indiWidget->port(), delay, connectAtStartup, circles, indiWidget->selectedDevice());
++		saved = telescopeManager->addTelescopeAtSlot(configuredSlot, type, name, equinox, indiWidget->host(), indiWidget->port(), delay, connectAtStartup, circles, indiWidget->selectedDevice());
+ 	}
+ 	#endif
+ 	#if defined(Q_OS_WIN)
+ 	else if (ui->radioButtonTelescopeASCOM->isChecked())
+ 	{
+ 		type = TelescopeControl::ConnectionASCOM;
+-		telescopeManager->addTelescopeAtSlot(configuredSlot, type, name, equinox, host, portTCP, delay,
++		saved = telescopeManager->addTelescopeAtSlot(configuredSlot, type, name, equinox, host, portTCP, delay,
+ 		  connectAtStartup, circles, QString(), QString(), QString(), QString(), QString(), -1,
+ 		  ascomWidget->selectedDevice(), ascomWidget->useDeviceEqCoordType());
+ 	}
+ 	#endif
++
++	if (!saved)
++	{
++		QMessageBox::warning(&StelMainView::getInstance(), q_("Telescope Control"),
++		                     q_("Could not save the telescope \"%1\": check the connection settings.").arg(name));
++		return;
++	}
+ 
+ 	emit changesSaved(name, type);
+ }
+diff --git a/plugins/TelescopeControl/src/gui/test/CMakeLists.txt b/plugins/TelescopeControl/src/gui/test/CMakeLists.txt
+--- a/plugins/TelescopeControl/src/gui/test/CMakeLists.txt
++++ b/plugins/TelescopeControl/src/gui/test/CMakeLists.txt
+@@ -4,3 +4,8 @@
+ target_link_libraries(testStoredPointCoordinates Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+ add_test(testStoredPointCoordinates testStoredPointCoordinates)
+ SET_TARGET_PROPERTIES(testStoredPointCoordinates PROPERTIES FOLDER "plugins/TelescopeControl/test")
++
++add_executable(testTelescopeConfigurationValidation testTelescopeConfigurationValidation.cpp)
++target_link_libraries(testTelescopeConfigurationValidation Qt${QT_VERSION_MAJOR}::Test TelescopeControl-static stelMain)
++add_test(testTelescopeConfigurationValidation testTelescopeConfigurationValidation)
++SET_TARGET_PROPERTIES(testTelescopeConfigurationValidation PROPERTIES FOLDER "plugins/TelescopeControl/test")
+diff --git a/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp b/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp
+new file mode 100644
+--- /dev/null
++++ b/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp
+@@ -0,0 +1,34 @@
++/*
++ * Stellarium TelescopeControl plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "TelescopeControl.hpp"
++
++class TestTelescopeConfigurationValidation : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void rejectsRts2ConfigurationWithoutUrl()
++	{
++		TelescopeControl manager;
++		QVERIFY(!manager.addTelescopeAtSlot(1, TelescopeControl::ConnectionRTS2,
++		                                   QStringLiteral("RTS2 test"), QStringLiteral("J2000"),
++		                                   QStringLiteral("localhost"), 10001, 500000));
++	}
++
++	void acceptsRts2ConfigurationWithUrl()
++	{
++		TelescopeControl manager;
++		QVERIFY(manager.addTelescopeAtSlot(1, TelescopeControl::ConnectionRTS2,
++		                                  QStringLiteral("RTS2 test"), QStringLiteral("J2000"),
++		                                  QStringLiteral("localhost"), 10001, 500000, false, {},
++		                                  QString(), QString(), QStringLiteral("localhost:8889")));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestTelescopeConfigurationValidation)
++#include "testTelescopeConfigurationValidation.moc"

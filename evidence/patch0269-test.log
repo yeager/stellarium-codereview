@@ -1,0 +1,15 @@
+********* Start testing of TestTelescopeConfigurationValidation *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestTelescopeConfigurationValidation::initTestCase()
+PASS   : TestTelescopeConfigurationValidation::rejectsRts2ConfigurationWithoutUrl()
+PASS   : TestTelescopeConfigurationValidation::acceptsRts2ConfigurationWithUrl()
+PASS   : TestTelescopeConfigurationValidation::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 0ms
+********* Finished testing of TestTelescopeConfigurationValidation *********
+Test project /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation
+    Start 115: testTelescopeConfigurationValidation
+1/1 Test #115: testTelescopeConfigurationValidation ...   Passed    0.06 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.06 sec

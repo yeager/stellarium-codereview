@@ -463,3 +463,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testPlateSolver
 "$STELLARIUM_BUILD_DIR/plugins/NebulaTextures/src/testPlateSolver" parsesValidSubmissionId rejectsInvalidSubmissionIds
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testPlateSolver$' --output-on-failure
 ```
+
+For TelescopeControl configuration validation, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target TelescopeControl_gui testTelescopeConfigurationValidation
+"$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation"
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testTelescopeConfigurationValidation$' --output-on-failure
+```

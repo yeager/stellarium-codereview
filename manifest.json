@@ -3257,6 +3257,18 @@
         "plugins/NebulaTextures/src/PlateSolverResponse.hpp",
         "plugins/NebulaTextures/src/testPlateSolver.cpp"
       ]
+    },
+    {
+      "id": "0269",
+      "title": "Keep invalid telescope configurations open",
+      "patch": "patches/0269-keep-invalid-telescope-configs-open.patch",
+      "report": "reports/0269-keep-invalid-telescope-configs-open.md",
+      "sha256": "99e517eed888d8a4b96e5dc0314e514763d55647c9fb2f42f0855fd998966194",
+      "files": [
+        "plugins/TelescopeControl/src/gui/TelescopeConfigurationDialog.cpp",
+        "plugins/TelescopeControl/src/gui/test/CMakeLists.txt",
+        "plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp"
+      ]
     }
   ]
 }
