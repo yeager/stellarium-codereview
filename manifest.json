@@ -2002,6 +2002,19 @@
         "plugins/Supernovae/src/Supernovae.cpp",
         "plugins/Supernovae/src/Supernovae.hpp"
       ]
+    },
+    {
+      "id": "0166",
+      "title": "Fix network cache size overflow",
+      "patch": "patches/0166-fix-network-cache-size-overflow.patch",
+      "report": "reports/0166-fix-network-cache-size-overflow.md",
+      "sha256": "c37cd00272e57651c20f31e352b7e91bd054c444ea36e04f342402bcdf72847b",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelApp.cpp",
+        "src/core/NetworkCacheSize.hpp",
+        "src/tests/testNetworkCacheSize.cpp"
+      ]
     }
   ]
 }

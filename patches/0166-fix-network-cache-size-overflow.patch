@@ -1,0 +1,89 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 473a050266312537bd5188d543239991e8199f8c..f6c84b11887daa41cd6d1f9bb198a1e2c2474fe6 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1001,6 +1001,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testObjectSearchLimit testObjectSearchLimit)
+      SET_TARGET_PROPERTIES(testObjectSearchLimit PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testNetworkCacheSize tests/testNetworkCacheSize.cpp)
++     TARGET_LINK_LIBRARIES(testNetworkCacheSize ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testNetworkCacheSize)
++     ADD_TEST(testNetworkCacheSize testNetworkCacheSize)
++     SET_TARGET_PROPERTIES(testNetworkCacheSize PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testCatalogUpdateFrequency tests/testCatalogUpdateFrequency.cpp)
+      TARGET_LINK_LIBRARIES(testCatalogUpdateFrequency ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testCatalogUpdateFrequency)
+diff --git a/src/core/NetworkCacheSize.hpp b/src/core/NetworkCacheSize.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..242822bfa14ac1e8eaf4364a8af61fed25624f7f
+--- /dev/null
++++ b/src/core/NetworkCacheSize.hpp
+@@ -0,0 +1,16 @@
++/*
++ * Stellarium source-code review
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef NETWORKCACHESIZE_HPP
++#define NETWORKCACHESIZE_HPP
++
++#include <QtGlobal>
++
++inline qint64 networkCacheSizeBytes(int megabytes)
++{
++	return static_cast<qint64>(megabytes) * 1024 * 1024;
++}
++
++#endif // NETWORKCACHESIZE_HPP
+diff --git a/src/core/StelApp.cpp b/src/core/StelApp.cpp
+index 0849e4534ef9e383cfb930bb22841a8df30ad456..9f21a363e204ce663f7dc65437b0e3eed2bb86e3 100644
+--- a/src/core/StelApp.cpp
++++ b/src/core/StelApp.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "StelApp.hpp"
++#include "core/NetworkCacheSize.hpp"
+ #include "StelSRGB.hpp"
+ #include "Dithering.hpp"
+ #include "StelCore.hpp"
+@@ -510,7 +511,7 @@ void StelApp::init(QSettings* conf)
+ 	QNetworkDiskCache* cache = new QNetworkDiskCache(networkAccessManager);
+ 	//make maximum cache size configurable (in MB)
+ 	//the default Qt value (50 MB) is quite low, especially for DSS
+-	cache->setMaximumCacheSize(confSettings->value("main/network_cache_size",300).toInt() * 1024 * 1024);
++	cache->setMaximumCacheSize(networkCacheSizeBytes(confSettings->value("main/network_cache_size",300).toInt()));
+ 	QString cachePath = StelFileMgr::getCacheDir();
+ 
+ 	qInfo().noquote() << "Cache directory:" << QDir::toNativeSeparators(cachePath);
+diff --git a/src/tests/testNetworkCacheSize.cpp b/src/tests/testNetworkCacheSize.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..34422903c8adb373117e753fd38790c941c496fb
+--- /dev/null
++++ b/src/tests/testNetworkCacheSize.cpp
+@@ -0,0 +1,23 @@
++/*
++ * Stellarium source-code review
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "core/NetworkCacheSize.hpp"
++#include <QtTest>
++
++#include <limits>
++
++class TestNetworkCacheSize : public QObject
++{
++	Q_OBJECT
++private slots:
++	void convertsMegabytesWithoutIntegerOverflow()
++	{
++		QCOMPARE(networkCacheSizeBytes(300), qint64(314572800));
++		QCOMPARE(networkCacheSizeBytes(std::numeric_limits<int>::max()), qint64(std::numeric_limits<int>::max()) * 1024 * 1024);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestNetworkCacheSize)
++#include "testNetworkCacheSize.moc"
