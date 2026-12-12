@@ -1481,6 +1481,16 @@
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
       ]
+    },
+    {
+      "id": "0125",
+      "title": "Match MPC network replies to their request",
+      "patch": "patches/0125-solar-system-editor-match-network-replies.patch",
+      "report": "reports/0125-solar-system-editor-match-network-replies.md",
+      "sha256": "31a92b6ec2a141624b2f771c3cf27677a41b890638a44ee2bf11961d443d41c2",
+      "files": [
+        "plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp"
+      ]
     }
   ]
 }

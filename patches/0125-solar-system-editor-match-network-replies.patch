@@ -1,0 +1,21 @@
+--- a/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
++++ b/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
+@@ -633,6 +633,9 @@
+ 
+ void MpcImportWindow::downloadComplete(QNetworkReply *reply)
+ {
++	if (reply != downloadReply)
++		return;
++
+ 	disconnect(networkManager, &QNetworkAccessManager::finished, this, &MpcImportWindow::downloadComplete);
+ 	deleteDownloadProgressBar();
+ 	ui->pushButtonAbortDownload->setVisible(false);
+@@ -819,7 +822,7 @@
+ 
+ void MpcImportWindow::receiveQueryReply(QNetworkReply *reply)
+ {
+-	if (reply == nullptr)
++	if (reply == nullptr || reply != queryReply)
+ 		return;
+ 
+ 	disconnect(networkManager, &QNetworkAccessManager::finished, this, &MpcImportWindow::receiveQueryReply);
