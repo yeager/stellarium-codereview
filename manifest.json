@@ -2242,6 +2242,19 @@
         "src/tests/testSiderealTime.cpp",
         "src/tests/testSiderealTime.hpp"
       ]
+    },
+    {
+      "id": "0185",
+      "title": "Correct negative chart extrema",
+      "patch": "patches/0185-correct-negative-chart-extrema.patch",
+      "report": "reports/0185-correct-negative-chart-extrema.md",
+      "sha256": "06d5992c2c109b24637926bbd3902789e2b036279e9f4011650c787fea49334e",
+      "files": [
+        "src/gui/AstroCalcChart.cpp",
+        "src/gui/ChartDataExtrema.hpp",
+        "src/tests/testComputations.cpp",
+        "src/tests/testComputations.hpp"
+      ]
     }
   ]
 }

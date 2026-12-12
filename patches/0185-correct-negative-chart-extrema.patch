@@ -1,0 +1,142 @@
+diff --git a/src/gui/AstroCalcChart.cpp b/src/gui/AstroCalcChart.cpp
+--- a/src/gui/AstroCalcChart.cpp
++++ b/src/gui/AstroCalcChart.cpp
+@@ -17,6 +17,7 @@
+ */
+ 
+ #include "AstroCalcChart.hpp"
++#include "ChartDataExtrema.hpp"
+ #include "StelTranslator.hpp"
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+@@ -329,36 +330,14 @@
+ 
+ QPair<double, double> AstroCalcChart::findYRange(const Series series) const
+ {
+-	const QList<QPointF> points=map.value(series)->points();
+-	double min=std::numeric_limits<double>::max();
+-	double max=std::numeric_limits<double>::min();
+-	for (int i=0; i<points.count(); i++)
+-	{
+-		const double y=points.at(i).y();
+-		if (y<min) min=y;
+-		if (y>max) max=y;
+-	}
+-	return QPair<double, double>(min, max);
++	return chartYRange(map.value(series)->points());
+ }
+ 
+ // find x/y values of maximum y
+ QPair<double, double> AstroCalcChart::findYMax(const Series series) const
+ {
+-	const QList<QPointF> points=map.value(series)->points();
+-	double max=std::numeric_limits<double>::min();
+-	double xForY=std::numeric_limits<double>::min();
+-	for (int i=0; i<points.count(); i++)
+-	{
+-		const double y=points.at(i).y();
+-		if (y>max)
+-		{
+-			max=y;
+-			xForY=points.at(i).x();
+-		}
+-	}
+-	return QPair<double, double>(xForY, max);
+-}
+-
++	return chartYMaximum(map.value(series)->points());
++}
+ 
+ void AstroCalcChart::setupAxes(const double jd, const int periods, const QString &englishName)
+ {
+diff --git a/src/gui/ChartDataExtrema.hpp b/src/gui/ChartDataExtrema.hpp
+new file mode 100644
+--- /dev/null
++++ b/src/gui/ChartDataExtrema.hpp
+@@ -0,0 +1,51 @@
++#ifndef CHARTDATAEXTREMA_HPP
++#define CHARTDATAEXTREMA_HPP
++
++#include <QList>
++#include <QPair>
++#include <QPointF>
++#include <cmath>
++
++inline QPair<double, double> chartYRange(const QList<QPointF>& points)
++{
++	bool found = false;
++	double minimum = 0.0;
++	double maximum = 0.0;
++	for (const QPointF& point : points)
++	{
++		if (!std::isfinite(point.y()))
++			continue;
++		if (!found)
++		{
++			minimum = maximum = point.y();
++			found = true;
++		}
++		else
++		{
++			minimum = qMin(minimum, point.y());
++			maximum = qMax(maximum, point.y());
++		}
++	}
++	return found ? qMakePair(minimum, maximum) : qMakePair(0.0, 0.0);
++}
++
++inline QPair<double, double> chartYMaximum(const QList<QPointF>& points)
++{
++	bool found = false;
++	double xForMaximum = 0.0;
++	double maximum = 0.0;
++	for (const QPointF& point : points)
++	{
++		if (!std::isfinite(point.y()))
++			continue;
++		if (!found || point.y() > maximum)
++		{
++			xForMaximum = point.x();
++			maximum = point.y();
++			found = true;
++		}
++	}
++	return found ? qMakePair(xForMaximum, maximum) : qMakePair(0.0, 0.0);
++}
++
++#endif // CHARTDATAEXTREMA_HPP
+diff --git a/src/tests/testComputations.cpp b/src/tests/testComputations.cpp
+--- a/src/tests/testComputations.cpp
++++ b/src/tests/testComputations.cpp
+@@ -27,6 +27,7 @@
+ #include <limits>
+ 
+ #include "StelUtils.hpp"
++#include "gui/ChartDataExtrema.hpp"
+ #include "VecMath.hpp"
+ #include "../../plugins/TelescopeControl/src/TelescopeOcularFov.hpp"
+ 
+@@ -1035,3 +1036,12 @@
+ 		QVERIFY(!parseTelescopeOcularFov(value, fov));
+ 	QCOMPARE(fov, 42.0);
+ }
++
++void TestComputations::testChartDataExtremaWithNegativeValues()
++{
++	const QList<QPointF> points{{1.0, -5.0}, {2.0, -2.0}, {3.0, -3.0}};
++	QCOMPARE(chartYRange(points), qMakePair(-5.0, -2.0));
++	QCOMPARE(chartYMaximum(points), qMakePair(2.0, -2.0));
++	QCOMPARE(chartYRange({}), qMakePair(0.0, 0.0));
++	QCOMPARE(chartYMaximum({}), qMakePair(0.0, 0.0));
++}
+diff --git a/src/tests/testComputations.hpp b/src/tests/testComputations.hpp
+--- a/src/tests/testComputations.hpp
++++ b/src/tests/testComputations.hpp
+@@ -30,6 +30,7 @@
+ private slots:
+ 	void testCircleIntersection();
+ 	void testTelescopeOcularFovValidation();
++	void testChartDataExtremaWithNegativeValues();
+ 	void testJDFromBesselianEpoch();
+ 	void testIsPowerOfTwo();
+ 	void testGetBiggerPowerOfTwo();
