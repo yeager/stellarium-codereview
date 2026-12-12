@@ -1749,6 +1749,18 @@
         "src/CMakeLists.txt",
         "src/tests/testSkyCultureDescription.cpp"
       ]
+    },
+    {
+      "id": "0147",
+      "title": "Skip heightmap grids with degenerate horizontal extents",
+      "patch": "patches/0147-skip-heightmap-grid-when-horizontal-range-is-degenerate.patch",
+      "report": "reports/0147-skip-heightmap-grid-with-degenerate-horizontal-extents.md",
+      "sha256": "772663353f7acfbebaff690808ba0f204bf44c4f18d2e2e87170e5f47522e998",
+      "files": [
+        "plugins/Scenery3d/src/Heightmap.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testHeightmap.cpp"
+      ]
     }
   ]
 }

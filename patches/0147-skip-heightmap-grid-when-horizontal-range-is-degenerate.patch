@@ -1,0 +1,82 @@
+--- a/plugins/Scenery3d/src/Heightmap.cpp
++++ b/plugins/Scenery3d/src/Heightmap.cpp
+@@ -64,6 +64,12 @@
+ 	}
+ 
+ 	range = max - min;
++	if (!(range[0] > 0.f) || !(range[1] > 0.f))
++	{
++		delete[] grid;
++		grid = nullptr;
++		return;
++	}
+ 
+ 	QElapsedTimer timer;
+ 	/*timer.start();
+@@ -216,6 +222,9 @@
+  */
+ Heightmap::GridSpace* Heightmap::getSpace(const float x, const float y) const
+ {
++	if (grid == nullptr)
++		return nullptr;
++
+ 	int ix = (x - min[0]) / (range[0]) * GRID_LENGTH;
+ 	int iy = (y - min[1]) / (range[1]) * GRID_LENGTH;
+ 
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1079,6 +1079,13 @@
+      ADD_TEST(testSkyCultureDescription testSkyCultureDescription)
+      SET_TARGET_PROPERTIES(testSkyCultureDescription PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testHeightmap ${CMAKE_SOURCE_DIR}/plugins/Scenery3d/src/Heightmap.cpp tests/testHeightmap.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testHeightmap PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Scenery3d/src ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testHeightmap Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Gui Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testHeightmap)
++     ADD_TEST(testHeightmap testHeightmap)
++     SET_TARGET_PROPERTIES(testHeightmap PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testPoly5DistortionLimit tests/testPoly5DistortionLimit.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testPoly5DistortionLimit PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
+      TARGET_LINK_LIBRARIES(testPoly5DistortionLimit Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+--- a/src/tests/testHeightmap.cpp
++++ b/src/tests/testHeightmap.cpp
+@@ -0,0 +1,38 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "Heightmap.hpp"
++
++class TestHeightmap : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void degenerateHorizontalExtentReturnsNullHeight()
++	{
++		Heightmap heightmap;
++		heightmap.setNullHeight(-5.f);
++		heightmap.setMeshData(Heightmap::IdxList{0, 1, 2}, Heightmap::PosList{
++			Vec3f(0.f, 0.f, 1.f), Vec3f(0.f, 1.f, 2.f), Vec3f(0.f, 2.f, 3.f)
++		});
++		QCOMPARE(heightmap.getHeight(0.f, 1.f), -5.f);
++	}
++
++	void degenerateVerticalExtentReturnsNullHeight()
++	{
++		Heightmap heightmap;
++		heightmap.setNullHeight(-5.f);
++		heightmap.setMeshData(Heightmap::IdxList{0, 1, 2}, Heightmap::PosList{
++			Vec3f(0.f, 0.f, 1.f), Vec3f(1.f, 0.f, 2.f), Vec3f(2.f, 0.f, 3.f)
++		});
++		QCOMPARE(heightmap.getHeight(1.f, 0.f), -5.f);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestHeightmap)
++#include "testHeightmap.moc"
