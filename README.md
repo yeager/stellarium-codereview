@@ -245,3 +245,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0189 | Medium | [Validate Solar System display scales](reports/0189-validate-solar-system-display-scales.md) | [patch](patches/0189-validate-solar-system-display-scales.patch) |
 | 0190 | Medium | [Validate spherical mirror radii](reports/0190-validate-spherical-mirror-radii.md) | [patch](patches/0190-validate-spherical-mirror-radii.patch) |
 </details>
+| 0191 | Medium | [Triangulate concave OBJ faces](reports/0191-triangulate-concave-obj-faces.md) | [patch](patches/0191-triangulate-concave-obj-faces.patch) |

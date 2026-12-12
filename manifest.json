@@ -2320,6 +2320,17 @@
         "src/core/SphericMirrorCalculator.cpp",
         "src/tests/testSphericMirrorCalculator.cpp"
       ]
+    },
+    {
+      "id": "0191",
+      "title": "Triangulate concave OBJ faces",
+      "patch": "patches/0191-triangulate-concave-obj-faces.patch",
+      "report": "reports/0191-triangulate-concave-obj-faces.md",
+      "sha256": "c087aa29bd16a450d38fd4c6de7fc9b4546d68d61604694acea10acec56f175f",
+      "files": [
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }

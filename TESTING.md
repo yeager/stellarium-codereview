@@ -138,3 +138,10 @@ For spherical mirror radius validation, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testSphericMirrorCalculator
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testSphericMirrorCalculator"
 ```
+
+For concave OBJ face triangulation, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain testStelOBJ
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelOBJ"
+```
