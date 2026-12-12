@@ -998,6 +998,18 @@
         "src/core/StelObjectModule.cpp",
         "src/tests/testObjectSearchLimit.cpp"
       ]
+    },
+    {
+      "id": "0086",
+      "title": "Handle empty Greek-name input",
+      "patch": "patches/0086-core-handle-empty-greek-name-input.patch",
+      "report": "reports/0086-core-handle-empty-greek-name-input.md",
+      "sha256": "01374656b7c0c50b4b2fb014354201c540b817c00b5a424de7eb64b0c4f9adfc",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelUtils.cpp",
+        "src/tests/testGreekName.cpp"
+      ]
     }
   ]
 }

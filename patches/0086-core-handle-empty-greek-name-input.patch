@@ -1,0 +1,58 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 0f0066794ce97832580ec8085e4c6b7ea6171505..267e0e56f2f39afa6178ae78e487d11d1fd809ae 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -983,6 +983,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testObjectSearchLimit testObjectSearchLimit)
+      SET_TARGET_PROPERTIES(testObjectSearchLimit PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testGreekName tests/testGreekName.cpp)
++     TARGET_LINK_LIBRARIES(testGreekName ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testGreekName)
++     ADD_TEST(testGreekName testGreekName)
++     SET_TARGET_PROPERTIES(testGreekName PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testBinaryOrbitData tests/testBinaryOrbitData.cpp)
+      TARGET_LINK_LIBRARIES(testBinaryOrbitData ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testBinaryOrbitData)
+diff --git a/src/core/StelUtils.cpp b/src/core/StelUtils.cpp
+index 3199eff371abd82ec08b89ca1465a9dee0e3658a..6d3aef821055a3a56ae389a7973d76e263cb1012 100644
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -3416,6 +3416,9 @@ QString substituteGreek(const QString& keyString)
+ 
+ QString getGreekLetterByName(const QString& potentialGreekLetterName)
+ {
++	if (potentialGreekLetterName.isEmpty())
++		return potentialGreekLetterName;
++
+ 	if(StelUtils::greekLetters.contains(potentialGreekLetterName))
+ 		return StelUtils::greekLetters[potentialGreekLetterName];
+ 
+diff --git a/src/tests/testGreekName.cpp b/src/tests/testGreekName.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..f5ad7289aae6389b22dfa20f78619230305497c8
+--- /dev/null
++++ b/src/tests/testGreekName.cpp
+@@ -0,0 +1,21 @@
++/*
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "StelUtils.hpp"
++#include <QtTest>
++
++class TestGreekName : public QObject
++{
++	Q_OBJECT
++private slots:
++	void emptyInputReturnsEmpty()
++	{
++		QCOMPARE(StelUtils::getGreekLetterByName(QString()), QString());
++		QCOMPARE(StelUtils::substituteGreek(QString()), QString());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestGreekName)
++#include "testGreekName.moc"
