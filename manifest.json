@@ -1846,6 +1846,19 @@
         "src/core/StelLocation.cpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0155",
+      "title": "Validate IP geolocation coordinates",
+      "patch": "patches/0155-validate-ip-geolocation-coordinates.patch",
+      "report": "reports/0155-validate-ip-geolocation-coordinates.md",
+      "sha256": "cc5f139a7caef5d96b2b903db22edfab4b018fac83d3ae0f1c34ad0d0c2415c9",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/IpGeolocationCoordinates.hpp",
+        "src/core/StelLocationMgr.cpp",
+        "src/tests/testIpGeolocationCoordinates.cpp"
+      ]
     }
   ]
 }

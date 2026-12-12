@@ -152,3 +152,4 @@ patches/0151-guard-short-tle-designator-lines.patch
 patches/0152-reject-nonfinite-satellite-colors.patch
 patches/0153-pad-short-tle-buffers.patch
 patches/0154-validate-location-population-and-altitude.patch
+patches/0155-validate-ip-geolocation-coordinates.patch

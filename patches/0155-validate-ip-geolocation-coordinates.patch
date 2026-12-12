@@ -1,0 +1,105 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -977,6 +977,12 @@
+      ADD_TEST(testLocationDistance testLocationDistance)
+      SET_TARGET_PROPERTIES(testLocationDistance PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testIpGeolocationCoordinates tests/testIpGeolocationCoordinates.cpp)
++     TARGET_LINK_LIBRARIES(testIpGeolocationCoordinates ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testIpGeolocationCoordinates)
++     ADD_TEST(testIpGeolocationCoordinates testIpGeolocationCoordinates)
++     SET_TARGET_PROPERTIES(testIpGeolocationCoordinates PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testObjectModuleIds tests/testObjectModuleIds.cpp)
+      TARGET_LINK_LIBRARIES(testObjectModuleIds ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testObjectModuleIds)
+--- a/src/core/IpGeolocationCoordinates.hpp
++++ b/src/core/IpGeolocationCoordinates.hpp
+@@ -0,0 +1,25 @@
++#ifndef IPGEOLOCATIONCOORDINATES_HPP
++#define IPGEOLOCATIONCOORDINATES_HPP
++
++#include <QVariant>
++
++#include <cmath>
++
++inline bool parseIpGeolocationCoordinates(const QVariant& latitudeValue, const QVariant& longitudeValue,
++                                         double& latitude, double& longitude)
++{
++	bool latitudeOk = false;
++	bool longitudeOk = false;
++	const double parsedLatitude = latitudeValue.toDouble(&latitudeOk);
++	const double parsedLongitude = longitudeValue.toDouble(&longitudeOk);
++	if (!latitudeOk || !longitudeOk || !std::isfinite(parsedLatitude) || !std::isfinite(parsedLongitude) ||
++	    parsedLatitude < -90.0 || parsedLatitude > 90.0 ||
++	    parsedLongitude < -180.0 || parsedLongitude > 180.0)
++		return false;
++
++	latitude = parsedLatitude;
++	longitude = parsedLongitude;
++	return true;
++}
++
++#endif // IPGEOLOCATIONCOORDINATES_HPP
+--- a/src/core/StelLocationMgr.cpp
++++ b/src/core/StelLocationMgr.cpp
+@@ -18,6 +18,7 @@
+ 
+ #include "StelLocationMgr.hpp"
+ #include "LocationCoordinateParser.hpp"
++#include "IpGeolocationCoordinates.hpp"
+ #include "LandscapeMgr.hpp"
+ #include "SolarSystem.hpp"
+ #include "StelLocationMgr_p.hpp"
+@@ -1237,8 +1238,10 @@
+ 			QString ipTimeZone = locMap.value("time_zone").toString();
+ 			if (ipTimeZone.isEmpty())
+ 				ipTimeZone = locMap.value("timezone").toString();
+-			double latitude=locMap.value("latitude").toDouble();
+-			double longitude=locMap.value("longitude").toDouble();
++			double latitude = 0.0;
++			double longitude = 0.0;
++			if (!parseIpGeolocationCoordinates(locMap.value("latitude"), locMap.value("longitude"), latitude, longitude))
++				throw std::runtime_error("IP lookup provided invalid coordinates.");
+ 
+ 			qCInfo(LocIP) << "Got location" << QString("%1, %2, %3 (%4, %5; %6)").arg(ipCity, ipRegion, ipCountry).arg(latitude).arg(longitude).arg(ipTimeZone) << "for IP" << locMap.value("ip").toString();
+ 
+--- a/src/tests/testIpGeolocationCoordinates.cpp
++++ b/src/tests/testIpGeolocationCoordinates.cpp
+@@ -0,0 +1,36 @@
++#include "../core/IpGeolocationCoordinates.hpp"
++#include <QtTest>
++
++class TestIpGeolocationCoordinates : public QObject
++{
++	Q_OBJECT
++private slots:
++	void acceptsValidCoordinates()
++	{
++		double latitude = 12.0;
++		double longitude = 34.0;
++		QVERIFY(parseIpGeolocationCoordinates(QStringLiteral("-90"), QStringLiteral("180"), latitude, longitude));
++		QCOMPARE(latitude, -90.0);
++		QCOMPARE(longitude, 180.0);
++	}
++
++	void rejectsInvalidCoordinatesWithoutChangingOutputs()
++	{
++		for (const auto& values : {
++		         qMakePair(QVariant(QStringLiteral("bad")), QVariant(QStringLiteral("0"))),
++		         qMakePair(QVariant(QStringLiteral("nan")), QVariant(QStringLiteral("0"))),
++		         qMakePair(QVariant(QStringLiteral("91")), QVariant(QStringLiteral("0"))),
++		         qMakePair(QVariant(QStringLiteral("0")), QVariant(QStringLiteral("181"))),
++		         qMakePair(QVariant(QStringLiteral("0")), QVariant(QStringLiteral("inf")))})
++		{
++			double latitude = 12.0;
++			double longitude = 34.0;
++			QVERIFY(!parseIpGeolocationCoordinates(values.first, values.second, latitude, longitude));
++			QCOMPARE(latitude, 12.0);
++			QCOMPARE(longitude, 34.0);
++		}
++	}
++};
++
++QTEST_GUILESS_MAIN(TestIpGeolocationCoordinates)
++#include "testIpGeolocationCoordinates.moc"
