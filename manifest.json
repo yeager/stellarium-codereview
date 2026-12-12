@@ -1379,6 +1379,19 @@
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
       ]
+    },
+    {
+      "id": "0117",
+      "title": "Handle a zero quadratic distortion term",
+      "patch": "patches/0117-lens-distortion-handle-zero-quadratic-term.patch",
+      "report": "reports/0117-lens-distortion-handle-zero-quadratic-term.md",
+      "sha256": "5b4adbc37f03cfe500d6a5f151a8eec1a3542a97d533b8a26b045fbc3de54bc2",
+      "files": [
+        "plugins/LensDistortionEstimator/src/Poly5DistortionLimit.hpp",
+        "plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testPoly5DistortionLimit.cpp"
+      ]
     }
   ]
 }

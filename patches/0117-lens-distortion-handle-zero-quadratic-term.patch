@@ -1,0 +1,110 @@
+diff --git a/plugins/LensDistortionEstimator/src/Poly5DistortionLimit.hpp b/plugins/LensDistortionEstimator/src/Poly5DistortionLimit.hpp
+new file mode 100644
+index 0000000..53c1325
+--- /dev/null
++++ b/plugins/LensDistortionEstimator/src/Poly5DistortionLimit.hpp
+@@ -0,0 +1,23 @@
++#ifndef POLY5DISTORTIONLIMIT_HPP
++#define POLY5DISTORTIONLIMIT_HPP
++
++#include <cmath>
++#include <limits>
++
++inline double maxUndistortedRadiusPoly5(const double k1, const double k2)
++{
++	constexpr double unlimited = std::numeric_limits<float>::max();
++	if (k2 == 0.)
++		return k1 < 0. ? 1. / std::sqrt(-3. * k1) : unlimited;
++
++	const double discriminant = 9. * k1 * k1 - 20. * k2;
++	if (discriminant < 0.)
++		return unlimited;
++
++	const double radiusSquared = -(3. * k1 + std::sqrt(discriminant)) / (10. * k2);
++	if (radiusSquared < 0.)
++		return unlimited;
++	return std::sqrt(radiusSquared);
++}
++
++#endif // POLY5DISTORTIONLIMIT_HPP
+diff --git a/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp b/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
+index 057e2c1..4f67c48 100644
+--- a/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
++++ b/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "LensDistortionEstimatorDialog.hpp"
+ #include "LensDistortionEstimator.hpp"
++#include "Poly5DistortionLimit.hpp"
+ #include "StarMgr.hpp"
+ #include "StelApp.hpp"
+ #include "StelGui.hpp"
+@@ -754,12 +755,7 @@ double LensDistortionEstimatorDialog::maxUndistortedR() const
+ 	{
+ 		const auto k1 = distortionTerm1();
+ 		const auto k2 = distortionTerm2();
+-		if(k2 == 0 && k1 < 0) return 1/sqrt(-3*k1);
+-		const auto D = 9*k1*k1-20*k2;
+-		if(D < 0) return unlimited;
+-		const auto square = -(3*k1+sqrt(D))/(10*k2);
+-		if(square < 0) return unlimited;
+-		return sqrt(square);
++		return maxUndistortedRadiusPoly5(k1, k2);
+ 	}
+ 	case DistortionModel::PTLens:
+ 	{
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index b50b3f6..5d31620 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1045,6 +1045,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testExoplanetChartRange testExoplanetChartRange)
+      SET_TARGET_PROPERTIES(testExoplanetChartRange PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testPoly5DistortionLimit tests/testPoly5DistortionLimit.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testPoly5DistortionLimit PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
++     TARGET_LINK_LIBRARIES(testPoly5DistortionLimit Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testPoly5DistortionLimit)
++     ADD_TEST(testPoly5DistortionLimit testPoly5DistortionLimit)
++     SET_TARGET_PROPERTIES(testPoly5DistortionLimit PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testComparisons_SRCS
+           tests/testComparisons.hpp
+           tests/testComparisons.cpp
+diff --git a/src/tests/testPoly5DistortionLimit.cpp b/src/tests/testPoly5DistortionLimit.cpp
+new file mode 100644
+index 0000000..d7dfff9
+--- /dev/null
++++ b/src/tests/testPoly5DistortionLimit.cpp
+@@ -0,0 +1,31 @@
++#include <QtTest>
++
++#include "Poly5DistortionLimit.hpp"
++
++class TestPoly5DistortionLimit : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void zeroSecondTermIsUnbounded_data();
++	void zeroSecondTermIsUnbounded();
++};
++
++void TestPoly5DistortionLimit::zeroSecondTermIsUnbounded_data()
++{
++	QTest::addColumn<double>("k1");
++	QTest::addColumn<double>("expected");
++	QTest::newRow("zero coefficients") << 0. << static_cast<double>(std::numeric_limits<float>::max());
++	QTest::newRow("positive first coefficient") << 0.5 << static_cast<double>(std::numeric_limits<float>::max());
++	QTest::newRow("negative first coefficient") << -1. << 1. / std::sqrt(3.);
++}
++
++void TestPoly5DistortionLimit::zeroSecondTermIsUnbounded()
++{
++	QFETCH(double, k1);
++	QFETCH(double, expected);
++	QCOMPARE(maxUndistortedRadiusPoly5(k1, 0.), expected);
++}
++
++QTEST_APPLESS_MAIN(TestPoly5DistortionLimit)
++#include "testPoly5DistortionLimit.moc"
