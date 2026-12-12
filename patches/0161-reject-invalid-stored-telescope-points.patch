@@ -1,0 +1,143 @@
+diff --git a/plugins/TelescopeControl/src/Alpaca/CMakeLists.txt b/plugins/TelescopeControl/src/Alpaca/CMakeLists.txt
+index b2886fa973344b5283cad3e9dc45c4ee3c606c43..232eb165f82b84576fc288b216ddcdad5ad619f6 100644
+--- a/plugins/TelescopeControl/src/Alpaca/CMakeLists.txt
++++ b/plugins/TelescopeControl/src/Alpaca/CMakeLists.txt
+@@ -24,6 +24,7 @@ target_include_directories(TelescopeControl_Alpaca INTERFACE ${CMAKE_CURRENT_SOU
+ 
+ IF(ENABLE_TESTING)
+     add_subdirectory(test)
++    add_subdirectory(../gui/test ${CMAKE_CURRENT_BINARY_DIR}/../gui/test)
+ ENDIF(ENABLE_TESTING)
+ 
+ SET_TARGET_PROPERTIES(TelescopeControl_Alpaca PROPERTIES FOLDER "plugins/TelescopeControl")
+diff --git a/plugins/TelescopeControl/src/gui/SlewDialog.cpp b/plugins/TelescopeControl/src/gui/SlewDialog.cpp
+index 1ec7b99744b3cdeea428ce0fd2914ebcb4d00909..c50c26743b3b6c0864abbb76b440a93872edc639 100644
+--- a/plugins/TelescopeControl/src/gui/SlewDialog.cpp
++++ b/plugins/TelescopeControl/src/gui/SlewDialog.cpp
+@@ -34,6 +34,7 @@
+ #include "TelescopeControl.hpp"
+ #include "SlewDialog.hpp"
+ #include "ui_slewDialog.h"
++#include "StoredPointCoordinates.hpp"
+ #include "TelescopeClient.hpp"
+ 
+ SlewDialog::SlewDialog(const QString &dialogName, QObject *parent)
+@@ -490,8 +491,13 @@ void SlewDialog::loadPointsFromFile()
+ 			storedPoint sp;
+ 			sp.name       = point.value("name").toString();
+ 			sp.number     = point.value("number").toInt();
+-			sp.radiansRA  = point.value("radiansRA").toDouble();
+-			sp.radiansDec = point.value("radiansDec").toDouble();
++			if (sp.name.isEmpty() ||
++			    !parseStoredPointCoordinates(point.value("radiansRA"), point.value("radiansDec"),
++							 sp.radiansRA, sp.radiansDec))
++			{
++				qCWarning(Telescopes) << "SlewDialog: Skipping invalid stored point:" << node.key();
++				continue;
++			}
+ 
+ 			QVariant var;
+ 			var.setValue(sp);
+diff --git a/plugins/TelescopeControl/src/gui/StoredPointCoordinates.hpp b/plugins/TelescopeControl/src/gui/StoredPointCoordinates.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a95167f53c8a315944cbd0f217945d283a56111
+--- /dev/null
++++ b/plugins/TelescopeControl/src/gui/StoredPointCoordinates.hpp
+@@ -0,0 +1,30 @@
++/*
++ * Stellarium Telescope Control plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef STOREDPOINTCOORDINATES_HPP
++#define STOREDPOINTCOORDINATES_HPP
++
++#include <cmath>
++
++#include <QVariant>
++
++inline bool parseStoredPointCoordinates(const QVariant& rightAscension, const QVariant& declination,
++					double& raRadians, double& decRadians)
++{
++	bool raOk = false;
++	bool decOk = false;
++	const double parsedRa = rightAscension.toDouble(&raOk);
++	const double parsedDec = declination.toDouble(&decOk);
++	if (!raOk || !decOk || !std::isfinite(parsedRa) || !std::isfinite(parsedDec) ||
++	    parsedRa < 0.0 || parsedRa >= 2.0 * M_PI ||
++	    parsedDec < -M_PI / 2.0 || parsedDec > M_PI / 2.0)
++		return false;
++
++	raRadians = parsedRa;
++	decRadians = parsedDec;
++	return true;
++}
++
++#endif // STOREDPOINTCOORDINATES_HPP
+diff --git a/plugins/TelescopeControl/src/gui/test/CMakeLists.txt b/plugins/TelescopeControl/src/gui/test/CMakeLists.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..e57df762057e7ab4a01625a3550baca42beb46b7
+--- /dev/null
++++ b/plugins/TelescopeControl/src/gui/test/CMakeLists.txt
+@@ -0,0 +1,6 @@
++FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++
++add_executable(testStoredPointCoordinates testStoredPointCoordinates.cpp)
++target_link_libraries(testStoredPointCoordinates Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++add_test(testStoredPointCoordinates testStoredPointCoordinates)
++SET_TARGET_PROPERTIES(testStoredPointCoordinates PROPERTIES FOLDER "plugins/TelescopeControl/test")
+diff --git a/plugins/TelescopeControl/src/gui/test/testStoredPointCoordinates.cpp b/plugins/TelescopeControl/src/gui/test/testStoredPointCoordinates.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..7ef690da7f867555d579e9de8e1d9d5e57194255
+--- /dev/null
++++ b/plugins/TelescopeControl/src/gui/test/testStoredPointCoordinates.cpp
+@@ -0,0 +1,49 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "../StoredPointCoordinates.hpp"
++
++#include <limits>
++
++class TestStoredPointCoordinates : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsCoordinateBoundaries()
++	{
++		double ra = 1.0;
++		double dec = 0.5;
++		QVERIFY(parseStoredPointCoordinates(0.0, -M_PI / 2.0, ra, dec));
++		QCOMPARE(ra, 0.0);
++		QCOMPARE(dec, -M_PI / 2.0);
++		QVERIFY(parseStoredPointCoordinates(2.0 * M_PI - 1e-12, M_PI / 2.0, ra, dec));
++		QCOMPARE(ra, 2.0 * M_PI - 1e-12);
++		QCOMPARE(dec, M_PI / 2.0);
++	}
++
++	void rejectsInvalidCoordinatesWithoutChangingOutputs()
++	{
++		double ra = 1.0;
++		double dec = 0.5;
++		for (const QVariantList& values : {
++			QVariantList{QVariant(-1e-12), QVariant(0.0)},
++			QVariantList{QVariant(2.0 * M_PI), QVariant(0.0)},
++			QVariantList{QVariant(0.0), QVariant(-M_PI / 2.0 - 1e-12)},
++			QVariantList{QVariant(0.0), QVariant(M_PI / 2.0 + 1e-12)},
++			QVariantList{QVariant(std::numeric_limits<double>::quiet_NaN()), QVariant(0.0)},
++			QVariantList{QVariant(0.0), QVariant(std::numeric_limits<double>::infinity())},
++			QVariantList{QVariant("bad"), QVariant(0.0)}})
++			QVERIFY(!parseStoredPointCoordinates(values.at(0), values.at(1), ra, dec));
++		QCOMPARE(ra, 1.0);
++		QCOMPARE(dec, 0.5);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestStoredPointCoordinates)
++#include "testStoredPointCoordinates.moc"

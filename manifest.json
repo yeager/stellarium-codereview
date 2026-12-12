@@ -937,8 +937,8 @@
       "sha256": "b98eae9a4ee19ed429c4864ae59a4a24c6bad3b6701b30508d8745e6d2b9c3c9",
       "files": [
         "src/CMakeLists.txt",
-        "src/core/StelMovementMgr.cpp",
         "src/core/MovementDuration.hpp",
+        "src/core/StelMovementMgr.cpp",
         "src/tests/testMovementDuration.cpp"
       ]
     },
@@ -1298,15 +1298,15 @@
       "report": "reports/0110-preserve-catalogues-on-invalid-downloads.md",
       "sha256": "3725fbd8c3cf3b836ca2694892fcb9b4b0dda0c84eb433a562f220b2aa954192",
       "files": [
-        "src/CMakeLists.txt",
-        "src/core/CatalogDownload.hpp",
-        "src/tests/testCatalogDownload.cpp",
         "plugins/Exoplanets/src/Exoplanets.cpp",
         "plugins/MeteorShowers/src/MeteorShowersMgr.cpp",
         "plugins/Novae/src/Novae.cpp",
         "plugins/Pulsars/src/Pulsars.cpp",
         "plugins/Quasars/src/Quasars.cpp",
-        "plugins/Supernovae/src/Supernovae.cpp"
+        "plugins/Supernovae/src/Supernovae.cpp",
+        "src/CMakeLists.txt",
+        "src/core/CatalogDownload.hpp",
+        "src/tests/testCatalogDownload.cpp"
       ]
     },
     {
@@ -1918,6 +1918,20 @@
         "plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp",
         "plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp",
         "plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp"
+      ]
+    },
+    {
+      "id": "0161",
+      "title": "Reject invalid stored telescope points",
+      "patch": "patches/0161-reject-invalid-stored-telescope-points.patch",
+      "report": "reports/0161-reject-invalid-stored-telescope-points.md",
+      "sha256": "26e6d12df9d5a0e818ff5f43abf000c68fed22b6b82d866237fdd19309478fb5",
+      "files": [
+        "plugins/TelescopeControl/src/Alpaca/CMakeLists.txt",
+        "plugins/TelescopeControl/src/gui/SlewDialog.cpp",
+        "plugins/TelescopeControl/src/gui/StoredPointCoordinates.hpp",
+        "plugins/TelescopeControl/src/gui/test/CMakeLists.txt",
+        "plugins/TelescopeControl/src/gui/test/testStoredPointCoordinates.cpp"
       ]
     }
   ]
