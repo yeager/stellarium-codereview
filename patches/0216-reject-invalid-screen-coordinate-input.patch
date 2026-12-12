@@ -1,0 +1,23 @@
+diff --git a/src/scripting/StelMainScriptAPI.cpp b/src/scripting/StelMainScriptAPI.cpp
+index 20cf095..c3750d1 100644
+--- a/src/scripting/StelMainScriptAPI.cpp
++++ b/src/scripting/StelMainScriptAPI.cpp
+@@ -1689,8 +1689,16 @@ double StelMainScriptAPI::refraction(double altitude, bool apparent)
+ QVariantMap StelMainScriptAPI::getScreenXYFromAltAzi(const QString &alt, const QString &azi)
+ {
+ 	Vec3d aim, v;
+-	double dAlt = StelUtils::getDecAngle(alt);
+-	double dAzi = M_PI - StelUtils::getDecAngle(azi);
++	bool altOk = false;
++	bool aziOk = false;
++	const double dAlt = StelUtils::getDecAngle(alt, &altOk);
++	const double azimuth = StelUtils::getDecAngle(azi, &aziOk);
++	if (!altOk || !aziOk || dAlt < -M_PI_2 || dAlt > M_PI_2)
++	{
++		qWarning() << "Ignoring invalid getScreenXYFromAltAzi coordinates:" << alt << azi;
++		return {};
++	}
++	double dAzi = M_PI - azimuth;
+ 
+ 	if (StelApp::getInstance().getFlagSouthAzimuthUsage())
+ 		dAzi -= M_PI;

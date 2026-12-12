@@ -2622,6 +2622,16 @@
       "files": [
         "src/scripting/StelMainScriptAPI.cpp"
       ]
+    },
+    {
+      "id": "0216",
+      "title": "Reject invalid screen-coordinate input",
+      "patch": "patches/0216-reject-invalid-screen-coordinate-input.patch",
+      "report": "reports/0216-reject-invalid-screen-coordinate-input.md",
+      "sha256": "1d81b9815d44da6fd27f0973587564858190a2cdddf19afbc2d5be58b5f413bc",
+      "files": [
+        "src/scripting/StelMainScriptAPI.cpp"
+      ]
     }
   ]
 }

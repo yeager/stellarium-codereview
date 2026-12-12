@@ -305,3 +305,9 @@ For invalid coordinates passed to scripted movement methods, run:
 ```bash
 python3 tests/runtime/script-invalid-coordinates.py
 ```
+
+For invalid alt/az inputs to `getScreenXYFromAltAzi()`, run:
+
+```bash
+python3 tests/runtime/script-invalid-screen-coordinates.py
+```
