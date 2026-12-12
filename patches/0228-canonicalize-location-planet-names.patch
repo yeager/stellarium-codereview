@@ -1,0 +1,19 @@
+diff --git a/plugins/RemoteControl/src/LocationService.cpp b/plugins/RemoteControl/src/LocationService.cpp
+index 3539e4e..10869ba 100644
+--- a/plugins/RemoteControl/src/LocationService.cpp
++++ b/plugins/RemoteControl/src/LocationService.cpp
+@@ -222,10 +222,11 @@ void LocationService::post(const QByteArray& operation, const APIParameters &par
+ 
+ 		if(!planet.isEmpty() && loc.planetName != planet)
+ 		{
+-			if(ssys->searchByName(planet))
++			const StelObjectP planetObject = ssys->searchByName(planet);
++			if(planetObject)
+ 			{
+-				//set planet
+-				loc.planetName = planet;
++				// Locations store the English name used by StelObserver::searchByEnglishName().
++				loc.planetName = planetObject->getEnglishName();
+ 				doneSomething = true;
+ 			}
+ 		}

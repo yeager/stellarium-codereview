@@ -225,3 +225,4 @@ patches/0224-map-all-landscape-horizon-modes.patch
 patches/0225-handle-mollweide-projection-poles.patch
 patches/0226-bound-navigation-azimuth-trigonometry.patch
 patches/0227-reject-invalid-location-altitude.patch
+patches/0228-canonicalize-location-planet-names.patch

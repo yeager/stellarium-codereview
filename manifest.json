@@ -2766,6 +2766,16 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0228",
+      "title": "Canonicalize Remote Control location planet names",
+      "patch": "patches/0228-canonicalize-location-planet-names.patch",
+      "report": "reports/0228-canonicalize-location-planet-names.md",
+      "sha256": "4d02b3e624744b608948207aadc2b518260f52779ef38327dea3f0699481c692",
+      "files": [
+        "plugins/RemoteControl/src/LocationService.cpp"
+      ]
     }
   ]
 }
