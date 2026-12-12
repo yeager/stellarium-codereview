@@ -1,0 +1,83 @@
+--- a/src/core/LocationCoordinateParser.hpp
++++ b/src/core/LocationCoordinateParser.hpp
+@@ -9,8 +9,17 @@
+ #include <QRegularExpression>
+ #include <QString>
+ 
++#include <cmath>
++
+ namespace StelLocationCoordinates
+ {
++inline bool isValidGeographicCoordinates(double latitude, double longitude)
++{
++	return std::isfinite(latitude) && std::isfinite(longitude) &&
++	       latitude >= -90.0 && latitude <= 90.0 &&
++	       longitude >= -180.0 && longitude <= 180.0;
++}
++
+ inline float parseAngle(const QString& text, bool* ok)
+ {
+ 	const float decimal = text.toFloat(ok);
+--- a/src/core/StelLocation.cpp
++++ b/src/core/StelLocation.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "StelLocation.hpp"
++#include "LocationCoordinateParser.hpp"
+ #include "StelCore.hpp"
+ #include "StelLocationMgr.hpp"
+ #include "StelUtils.hpp"
+@@ -344,8 +345,7 @@
+ 
+ bool StelLocation::isValid() const
+ {
+-	if (role == '!' || !std::isfinite(latitude) || !std::isfinite(longitude) ||
+-	    latitude < -90.f || latitude > 90.f || longitude < -180.f || longitude > 180.f)
++	if (role == '!' || !StelLocationCoordinates::isValidGeographicCoordinates(latitude, longitude))
+ 		return false;
+ 
+ 	// Some ill-fated online lookups may have retrieved garbage. Not sure if there is a better heuristic?
+--- a/src/core/StelLocationMgr.cpp
++++ b/src/core/StelLocationMgr.cpp
+@@ -1026,7 +1026,7 @@
+ 	static StelCore *core=StelApp::getInstance().getCore();
+ 	qDebug() << "Position received from OS query:" << info;
+ 	QGeoCoordinate gCoord=info.coordinate();
+-	if (!gCoord.isValid())
++	if (!gCoord.isValid() || !StelLocationCoordinates::isValidGeographicCoordinates(gCoord.latitude(), gCoord.longitude()))
+ 		return;
+ 
+ 	// Assuming we are moving only around a bit, we can take the current location (providing timezone, population, lightPollutionLuminance, ...)
+@@ -1171,6 +1171,12 @@
+ 	StelLocation loc=locin;
+ 	const float latitude = loc.getLatitude();
+ 	const float longitude = loc.getLongitude();
++	if (!StelLocationCoordinates::isValidGeographicCoordinates(latitude, longitude))
++	{
++		qCWarning(GPS) << "Ignoring GPS fix with invalid coordinates:" << latitude << longitude;
++		emit gpsQueryFinished(false);
++		return;
++	}
+ 	loc.lightPollutionLuminance=StelLocation::DEFAULT_LIGHT_POLLUTION_LUMINANCE;
+ 	// Usually you don't leave your time zone with GPS.
+ 	loc.ianaTimeZone=core->getCurrentTimeZone();
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -58,6 +58,16 @@
+ 		QCOMPARE(sentinel.altitude, -430);
+ 	}
+ 
++	void validatesGeographicCoordinateRanges()
++	{
++		QVERIFY(StelLocationCoordinates::isValidGeographicCoordinates(-90.0, 180.0));
++		QVERIFY(StelLocationCoordinates::isValidGeographicCoordinates(90.0, -180.0));
++		QVERIFY(!StelLocationCoordinates::isValidGeographicCoordinates(90.01, 0.0));
++		QVERIFY(!StelLocationCoordinates::isValidGeographicCoordinates(0.0, -180.01));
++		QVERIFY(!StelLocationCoordinates::isValidGeographicCoordinates(std::numeric_limits<double>::quiet_NaN(), 0.0));
++		QVERIFY(!StelLocationCoordinates::isValidGeographicCoordinates(0.0, std::numeric_limits<double>::infinity()));
++	}
++
+ 	void parsesCompleteAngleTokens()
+ 	{
+ 		bool ok = false;

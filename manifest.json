@@ -1859,6 +1859,19 @@
         "src/core/StelLocationMgr.cpp",
         "src/tests/testIpGeolocationCoordinates.cpp"
       ]
+    },
+    {
+      "id": "0156",
+      "title": "Validate external GPS coordinates",
+      "patch": "patches/0156-validate-external-gps-coordinates.patch",
+      "report": "reports/0156-validate-external-gps-coordinates.md",
+      "sha256": "bd0dbc5e45d7305a16b91d6063a0f37613f2806cfebdacea8a48a4a8c83654be",
+      "files": [
+        "src/core/LocationCoordinateParser.hpp",
+        "src/core/StelLocation.cpp",
+        "src/core/StelLocationMgr.cpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }
