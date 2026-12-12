@@ -96,3 +96,4 @@ patches/0095-vts-reject-nonfinite-time-values.patch
 patches/0096-location-reject-invalid-coordinate-ranges.patch
 patches/0097-location-reject-malformed-dms-input.patch
 patches/0098-location-reject-invalid-dms-components.patch
+patches/0099-core-reject-trailing-dms-text.patch

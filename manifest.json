@@ -1156,6 +1156,17 @@
         "src/core/LocationCoordinateParser.hpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0099",
+      "title": "Reject trailing text in DMS conversion",
+      "patch": "patches/0099-core-reject-trailing-dms-text.patch",
+      "report": "reports/0099-core-reject-trailing-dms-text.md",
+      "sha256": "6e7286d85f0ead89c728c029cc3a3792dfaf091b36e9aa986170b0db67271157",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testConversions.cpp"
+      ]
     }
   ]
 }

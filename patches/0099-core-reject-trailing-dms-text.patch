@@ -1,0 +1,25 @@
+diff --git a/src/core/StelUtils.cpp b/src/core/StelUtils.cpp
+index 6d3aef8..4d60b03 100644
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -633,7 +633,7 @@ QString decDegToLongitudeNarration(const double longitude, bool eastPositive, bo
+ // Convert a dms formatted string to an angle in radian
+ double dmsStrToRad(const QString& s)
+ {
+-	static const QRegularExpression reg("([\\+\\-])(\\d+)d(\\d+)'(\\d+)\"");
++	static const QRegularExpression reg("^([\\+\\-])(\\d+)d(\\d+)'(\\d+)\"$");
+ 	QRegularExpressionMatch match=reg.match(s);
+ 	if (!match.hasMatch())
+ 		return 0;
+diff --git a/src/tests/testConversions.cpp b/src/tests/testConversions.cpp
+index 7c9ab0b..1ca327d 100644
+--- a/src/tests/testConversions.cpp
++++ b/src/tests/testConversions.cpp
+@@ -122,6 +122,7 @@ void TestConversions::testDMSStrToRad()
+ 	// wrong format!
+ 	data << "+0d0`0\""	<< 0.;
+ 	data << "+1d10`10\""	<< 0.;
++	data << "+1d0'0\"trailing"	<< 0.;
+ 
+ 	while (data.count() >= 2)
+ 	{
