@@ -2739,6 +2739,20 @@
         "src/core/StelProjectorClasses.cpp",
         "src/tests/testStelProjector.cpp"
       ]
+    },
+    {
+      "id": "0226",
+      "title": "Bound trigonometry in navigational azimuth calculations",
+      "patch": "patches/0226-bound-navigation-azimuth-trigonometry.patch",
+      "report": "reports/0226-bound-navigation-azimuth-trigonometry.md",
+      "sha256": "4ed505fcccdcd62b3ac8e6d10b812759015c0bea9fb4c1cac051266bc7d0e974",
+      "files": [
+        "plugins/NavStars/src/CMakeLists.txt",
+        "plugins/NavStars/src/NavStarsCalculator.cpp",
+        "plugins/NavStars/src/NavStarsHorizontalPosition.hpp",
+        "plugins/NavStars/src/test/testNavStars.cpp",
+        "plugins/NavStars/src/test/testNavStars.hpp"
+      ]
     }
   ]
 }

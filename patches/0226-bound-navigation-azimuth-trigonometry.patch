@@ -1,0 +1,149 @@
+diff --git a/plugins/NavStars/src/CMakeLists.txt b/plugins/NavStars/src/CMakeLists.txt
+index 2772d82..601fcde 100644
+--- a/plugins/NavStars/src/CMakeLists.txt
++++ b/plugins/NavStars/src/CMakeLists.txt
+@@ -11,6 +11,7 @@ SET(NavStars_SRCS
+      NavStars.hpp
+      NavStars.cpp
+      NavStarsCalculator.hpp
++     NavStarsHorizontalPosition.hpp
+      NavStarsCalculator.cpp
+ )
+ IF (STELLARIUM_GUI_MODE STREQUAL "Standard")
+diff --git a/plugins/NavStars/src/NavStarsCalculator.cpp b/plugins/NavStars/src/NavStarsCalculator.cpp
+index c4aa63a..226364c 100644
+--- a/plugins/NavStars/src/NavStarsCalculator.cpp
++++ b/plugins/NavStars/src/NavStarsCalculator.cpp
+@@ -19,11 +19,7 @@
+ 
+ #include "StelUtils.hpp"
+ #include "NavStarsCalculator.hpp"
+-
+-using std::sin;
+-using std::cos;
+-using std::asin;
+-using std::acos;
++#include "NavStarsHorizontalPosition.hpp"
+ 
+ bool NavStarsCalculator::useExtraDecimals = false;
+ bool NavStarsCalculator::useDecimalDegrees = false;
+@@ -75,13 +71,10 @@ void NavStarsCalculator::execute()
+ 		az_rad -= (2 * M_PI);
+ 	if (az_app_rad > (2 * M_PI)) 
+ 		az_app_rad -= (2 * M_PI);
+-	hc_rad = asin((sin(dec_rad) * sin(lat_rad)) + (cos(dec_rad) * cos(lat_rad) * cos(lha)));
+-	zn_rad = (std::sin(dec_rad) * std::cos(lat_rad)) - 
+-		            (std::cos(dec_rad) * std::sin(lat_rad) * std::cos(lha));
+-	zn_rad = acos(zn_rad / cos(hc_rad));
+-	
+-	if (lha < M_PI) 
+-		zn_rad = (2*M_PI) - zn_rad;
++	const NavStarsHorizontalPosition horizontal =
++		calculateNavStarsHorizontalPosition(dec_rad, lat_rad, lha);
++	hc_rad = horizontal.altitude;
++	zn_rad = horizontal.azimuth;
+ 
+ 	// Convert object GHA to geodetic longitude.
+ 	double d = gha_rad;
+diff --git a/plugins/NavStars/src/NavStarsHorizontalPosition.hpp b/plugins/NavStars/src/NavStarsHorizontalPosition.hpp
+new file mode 100644
+index 0000000..30d8f59
+--- /dev/null
++++ b/plugins/NavStars/src/NavStarsHorizontalPosition.hpp
+@@ -0,0 +1,46 @@
++/*
++ * Navigational Stars plug-in
++ * Copyright (C) 2026
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ */
++
++#ifndef NAVSTARSHORIZONTALPOSITION_HPP
++#define NAVSTARSHORIZONTALPOSITION_HPP
++
++#include <algorithm>
++#include <cmath>
++
++struct NavStarsHorizontalPosition
++{
++	double altitude;
++	double azimuth;
++};
++
++inline NavStarsHorizontalPosition calculateNavStarsHorizontalPosition(const double declination,
++											const double latitude,
++											const double hourAngle)
++{
++	const double sinAltitude = std::clamp(std::sin(declination) * std::sin(latitude) +
++						      std::cos(declination) * std::cos(latitude) * std::cos(hourAngle),
++						      -1.0, 1.0);
++	const double altitude = std::asin(sinAltitude);
++	const double cosAltitude = std::cos(altitude);
++	if (std::abs(cosAltitude) <= 1e-12)
++		return {altitude, 0.0}; // Azimuth is undefined at the zenith and nadir.
++
++	const double cosAzimuth = std::clamp((std::sin(declination) * std::cos(latitude) -
++						      std::cos(declination) * std::sin(latitude) * std::cos(hourAngle)) /
++						     cosAltitude,
++						     -1.0, 1.0);
++	double azimuth = std::acos(cosAzimuth);
++	if (hourAngle < M_PI)
++		azimuth = 2.0 * M_PI - azimuth;
++	if (azimuth >= 2.0 * M_PI)
++		azimuth = 0.0;
++	return {altitude, azimuth};
++}
++
++#endif // NAVSTARSHORIZONTALPOSITION_HPP
+diff --git a/plugins/NavStars/src/test/testNavStars.cpp b/plugins/NavStars/src/test/testNavStars.cpp
+index 83936ed..28eccad 100644
+--- a/plugins/NavStars/src/test/testNavStars.cpp
++++ b/plugins/NavStars/src/test/testNavStars.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "test/testNavStars.hpp"
+ #include "NavStarsCalculator.hpp"
++#include "NavStarsHorizontalPosition.hpp"
+ 
+ #include <QMap>
+ #include <QDebug>
+@@ -111,3 +112,24 @@ void TestNavStars::TestAgainstAlmanacVega()
+ 	performTest(QString("2020-01-13T07:12:34"), inputs, expects, false);
+ }
+ 
++void TestNavStars::handlesNearZenithRoundoff()
++{
++	const NavStarsHorizontalPosition position = calculateNavStarsHorizontalPosition(
++		1.4967643741458188, 1.496764289667373, 5.09453962545002e-8);
++	QVERIFY(std::isfinite(position.altitude));
++	QVERIFY(std::isfinite(position.azimuth));
++	QVERIFY(position.azimuth >= 0.0 && position.azimuth < 2.0 * M_PI);
++}
++
++void TestNavStars::usesDefinedAzimuthAtZenithAndNadir()
++{
++	const NavStarsHorizontalPosition zenith = calculateNavStarsHorizontalPosition(0.0, 0.0, 0.0);
++	QVERIFY(std::isfinite(zenith.altitude));
++	QCOMPARE(zenith.azimuth, 0.0);
++	QCOMPARE(zenith.altitude, M_PI_2);
++
++	const NavStarsHorizontalPosition nadir = calculateNavStarsHorizontalPosition(0.0, M_PI, 0.0);
++	QVERIFY(std::isfinite(nadir.altitude));
++	QCOMPARE(nadir.azimuth, 0.0);
++	QCOMPARE(nadir.altitude, -M_PI_2);
++}
+diff --git a/plugins/NavStars/src/test/testNavStars.hpp b/plugins/NavStars/src/test/testNavStars.hpp
+index ace73b5..5d2c11c 100644
+--- a/plugins/NavStars/src/test/testNavStars.hpp
++++ b/plugins/NavStars/src/test/testNavStars.hpp
+@@ -29,6 +29,8 @@ class TestNavStars : public QObject
+ 
+ private slots:
+     void TestAgainstAlmanacVega();
++    void handlesNearZenithRoundoff();
++    void usesDefinedAzimuthAtZenithAndNadir();
+ };
+ 
+ #endif // TESTNAVSTARS_HPP

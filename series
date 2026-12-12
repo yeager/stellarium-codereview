@@ -223,3 +223,4 @@ patches/0222-ignore-invalid-scenery3d-start-view.patch
 patches/0223-stop-simbad-parser-at-end-of-response.patch
 patches/0224-map-all-landscape-horizon-modes.patch
 patches/0225-handle-mollweide-projection-poles.patch
+patches/0226-bound-navigation-azimuth-trigonometry.patch
