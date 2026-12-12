@@ -1,0 +1,71 @@
+diff --git a/plugins/TimeNavigator/src/ExtremumRefinement.hpp b/plugins/TimeNavigator/src/ExtremumRefinement.hpp
+index efb19d6..dfa315a 100644
+--- a/plugins/TimeNavigator/src/ExtremumRefinement.hpp
++++ b/plugins/TimeNavigator/src/ExtremumRefinement.hpp
+@@ -11,8 +11,21 @@
+ #ifndef EXTREMUMREFINEMENT_HPP
+ #define EXTREMUMREFINEMENT_HPP
+ 
++#include <cmath>
++#include <limits>
++
+ namespace TimeNavigatorAlgorithms
+ {
++inline double nextEventSearchStart(double fromJD)
++{
++	return std::nextafter(fromJD, std::numeric_limits<double>::infinity());
++}
++
++inline double previousEventSearchStop(double fromJD)
++{
++	return std::nextafter(fromJD, -std::numeric_limits<double>::infinity());
++}
++
+ inline bool eventInsideSearchInterval(double eventJD, double startJD, double stopJD)
+ {
+ 	return eventJD >= startJD && eventJD <= stopJD;
+diff --git a/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp b/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp
+index 9246580..f5bc706 100644
+--- a/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp
++++ b/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp
+@@ -169,7 +169,7 @@ double PlanetaryEventsMgr::findPrev(double fromJD, const QString& eventType) con
+     const double halfWin = windowFor(eventType);
+     const QMap<double,double> hits = scanForType(eventType,
+                                                   fromJD - halfWin,
+-                                                  fromJD - 1.0 / 1440.0);
++                                                  TimeNavigatorAlgorithms::previousEventSearchStop(fromJD));
+     if (hits.isEmpty()) return 0.0;
+     // QMap is sorted ascending — last key is the nearest before fromJD.
+     return hits.lastKey();
+@@ -179,7 +179,7 @@ double PlanetaryEventsMgr::findNext(double fromJD, const QString& eventType) con
+ {
+     const double halfWin = windowFor(eventType);
+     const QMap<double,double> hits = scanForType(eventType,
+-                                                  fromJD + 1.0 / 1440.0,
++                                                  TimeNavigatorAlgorithms::nextEventSearchStart(fromJD),
+                                                   fromJD + halfWin);
+     if (hits.isEmpty()) return 0.0;
+     // First key is the nearest after fromJD.
+diff --git a/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp b/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp
+index bee9801..5ba1d80 100644
+--- a/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp
++++ b/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp
+@@ -45,6 +45,18 @@ private slots:
+ 		QVERIFY(!TimeNavigatorAlgorithms::eventInsideSearchInterval(stop + 0.1, start, stop));
+ 	}
+ 
++	void nextAndPreviousSearchIncludeEventsWithinOneMinute()
++	{
++		const double from = 2451545.0;
++		const double seconds = 30.0 / 86400.0;
++		const double soon = from + seconds;
++		const double justPassed = from - seconds;
++		QVERIFY(TimeNavigatorAlgorithms::eventInsideSearchInterval(
++			soon, TimeNavigatorAlgorithms::nextEventSearchStart(from), from + 1.0));
++		QVERIFY(TimeNavigatorAlgorithms::eventInsideSearchInterval(
++			justPassed, from - 1.0, TimeNavigatorAlgorithms::previousEventSearchStop(from)));
++	}
++
+ 	void computesMeeusPerihelion()
+ 	{
+ 		// Meeus' 2003 example is 2003 Jan 4 at 05:01 TD.

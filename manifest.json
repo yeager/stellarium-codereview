@@ -2461,6 +2461,18 @@
         "plugins/Satellites/src/Satellites.cpp",
         "plugins/Satellites/src/test/testSatellites.cpp"
       ]
+    },
+    {
+      "id": "0203",
+      "title": "Include nearby Time Navigator events",
+      "patch": "patches/0203-include-nearby-time-navigator-events.patch",
+      "report": "reports/0203-include-nearby-time-navigator-events.md",
+      "sha256": "f005cff201048e7cb61d8941cc743c1639ee58551757dde75bace9ddfaf6109c",
+      "files": [
+        "plugins/TimeNavigator/src/ExtremumRefinement.hpp",
+        "plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp",
+        "plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp"
+      ]
     }
   ]
 }

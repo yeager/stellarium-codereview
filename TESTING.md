@@ -222,3 +222,10 @@ For satellite extra-data validation, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target Satellites-static testSatellites
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites"
 ```
+
+For Time Navigator searches near the current time, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target TimeNavigator-static testTimeNavigatorExtremum
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum"
+```

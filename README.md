@@ -256,4 +256,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0200 | Low | [Validate Remote Control window dimensions](reports/0200-reject-invalid-remote-window-dimensions.md) | [patch](patches/0200-reject-invalid-remote-window-dimensions.patch) |
 | 0201 | Medium | [Reject non-finite Remote Control movement values](reports/0201-reject-nonfinite-remote-movement-values.md) | [patch](patches/0201-reject-nonfinite-remote-movement-values.patch) |
 | 0202 | Low | [Reject non-finite satellite extra data](reports/0202-reject-nonfinite-satellite-extra-data.md) | [patch](patches/0202-reject-nonfinite-satellite-extra-data.patch) |
+| 0203 | Medium | [Include nearby Time Navigator events](reports/0203-include-nearby-time-navigator-events.md) | [patch](patches/0203-include-nearby-time-navigator-events.patch) |
 </details>
