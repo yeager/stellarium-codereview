@@ -230,3 +230,4 @@ patches/0229-stop-recursive-file-listing-symlink-cycles.patch
 patches/0230-handle-atmosphere-zenith-layer-selection.patch
 patches/0231-stop-star-search-early-exit-on-qhash-order.patch
 patches/0232-bound-power-of-two-overflow.patch
+patches/0233-parse-cli-altitude-with-presence-flag.patch

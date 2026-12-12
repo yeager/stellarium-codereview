@@ -286,4 +286,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0230 | Medium | [Handle the zenith endpoint in lightweight atmosphere layers](reports/0230-handle-atmosphere-zenith-layer-selection.md) | [patch](patches/0230-handle-atmosphere-zenith-layer-selection.patch) |
 | 0231 | Low | [Do not stop star search at an unrelated QHash key](reports/0231-stop-star-search-early-exit-on-qhash-order.md) | [patch](patches/0231-stop-star-search-early-exit-on-qhash-order.patch) |
 | 0232 | Low | [Bound power-of-two rounding at integer overflow](reports/0232-bound-power-of-two-overflow.md) | [patch](patches/0232-bound-power-of-two-overflow.patch) |
+| 0233 | Low | [Preserve negative command-line altitudes](reports/0233-parse-cli-altitude-with-presence-flag.md) | [patch](patches/0233-parse-cli-altitude-with-presence-flag.patch) |
 </details>

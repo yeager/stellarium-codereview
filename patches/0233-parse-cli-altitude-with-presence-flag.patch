@@ -1,0 +1,68 @@
+diff --git a/src/CLIProcessor.cpp b/src/CLIProcessor.cpp
+index ec6d647..ee39ca9 100644
+--- a/src/CLIProcessor.cpp
++++ b/src/CLIProcessor.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "CLIProcessor.hpp"
++#include "core/CLIAltitude.hpp"
+ #include "StelFileMgr.hpp"
+ #include "StelUtils.hpp"
+ 
+@@ -186,7 +187,8 @@ void CLIProcessor::parseCLIArgsPostConfig(const QStringList& argList, QSettings*
+ {	
+ 	// Over-ride config file options with command line options
+ 	// We should catch exceptions from argsGetOptionWithArg...
+-	int fullScreen, altitude;
++	int fullScreen, altitude = 0;
++	bool altitudeProvided = false;
+ 	float fov;
+ 	QString landscapeId, homePlanet, longitude, latitude, skyDate, skyTime;
+ 	QString projectionType, screenshotDir, multiresImage, startupScript, customCSS;
+@@ -202,7 +204,18 @@ void CLIProcessor::parseCLIArgsPostConfig(const QStringList& argList, QSettings*
+ 		fullScreen = argsGetYesNoOption(argList, "-f", "--full-screen", -1);
+ 		landscapeId = argsGetOptionWithArg(argList, "", "--landscape", "").toString();
+ 		homePlanet = argsGetOptionWithArg(argList, "", "--home-planet", "").toString();
+-		altitude = argsGetOptionWithArg(argList, "", "--altitude", -1).toInt();
++		const QVariant altitudeOption = argsGetOptionWithArg(argList, "", "--altitude", QVariant());
++		if (altitudeOption.isValid())
++		{
++			const auto parsedAltitude = CLIAltitude::parse(altitudeOption);
++			if (parsedAltitude)
++			{
++				altitude = *parsedAltitude;
++				altitudeProvided = true;
++			}
++			else
++				qWarning() << "Ignoring invalid --altitude value:" << altitudeOption.toString();
++		}
+ 		longitude = argsGetOptionWithArg(argList, "", "--longitude", "").toString();
+ 		latitude = argsGetOptionWithArg(argList, "", "--latitude", "").toString();
+ 		skyDate = argsGetOptionWithArg(argList, "", "--sky-date", "").toString();
+@@ -233,7 +246,7 @@ void CLIProcessor::parseCLIArgsPostConfig(const QStringList& argList, QSettings*
+ 		confSettings->setValue("video/fullscreen", false);
+ 	if (!landscapeId.isEmpty()) confSettings->setValue("location_run_once/landscape_name", landscapeId);
+ 	if (!homePlanet.isEmpty()) confSettings->setValue("location_run_once/home_planet", homePlanet);
+-	if (altitude!=-1) confSettings->setValue("location_run_once/altitude", altitude);
++	if (altitudeProvided) confSettings->setValue("location_run_once/altitude", altitude);
+ 	if (!longitude.isEmpty())
+ 	{
+ 		bool ok = false;
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index a815a90..6d3c87b 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1015,6 +1015,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStarSearchIndex testStarSearchIndex)
+      SET_TARGET_PROPERTIES(testStarSearchIndex PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testCLIAltitude tests/testCLIAltitude.cpp)
++     TARGET_LINK_LIBRARIES(testCLIAltitude Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testCLIAltitude)
++     ADD_TEST(testCLIAltitude testCLIAltitude)
++     SET_TARGET_PROPERTIES(testCLIAltitude PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testIpGeolocationCoordinates tests/testIpGeolocationCoordinates.cpp)
+      TARGET_LINK_LIBRARIES(testIpGeolocationCoordinates ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testIpGeolocationCoordinates)

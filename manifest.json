@@ -2825,6 +2825,19 @@
         "src/core/StelUtils.cpp",
         "src/tests/testComputations.cpp"
       ]
+    },
+    {
+      "id": "0233",
+      "title": "Preserve negative command-line altitudes",
+      "patch": "patches/0233-parse-cli-altitude-with-presence-flag.patch",
+      "report": "reports/0233-parse-cli-altitude-with-presence-flag.md",
+      "sha256": "daf4b9744fdb1e8f251367143dd32909b6a5b6377bc905a06af1a16220301f33",
+      "files": [
+        "src/CLIProcessor.cpp",
+        "src/CMakeLists.txt",
+        "src/core/CLIAltitude.hpp",
+        "src/tests/testCLIAltitude.cpp"
+      ]
     }
   ]
 }
