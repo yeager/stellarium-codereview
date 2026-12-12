@@ -261,4 +261,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0205 | Low | [Include heightmap maximum boundaries](reports/0205-include-heightmap-maximum-boundaries.md) | [patch](patches/0205-include-heightmap-maximum-boundaries.patch) |
 | 0207 | Low | [Reject invalid aircraft coordinates](reports/0207-reject-invalid-aircraft-coordinates.md) | [patch](patches/0207-reject-invalid-aircraft-coordinates.patch) |
 | 0206 | Low | [Fix malformed meteor-shower help HTML](reports/0206-fix-meteor-shower-help-html.md) | [patch](patches/0206-fix-meteor-shower-help-html.patch) |
+| 0208 | Low | [Round-trip quoted LensDistortionEstimator CSV fields](reports/0208-round-trip-lens-distortion-csv-fields.md) | [patch](patches/0208-round-trip-lens-distortion-csv-fields.patch) |
 </details>

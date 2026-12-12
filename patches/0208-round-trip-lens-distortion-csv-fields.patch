@@ -1,0 +1,277 @@
+diff --git a/plugins/LensDistortionEstimator/src/LensDistortionCsv.hpp b/plugins/LensDistortionEstimator/src/LensDistortionCsv.hpp
+new file mode 100644
+index 0000000..fef7cbc
+--- /dev/null
++++ b/plugins/LensDistortionEstimator/src/LensDistortionCsv.hpp
+@@ -0,0 +1,154 @@
++/*
++ * Stellarium: Lens distortion estimator plugin
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#ifndef LENSDISTORTIONCSV_HPP
++#define LENSDISTORTIONCSV_HPP
++
++#include <QString>
++#include <QStringList>
++
++namespace LensDistortionCsv
++{
++inline bool parseRecord(const QString& line, QStringList& fields)
++{
++	fields.clear();
++	QString field;
++	bool quoted = false;
++	bool closedQuote = false;
++	for (int i = 0; i < line.size(); ++i)
++	{
++		const QChar ch = line.at(i);
++		if (quoted)
++		{
++			if (ch == QLatin1Char('"'))
++			{
++				if (i + 1 < line.size() && line.at(i + 1) == QLatin1Char('"'))
++				{
++					field += ch;
++					++i;
++				}
++				else
++				{
++					quoted = false;
++					closedQuote = true;
++				}
++			}
++			else
++				field += ch;
++			continue;
++		}
++		if (ch == QLatin1Char(','))
++		{
++			fields.append(field);
++			field.clear();
++			closedQuote = false;
++		}
++		else if (ch == QLatin1Char('"'))
++		{
++			if (!field.isEmpty() || closedQuote)
++				return false;
++			quoted = true;
++		}
++		else
++		{
++			if (closedQuote)
++				return false;
++			field += ch;
++		}
++	}
++	if (quoted)
++		return false;
++	fields.append(field);
++	return true;
++}
++
++inline bool parseDocument(const QString& text, QList<QStringList>& records)
++{
++	records.clear();
++	QStringList fields;
++	QString field;
++	bool quoted = false;
++	bool closedQuote = false;
++	bool recordHasData = false;
++	for (int i = 0; i < text.size(); ++i)
++	{
++		const QChar ch = text.at(i);
++		if (quoted)
++		{
++			if (ch == QLatin1Char('"'))
++			{
++				if (i + 1 < text.size() && text.at(i + 1) == QLatin1Char('"'))
++				{
++					field += ch;
++					++i;
++				}
++				else
++				{
++					quoted = false;
++					closedQuote = true;
++				}
++			}
++			else
++				field += ch;
++			recordHasData = true;
++			continue;
++		}
++		if (ch == QLatin1Char(','))
++		{
++			fields.append(field);
++			field.clear();
++			closedQuote = false;
++			recordHasData = true;
++		}
++		else if (ch == QLatin1Char('\n') || ch == QLatin1Char('\r'))
++		{
++			if (closedQuote || !field.isNull() || !fields.isEmpty() || recordHasData)
++			{
++				fields.append(field);
++				records.append(fields);
++			}
++			field.clear();
++			fields.clear();
++			closedQuote = false;
++			recordHasData = false;
++			if (ch == QLatin1Char('\r') && i + 1 < text.size() && text.at(i + 1) == QLatin1Char('\n'))
++				++i;
++		}
++		else if (ch == QLatin1Char('"'))
++		{
++			if (!field.isEmpty() || closedQuote)
++				return false;
++			quoted = true;
++			recordHasData = true;
++		}
++		else
++		{
++			if (closedQuote)
++				return false;
++			field += ch;
++			recordHasData = true;
++		}
++	}
++	if (quoted)
++		return false;
++	if (recordHasData || !field.isNull() || !fields.isEmpty())
++	{
++		fields.append(field);
++		records.append(fields);
++	}
++	return true;
++}
++
++inline QString escapeField(const QString& field)
++{
++	if (!field.contains(QLatin1Char(',')) && !field.contains(QLatin1Char('"')) &&
++	    !field.contains(QLatin1Char('\n')) && !field.contains(QLatin1Char('\r')))
++		return field;
++	QString escaped = field;
++	escaped.replace(QLatin1Char('"'), QStringLiteral("\"\""));
++	return QLatin1Char('"') + escaped + QLatin1Char('"');
++}
++}
++
++#endif
+diff --git a/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp b/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
+index 4d326e2..1ab9a41 100644
+--- a/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
++++ b/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "LensDistortionEstimatorDialog.hpp"
+ #include "LensDistortionEstimator.hpp"
++#include "LensDistortionCsv.hpp"
+ #include "Poly5DistortionLimit.hpp"
+ #include "PolynomialRoots.hpp"
+ #include "RadialPosition.hpp"
+@@ -389,8 +390,8 @@ void LensDistortionEstimatorDialog::exportPoints() const
+ 			trueElevation = 180/M_PI * asin(clamp(objDir[2], -1.,1.));
+ 			trueAzimuth = 180/M_PI * atan2(objDir[1], -objDir[0]);
+ 		}
+-		str << objectName << ","
+-		    << item->data(Column::ObjectName, Qt::DisplayRole).toString() << ","
++		str << LensDistortionCsv::escapeField(objectName) << ","
++		    << LensDistortionCsv::escapeField(item->data(Column::ObjectName, Qt::DisplayRole).toString()) << ","
+ 		    << item->data(Column::x, Qt::DisplayRole).toDouble() << ","
+ 		    << item->data(Column::y, Qt::DisplayRole).toDouble() << ","
+ 		    << (trueAzimuth < 0 ? 360 : 0) + trueAzimuth << ","
+@@ -430,16 +431,21 @@ void LensDistortionEstimatorDialog::importPoints()
+ 	std::vector<std::unique_ptr<QTreeWidgetItem>> newItems;
+ 
+ 	QTextStream str(&file);
+-	for(int lineNum = 1;; ++lineNum)
++	QList<QStringList> records;
++	if (!LensDistortionCsv::parseDocument(str.readAll(), records))
+ 	{
+-		if(str.atEnd()) break;
+-
+-		const auto entries = str.readLine().split(",");
++		QMessageBox::critical(&StelMainView::getInstance(), q_("File format error"),
++		                      q_("Can't import file: malformed CSV quoting."));
++		return;
++	}
++	for (int lineNum = 1; lineNum <= records.size(); ++lineNum)
++	{
++		const QStringList& entries = records.at(lineNum - 1);
+ 		constexpr int minEntryCount = 4;
+ 		if(entries.size() < minEntryCount)
+ 		{
+ 			QMessageBox::critical(&StelMainView::getInstance(), q_("File format error"),
+-			                      q_("Can't import file: expected to find at least %1 entries at line %2, but got %3.")
++			                      q_("Can't import file: expected to find at least %1 entries in record %2, but got %3.")
+ 			                          .arg(minEntryCount).arg(lineNum).arg(entries.size()));
+ 			return;
+ 		}
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index ece3d74..4f3b283 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1125,6 +1125,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStarCatalogRecords testStarCatalogRecords)
+      SET_TARGET_PROPERTIES(testStarCatalogRecords PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testLensDistortionCsv tests/testLensDistortionCsv.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testLensDistortionCsv PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
++     TARGET_LINK_LIBRARIES(testLensDistortionCsv ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testLensDistortionCsv)
++     ADD_TEST(testLensDistortionCsv testLensDistortionCsv)
++     SET_TARGET_PROPERTIES(testLensDistortionCsv PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testVtsProtocol tests/testVtsProtocol.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testVtsProtocol PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Vts/src)
+      TARGET_LINK_LIBRARIES(testVtsProtocol ${TESTS_LIBRARIES})
+diff --git a/src/tests/testLensDistortionCsv.cpp b/src/tests/testLensDistortionCsv.cpp
+new file mode 100644
+index 0000000..cca3221
+--- /dev/null
++++ b/src/tests/testLensDistortionCsv.cpp
+@@ -0,0 +1,43 @@
++#include <QtTest>
++
++#include "LensDistortionCsv.hpp"
++
++class TestLensDistortionCsv : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void parsesQuotedCommaAndEscapedQuote()
++	{
++		QStringList fields;
++		QVERIFY(LensDistortionCsv::parseRecord("NGC 1,\"Name, with \"\"quotes\"\"\",12,34", fields));
++		QCOMPARE(fields.size(), 4);
++		QCOMPARE(fields.at(1), QStringLiteral("Name, with \"quotes\""));
++	}
++
++	void parsesQuotedMultilineFields()
++	{
++		QList<QStringList> records;
++		QVERIFY(LensDistortionCsv::parseDocument("name,localized,x,y\nNGC 1,\"Line one\nline two\",12,34\n", records));
++		QCOMPARE(records.size(), 2);
++		QCOMPARE(records.at(1).at(1), QStringLiteral("Line one\nline two"));
++	}
++
++	void rejectsMalformedQuoting()
++	{
++		QStringList fields;
++		QVERIFY(!LensDistortionCsv::parseRecord("name,\"unterminated", fields));
++		QVERIFY(!LensDistortionCsv::parseRecord("name,\"quoted\"tail", fields));
++	}
++
++	void escapesExportedFields()
++	{
++		const QString field = QStringLiteral("Name, with \"quotes\"");
++		QStringList fields;
++		QVERIFY(LensDistortionCsv::parseRecord(LensDistortionCsv::escapeField(field), fields));
++		QCOMPARE(fields, QStringList{field});
++	}
++};
++
++QTEST_GUILESS_MAIN(TestLensDistortionCsv)
++#include "testLensDistortionCsv.moc"

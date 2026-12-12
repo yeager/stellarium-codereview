@@ -250,3 +250,10 @@ For ADS-B aircraft coordinate validation, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target Planes-static testAircraftCoordinates
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testAircraftCoordinates"
 ```
+
+For LensDistortionEstimator CSV fields containing commas, quotes, or line breaks, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target LensDistortionEstimator-static testLensDistortionCsv
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testLensDistortionCsv"
+```

@@ -2520,6 +2520,19 @@
         "src/CMakeLists.txt",
         "src/tests/testAircraftCoordinates.cpp"
       ]
+    },
+    {
+      "id": "0208",
+      "title": "Round-trip quoted LensDistortionEstimator CSV fields",
+      "patch": "patches/0208-round-trip-lens-distortion-csv-fields.patch",
+      "report": "reports/0208-round-trip-lens-distortion-csv-fields.md",
+      "sha256": "0b5d0f5e7e59ecd6bd3f8fe4d981f90854bf52c1700c006ed400fd3c078db0af",
+      "files": [
+        "plugins/LensDistortionEstimator/src/LensDistortionCsv.hpp",
+        "plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testLensDistortionCsv.cpp"
+      ]
     }
   ]
 }
