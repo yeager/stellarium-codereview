@@ -1517,6 +1517,19 @@
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
       ]
+    },
+    {
+      "id": "0128",
+      "title": "Reject incomplete satellite update files",
+      "patch": "patches/0128-satellites-reject-incomplete-update-files.patch",
+      "report": "reports/0128-satellites-reject-incomplete-update-files.md",
+      "sha256": "f7ec2dbf27bf5b414077506ca8746bfc1bf1ac723a83d44f1a275c4fa1ec0f1c",
+      "files": [
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/SatelliteFileWrite.hpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }

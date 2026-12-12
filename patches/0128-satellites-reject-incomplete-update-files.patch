@@ -1,0 +1,123 @@
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -30,6 +30,7 @@
+ #include "StelTextureMgr.hpp"
+ #include "Satellites.hpp"
+ #include "Satellite.hpp"
++#include "SatelliteFileWrite.hpp"
+ #include "SatellitesListModel.hpp"
+ #include "Planet.hpp"
+ #include "SolarSystem.hpp"
+@@ -2769,26 +2770,37 @@
+ 			//qInfo() << "[Satellites] Processing an URL:" << reply->url().toString();
+ 			if (reply->url().toString().contains(".zip", Qt::CaseInsensitive))
+ 				fd = unzipData(fd);
+-			tmpFile->write(fd);
+-			tmpFile->close();
+-			
+-			// The reply URL can be different from the requested one...
+-			QUrl url = reply->request().url();
+-			for (int i = 0; i < updateSources.count(); i++)
++			const qint64 bytesWritten = tmpFile->write(fd);
++			const bool flushSucceeded = bytesWritten == fd.size() && tmpFile->flush();
++			if (!isCompleteSatelliteFileWrite(bytesWritten, fd.size(), flushSucceeded))
+ 			{
+-				if (updateSources[i].url == url)
++				weHadAnErrorDuringLastUpdate = true;
++				qWarning() << "[Satellites] Incomplete write of update file:" << tmpFile->fileName()
++				           << tmpFile->errorString();
++				tmpFile->close();
++				tmpFile->remove();
++				delete tmpFile;
++			}
++			else
++			{
++				tmpFile->close();
++				// The reply URL can be different from the requested one...
++				QUrl url = reply->request().url();
++				for (int i = 0; i < updateSources.count(); i++)
+ 				{
+-					updateSources[i].file = tmpFile;
+-					tmpFile = nullptr;
+-					break;
++					if (updateSources[i].url == url)
++					{
++						updateSources[i].file = tmpFile;
++						tmpFile = nullptr;
++						break;
++					}
+ 				}
+-			}
+-			if (tmpFile) // Something strange just happened...
+-			{
+-				// Sorry Bogdan. If something strange/unexpected happened, you cannot just silently delete. Fix whatever was strange. For now, show at least a warning.
+-				qWarning() << "[Satellites] Cannot insert newly fetched file to updateSources. Ignoring this file:" << tmpFile->fileName();
+-				Q_ASSERT(0); // Can we even ever get here? Stop here to allow inspection of that file.
+-				delete tmpFile; // ...so we have to clean.
++				if (tmpFile) // Something strange just happened...
++				{
++					qWarning() << "[Satellites] Cannot insert newly fetched file to updateSources. Ignoring this file:" << tmpFile->fileName();
++					weHadAnErrorDuringLastUpdate = true;
++					delete tmpFile;
++				}
+ 			}
+ 		}
+ 		else
+@@ -2796,6 +2808,8 @@
+ 			qWarning() << "[Satellites] cannot save update file:"
+ 			           << tmpFile->error()
+ 			           << tmpFile->errorString();
++			weHadAnErrorDuringLastUpdate = true;
++			delete tmpFile;
+ 		}
+ 	}
+ 	else
+--- a/plugins/Satellites/src/SatelliteFileWrite.hpp
++++ b/plugins/Satellites/src/SatelliteFileWrite.hpp
+@@ -0,0 +1,11 @@
++#ifndef SATELLITEFILEWRITE_HPP
++#define SATELLITEFILEWRITE_HPP
++
++#include <QtGlobal>
++
++inline bool isCompleteSatelliteFileWrite(qint64 bytesWritten, qint64 expectedBytes, bool flushSucceeded)
++{
++	return bytesWritten >= 0 && bytesWritten == expectedBytes && flushSucceeded;
++}
++
++#endif // SATELLITEFILEWRITE_HPP
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -22,6 +22,7 @@
+ #include "SatelliteIdentity.hpp"
+ #include "TleEpoch.hpp"
+ #include "SatelliteShadow.hpp"
++#include "SatelliteFileWrite.hpp"
+ 
+ #include <cmath>
+ 
+@@ -60,6 +61,14 @@
+ 	const double earthRadius = 7000.0;
+ 	QVERIFY(std::abs(earthSunAngularSeparationAtSatellite(Vec3d(-earthRadius, 0.0, 0.0), sunPosition)) < 1e-7);
+ 	QVERIFY(std::abs(earthSunAngularSeparationAtSatellite(Vec3d(earthRadius, 0.0, 0.0), sunPosition) - std::acos(-1.0)) < 1e-7);
++}
++
++void TestSatellites::testCompleteSatelliteFileWrite()
++{
++	QVERIFY(isCompleteSatelliteFileWrite(128, 128, true));
++	QVERIFY(!isCompleteSatelliteFileWrite(127, 128, true));
++	QVERIFY(!isCompleteSatelliteFileWrite(-1, 128, false));
++	QVERIFY(!isCompleteSatelliteFileWrite(128, 128, false));
+ }
+ 
+ void TestSatellites::testCsvEpochAcrossNewYear()
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -40,6 +40,7 @@
+     void testInternationalSpaceStationIdentification();
+     void testTleEpochPrecisionAndValidation();
+     void testEarthSunAngleAtSatellite();
++    void testCompleteSatelliteFileWrite();
+ };
+ 
+ #endif // TESTSATELLITES_HPP
