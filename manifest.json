@@ -2908,6 +2908,17 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0240",
+      "title": "Parse inline comments in OBJ and MTL files",
+      "patch": "patches/0240-support-inline-obj-comments.patch",
+      "report": "reports/0240-support-inline-obj-comments.md",
+      "sha256": "9236bcefbaf68d6772c4d360fd4360c0f03fbf638c6288c663ebd578970239b7",
+      "files": [
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }

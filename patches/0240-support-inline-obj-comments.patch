@@ -1,0 +1,105 @@
+diff --git a/src/core/StelOBJ.cpp b/src/core/StelOBJ.cpp
+index 0d8267f..217eff9 100644
+--- a/src/core/StelOBJ.cpp
++++ b/src/core/StelOBJ.cpp
+@@ -660,7 +660,11 @@ StelOBJ::MaterialList StelOBJ::Material::loadFromFile(const QString &filename)
+ 		++lineNr;
+ 		bool ok = true;
+ 		//make sure only spaces are the separator
+-		const QByteArray line = file.readLine().simplified();
++		QByteArray line = file.readLine().simplified();
++		const int commentPos = line.indexOf('#');
++		if (commentPos >= 0)
++			line.truncate(commentPos);
++		line = line.simplified();
+ 
+ 		splitBySpacesWithoutEmptyParts(line, splits);
+ 
+@@ -958,6 +962,10 @@ bool StelOBJ::load(QIODevice& device, const QString &basePath, const VertexOrder
+ 		++lineNr;
+ 		//ignore front/back whitespace on each physical line
+ 		QByteArray physicalLine = device.readLine().trimmed();
++		const int commentPos = physicalLine.indexOf('#');
++		if (commentPos >= 0)
++			physicalLine.truncate(commentPos);
++		physicalLine = physicalLine.trimmed();
+ 		const bool continued = physicalLine.endsWith('\\');
+ 		if (continued)
+ 			physicalLine.chop(1);
+diff --git a/src/tests/testStelOBJ.cpp b/src/tests/testStelOBJ.cpp
+index dde9266..bbe8b5f 100644
+--- a/src/tests/testStelOBJ.cpp
++++ b/src/tests/testStelOBJ.cpp
+@@ -11,6 +11,8 @@
+ #include "core/StelOBJ.hpp"
+ 
+ #include <QBuffer>
++#include <QFile>
++#include <QTemporaryDir>
+ #include <QtTest>
+ 
+ class TestStelOBJ : public QObject
+@@ -25,6 +27,9 @@ private slots:
+ 	void rejectsFilesWithoutFaces_data();
+ 	void rejectsFilesWithoutFaces();
+ 	void loadsTabSeparatedStatements();
++	void loadsInlineComments();
++	void loadsInlineMTLComments();
++	void inlineCommentDoesNotContinueRecord();
+ 	void loadsContinuedStatements();
+ 	void triangulatesConcaveFacesWithoutReversedTriangles();
+ };
+@@ -112,6 +117,53 @@ void TestStelOBJ::loadsTabSeparatedStatements()
+ 	QCOMPARE(obj.getFaceCount(), 1);
+ }
+ 
++void TestStelOBJ::loadsInlineComments()
++{
++	QTemporaryDir directory;
++	QVERIFY(directory.isValid());
++	QFile mtlFile(directory.filePath("sample.mtl"));
++	QVERIFY(mtlFile.open(QIODevice::WriteOnly));
++	QVERIFY(mtlFile.write("newmtl material\nKd 1 1 1\n") > 0);
++	mtlFile.close();
++
++	QByteArray data("mtllib sample.mtl\nv 0 0 0 # origin\nv 1 0 0 # x axis\nv 0 1 0 # y axis\nusemtl material # selected material\nf 1 2 3 # triangle\n");
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++
++	StelOBJ obj;
++	QVERIFY(obj.load(buffer, directory.path()));
++	QCOMPARE(obj.getFaceCount(), 1);
++}
++
++void TestStelOBJ::loadsInlineMTLComments()
++{
++	QTemporaryDir directory;
++	QVERIFY(directory.isValid());
++	QFile mtlFile(directory.filePath("sample.mtl"));
++	QVERIFY(mtlFile.open(QIODevice::WriteOnly));
++	QVERIFY(mtlFile.write("newmtl material # material comment\nKd 1 1 1 # white\n") > 0);
++	mtlFile.close();
++
++	QByteArray data("mtllib sample.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\nusemtl material\nf 1 2 3\n");
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++
++	StelOBJ obj;
++	QVERIFY(obj.load(buffer, directory.path()));
++	QCOMPARE(obj.getFaceCount(), 1);
++}
++
++void TestStelOBJ::inlineCommentDoesNotContinueRecord()
++{
++	QByteArray data = QByteArray("v 0 0 0 # comment \\\n") + "v 1 0 0\nv 0 1 0\nf 1 2 3\n";
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++
++	StelOBJ obj;
++	QVERIFY(obj.load(buffer, QString()));
++	QCOMPARE(obj.getFaceCount(), 1);
++}
++
+ void TestStelOBJ::loadsContinuedStatements()
+ {
+ 	QByteArray data = QByteArray("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 \\") + "\n3\n";

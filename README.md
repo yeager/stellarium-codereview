@@ -293,4 +293,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0237 | Low | [Finish linear fader transitions when duration changes](reports/0237-finish-linear-fader-duration-changes.md) | [patch](patches/0237-finish-linear-fader-duration-changes.patch) |
 | 0238 | High | [Wait for tile JSON loading threads before destruction](reports/0238-wait-for-json-tile-load-thread.md) | [patch](patches/0238-wait-for-json-tile-load-thread.patch) |
 | 0239 | Low | [Preserve OBJ coordinate parse failures](reports/0239-preserve-obj-coordinate-parse-errors.md) | [patch](patches/0239-preserve-obj-coordinate-parse-errors.patch) |
+| 0240 | Medium | [Parse inline comments in OBJ and MTL files](reports/0240-support-inline-obj-comments.md) | [patch](patches/0240-support-inline-obj-comments.patch) |
 </details>
