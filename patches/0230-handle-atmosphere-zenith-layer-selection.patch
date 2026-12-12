@@ -1,0 +1,56 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index a994ab8..e062751 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1003,6 +1003,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testLocationDistance testLocationDistance)
+      SET_TARGET_PROPERTIES(testLocationDistance PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testAtmosphereLayerSelection tests/testAtmosphereLayerSelection.cpp)
++     TARGET_LINK_LIBRARIES(testAtmosphereLayerSelection Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testAtmosphereLayerSelection)
++     ADD_TEST(testAtmosphereLayerSelection testAtmosphereLayerSelection)
++     SET_TARGET_PROPERTIES(testAtmosphereLayerSelection PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testIpGeolocationCoordinates tests/testIpGeolocationCoordinates.cpp)
+      TARGET_LINK_LIBRARIES(testIpGeolocationCoordinates ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testIpGeolocationCoordinates)
+diff --git a/src/core/modules/AtmosphereLightweight.cpp b/src/core/modules/AtmosphereLightweight.cpp
+index fd10ef8..5032913 100644
+--- a/src/core/modules/AtmosphereLightweight.cpp
++++ b/src/core/modules/AtmosphereLightweight.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "AtmosphereLightweight.hpp"
++#include "AtmosphereLayerSelection.hpp"
+ #include "Planet.hpp"
+ #include "StelApp.hpp"
+ #include "StelSRGB.hpp"
+@@ -572,22 +573,10 @@ void AtmosphereLightweight::computeDrawParams(const StelCore* core, const Planet
+ 	}
+ 
+ 	float elevation = std::asin(std::clamp(p.dir[2], -1.f, 1.f));
+-	// The elevations are expected to be decreasing in the array
+-	if (elevation < layerSolarElevations_.back())
+-		elevation = layerSolarElevations_.back();
+-
+-	const auto lowIt = std::lower_bound(layerSolarElevations_.begin(), layerSolarElevations_.end(),
+-	                                    elevation, std::greater<float>{});
+-	const auto highIt = lowIt == layerSolarElevations_.begin() ? lowIt : lowIt - 1;
+-	const float highElev = *highIt;
+-	const float lowElev = *lowIt;
+-	p.layerAlpha = (elevation - lowElev) / (highElev - lowElev);
+-	p.layerToDrawA = lowIt - layerSolarElevations_.begin();
+-	p.layerToDrawB = highIt - layerSolarElevations_.begin();
+-	if (p.layerToDrawB >= layerSolarElevations_.size())
+-		p.layerToDrawB = layerSolarElevations_.size() - 1;
+-	if (p.layerToDrawA >= layerSolarElevations_.size())
+-		p.layerToDrawA = layerSolarElevations_.size() - 1;
++	const auto layerSelection = AtmosphereLayerSelection::select(layerSolarElevations_, elevation);
++	p.layerAlpha = layerSelection.alpha;
++	p.layerToDrawA = layerSelection.lowerIndex;
++	p.layerToDrawB = layerSelection.higherIndex;
+ 	p.fboColorScale = layerNorms_[p.layerToDrawA] + p.layerAlpha * (layerNorms_[p.layerToDrawB] - layerNorms_[p.layerToDrawA]);
+ 
+ 	switch(paramIdx)

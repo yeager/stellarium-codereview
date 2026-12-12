@@ -2788,6 +2788,19 @@
         "src/tests/testStelFileMgr.cpp",
         "src/tests/testStelFileMgr.hpp"
       ]
+    },
+    {
+      "id": "0230",
+      "title": "Handle the zenith endpoint in lightweight atmosphere layers",
+      "patch": "patches/0230-handle-atmosphere-zenith-layer-selection.patch",
+      "report": "reports/0230-handle-atmosphere-zenith-layer-selection.md",
+      "sha256": "3d0f23b2c0c4dc97db7ce5c75ad0714d9ddee121dcdabdbf775e0ff3eb57e0ed",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/AtmosphereLayerSelection.hpp",
+        "src/core/modules/AtmosphereLightweight.cpp",
+        "src/tests/testAtmosphereLayerSelection.cpp"
+      ]
     }
   ]
 }
