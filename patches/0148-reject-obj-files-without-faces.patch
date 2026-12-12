@@ -1,0 +1,50 @@
+--- a/src/core/StelOBJ.cpp
++++ b/src/core/StelOBJ.cpp
+@@ -1039,6 +1039,12 @@
+ 		}
+ 	}
+ 
++	if (m_indices.isEmpty())
++	{
++		qCCritical(stelOBJ) << "OBJ file contains no faces";
++		return false;
++	}
++
+ 	device.close();
+ 
+ 	//finished loading, squeeze the arrays to save some memory
+--- a/src/tests/testStelOBJ.cpp
++++ b/src/tests/testStelOBJ.cpp
+@@ -22,6 +22,8 @@
+ 	void rejectsInvalidFaceIndices();
+ 	void rejectsMalformedNumbers_data();
+ 	void rejectsMalformedNumbers();
++	void rejectsFilesWithoutFaces_data();
++	void rejectsFilesWithoutFaces();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestStelOBJ)
+@@ -75,4 +77,23 @@
+ 	QVERIFY(!obj.load(buffer, QString()));
+ }
+ 
++void TestStelOBJ::rejectsFilesWithoutFaces_data()
++{
++	QTest::addColumn<QByteArray>("data");
++
++	QTest::newRow("empty file") << QByteArray();
++	QTest::newRow("vertices only") << QByteArray("v 0 0 0\nv 1 0 0\nv 0 1 0\n");
++	QTest::newRow("empty object") << QByteArray("o empty\n");
++}
++
++void TestStelOBJ::rejectsFilesWithoutFaces()
++{
++	QFETCH(QByteArray, data);
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++
++	StelOBJ obj;
++	QVERIFY(!obj.load(buffer, QString()));
++}
++
+ #include "testStelOBJ.moc"

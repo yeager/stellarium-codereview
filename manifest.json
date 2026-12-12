@@ -1761,6 +1761,17 @@
         "src/CMakeLists.txt",
         "src/tests/testHeightmap.cpp"
       ]
+    },
+    {
+      "id": "0148",
+      "title": "Reject OBJ files without faces",
+      "patch": "patches/0148-reject-obj-files-without-faces.patch",
+      "report": "reports/0148-reject-obj-files-without-faces.md",
+      "sha256": "065f00ef8b9da8f4b6225805edda9bd79b7526597d4c200a09d8b43272907bfa",
+      "files": [
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }

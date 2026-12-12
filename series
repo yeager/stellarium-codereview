@@ -145,3 +145,4 @@ patches/0144-mosaic-camera-reject-invalid-polygon-coordinates.patch
 patches/0145-asterism-skip-legacy-coordinate-lines.patch
 patches/0146-initialize-sky-culture-description-metadata.patch
 patches/0147-skip-heightmap-grid-when-horizontal-range-is-degenerate.patch
+patches/0148-reject-obj-files-without-faces.patch
