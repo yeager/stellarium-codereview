@@ -1,0 +1,5 @@
+$ ./plugins/RemoteControl/src/test/testRemoteControl testMultipartFile
+Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted
+
+$ ./plugins/RemoteControl/src/test/testRemoteControl
+Totals: 60 passed, 0 failed, 0 skipped, 0 blacklisted

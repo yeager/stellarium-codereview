@@ -257,7 +257,7 @@ Each report describes the defect, the fix, and the available validation. Severit
 </details>
 
 <details>
-<summary>0201–0262</summary>
+<summary>0201–0263</summary>
 
 | ID | Severity | Report | Patch |
 | --- | --- | --- | --- |
@@ -323,4 +323,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0260 | Medium | [Guard short Creative Commons license strings](reports/0260-guard-short-creative-commons-license.md) | [patch](patches/0260-guard-short-creative-commons-license.patch) |
 | 0261 | High | [Prevent HTTP body size overflow](reports/0261-prevent-http-body-size-overflow.md) | [patch](patches/0261-prevent-http-body-size-overflow.patch) |
 | 0262 | Medium | [Count fragmented HTTP bytes once](reports/0262-count-fragmented-http-bytes-once.md) | [patch](patches/0262-count-fragmented-http-bytes-once.patch) |
+| 0263 | Medium | [Parse multipart boundary parameters](reports/0263-parse-multipart-boundary-parameter.md) | [patch](patches/0263-parse-multipart-boundary-parameter.patch) |
 </details>

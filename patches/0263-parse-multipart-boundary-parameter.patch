@@ -1,0 +1,80 @@
+diff --git a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+--- a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
++++ b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+@@ -112,15 +112,20 @@
+ 		// Empty line received, that means all headers have been received
+ 		// Check for multipart/form-data
+ 		QByteArray contentType=headers.value("content-type");
+-		if (contentType.startsWith("multipart/form-data"))
+-		{
+-			int posi=contentType.indexOf("boundary=");
+-			if (posi>=0) {
+-				boundary=contentType.mid(posi+9);
+-				if  (boundary.startsWith('"') && boundary.endsWith('"'))
+-				{
+-					boundary = boundary.mid(1,boundary.length()-2);
+-				}
++		const QList<QByteArray> contentTypeParts = contentType.split(';');
++		if (!contentTypeParts.isEmpty() && contentTypeParts.first().trimmed().compare("multipart/form-data", Qt::CaseInsensitive) == 0)
++		{
++			for (int i = 1; i < contentTypeParts.size(); ++i)
++			{
++				const QByteArray parameter = contentTypeParts.at(i).trimmed();
++				const int equals = parameter.indexOf('=');
++				if (equals < 0 || parameter.left(equals).trimmed().compare("boundary", Qt::CaseInsensitive) != 0)
++					continue;
++
++				boundary = parameter.mid(equals + 1).trimmed();
++				if (boundary.size() >= 2 && boundary.startsWith('"') && boundary.endsWith('"'))
++					boundary = boundary.mid(1, boundary.size() - 2);
++				break;
+ 			}
+ 		}
+ 		QByteArray contentLength=getHeader("Content-Length");
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -117,17 +117,21 @@
+     QTest::addColumn<QByteArray>("fileData");
+     QTest::addColumn<QByteArray>("expectedContents");
+     QTest::addColumn<int>("maxMultipartSize");
+-
+-    QTest::newRow("nonempty file") << QByteArray("contents\r\n") << QByteArray("contents") << 4096;
+-    QTest::newRow("CRLF file contents") << QByteArray("\r\n\r\n") << QByteArray("\r\n") << 4096;
+-    QTest::newRow("empty with body separator") << QByteArray("\r\n") << QByteArray() << 4096;
+-    QTest::newRow("empty without body separator") << QByteArray() << QByteArray() << 4096;
++    QTest::addColumn<QByteArray>("contentType");
++
++    const QByteArray standardContentType("multipart/form-data; boundary=boundary");
++    QTest::newRow("nonempty file") << QByteArray("contents\r\n") << QByteArray("contents") << 4096 << standardContentType;
++    QTest::newRow("CRLF file contents") << QByteArray("\r\n\r\n") << QByteArray("\r\n") << 4096 << standardContentType;
++    QTest::newRow("empty with body separator") << QByteArray("\r\n") << QByteArray() << 4096 << standardContentType;
++    QTest::newRow("empty without body separator") << QByteArray() << QByteArray() << 4096 << standardContentType;
++    QTest::newRow("boundary followed by parameter") << QByteArray("contents\r\n") << QByteArray("contents") << 4096 << QByteArray("multipart/form-data; boundary=boundary; charset=utf-8");
++    QTest::newRow("quoted boundary followed by parameter") << QByteArray("contents\r\n") << QByteArray("contents") << 4096 << QByteArray("multipart/form-data; boundary=\"boundary\"; charset=utf-8");
+     const QByteArray exactLimitContents(1024, 'x');
+     const QByteArray exactLimitFile = exactLimitContents + "\r\n";
+     const QByteArray exactLimitBody = "--boundary\r\n"
+                                       "Content-Disposition: form-data; name=\"file\"; filename=\"upload.txt\"\r\n"
+                                       "\r\n" + exactLimitFile + "--boundary--\r\n";
+-    QTest::newRow("body exactly at multipart limit") << exactLimitFile << exactLimitContents << exactLimitBody.size();
++    QTest::newRow("body exactly at multipart limit") << exactLimitFile << exactLimitContents << exactLimitBody.size() << standardContentType;
+ }
+ 
+ void TestRemoteControl::testMultipartFile()
+@@ -135,13 +139,14 @@
+     QFETCH(QByteArray, fileData);
+     QFETCH(QByteArray, expectedContents);
+     QFETCH(int, maxMultipartSize);
++    QFETCH(QByteArray, contentType);
+ 
+     const QByteArray body = "--boundary\r\n"
+                             "Content-Disposition: form-data; name=\"file\"; filename=\"upload.txt\"\r\n"
+                             "\r\n" + fileData + "--boundary--\r\n";
+     const QByteArray rawRequest = "POST /upload HTTP/1.1\r\n"
+                                   "Host: localhost\r\n"
+-                                  "Content-Type: multipart/form-data; boundary=boundary\r\n"
++                                  "Content-Type: " + contentType + "\r\n"
+                                   "Content-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body;
+ 
+     QTcpServer server;

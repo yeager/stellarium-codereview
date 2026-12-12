@@ -3184,6 +3184,17 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0263",
+      "title": "Parse multipart boundary parameters",
+      "patch": "patches/0263-parse-multipart-boundary-parameter.patch",
+      "report": "reports/0263-parse-multipart-boundary-parameter.md",
+      "sha256": "d1e8191fa3a9cc26807bb397c4f4ef08373890fb399e985af4aef20c80b1c3f1",
+      "files": [
+        "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp"
+      ]
     }
   ]
 }

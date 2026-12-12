@@ -414,3 +414,12 @@ For fragmented HTTP request accounting, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testRemoteControl RemoteControl-static
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testRemoteControl$' --output-on-failure
 ```
+
+
+For multipart Content-Type parameters, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testRemoteControl RemoteControl-static
+"$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl" testMultipartFile
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testRemoteControl$' --output-on-failure
+```
