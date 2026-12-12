@@ -1,0 +1,164 @@
+diff --git a/plugins/Novae/src/Nova.cpp b/plugins/Novae/src/Nova.cpp
+index df20f8b..1789dfc 100644
+--- a/plugins/Novae/src/Nova.cpp
++++ b/plugins/Novae/src/Nova.cpp
+@@ -73,9 +73,11 @@ Nova::Nova(const QVariantMap& map)
+ 	m3 = map.value("m3", -1).toInt();
+ 	m6 = map.value("m6", -1).toInt();
+ 	m9 = map.value("m9", -1).toInt();
+-	const double rightAscension = StelUtils::getDecAngle(map.value("RA").toString());
+-	const double declination = StelUtils::getDecAngle(map.value("Dec").toString());
+-	if (!isValidNovaPosition(rightAscension, declination))
++	bool raOk = false;
++	bool decOk = false;
++	const double rightAscension = StelUtils::getDecAngle(map.value("RA").toString(), &raOk);
++	const double declination = StelUtils::getDecAngle(map.value("Dec").toString(), &decOk);
++	if (!raOk || !decOk || !isValidNovaPosition(rightAscension, declination))
+ 	{
+ 		qWarning() << "Nova: INVALID coordinates for" << designation;
+ 		return;
+diff --git a/plugins/Pulsars/src/Pulsar.cpp b/plugins/Pulsars/src/Pulsar.cpp
+index b1e7f2d..bb75c82 100644
+--- a/plugins/Pulsars/src/Pulsar.cpp
++++ b/plugins/Pulsars/src/Pulsar.cpp
+@@ -91,8 +91,15 @@ Pulsar::Pulsar(const QVariantMap& map)
+ 	pderivative = map.value("pderivative").toDouble();
+ 	dmeasure = map.value("dmeasure").toDouble();
+ 	eccentricity = map.value("eccentricity").toDouble();
+-	RA = StelUtils::getDecAngle(map.value("RA").toString());
+-	DE = StelUtils::getDecAngle(map.value("DE").toString());	
++	bool raOk = false;
++	bool decOk = false;
++	RA = StelUtils::getDecAngle(map.value("RA").toString(), &raOk);
++	DE = StelUtils::getDecAngle(map.value("DE").toString(), &decOk);
++	if (!raOk || !decOk || DE < -M_PI_2 || DE > M_PI_2)
++	{
++		qWarning() << "Pulsar: INVALID coordinates for" << designation;
++		return;
++	}
+ 	pmRA = map.value("pmRA").toDouble();
+ 	pmDE = map.value("pmDE").toDouble();
+ 	w50 = map.value("w50").toFloat();
+diff --git a/plugins/Quasars/src/Quasar.cpp b/plugins/Quasars/src/Quasar.cpp
+index 1787e8f..68093eb 100644
+--- a/plugins/Quasars/src/Quasar.cpp
++++ b/plugins/Quasars/src/Quasar.cpp
+@@ -74,8 +74,15 @@ Quasar::Quasar(const QVariantMap& map)
+ 		bV = map.value("bV").toFloat();
+ 	else
+ 		bV = -99.f;
+-	qRA = StelUtils::getDecAngle(map.value("RA").toString());
+-	qDE = StelUtils::getDecAngle(map.value("DE").toString());
++	bool raOk = false;
++	bool decOk = false;
++	qRA = StelUtils::getDecAngle(map.value("RA").toString(), &raOk);
++	qDE = StelUtils::getDecAngle(map.value("DE").toString(), &decOk);
++	if (!raOk || !decOk || qDE < -M_PI_2 || qDE > M_PI_2)
++	{
++		qWarning() << "Quasar: INVALID coordinates for" << designation;
++		return;
++	}
+ 	StelUtils::spheToRect(qRA, qDE, XYZ);
+ 	redshift = map.value("z").toFloat();
+ 	if (map.contains("f6"))
+diff --git a/plugins/Supernovae/src/Supernova.cpp b/plugins/Supernovae/src/Supernova.cpp
+index 8d43056..537c7ba 100644
+--- a/plugins/Supernovae/src/Supernova.cpp
++++ b/plugins/Supernovae/src/Supernova.cpp
+@@ -61,8 +61,15 @@ Supernova::Supernova(const QVariantMap& map)
+ 	sntype = map.value("type").toString();
+ 	maxMagnitude = map.value("maxMagnitude").toDouble();
+ 	peakJD = map.value("peakJD").toDouble();
+-	snra = StelUtils::getDecAngle(map.value("alpha").toString());
+-	snde = StelUtils::getDecAngle(map.value("delta").toString());
++	bool raOk = false;
++	bool decOk = false;
++	snra = StelUtils::getDecAngle(map.value("alpha").toString(), &raOk);
++	snde = StelUtils::getDecAngle(map.value("delta").toString(), &decOk);
++	if (!raOk || !decOk || snde < -M_PI_2 || snde > M_PI_2)
++	{
++		qWarning() << "Supernova: INVALID coordinates for" << designation;
++		return;
++	}
+ 	StelUtils::spheToRect(snra, snde, XYZ);
+ 	note = map.value("note").toString();
+ 	distance = map.value("distance").toDouble();
+diff --git a/src/core/StelUtils.cpp b/src/core/StelUtils.cpp
+index 4d60b03..6b4dad5 100644
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -651,6 +651,13 @@ double dmsStrToRad(const QString& s)
+ 
+ double getDecAngle(const QString& str)
+ {
++	return getDecAngle(str, nullptr);
++}
++
++double getDecAngle(const QString& str, bool* ok)
++{
++	if (ok)
++		*ok = false;
+ 	const QString input = str.trimmed();
+ 	static const QString reStr("([-+]?)\\s*"                         // [sign]  (1)
+ 				   "(?:"                                 // either
+@@ -792,6 +799,8 @@ double getDecAngle(const QString& str)
+ 			h2d = 15;
+ 		}
+ 		double deg = (d + (m/60) + (s/3600))*h2d*sgn;
++		if (ok)
++			*ok = true;
+ 		return deg * 2 * M_PI / 360.;
+ 	}
+ 
+diff --git a/src/core/StelUtils.hpp b/src/core/StelUtils.hpp
+index ab939c1..ecf05ee 100644
+--- a/src/core/StelUtils.hpp
++++ b/src/core/StelUtils.hpp
+@@ -432,6 +432,9 @@ namespace StelUtils
+ 	//! Longitude: East is positive, West is negative.
+ 	//! @return the angle in radians.
+ 	double getDecAngle(const QString& str);
++	//! Parse an angle and report whether @p str matched the accepted syntax.
++	//! Unlike the legacy overload, @p ok distinguishes a valid zero angle from failure.
++	double getDecAngle(const QString& str, bool* ok);
+ 
+ 	//! Natural ("human") comparison of two strings: alternating non-digit and
+ 	//! digit segments are compared so that e.g. "NGC 9" sorts before "NGC 10".
+diff --git a/src/tests/testConversions.cpp b/src/tests/testConversions.cpp
+index 1ca327d..3250c27 100644
+--- a/src/tests/testConversions.cpp
++++ b/src/tests/testConversions.cpp
+@@ -793,6 +793,21 @@ void TestConversions::testStringCoordinateToRad()
+ 	#undef LIM
+ }
+ 
++void TestConversions::testGetDecAngleReportsParseStatus()
++{
++	bool ok = false;
++	QCOMPARE(StelUtils::getDecAngle("0d", &ok), 0.0);
++	QVERIFY(ok);
++
++	ok = true;
++	QCOMPARE(StelUtils::getDecAngle("not an angle", &ok), 0.0);
++	QVERIFY(!ok);
++
++	ok = true;
++	QCOMPARE(StelUtils::getDecAngle("12hN", &ok), 0.0);
++	QVERIFY(!ok);
++}
++
+ void TestConversions::testHMSToHours()
+ {
+ 	QVariantList data;
+diff --git a/src/tests/testConversions.hpp b/src/tests/testConversions.hpp
+index 22f94fa..7bdde78 100644
+--- a/src/tests/testConversions.hpp
++++ b/src/tests/testConversions.hpp
+@@ -48,6 +48,7 @@ private slots:
+ 	void testDDToLongitudeStr();
+ 	void testRadToDD();
+ 	void testStringCoordinateToRad();
++	void testGetDecAngleReportsParseStatus();
+ 	void testHMSToHours();
+ 	void testHMSStringToHours();
+ 	void testHoursToHMSStr();

@@ -285,3 +285,11 @@ For nova catalog declination validation, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target Novae-static testNovaCoordinates
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/Novae/src/test/testNovaCoordinates"
 ```
+
+For angle parse status and malformed catalog coordinates, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testConversions Novae-static Supernovae-static Quasars-static Pulsars-static
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testConversions" testGetDecAngleReportsParseStatus
+QT_QPA_PLATFORM=offscreen ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testConversions$' --output-on-failure
+```

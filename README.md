@@ -267,3 +267,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0211 | Medium | [Default invalid RemoteSync reconnect intervals](reports/0211-default-invalid-remotesync-reconnect-interval.md) | [patch](patches/0211-default-invalid-remotesync-reconnect-interval.patch) |
 | 0212 | Medium | [Reject impossible nova declinations](reports/0212-reject-impossible-nova-declinations.md) | [patch](patches/0212-reject-impossible-nova-declinations.patch) |
 </details>
+| 0213 | Medium | [Reject malformed catalog coordinates](reports/0213-reject-malformed-catalog-coordinates.md) | [patch](patches/0213-reject-malformed-catalog-coordinates.patch) |

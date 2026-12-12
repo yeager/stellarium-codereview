@@ -2585,6 +2585,23 @@
         "plugins/Novae/src/test/CMakeLists.txt",
         "plugins/Novae/src/test/testNovaCoordinates.cpp"
       ]
+    },
+    {
+      "id": "0213",
+      "title": "Reject malformed catalog coordinates",
+      "patch": "patches/0213-reject-malformed-catalog-coordinates.patch",
+      "report": "reports/0213-reject-malformed-catalog-coordinates.md",
+      "sha256": "080fe5777a0f21869c295b5fd3fd5bf5806f935e5cf1ea665b3a77c3fdeb7b5f",
+      "files": [
+        "plugins/Novae/src/Nova.cpp",
+        "plugins/Pulsars/src/Pulsar.cpp",
+        "plugins/Quasars/src/Quasar.cpp",
+        "plugins/Supernovae/src/Supernova.cpp",
+        "src/core/StelUtils.cpp",
+        "src/core/StelUtils.hpp",
+        "src/tests/testConversions.cpp",
+        "src/tests/testConversions.hpp"
+      ]
     }
   ]
 }
