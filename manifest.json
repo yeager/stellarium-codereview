@@ -2728,6 +2728,17 @@
         "src/core/modules/LandscapeHorizonMode.hpp",
         "src/tests/testLandscapeHorizonMode.cpp"
       ]
+    },
+    {
+      "id": "0225",
+      "title": "Handle poles in the Mollweide projection",
+      "patch": "patches/0225-handle-mollweide-projection-poles.patch",
+      "report": "reports/0225-handle-mollweide-projection-poles.md",
+      "sha256": "2b416f0d28d6928f9db0a3fc0930165c8a652f4454d4ec2e08790ba70fa0a7d7",
+      "files": [
+        "src/core/StelProjectorClasses.cpp",
+        "src/tests/testStelProjector.cpp"
+      ]
     }
   ]
 }

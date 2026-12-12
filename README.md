@@ -278,4 +278,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0222 | Low | [Ignore invalid Scenery3d start views](reports/0222-ignore-invalid-scenery3d-start-view.md) | [patch](patches/0222-ignore-invalid-scenery3d-start-view.patch) |
 | 0223 | High | [Stop SIMBAD parsing at the end of a response](reports/0223-stop-simbad-parser-at-end-of-response.md) | [patch](patches/0223-stop-simbad-parser-at-end-of-response.patch) |
 | 0224 | Medium | [Map all landscape horizon modes](reports/0224-map-all-landscape-horizon-modes.md) | [patch](patches/0224-map-all-landscape-horizon-modes.patch) |
+| 0225 | Medium | [Handle poles in the Mollweide projection](reports/0225-handle-mollweide-projection-poles.md) | [patch](patches/0225-handle-mollweide-projection-poles.patch) |
 </details>

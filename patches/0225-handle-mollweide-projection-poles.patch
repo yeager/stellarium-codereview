@@ -1,0 +1,75 @@
+diff --git a/src/core/StelProjectorClasses.cpp b/src/core/StelProjectorClasses.cpp
+index 5fe0361..a651027 100644
+--- a/src/core/StelProjectorClasses.cpp
++++ b/src/core/StelProjectorClasses.cpp
+@@ -21,6 +21,7 @@
+ #include "StelTranslator.hpp"
+ 
+ #include <limits>
++#include <algorithm>
+ 
+ #include <QOpenGLShaderProgram>
+ 
+@@ -558,12 +559,14 @@ bool StelProjectorMollweide::forward(Vec3f &v) const
+ {
+     const float r = std::sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
+     const float lambda = std::atan2(v[0], -v[2]);
+-    const float sinDelta = v[1] / r;
++    const float sinDelta = std::clamp(v[1] / r, -1.f, 1.f);
+     const float delta = std::asin(sinDelta);
+ 
+     // Solve 2θ + sin(2θ) = π sinδ using Newton-Raphson
+     float theta = delta;
+-    for (int i=0; i<5; ++i)
++    if (std::abs(sinDelta) >= 1.f)
++        theta = std::copysign(M_PI_2f, sinDelta);
++    else for (int i=0; i<5; ++i)
+     {
+         float f = 2.f*theta + sin(2.f*theta) - M_PIf * sinDelta;
+         float df = 2.f + 2.f*cos(2.f*theta);
+@@ -625,12 +628,14 @@ highp vec3 projectorForwardTransform(highp vec3 v)
+ 
+     highp float r = length(v);
+     highp float lambda = atan(v[0], -v[2]);
+-    highp float sinDelta = v[1] / r;
++    highp float sinDelta = clamp(v[1] / r, -1.0, 1.0);
+     highp float delta = asin(sinDelta);
+ 
+     // Newton-Raphson iterations for theta
+     highp float theta = delta;
+-    for (int i=0; i<5; i++)
++    if (abs(sinDelta) >= 1.0)
++        theta = sinDelta > 0.0 ? PI * 0.5 : -PI * 0.5;
++    else for (int i=0; i<5; i++)
+     {
+         highp float f = 2.0*theta + sin(2.0*theta) - PI * sinDelta;
+         highp float df = 2.0 + 2.0*cos(2.0*theta);
+diff --git a/src/tests/testStelProjector.cpp b/src/tests/testStelProjector.cpp
+index d6f626a..af30270 100644
+--- a/src/tests/testStelProjector.cpp
++++ b/src/tests/testStelProjector.cpp
+@@ -21,6 +21,7 @@
+ 
+ #include <QObject>
+ #include <QDebug>
++#include <cmath>
+ 
+ #include "StelProjectorClasses.hpp"
+ #include "StelProjectorType.hpp"
+@@ -370,6 +371,16 @@ void TestStelProjector::testStelProjectorMollweide()
+ 	QVERIFY(projection->forward(a));
+ 	a.set(0.f, -1.f, -1.f); // Point on negative y axis
+ 	QVERIFY(projection->forward(a));
++	a.set(0.f, 1.f, 0.f); // North pole
++	QVERIFY(projection->forward(a));
++	QVERIFY(std::isfinite(a[0]) && std::isfinite(a[1]));
++	QVERIFY(qAbs(a[0]) <= ERROR_LIMIT);
++	QVERIFY(qAbs(a[1] - M_SQRT2f) <= ERROR_LIMIT);
++	a.set(0.f, -1.f, 0.f); // South pole
++	QVERIFY(projection->forward(a));
++	QVERIFY(std::isfinite(a[0]) && std::isfinite(a[1]));
++	QVERIFY(qAbs(a[0]) <= ERROR_LIMIT);
++	QVERIFY(qAbs(a[1] + M_SQRT2f) <= ERROR_LIMIT);
+ 
+ 	// Test backward
+ 	Vec3d b = Vec3d(0., 0., 0.); // Center point
