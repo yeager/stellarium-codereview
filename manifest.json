@@ -1366,6 +1366,19 @@
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
       ]
+    },
+    {
+      "id": "0116",
+      "title": "Identify the ISS by catalog number",
+      "patch": "patches/0116-satellites-identify-iss-by-catalog-number.patch",
+      "report": "reports/0116-satellites-identify-iss-by-catalog-number.md",
+      "sha256": "9f7e380a4d7c9e5bdafb8309c2fbffd9ad17c668e61d86c72c693cd96f8c8a83",
+      "files": [
+        "plugins/Satellites/src/Satellite.cpp",
+        "plugins/Satellites/src/SatelliteIdentity.hpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }

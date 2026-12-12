@@ -113,3 +113,4 @@ patches/0112-recover-mpc-import-after-empty-download.patch
 patches/0113-recover-mpc-query-after-empty-results.patch
 patches/0114-limit-mpc-query-redirects.patch
 patches/0115-reset-mpc-query-timeout-for-each-query.patch
+patches/0116-satellites-identify-iss-by-catalog-number.patch

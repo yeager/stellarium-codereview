@@ -179,3 +179,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0114 | [Limit MPC query redirects](reports/0114-limit-mpc-query-redirects.md) | [diff](patches/0114-limit-mpc-query-redirects.patch) |
 
 | 0115 | [Reset MPC query timeout for each query](reports/0115-reset-mpc-query-timeout-for-each-query.md) | [diff](patches/0115-reset-mpc-query-timeout-for-each-query.patch) |
+
+| 0116 | [Identify the ISS by catalog number](reports/0116-satellites-identify-iss-by-catalog-number.md) | [diff](patches/0116-satellites-identify-iss-by-catalog-number.patch) |
