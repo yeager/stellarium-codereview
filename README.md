@@ -303,4 +303,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0247 | Medium | [Separate comet discovery fields in INI output](reports/0247-separate-comet-discovery-fields.md) | [patch](patches/0247-separate-comet-discovery-fields.patch) |
 | 0248 | Low | [Default empty sky culture metadata](reports/0248-default-empty-sky-culture-metadata.md) | [patch](patches/0248-default-empty-sky-culture-metadata.patch) |
 | 0249 | Medium | [Fix antipodal location distances](reports/0249-fix-antipodal-location-distances.md) | [patch](patches/0249-fix-antipodal-location-distances.patch) |
+| 0250 | Medium | [Use robust geodesics for location distances](reports/0250-use-robust-geodesics-for-location-distances.md) | [patch](patches/0250-use-robust-geodesics-for-location-distances.patch) |
 </details>

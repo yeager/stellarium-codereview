@@ -24,8 +24,9 @@ for item in manifest['patches']:
     assert hashlib.sha256(patch.read_bytes()).hexdigest() == item['sha256'], patch
     assert (review/item['report']).is_file(), item['report']
     files.update(item['files'])
-with tempfile.TemporaryDirectory(prefix='stellarium-series-') as directory:
+with tempfile.TemporaryDirectory(prefix='stellarium-series-', dir=review) as directory:
     root = Path(directory)
+    subprocess.run(['git', 'init', '-q', str(root)], check=True)
     for name in sorted(files):
         target = root/name
         target.parent.mkdir(parents=True, exist_ok=True)

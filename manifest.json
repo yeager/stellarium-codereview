@@ -3022,6 +3022,20 @@
       "files": [
         "src/core/StelLocation.cpp"
       ]
+    },
+    {
+      "id": "0250",
+      "title": "Use robust geodesics for location distances",
+      "patch": "patches/0250-use-robust-geodesics-for-location-distances.patch",
+      "report": "reports/0250-use-robust-geodesics-for-location-distances.md",
+      "sha256": "2f46d15cf499d3318300fa2fd5da243a0fa0d8e2d4c3511542d4565f7c52cb5c",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelLocation.cpp",
+        "src/core/geodesic-LICENSE.txt",
+        "src/core/geodesic.c",
+        "src/core/geodesic.h"
+      ]
     }
   ]
 }
