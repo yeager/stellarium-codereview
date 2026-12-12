@@ -1,0 +1,81 @@
+diff --git a/plugins/SolarSystemEditor/src/MpcQueryCountdown.hpp b/plugins/SolarSystemEditor/src/MpcQueryCountdown.hpp
+new file mode 100644
+index 0000000..b528edd
+--- /dev/null
++++ b/plugins/SolarSystemEditor/src/MpcQueryCountdown.hpp
+@@ -0,0 +1,11 @@
++#ifndef MPCQUERYCOUNTDOWN_HPP
++#define MPCQUERYCOUNTDOWN_HPP
++
++static constexpr int MpcQueryTimeoutSeconds = 60;
++
++inline void resetMpcQueryCountdown(int& countdown)
++{
++	countdown = MpcQueryTimeoutSeconds;
++}
++
++#endif // MPCQUERYCOUNTDOWN_HPP
+diff --git a/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp b/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
+index 6630add..fa04a8f 100644
+--- a/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
++++ b/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
+@@ -22,6 +22,7 @@
+ 
+ #include "MpcImportWindow.hpp"
+ #include "MpcQueryRedirect.hpp"
++#include "MpcQueryCountdown.hpp"
+ #include "ui_mpcImportWindow.h"
+ 
+ #include "StelApp.hpp"
+@@ -970,6 +971,7 @@ void MpcImportWindow::deleteQueryProgressBar()
+ 
+ void MpcImportWindow::startCountdown()
+ {
++	resetMpcQueryCountdown(countdown);
+ 	if (!countdownTimer->isActive())
+ 		countdownTimer->start(1000);//1 second
+ 
+@@ -995,7 +997,7 @@ void MpcImportWindow::resetCountdown()
+ 	}
+ 
+ 	//Reset the counter
+-	countdown = 60;
++	resetMpcQueryCountdown(countdown);
+ 
+ 	//Enable the interface
+ 	ui->lineEditQuery->setEnabled(true);
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+index 0fbb800..24f9ea6 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -22,6 +22,7 @@
+ #include "MinorPlanet.hpp"
+ #include "Comet.hpp"
+ #include "MpcQueryRedirect.hpp"
++#include "MpcQueryCountdown.hpp"
+ 
+ QTEST_GUILESS_MAIN(TestSolarSystemEditor)
+ 
+@@ -145,3 +146,10 @@ void TestSolarSystemEditor::testMpcQueryRedirectLimit()
+ 	QVERIFY(!canFollowMpcQueryRedirect(MpcQueryMaxRedirects));
+ 	QVERIFY(!canFollowMpcQueryRedirect(-1));
+ }
++
++void TestSolarSystemEditor::testMpcQueryCountdownResets()
++{
++	int countdown = 17;
++	resetMpcQueryCountdown(countdown);
++	QCOMPARE(countdown, MpcQueryTimeoutSeconds);
++}
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+index e1c3564..ac0fbb4 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+@@ -37,6 +37,7 @@ private slots:
+ 	void testPermanentMinorPlanetNumberDecoding();
+ 	void testCometDiscoveryRecordWithEmptyField();
+ 	void testMpcQueryRedirectLimit();
++	void testMpcQueryCountdownResets();
+ };
+ 
+ #endif // TESTSOLARSYSTEMEDITOR_HPP
