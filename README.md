@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-111 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+112 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
@@ -171,3 +171,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0110 | [Preserve catalogues on invalid downloads](reports/0110-preserve-catalogues-on-invalid-downloads.md) | [diff](patches/0110-preserve-catalogues-on-invalid-downloads.patch) |
 
 | 0111 | [Reject empty downloaded catalogues](reports/0111-reject-empty-downloaded-catalogues.md) | [diff](patches/0111-reject-empty-downloaded-catalogues.patch) |
+
+| 0112 | [Recover MPC import after an empty download](reports/0112-recover-mpc-import-after-empty-download.md) | [diff](patches/0112-recover-mpc-import-after-empty-download.patch) |

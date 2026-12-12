@@ -1319,6 +1319,16 @@
         "src/core/CatalogDownload.hpp",
         "src/tests/testCatalogDownload.cpp"
       ]
+    },
+    {
+      "id": "0112",
+      "title": "Recover MPC import after empty downloads",
+      "patch": "patches/0112-recover-mpc-import-after-empty-download.patch",
+      "report": "reports/0112-recover-mpc-import-after-empty-download.md",
+      "sha256": "f1d5df0f923cfca9b1202a9fedb2fb3b767a6c469f2a75cdc9a8d160cdfc7d79",
+      "files": [
+        "plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp"
+      ]
     }
   ]
 }

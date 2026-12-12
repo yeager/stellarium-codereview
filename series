@@ -109,3 +109,4 @@ patches/0108-core-reject-unsupported-region-operators-on-qt6.patch
 patches/0109-report-catalog-download-errors.patch
 patches/0110-preserve-catalogues-on-invalid-downloads.patch
 patches/0111-reject-empty-downloaded-catalogues.patch
+patches/0112-recover-mpc-import-after-empty-download.patch

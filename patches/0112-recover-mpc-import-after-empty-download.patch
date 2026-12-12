@@ -1,0 +1,37 @@
+diff --git a/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp b/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
+index 2f3eaba..c06375f 100644
+--- a/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
++++ b/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
+@@ -656,9 +656,16 @@ void MpcImportWindow::downloadComplete(QNetworkReply *reply)
+ 	QTemporaryFile file;
+ 	if (file.open())
+ 	{
+-		file.write(reply->readAll());
+-		file.close();
+-		objects = readElementsFromFile(importType, file.fileName());
++		const QByteArray data = reply->readAll();
++		if (file.write(data) == data.size() && file.flush())
++		{
++			file.close();
++			objects = readElementsFromFile(importType, file.fileName());
++		}
++		else
++		{
++			qWarning() << "Unable to write the downloaded data to a temporary file.";
++		}
+ 	}
+ 	else
+ 	{
+@@ -692,6 +699,12 @@ void MpcImportWindow::downloadComplete(QNetworkReply *reply)
+ 	reply->deleteLater();
+ 	downloadReply = nullptr;
+ 
++	if (objects.isEmpty())
++	{
++		enableInterface(true);
++		return;
++	}
++
+ 	//Temporary, until the slot/socket mechanism is ready
+ 	populateCandidateObjects(objects);
+ 	ui->stackedWidget->setCurrentIndex(1);
