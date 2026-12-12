@@ -2440,6 +2440,16 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0201",
+      "title": "Reject non-finite Remote Control movement values",
+      "patch": "patches/0201-reject-nonfinite-remote-movement-values.patch",
+      "report": "reports/0201-reject-nonfinite-remote-movement-values.md",
+      "sha256": "724bc18dd0ca2ec28d152932549c8d45e3843092a59c72f5d15bc35aba59d057",
+      "files": [
+        "plugins/RemoteControl/src/MainService.cpp"
+      ]
     }
   ]
 }

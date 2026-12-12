@@ -208,3 +208,10 @@ For Remote Control window dimension parsing, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target RemoteControl-static testRemoteControl
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl"
 ```
+
+For finite Remote Control movement and view values, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target RemoteControl-static testRemoteControl
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl"
+```

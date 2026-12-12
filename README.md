@@ -254,4 +254,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0198 | Medium | [Preserve HiPS release time in cache versions](reports/0198-keep-minute-hiPS-release-cache-version.md) | [patch](patches/0198-keep-minute-hiPS-release-cache-version.patch) |
 | 0199 | Medium | [Fall back to standard UTM zones outside special bands](reports/0199-fallback-to-standard-utm-zones-outside-special-bands.md) | [patch](patches/0199-fallback-to-standard-utm-zones-outside-special-bands.patch) |
 | 0200 | Low | [Validate Remote Control window dimensions](reports/0200-reject-invalid-remote-window-dimensions.md) | [patch](patches/0200-reject-invalid-remote-window-dimensions.patch) |
+| 0201 | Medium | [Reject non-finite Remote Control movement values](reports/0201-reject-nonfinite-remote-movement-values.md) | [patch](patches/0201-reject-nonfinite-remote-movement-values.patch) |
 </details>

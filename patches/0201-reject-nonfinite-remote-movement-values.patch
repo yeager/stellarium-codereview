@@ -1,0 +1,70 @@
+diff --git a/plugins/RemoteControl/src/MainService.cpp b/plugins/RemoteControl/src/MainService.cpp
+index 6993d80..92f2cf3 100644
+--- a/plugins/RemoteControl/src/MainService.cpp
++++ b/plugins/RemoteControl/src/MainService.cpp
+@@ -385,18 +385,24 @@ void MainService::post(const QByteArray& operation, const APIParameters &paramet
+ 	}
+ 	else if(operation == "move")
+ 	{
+-		bool xOk,yOk;
+-
+-		double x = parameters.value("x").toDouble(&xOk);
+-		double y = parameters.value("y").toDouble(&yOk);
++		const bool xUpdated = parameters.contains("x");
++		const bool yUpdated = parameters.contains("y");
++		double x = 0.0;
++		double y = 0.0;
++		if ((xUpdated && !RemoteControlNumeric::parseFiniteDouble(QString::fromLatin1(parameters.value("x")), x)) ||
++		    (yUpdated && !RemoteControlNumeric::parseFiniteDouble(QString::fromLatin1(parameters.value("y")), y)))
++		{
++			response.writeRequestError("x and y must be finite numbers");
++			return;
++		}
+ 
+-		if(xOk || yOk)
++		if(xUpdated || yUpdated)
+ 		{
+ 			QMetaObject::invokeMethod(this,"updateMovement", SERVICE_DEFAULT_INVOKETYPE,
+ 						  Q_ARG(double,x),
+ 						  Q_ARG(double,y),
+-						  Q_ARG(bool,xOk),
+-						  Q_ARG(bool,yOk));
++						  Q_ARG(bool,xUpdated),
++						  Q_ARG(bool,yUpdated));
+ 
+ 			response.setData("ok");
+ 		}
+@@ -470,20 +476,24 @@ void MainService::post(const QByteArray& operation, const APIParameters &paramet
+ 			return;
+ 		}
+ 
+-		QString azs = QString::fromUtf8(parameters.value("az"));
+-		QString alts = QString::fromUtf8(parameters.value("alt"));
+-
+-		bool azOk,altOk;
+-		double az = azs.toDouble(&azOk);
+-		double alt = alts.toDouble(&altOk);
++		const bool azUpdated = parameters.contains("az");
++		const bool altUpdated = parameters.contains("alt");
++		double az = 0.0;
++		double alt = 0.0;
++		if ((azUpdated && !RemoteControlNumeric::parseFiniteDouble(QString::fromLatin1(parameters.value("az")), az)) ||
++		    (altUpdated && !RemoteControlNumeric::parseFiniteDouble(QString::fromLatin1(parameters.value("alt")), alt)))
++		{
++			response.writeRequestError("az and alt must be finite numbers");
++			return;
++		}
+ 
+-		if(azOk || altOk)
++		if(azUpdated || altUpdated)
+ 		{
+ 			QMetaObject::invokeMethod(this,"updateView", SERVICE_DEFAULT_INVOKETYPE,
+ 						  Q_ARG(double,az),
+ 						  Q_ARG(double,alt),
+-						  Q_ARG(bool,azOk),
+-						  Q_ARG(bool,altOk));
++						  Q_ARG(bool,azUpdated),
++						  Q_ARG(bool,altUpdated));
+ 
+ 			response.setData("ok");
+ 		}
