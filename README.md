@@ -290,4 +290,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0234 | Low | [Reject invalid command-line sky times](reports/0234-reject-invalid-cli-sky-time.md) | [patch](patches/0234-reject-invalid-cli-sky-time.patch) |
 | 0235 | Low | [Reject malformed command-line sky dates](reports/0235-reject-malformed-cli-sky-date.md) | [patch](patches/0235-reject-malformed-cli-sky-date.patch) |
 | 0236 | Medium | [Avoid quadratic sky-culture partition construction](reports/0236-avoid-quadratic-sky-culture-partitions.md) | [patch](patches/0236-avoid-quadratic-sky-culture-partitions.patch) |
+| 0237 | Low | [Finish linear fader transitions when duration changes](reports/0237-finish-linear-fader-duration-changes.md) | [patch](patches/0237-finish-linear-fader-duration-changes.patch) |
 </details>

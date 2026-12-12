@@ -1,0 +1,120 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 4ca84c1..7ab031c 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1083,6 +1083,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testDisplayScale testDisplayScale)
+      SET_TARGET_PROPERTIES(testDisplayScale PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testStelFader tests/testStelFader.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testStelFader PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testStelFader Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testStelFader)
++     ADD_TEST(testStelFader testStelFader)
++     SET_TARGET_PROPERTIES(testStelFader PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testToastMaxLevel tests/testToastMaxLevel.cpp)
+      TARGET_LINK_LIBRARIES(testToastMaxLevel ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testToastMaxLevel)
+diff --git a/src/core/StelFader.hpp b/src/core/StelFader.hpp
+index 745bcd2..4eeab7d 100644
+--- a/src/core/StelFader.hpp
++++ b/src/core/StelFader.hpp
+@@ -103,6 +103,13 @@ public:
+ 	//! StelFaders can be used just as bools
+ 	StelFader& operator=(bool s) override
+ 	{
++		if (duration == 0)
++		{
++			state = s;
++			counter = 0;
++			interstate = getTargetValue();
++			return *this;
++		}
+ 		if (isTransiting()) {
+ 			// if same end state, no changes
+ 			if(s == state) return *this;
+@@ -122,9 +129,17 @@ public:
+ 
+ 	void setDuration(int _duration) override
+ 	{
+-		if (counter >= duration)
++		if (_duration < 0) return;
++		if (counter >= duration || counter >= _duration)
+ 			counter = _duration;
+ 		duration = _duration;
++		if (duration == 0)
++		{
++			counter = 0;
++			interstate = getTargetValue();
++		}
++		else if (counter >= duration)
++			interstate = getTargetValue();
+ 	}
+ 	float getDuration() const override {return static_cast<float>(duration);}
+ 
+diff --git a/src/tests/testStelFader.cpp b/src/tests/testStelFader.cpp
+new file mode 100644
+index 0000000..6455d6c
+--- /dev/null
++++ b/src/tests/testStelFader.cpp
+@@ -0,0 +1,59 @@
++#include "StelFader.hpp"
++
++#include <QtTest>
++
++class TestStelFader : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void zeroDurationChangesStateImmediately();
++	void zeroDurationFinishesCurrentTransition();
++	void shorteningDurationFinishesElapsedTransition();
++	void negativeDurationIsIgnored();
++};
++
++void TestStelFader::zeroDurationChangesStateImmediately()
++{
++	LinearFader fader(0);
++	QVERIFY(!fader);
++	fader = true;
++	QVERIFY(fader);
++	QCOMPARE(fader.getInterstate(), 1.f);
++	fader = false;
++	QVERIFY(!fader);
++	QCOMPARE(fader.getInterstate(), 0.f);
++}
++
++void TestStelFader::zeroDurationFinishesCurrentTransition()
++{
++	LinearFader fader(1000);
++	fader = true;
++	fader.update(250);
++	QVERIFY(fader.getInterstate() > 0.f);
++	QVERIFY(fader.getInterstate() < 1.f);
++	fader.setDuration(0);
++	QCOMPARE(fader.getInterstate(), 1.f);
++}
++
++void TestStelFader::shorteningDurationFinishesElapsedTransition()
++{
++	LinearFader fader(1000);
++	fader = true;
++	fader.update(500);
++	QCOMPARE(fader.getInterstate(), 0.5f);
++	fader.setDuration(400);
++	QCOMPARE(fader.getInterstate(), 1.f);
++	fader.update(100);
++	QCOMPARE(fader.getInterstate(), 1.f);
++}
++
++void TestStelFader::negativeDurationIsIgnored()
++{
++	LinearFader fader(1000);
++	fader.setDuration(-1);
++	QCOMPARE(fader.getDuration(), 1000.f);
++}
++
++QTEST_GUILESS_MAIN(TestStelFader)
++#include "testStelFader.moc"

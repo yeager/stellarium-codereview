@@ -2875,6 +2875,18 @@
         "src/core/StelSkyCultureSkyPartition.cpp",
         "src/tests/testStelSkyCultureSkyPartition.cpp"
       ]
+    },
+    {
+      "id": "0237",
+      "title": "Finish linear fader transitions when duration changes",
+      "patch": "patches/0237-finish-linear-fader-duration-changes.patch",
+      "report": "reports/0237-finish-linear-fader-duration-changes.md",
+      "sha256": "b70f721c94b83673b8c77e62712d368388894c423f19544defd46615cf2a3a28",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelFader.hpp",
+        "src/tests/testStelFader.cpp"
+      ]
     }
   ]
 }
