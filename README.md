@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-162 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+163 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
@@ -198,3 +198,4 @@ The patches modify Stellarium source code under its upstream license terms. See 
 
 | 0161 | [Reject invalid stored telescope points](reports/0161-reject-invalid-stored-telescope-points.md) | [diff](patches/0161-reject-invalid-stored-telescope-points.patch) |
 | 0162 | [Prevent Exoplanet update interval overflow](reports/0162-prevent-exoplanet-update-interval-overflow.md) | [diff](patches/0162-prevent-exoplanet-update-interval-overflow.patch) |
+| 0163 | [Prevent Novae update interval overflow](reports/0163-prevent-novae-update-interval-overflow.md) | [diff](patches/0163-prevent-novae-update-interval-overflow.patch) |

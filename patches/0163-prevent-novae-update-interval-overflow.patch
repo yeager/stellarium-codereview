@@ -1,0 +1,148 @@
+diff --git a/plugins/Novae/src/CMakeLists.txt b/plugins/Novae/src/CMakeLists.txt
+index 865acb6dee9931398c4eef9f31ec4a91fa25b565..580dc5bf3876d3db35b5f4f60bb4dd28a1fac8be 100644
+--- a/plugins/Novae/src/CMakeLists.txt
++++ b/plugins/Novae/src/CMakeLists.txt
+@@ -45,3 +45,7 @@ SET_TARGET_PROPERTIES(Novae-static PROPERTIES COMPILE_FLAGS "-DQT_STATICPLUGIN")
+ ADD_DEPENDENCIES(AllStaticPlugins Novae-static)
+ 
+ SET_TARGET_PROPERTIES(Novae-static PROPERTIES FOLDER "plugins/Novae")
++
++IF(ENABLE_TESTING)
++     ADD_SUBDIRECTORY(test)
++ENDIF(ENABLE_TESTING)
+diff --git a/plugins/Novae/src/Novae.cpp b/plugins/Novae/src/Novae.cpp
+index 061e8ac8445ee36c4bc913286b64ecf24079b41a..ad5ec877d23403240a06fbd23f881dfec2461e77 100644
+--- a/plugins/Novae/src/Novae.cpp
++++ b/plugins/Novae/src/Novae.cpp
+@@ -569,7 +569,7 @@ void Novae::readSettingsFromConfig(void)
+ 	conf->beginGroup("Novae");
+ 
+ 	updateUrl = conf->value("url", "https://stellarium.org/json/novae.json").toString();
+-	updateFrequencyDays = conf->value("update_frequency_days", 100).toInt();
++	updateFrequencyDays = validNovaUpdateFrequencyDays(conf->value("update_frequency_days", 100).toInt());
+ 	lastUpdate = QDateTime::fromString(conf->value("last_update", "2013-08-28T12:00:00").toString(), Qt::ISODate);
+ 	updatesEnabled = conf->value("updates_enabled", true).toBool();
+ 
+@@ -589,16 +589,16 @@ void Novae::saveSettingsToConfig(void)
+ 
+ int Novae::getSecondsToUpdate(void)
+ {
+-	QDateTime nextUpdate = lastUpdate.addSecs(updateFrequencyDays * 3600 * 24);
++	QDateTime nextUpdate = lastUpdate.addSecs(novaUpdateIntervalSeconds(updateFrequencyDays));
+ 	return static_cast<int>(QDateTime::currentDateTime().secsTo(nextUpdate));
+ }
+ 
+ void Novae::checkForUpdate(void)
+ {
+ #if (QT_VERSION>=QT_VERSION_CHECK(6,0,0))
+-	if (updatesEnabled && lastUpdate.addSecs(updateFrequencyDays * 3600 * 24) <= QDateTime::currentDateTime())
++	if (updatesEnabled && lastUpdate.addSecs(novaUpdateIntervalSeconds(updateFrequencyDays)) <= QDateTime::currentDateTime())
+ #else
+-	if (updatesEnabled && lastUpdate.addSecs(updateFrequencyDays * 3600 * 24) <= QDateTime::currentDateTime() && networkManager->networkAccessible()==QNetworkAccessManager::Accessible)
++	if (updatesEnabled && lastUpdate.addSecs(novaUpdateIntervalSeconds(updateFrequencyDays)) <= QDateTime::currentDateTime() && networkManager->networkAccessible()==QNetworkAccessManager::Accessible)
+ #endif
+ 		updateJSON();
+ }
+diff --git a/plugins/Novae/src/Novae.hpp b/plugins/Novae/src/Novae.hpp
+index d838d74e5f4e244457189821483eb226d1fc44b3..d545cc0b3dc308ee45236f258b8db020d30aa3fc 100644
+--- a/plugins/Novae/src/Novae.hpp
++++ b/plugins/Novae/src/Novae.hpp
+@@ -22,6 +22,7 @@
+ #include "StelObjectModule.hpp"
+ #include "StelObject.hpp"
+ #include "Nova.hpp"
++#include "UpdateSchedule.hpp"
+ #include "StelTextureTypes.hpp"
+ #include <QVariantMap>
+ #include <QDateTime>
+@@ -151,7 +152,7 @@ public:
+ 
+ 	//! Get the update frequency in days
+ 	int getUpdateFrequencyDays(void) const {return updateFrequencyDays;}
+-	void setUpdateFrequencyDays(int days) {updateFrequencyDays = days;}
++	void setUpdateFrequencyDays(int days) {updateFrequencyDays = validNovaUpdateFrequencyDays(days);}
+ 
+ 	//! Get the number of seconds till the next update
+ 	int getSecondsToUpdate(void);
+diff --git a/plugins/Novae/src/UpdateSchedule.hpp b/plugins/Novae/src/UpdateSchedule.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..b7e16c5ac7efeb088c5b2f1f8ff746796ae3f320
+--- /dev/null
++++ b/plugins/Novae/src/UpdateSchedule.hpp
+@@ -0,0 +1,24 @@
++/*
++ * Stellarium Bright Novae plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef NOVAEUPDATESCHEDULE_HPP
++#define NOVAEUPDATESCHEDULE_HPP
++
++#include <QtGlobal>
++
++constexpr int NovaMinimumUpdateFrequencyDays = 1;
++constexpr int NovaMaximumUpdateFrequencyDays = 9999;
++
++inline int validNovaUpdateFrequencyDays(int days)
++{
++	return qBound(NovaMinimumUpdateFrequencyDays, days, NovaMaximumUpdateFrequencyDays);
++}
++
++inline qint64 novaUpdateIntervalSeconds(int days)
++{
++	return static_cast<qint64>(validNovaUpdateFrequencyDays(days)) * 86400;
++}
++
++#endif // NOVAEUPDATESCHEDULE_HPP
+diff --git a/plugins/Novae/src/test/CMakeLists.txt b/plugins/Novae/src/test/CMakeLists.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..6a9720eab0cb5db69e7aee77aec23805f50eacea
+--- /dev/null
++++ b/plugins/Novae/src/test/CMakeLists.txt
+@@ -0,0 +1,6 @@
++FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++
++ADD_EXECUTABLE(testNovaUpdateSchedule testNovaUpdateSchedule.cpp)
++TARGET_LINK_LIBRARIES(testNovaUpdateSchedule Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testNovaUpdateSchedule testNovaUpdateSchedule)
++SET_TARGET_PROPERTIES(testNovaUpdateSchedule PROPERTIES FOLDER "plugins/Novae/test")
+diff --git a/plugins/Novae/src/test/testNovaUpdateSchedule.cpp b/plugins/Novae/src/test/testNovaUpdateSchedule.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..7b504b273c6ae278545d68aa24e22eff6263895a
+--- /dev/null
++++ b/plugins/Novae/src/test/testNovaUpdateSchedule.cpp
+@@ -0,0 +1,34 @@
++/*
++ * Stellarium Bright Novae plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "../UpdateSchedule.hpp"
++
++#include <limits>
++
++class TestNovaUpdateSchedule : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void clampsFrequencyToTheDialogRange()
++	{
++		QCOMPARE(validNovaUpdateFrequencyDays(std::numeric_limits<int>::min()), 1);
++		QCOMPARE(validNovaUpdateFrequencyDays(0), 1);
++		QCOMPARE(validNovaUpdateFrequencyDays(100), 100);
++		QCOMPARE(validNovaUpdateFrequencyDays(9999), 9999);
++		QCOMPARE(validNovaUpdateFrequencyDays(std::numeric_limits<int>::max()), 9999);
++	}
++
++	void calculatesIntervalsWithoutIntegerOverflow()
++	{
++		QCOMPARE(novaUpdateIntervalSeconds(100), qint64(8640000));
++		QCOMPARE(novaUpdateIntervalSeconds(std::numeric_limits<int>::max()), qint64(9999) * 86400);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestNovaUpdateSchedule)
++#include "testNovaUpdateSchedule.moc"

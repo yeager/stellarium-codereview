@@ -1948,6 +1948,21 @@
         "plugins/Exoplanets/src/test/CMakeLists.txt",
         "plugins/Exoplanets/src/test/testExoplanetUpdateSchedule.cpp"
       ]
+    },
+    {
+      "id": "0163",
+      "title": "Prevent Novae update interval overflow",
+      "patch": "patches/0163-prevent-novae-update-interval-overflow.patch",
+      "report": "reports/0163-prevent-novae-update-interval-overflow.md",
+      "sha256": "8f531bd391411d9de311129a5060435a1882610bf68a095836e27fc3c915f027",
+      "files": [
+        "plugins/Novae/src/CMakeLists.txt",
+        "plugins/Novae/src/Novae.cpp",
+        "plugins/Novae/src/Novae.hpp",
+        "plugins/Novae/src/UpdateSchedule.hpp",
+        "plugins/Novae/src/test/CMakeLists.txt",
+        "plugins/Novae/src/test/testNovaUpdateSchedule.cpp"
+      ]
     }
   ]
 }
