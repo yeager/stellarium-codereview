@@ -1263,6 +1263,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0108",
+      "title": "Reject unsupported region operators on Qt 6",
+      "patch": "patches/0108-core-reject-unsupported-region-operators-on-qt6.patch",
+      "report": "reports/0108-core-reject-unsupported-region-operators-on-qt6.md",
+      "sha256": "b82e97feba72ca6addf988352f762e2c7a729d68e629707cf86f0706e1319782",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

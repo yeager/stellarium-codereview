@@ -1,0 +1,55 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index c8a5891..848da83 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -1408,7 +1408,7 @@ SphericalRegionP SphericalRegionP::loadFromQVariant(const QVariantList& l)
+ 		for (int n=2;n<l.size();++n)
+ 		{
+ #if (QT_VERSION>=QT_VERSION_CHECK(6,0,0))
+-			qWarning() << "INTERSECTION not available in Qt6 based builds!";
++			throw std::runtime_error("INTERSECTION is not supported in Qt6 builds");
+ #else
+ 			SphericalRegionP reg2 = loadFromQVariant(l.at(n).toList());
+ 			reg1 = reg1->getIntersection(reg2.data());
+@@ -1422,7 +1422,7 @@ SphericalRegionP SphericalRegionP::loadFromQVariant(const QVariantList& l)
+ 			throw std::runtime_error("invalid SUBTRACTION description: exactly two regions are required");
+ 		SphericalRegionP reg1 = loadFromQVariant(l.at(1).toList());
+ #if (QT_VERSION>=QT_VERSION_CHECK(6,0,0))
+-		qWarning() << "SUBTRACTION not available in Qt6 based builds!";
++		throw std::runtime_error("SUBTRACTION is not supported in Qt6 builds");
+ #else
+ 		SphericalRegionP reg2 = loadFromQVariant(l.at(2).toList());
+ 		SphericalRegionP regIntersection = reg1->getIntersection(reg2.data());
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 55e166f..9ac511c 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -418,6 +418,16 @@ void TestStelSphericalGeometry::testLoadingRejectsNonFiniteTextureCoordinates()
+ 	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(infiniteY), std::runtime_error);
+ }
+ 
++void TestStelSphericalGeometry::testUnsupportedRegionOperatorsAreRejectedOnQt6()
++{
++#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
++	const QByteArray intersection = "{\"worldCoords\":[[\"INTERSECTION\",[\"CAP\",[0,0],10],[\"CAP\",[180,0],10]]]}";
++	const QByteArray subtraction = "{\"worldCoords\":[[\"SUBTRACTION\",[\"CAP\",[0,0],10],[\"CAP\",[180,0],10]]]}";
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(intersection), std::runtime_error);
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(subtraction), std::runtime_error);
++#endif
++}
++
+ void TestStelSphericalGeometry::testRegionOperatorsRejectMissingArguments()
+ {
+ 	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index d1332f4..b43c7e9 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -55,6 +55,7 @@ private slots:
+ 	void testCapRejectsInvalidApertures();
+ 	void testUnknownRegionOperatorsAreRejected();
+ 	void testLoadingRejectsNonFiniteTextureCoordinates();
++	void testUnsupportedRegionOperatorsAreRejectedOnQt6();
+ 	void testLoadingRejectsInvalidTextureCoordinateComponents();
+ 	void testRegionOperatorsRejectMissingArguments();
+ 	void testEnlarge();

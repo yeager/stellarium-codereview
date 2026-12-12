@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-107 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+108 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
@@ -163,3 +163,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0106 | [Reject unknown spherical-region operators](reports/0106-core-reject-unknown-spherical-region-operators.md) | [diff](patches/0106-core-reject-unknown-spherical-region-operators.patch) |
 
 | 0107 | [Reject non-finite region texture coordinates](reports/0107-core-reject-nonfinite-region-texture-coordinates.md) | [diff](patches/0107-core-reject-nonfinite-region-texture-coordinates.patch) |
+
+| 0108 | [Reject unsupported region operators on Qt 6](reports/0108-core-reject-unsupported-region-operators-on-qt6.md) | [diff](patches/0108-core-reject-unsupported-region-operators-on-qt6.patch) |
