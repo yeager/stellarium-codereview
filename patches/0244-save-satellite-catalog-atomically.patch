@@ -1,0 +1,31 @@
+diff --git a/plugins/Satellites/src/Satellites.cpp b/plugins/Satellites/src/Satellites.cpp
+index 1e6c63f..fc61fdc 100644
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -1455,23 +1455,12 @@ bool Satellites::saveDataMap(const QVariantMap& map, QString path)
+ 	if (path.isEmpty())
+ 		path = catalogPath;
+ 
+-	QFile jsonFile(path);
+-
+-	if (jsonFile.exists())
+-		jsonFile.remove();
+-
+-	if (!jsonFile.open(QIODevice::WriteOnly))
++	if (!StelJsonParser::writeAtomically(path, map))
+ 	{
+-		qWarning() << "[Satellites] cannot open for writing:" << QDir::toNativeSeparators(path);
++		qWarning() << "[Satellites] cannot save catalog:" << QDir::toNativeSeparators(path);
+ 		return false;
+ 	}
+-	else
+-	{
+-		//qDebug() << "[Satellites] writing to:" << QDir::toNativeSeparators(path);
+-		StelJsonParser::write(map, &jsonFile);
+-		jsonFile.close();
+-		return true;
+-	}
++	return true;
+ }
+ 
+ QVariantMap Satellites::loadDataMap(QString path)

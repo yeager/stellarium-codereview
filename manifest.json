@@ -2957,6 +2957,16 @@
         "src/tests/testStelJsonParser.cpp",
         "src/tests/testStelJsonParser.hpp"
       ]
+    },
+    {
+      "id": "0244",
+      "title": "Save satellite catalogs atomically",
+      "patch": "patches/0244-save-satellite-catalog-atomically.patch",
+      "report": "reports/0244-save-satellite-catalog-atomically.md",
+      "sha256": "23e944f4329de2267a4377a7c364076faaee8d2ff4e0760f18ed23892aeab6cd",
+      "files": [
+        "plugins/Satellites/src/Satellites.cpp"
+      ]
     }
   ]
 }

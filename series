@@ -241,3 +241,4 @@ patches/0240-support-inline-obj-comments.patch
 patches/0241-preserve-hash-in-ini-values.patch
 patches/0242-report-ini-write-failures.patch
 patches/0243-save-observing-lists-atomically.patch
+patches/0244-save-satellite-catalog-atomically.patch
