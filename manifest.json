@@ -2080,6 +2080,19 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0172",
+      "title": "Preserve equals signs in HiPS properties",
+      "patch": "patches/0172-preserve-equals-in-hips-properties.patch",
+      "report": "reports/0172-preserve-equals-in-hips-properties.md",
+      "sha256": "6fe6a6962e041a8173e7b2e55e6ab0ac41121dbaf54b1fac8dcfe07db40c1c2a",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/HipsPropertyLine.hpp",
+        "src/core/StelHips.cpp",
+        "src/tests/testHipsPropertyLine.cpp"
+      ]
     }
   ]
 }

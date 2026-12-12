@@ -1,0 +1,138 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index c53d07d..5acc116 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -137,6 +137,7 @@ SET(stellarium_lib_SRCS
+      core/StelOpenGLArray.hpp
+      core/StelOpenGLArray.cpp
+      core/StelHips.hpp
++     core/HipsPropertyLine.hpp
+      core/StelHips.cpp
+      core/StelHealpix.hpp
+      core/StelHealpix.cpp
+@@ -888,6 +889,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testCatalogDownload testCatalogDownload)
+      SET_TARGET_PROPERTIES(testCatalogDownload PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testHipsPropertyLine tests/testHipsPropertyLine.cpp)
++     TARGET_LINK_LIBRARIES(testHipsPropertyLine ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testHipsPropertyLine)
++     ADD_TEST(testHipsPropertyLine testHipsPropertyLine)
++     SET_TARGET_PROPERTIES(testHipsPropertyLine PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testHipsTileWidth tests/testHipsTileWidth.cpp)
+      TARGET_LINK_LIBRARIES(testHipsTileWidth ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testHipsTileWidth)
+diff --git a/src/core/HipsPropertyLine.hpp b/src/core/HipsPropertyLine.hpp
+new file mode 100644
+index 0000000..c2b4683
+--- /dev/null
++++ b/src/core/HipsPropertyLine.hpp
+@@ -0,0 +1,25 @@
++/*
++ * Stellarium source-code review
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef HIPSPROPERTYLINE_HPP
++#define HIPSPROPERTYLINE_HPP
++
++#include <QString>
++
++inline bool parseHipsPropertyLine(const QString& line, QString& key, QString& value)
++{
++	const qsizetype separator = line.indexOf('=');
++	if (separator <= 0)
++		return false;
++
++	key = line.left(separator).trimmed();
++	if (key.isEmpty())
++		return false;
++
++	value = line.mid(separator + 1).trimmed();
++	return true;
++}
++
++#endif // HIPSPROPERTYLINE_HPP
+diff --git a/src/core/StelHips.cpp b/src/core/StelHips.cpp
+index fe7dbf1..b2c0722 100644
+--- a/src/core/StelHips.cpp
++++ b/src/core/StelHips.cpp
+@@ -32,6 +32,7 @@
+ #include "StelProgressController.hpp"
+ #include "StelHealpix.hpp"
+ #include "HipsTileWidth.hpp"
++#include "HipsPropertyLine.hpp"
+ 
+ #include <QNetworkReply>
+ #include <QTimeLine>
+@@ -118,11 +119,9 @@ HipsSurvey::HipsSurvey(const QString& url_, const QString& group, const QString&
+ 		for (const QByteArray &line : data.split('\n'))
+ 		{
+ 			if (line.startsWith("#")) continue;
+-			QStringList list=QString(line).split("=");
+-			if (list.length()!=2) continue;
+-			QString key = list.at(0).trimmed();
+-			if (key.isEmpty()) continue;
+-			QString value = list.at(1).trimmed();
++			QString key;
++			QString value;
++			if (!parseHipsPropertyLine(QString(line), key, value)) continue;
+ 			properties[key] = value;
+ 		}
+ 		if (properties.contains("hips_release_date"))
+@@ -1003,8 +1002,9 @@ QList<HipsSurveyP> HipsSurvey::parseHipslist(const QString& hipslistURL, const Q
+ 		for (const auto &line : entry.split('\n'))
+ 		{
+ 			if (line.startsWith('#')) continue;
+-			QString key = line.section("=", 0, 0).trimmed();
+-			QString value = line.section("=", 1, -1).trimmed();
++			QString key;
++			QString value;
++			if (!parseHipsPropertyLine(line, key, value)) continue;
+ 
+ 			hipslistProps[key] = value;
+ 
+diff --git a/src/tests/testHipsPropertyLine.cpp b/src/tests/testHipsPropertyLine.cpp
+new file mode 100644
+index 0000000..b47bae4
+--- /dev/null
++++ b/src/tests/testHipsPropertyLine.cpp
+@@ -0,0 +1,37 @@
++#include "core/HipsPropertyLine.hpp"
++
++#include <QtTest/QtTest>
++
++class TestHipsPropertyLine : public QObject
++{
++	Q_OBJECT
++private slots:
++	void preservesEqualsSignsInValues()
++	{
++		QString key;
++		QString value;
++		QVERIFY(parseHipsPropertyLine("obs_title = Stars A = B", key, value));
++		QCOMPARE(key, QString("obs_title"));
++		QCOMPARE(value, QString("Stars A = B"));
++	}
++
++	void trimsPropertySpacing()
++	{
++		QString key;
++		QString value;
++		QVERIFY(parseHipsPropertyLine("  hips_service_url  =  https://example.test/hips  ", key, value));
++		QCOMPARE(key, QString("hips_service_url"));
++		QCOMPARE(value, QString("https://example.test/hips"));
++	}
++
++	void rejectsLinesWithoutAKeyValueSeparator()
++	{
++		QString key;
++		QString value;
++		QVERIFY(!parseHipsPropertyLine("not a property", key, value));
++		QVERIFY(!parseHipsPropertyLine("=value", key, value));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestHipsPropertyLine)
++#include "testHipsPropertyLine.moc"

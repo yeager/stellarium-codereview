@@ -169,3 +169,4 @@ patches/0168-validate-custom-screenshot-dimensions.patch
 patches/0169-bound-remote-sync-message-payloads.patch
 patches/0170-parse-tabs-in-obj-files.patch
 patches/0171-join-continued-obj-lines.patch
+patches/0172-preserve-equals-in-hips-properties.patch
