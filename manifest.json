@@ -2612,6 +2612,16 @@
       "files": [
         "src/CLIProcessor.cpp"
       ]
+    },
+    {
+      "id": "0215",
+      "title": "Reject invalid scripted sky coordinates",
+      "patch": "patches/0215-reject-invalid-scripted-sky-coordinates.patch",
+      "report": "reports/0215-reject-invalid-scripted-sky-coordinates.md",
+      "sha256": "7b20532ba86a9a4e59f0f5c6260284b99f6ed6fea7e717d27becd7f2c60ba09e",
+      "files": [
+        "src/scripting/StelMainScriptAPI.cpp"
+      ]
     }
   ]
 }

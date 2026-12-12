@@ -299,3 +299,9 @@ For invalid CLI latitude and longitude values, run:
 ```bash
 python3 tests/runtime/cli-invalid-coordinates.py
 ```
+
+For invalid coordinates passed to scripted movement methods, run:
+
+```bash
+python3 tests/runtime/script-invalid-coordinates.py
+```

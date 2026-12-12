@@ -1,0 +1,90 @@
+diff --git a/src/scripting/StelMainScriptAPI.cpp b/src/scripting/StelMainScriptAPI.cpp
+index 6d1c5b2..20cf095 100644
+--- a/src/scripting/StelMainScriptAPI.cpp
++++ b/src/scripting/StelMainScriptAPI.cpp
+@@ -1493,11 +1493,19 @@ void StelMainScriptAPI::moveToAltAzi(const QString& alt, const QString& azi, flo
+ {
+ 	StelMovementMgr* mvmgr = GETSTELMODULE(StelMovementMgr);
+ 	Q_ASSERT(mvmgr);
++	bool altOk = false;
++	bool aziOk = false;
++	const double dAlt = StelUtils::getDecAngle(alt, &altOk);
++	const double azimuth = StelUtils::getDecAngle(azi, &aziOk);
++	if (!altOk || !aziOk || dAlt < -M_PI_2 || dAlt > M_PI_2)
++	{
++		qWarning() << "Ignoring invalid moveToAltAzi coordinates:" << alt << azi;
++		return;
++	}
+ 	GETSTELMODULE(StelObjectMgr)->unSelect();
+ 
+ 	Vec3d aim;
+-	double dAlt = StelUtils::getDecAngle(alt);	
+-	double dAzi = M_PI - StelUtils::getDecAngle(azi);
++	double dAzi = M_PI - azimuth;
+ 
+ 	if (StelApp::getInstance().getFlagSouthAzimuthUsage())
+ 		dAzi -= M_PI;
+@@ -1520,12 +1528,18 @@ void StelMainScriptAPI::moveToRaDec(const QString& ra, const QString& dec, float
+ 	StelMovementMgr* mvmgr = GETSTELMODULE(StelMovementMgr);
+ 	Q_ASSERT(mvmgr);
+ 	StelCore* core = StelApp::getInstance().getCore();
+-
++	bool raOk = false;
++	bool decOk = false;
++	double dRa = StelUtils::getDecAngle(ra, &raOk);
++	double dDec = StelUtils::getDecAngle(dec, &decOk);
++	if (!raOk || !decOk || dDec < -M_PI_2 || dDec > M_PI_2)
++	{
++		qWarning() << "Ignoring invalid moveToRaDec coordinates:" << ra << dec;
++		return;
++	}
+ 	GETSTELMODULE(StelObjectMgr)->unSelect();
+ 
+ 	Vec3d aim;
+-	double dRa = StelUtils::getDecAngle(ra);
+-	double dDec = StelUtils::getDecAngle(dec);
+ 
+ 	StelUtils::spheToRect(dRa,dDec,aim);
+ 	// make up vector more stable:
+@@ -1549,11 +1563,18 @@ void StelMainScriptAPI::moveToRaDecJ2000(const QString& ra, const QString& dec,
+ {
+ 	StelMovementMgr* mvmgr = GETSTELMODULE(StelMovementMgr);
+ 	Q_ASSERT(mvmgr);
++	bool raOk = false;
++	bool decOk = false;
++	double dRa = StelUtils::getDecAngle(ra, &raOk);
++	double dDec = StelUtils::getDecAngle(dec, &decOk);
++	if (!raOk || !decOk || dDec < -M_PI_2 || dDec > M_PI_2)
++	{
++		qWarning() << "Ignoring invalid moveToRaDecJ2000 coordinates:" << ra << dec;
++		return;
++	}
+ 	GETSTELMODULE(StelObjectMgr)->unSelect();
+ 
+ 	Vec3d aimJ2000;
+-	double dRa = StelUtils::getDecAngle(ra);
+-	double dDec = StelUtils::getDecAngle(dec);
+ 
+ 	StelUtils::spheToRect(dRa,dDec,aimJ2000);	
+ 	// make up vector more stable. Not sure if we have to set the up vector in this case though.
+@@ -1571,11 +1592,18 @@ void StelMainScriptAPI::moveToGalLongLat(const QString& lon, const QString& lat,
+ {
+ 	StelMovementMgr* mvmgr = GETSTELMODULE(StelMovementMgr);
+ 	Q_ASSERT(mvmgr);
++	bool lonOk = false;
++	bool latOk = false;
++	double dRa = StelUtils::getDecAngle(lon, &lonOk);
++	double dDec = StelUtils::getDecAngle(lat, &latOk);
++	if (!lonOk || !latOk || dDec < -M_PI_2 || dDec > M_PI_2)
++	{
++		qWarning() << "Ignoring invalid moveToGalLongLat coordinates:" << lon << lat;
++		return;
++	}
+ 	GETSTELMODULE(StelObjectMgr)->unSelect();
+ 
+ 	Vec3d aimJ2000;
+-	double dRa = StelUtils::getDecAngle(lon);
+-	double dDec = StelUtils::getDecAngle(lat);
+ 
+ 	StelUtils::spheToRect(dRa,dDec,aimJ2000);
+ 	aimJ2000=StelApp::getInstance().getCore()->galacticToJ2000(aimJ2000);
