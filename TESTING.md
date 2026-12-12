@@ -358,3 +358,11 @@ For the imported pixel coordinate validation regression, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testLensDistortionCsv LensDistortionEstimator-static stellarium
 "$STELLARIUM_BUILD_DIR/src/testLensDistortionCsv"
 ```
+
+
+For the Exoplanet chart finite-point regression, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testExoplanetChartRange Exoplanets-static stellarium
+"$STELLARIUM_BUILD_DIR/src/testExoplanetChartRange"
+```

@@ -3096,6 +3096,18 @@
         "plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp",
         "src/tests/testLensDistortionCsv.cpp"
       ]
+    },
+    {
+      "id": "0256",
+      "title": "Skip non-finite Exoplanet chart points",
+      "patch": "patches/0256-skip-nonfinite-exoplanet-chart-points.patch",
+      "report": "reports/0256-skip-nonfinite-exoplanet-chart-points.md",
+      "sha256": "7a4da7e8f2969e46a1ed5f4457b3ac47d56479d0d276109be0056191a8215528",
+      "files": [
+        "plugins/Exoplanets/src/ExoplanetChartRange.hpp",
+        "plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp",
+        "src/tests/testExoplanetChartRange.cpp"
+      ]
     }
   ]
 }

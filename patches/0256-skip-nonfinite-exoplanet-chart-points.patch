@@ -1,0 +1,61 @@
+diff --git a/plugins/Exoplanets/src/ExoplanetChartRange.hpp b/plugins/Exoplanets/src/ExoplanetChartRange.hpp
+index 470592f..a916922 100644
+--- a/plugins/Exoplanets/src/ExoplanetChartRange.hpp
++++ b/plugins/Exoplanets/src/ExoplanetChartRange.hpp
+@@ -11,6 +11,7 @@
+ #include <QPointF>
+ 
+ #include <algorithm>
++#include <cmath>
+ 
+ struct ExoplanetChartRange
+ {
+@@ -20,6 +21,11 @@ struct ExoplanetChartRange
+ 	double maxY;
+ };
+ 
++inline bool isFiniteExoplanetChartPoint(const QPointF& point)
++{
++	return std::isfinite(point.x()) && std::isfinite(point.y());
++}
++
+ inline bool exoplanetChartDataRange(const QList<QPointF>& points, ExoplanetChartRange& range)
+ {
+ 	if (points.isEmpty())
+diff --git a/plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp b/plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp
+index d875994..89d2052 100644
+--- a/plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp
++++ b/plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp
+@@ -811,6 +811,8 @@ void ExoplanetsDialog::drawDiagram()
+ 	QAbstractAxis *chartXAxis, *chartYAxis;
+ 	for (int i=0; i<aX.length(); i++)
+ 	{
++		if (!isFiniteExoplanetChartPoint(QPointF(aX.at(i), aY.at(i))))
++			continue;
+ 		// build chartable series from the two lists. Exclude zeros and negative values to avoid issues with log charts.
+ 		if (axisXlog && axisYlog)
+ 		{
+diff --git a/src/tests/testExoplanetChartRange.cpp b/src/tests/testExoplanetChartRange.cpp
+index 6655043..cfaef83 100644
+--- a/src/tests/testExoplanetChartRange.cpp
++++ b/src/tests/testExoplanetChartRange.cpp
+@@ -1,4 +1,5 @@
+ #include <QtTest>
++#include <limits>
+ 
+ #include "ExoplanetChartRange.hpp"
+ 
+@@ -7,6 +8,13 @@ class TestExoplanetChartRange : public QObject
+ 	Q_OBJECT
+ 
+ private slots:
++	void rejectsNonFiniteChartPoints()
++	{
++		QVERIFY(isFiniteExoplanetChartPoint(QPointF(1.0, -2.0)));
++		QVERIFY(!isFiniteExoplanetChartPoint(QPointF(std::numeric_limits<double>::quiet_NaN(), 1.0)));
++		QVERIFY(!isFiniteExoplanetChartPoint(QPointF(1.0, std::numeric_limits<double>::infinity())));
++	}
++
+ 	void rejectsEmptyPointList()
+ 	{
+ 		ExoplanetChartRange range{1., 2., 3., 4.};

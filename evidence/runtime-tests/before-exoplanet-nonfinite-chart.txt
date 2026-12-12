@@ -1,0 +1,3 @@
+Qt 6.11.2 conversion check:
+converted_nan=1 chart_point_is_finite=0
+The previous non-log chart path appended both X and Y without finiteness checks. A string-valued NaN therefore reached the chart series.
