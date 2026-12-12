@@ -1,0 +1,144 @@
+diff --git a/plugins/Planes/src/AircraftCoordinates.hpp b/plugins/Planes/src/AircraftCoordinates.hpp
+new file mode 100644
+index 0000000..f55ebc9
+--- /dev/null
++++ b/plugins/Planes/src/AircraftCoordinates.hpp
+@@ -0,0 +1,31 @@
++/*
++ * Stellarium Planes plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef AIRCRAFTCOORDINATES_HPP
++#define AIRCRAFTCOORDINATES_HPP
++
++#include <cmath>
++
++#include <QJsonValue>
++
++inline bool parseAircraftCoordinates(const QJsonValue& latitudeValue, const QJsonValue& longitudeValue,
++                                     double& latitude, double& longitude)
++{
++	if (!latitudeValue.isDouble() || !longitudeValue.isDouble())
++		return false;
++
++	const double parsedLatitude = latitudeValue.toDouble();
++	const double parsedLongitude = longitudeValue.toDouble();
++	if (!std::isfinite(parsedLatitude) || !std::isfinite(parsedLongitude) ||
++	    parsedLatitude < -90.0 || parsedLatitude > 90.0 ||
++	    parsedLongitude < -180.0 || parsedLongitude > 180.0)
++		return false;
++
++	latitude = parsedLatitude;
++	longitude = parsedLongitude;
++	return true;
++}
++
++#endif // AIRCRAFTCOORDINATES_HPP
+diff --git a/plugins/Planes/src/Planes.cpp b/plugins/Planes/src/Planes.cpp
+index 8053dde..7ae5ce8 100644
+--- a/plugins/Planes/src/Planes.cpp
++++ b/plugins/Planes/src/Planes.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "Planes.hpp"
++#include "AircraftCoordinates.hpp"
+ 
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+@@ -141,14 +142,14 @@ bool shouldSkipAircraft(const QJsonObject& object)
+ 	return object.value("alt_baro").toString() == QStringLiteral("ground");
+ }
+ 
+-AircraftRecord parseAircraftRecord(const QJsonObject& object, double snapshotJd)
++AircraftRecord parseAircraftRecord(const QJsonObject& object, double snapshotJd, double latitude, double longitude)
+ {
+ 	AircraftRecord record;
+ 	record.icao24 = object.value("hex").toString().trimmed().toLower();
+ 	record.callsign = object.value("flight").toString().trimmed();
+ 	record.aircraftType = object.value("t").toString().trimmed();
+-	record.latitude = object.value("lat").toDouble();
+-	record.longitude = object.value("lon").toDouble();
++	record.latitude = latitude;
++	record.longitude = longitude;
+ 	record.altitudeMeters = object.value("alt_baro").toDouble() * kFeetToMeters;
+ 	record.groundSpeedMs = object.value("gs").toDouble() * kKnotsToMetersPerSecond;
+ 	record.trackDegrees = object.value("track").toDouble();
+@@ -168,7 +169,12 @@ QVector<AircraftRecord> parseAircraftRecords(const QJsonArray& aircraftArray, do
+ 		if (shouldSkipAircraft(object))
+ 			continue;
+ 
+-		const AircraftRecord record = parseAircraftRecord(object, snapshotJd);
++		double latitude = 0.0;
++		double longitude = 0.0;
++		if (!parseAircraftCoordinates(object.value("lat"), object.value("lon"), latitude, longitude))
++			continue;
++
++		const AircraftRecord record = parseAircraftRecord(object, snapshotJd, latitude, longitude);
+ 		if (record.icao24.isEmpty())
+ 			continue;
+ 
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 1b3ba40..ece3d74 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1180,6 +1180,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testHeightmap testHeightmap)
+      SET_TARGET_PROPERTIES(testHeightmap PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testAircraftCoordinates tests/testAircraftCoordinates.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testAircraftCoordinates PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Planes/src)
++     TARGET_LINK_LIBRARIES(testAircraftCoordinates Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testAircraftCoordinates)
++     ADD_TEST(testAircraftCoordinates testAircraftCoordinates)
++     SET_TARGET_PROPERTIES(testAircraftCoordinates PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testSceneTransform tests/testSceneTransform.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testSceneTransform PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Scenery3d/src)
+      TARGET_LINK_LIBRARIES(testSceneTransform Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+diff --git a/src/tests/testAircraftCoordinates.cpp b/src/tests/testAircraftCoordinates.cpp
+new file mode 100644
+index 0000000..f745bf6
+--- /dev/null
++++ b/src/tests/testAircraftCoordinates.cpp
+@@ -0,0 +1,39 @@
++#include <QtTest>
++
++#include "AircraftCoordinates.hpp"
++
++class TestAircraftCoordinates : public QObject
++{
++	Q_OBJECT
++private slots:
++	void acceptsGeographicBoundaryCoordinates()
++	{
++		double latitude = 99.0;
++		double longitude = 99.0;
++		QVERIFY(parseAircraftCoordinates(QJsonValue(-90.0), QJsonValue(180.0), latitude, longitude));
++		QCOMPARE(latitude, -90.0);
++		QCOMPARE(longitude, 180.0);
++	}
++
++	void rejectsCoordinatesOutsideGeographicRanges()
++	{
++		double latitude = 12.0;
++		double longitude = 34.0;
++		QVERIFY(!parseAircraftCoordinates(QJsonValue(90.01), QJsonValue(0.0), latitude, longitude));
++		QVERIFY(!parseAircraftCoordinates(QJsonValue(0.0), QJsonValue(-180.01), latitude, longitude));
++		QCOMPARE(latitude, 12.0);
++		QCOMPARE(longitude, 34.0);
++	}
++
++	void rejectsNonNumericCoordinates()
++	{
++		double latitude = 12.0;
++		double longitude = 34.0;
++		QVERIFY(!parseAircraftCoordinates(QJsonValue(QStringLiteral("bad")), QJsonValue(0.0), latitude, longitude));
++		QCOMPARE(latitude, 12.0);
++		QCOMPARE(longitude, 34.0);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestAircraftCoordinates)
++#include "testAircraftCoordinates.moc"

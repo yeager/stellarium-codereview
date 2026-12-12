@@ -2507,6 +2507,19 @@
       "files": [
         "plugins/MeteorShowers/src/gui/MSConfigDialog.cpp"
       ]
+    },
+    {
+      "id": "0207",
+      "title": "Reject invalid aircraft coordinates",
+      "patch": "patches/0207-reject-invalid-aircraft-coordinates.patch",
+      "report": "reports/0207-reject-invalid-aircraft-coordinates.md",
+      "sha256": "ae3e64269e2a38999dcf1391df538066fc4d5c05cda227bafa377635e33fd7af",
+      "files": [
+        "plugins/Planes/src/AircraftCoordinates.hpp",
+        "plugins/Planes/src/Planes.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testAircraftCoordinates.cpp"
+      ]
     }
   ]
 }

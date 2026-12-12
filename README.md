@@ -259,5 +259,6 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0203 | Medium | [Include nearby Time Navigator events](reports/0203-include-nearby-time-navigator-events.md) | [patch](patches/0203-include-nearby-time-navigator-events.patch) |
 | 0204 | Medium | [Handle meteor shower activity across solar longitude zero](reports/0204-handle-meteor-shower-longitude-wrap.md) | [patch](patches/0204-handle-meteor-shower-longitude-wrap.patch) |
 | 0205 | Low | [Include heightmap maximum boundaries](reports/0205-include-heightmap-maximum-boundaries.md) | [patch](patches/0205-include-heightmap-maximum-boundaries.patch) |
+| 0207 | Low | [Reject invalid aircraft coordinates](reports/0207-reject-invalid-aircraft-coordinates.md) | [patch](patches/0207-reject-invalid-aircraft-coordinates.patch) |
 | 0206 | Low | [Fix malformed meteor-shower help HTML](reports/0206-fix-meteor-shower-help-html.md) | [patch](patches/0206-fix-meteor-shower-help-html.patch) |
 </details>

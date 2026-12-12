@@ -243,3 +243,10 @@ For height queries on mesh maximum boundaries, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target Scenery3d-static testHeightmap
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testHeightmap"
 ```
+
+For ADS-B aircraft coordinate validation, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target Planes-static testAircraftCoordinates
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testAircraftCoordinates"
+```
