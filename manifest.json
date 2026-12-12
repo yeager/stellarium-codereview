@@ -2533,6 +2533,19 @@
         "src/CMakeLists.txt",
         "src/tests/testLensDistortionCsv.cpp"
       ]
+    },
+    {
+      "id": "0209",
+      "title": "Check all polygons when resolving nebula texture conflicts",
+      "patch": "patches/0209-check-all-nebula-texture-polygons.patch",
+      "report": "reports/0209-check-all-nebula-texture-polygons.md",
+      "sha256": "0358d9311d0fa00c1a165f63c86505efcc5594369677f4d6870a568b45738b43",
+      "files": [
+        "plugins/NebulaTextures/src/NebulaTexturePolygonOverlap.hpp",
+        "plugins/NebulaTextures/src/TileManager.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testNebulaTexturePolygonOverlap.cpp"
+      ]
     }
   ]
 }

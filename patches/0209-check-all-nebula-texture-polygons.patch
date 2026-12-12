@@ -1,0 +1,175 @@
+diff --git a/plugins/NebulaTextures/src/NebulaTexturePolygonOverlap.hpp b/plugins/NebulaTextures/src/NebulaTexturePolygonOverlap.hpp
+new file mode 100644
+index 0000000..03f03b8
+--- /dev/null
++++ b/plugins/NebulaTextures/src/NebulaTexturePolygonOverlap.hpp
+@@ -0,0 +1,30 @@
++/*
++ * Nebula Textures plug-in for Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#ifndef NEBULATEXTUREPOLYGONOVERLAP_HPP
++#define NEBULATEXTUREPOLYGONOVERLAP_HPP
++
++#include "StelSphereGeometry.hpp"
++
++#include <QList>
++
++namespace NebulaTexturePolygonOverlap
++{
++inline bool anyPairIntersects(const QList<SphericalRegionP>& first, const QList<SphericalRegionP>& second)
++{
++	for (const SphericalRegionP& a : first)
++	{
++		if (!a)
++			continue;
++		for (const SphericalRegionP& b : second)
++		{
++			if (b && a->intersects(b))
++				return true;
++		}
++	}
++	return false;
++}
++}
++
++#endif
+diff --git a/plugins/NebulaTextures/src/TileManager.cpp b/plugins/NebulaTextures/src/TileManager.cpp
+index 4a602a0..9d71df9 100644
+--- a/plugins/NebulaTextures/src/TileManager.cpp
++++ b/plugins/NebulaTextures/src/TileManager.cpp
+@@ -19,6 +19,7 @@
+ 
+ // TileManager.cpp
+ #include "TileManager.hpp"
++#include "NebulaTexturePolygonOverlap.hpp"
+ #include "StelApp.hpp"
+ #include "StelFileMgr.hpp"
+ #include "StelModuleMgr.hpp"
+@@ -119,19 +120,19 @@ bool TileManager::hasConflict(StelSkyImageTile* tileA, StelSkyImageTile* tileB)
+ 	for (auto subA : tileA->getSubTiles())
+ 	{
+ 		auto imageA = dynamic_cast<StelSkyImageTile*>(subA);
+-		if (!imageA || !imageA->getVisible() || imageA->getSkyConvexPolygons().isEmpty())
++		if (!imageA || !imageA->getVisible())
++			continue;
++		const auto polygonsA = imageA->getSkyConvexPolygons();
++		if (polygonsA.isEmpty())
+ 			continue;
+-
+-		auto polyA = imageA->getSkyConvexPolygons()[0];
+ 
+ 		for (auto subB : tileB->getSubTiles())
+ 		{
+ 			auto imageB = dynamic_cast<StelSkyImageTile*>(subB);
+-			if (!imageB || !imageB->getVisible() || imageB->getSkyConvexPolygons().isEmpty())
++			if (!imageB || !imageB->getVisible())
+ 				continue;
+-
+-			auto polyB = imageB->getSkyConvexPolygons()[0];
+-			if (polyA->intersects(polyB))
++			const auto polygonsB = imageB->getSkyConvexPolygons();
++			if (NebulaTexturePolygonOverlap::anyPairIntersects(polygonsA, polygonsB))
+ 				return true;
+ 		}
+ 	}
+@@ -152,19 +153,19 @@ void TileManager::resolveConflicts(const QString& defaultTexName, const QString&
+ 	for (auto subDef : defTile->getSubTiles())
+ 	{
+ 		auto tileDef = dynamic_cast<StelSkyImageTile*>(subDef);
+-		if (!tileDef || !tileDef->getVisible() || tileDef->getSkyConvexPolygons().isEmpty())
++		if (!tileDef || !tileDef->getVisible())
++			continue;
++		const auto polygonsDef = tileDef->getSkyConvexPolygons();
++		if (polygonsDef.isEmpty())
+ 			continue;
+-
+-		auto polyDef = tileDef->getSkyConvexPolygons()[0];
+ 
+ 		for (auto subCus : cusTile->getSubTiles())
+ 		{
+ 			auto tileCus = dynamic_cast<StelSkyImageTile*>(subCus);
+-			if (!tileCus || !tileCus->getVisible() || tileCus->getSkyConvexPolygons().isEmpty())
++			if (!tileCus || !tileCus->getVisible())
+ 				continue;
+-
+-			auto polyCus = tileCus->getSkyConvexPolygons()[0];
+-			if (polyCus->intersects(polyDef))
++			const auto polygonsCus = tileCus->getSkyConvexPolygons();
++			if (NebulaTexturePolygonOverlap::anyPairIntersects(polygonsDef, polygonsCus))
+ 			{
+ 				// Hide the default tile if it overlaps with custom tile
+ 				tileDef->setVisible(false);
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 4f3b283..112c696 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1125,6 +1125,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStarCatalogRecords testStarCatalogRecords)
+      SET_TARGET_PROPERTIES(testStarCatalogRecords PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testNebulaTexturePolygonOverlap tests/testNebulaTexturePolygonOverlap.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testNebulaTexturePolygonOverlap PRIVATE ${CMAKE_SOURCE_DIR}/plugins/NebulaTextures/src ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testNebulaTexturePolygonOverlap ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testNebulaTexturePolygonOverlap)
++     ADD_TEST(testNebulaTexturePolygonOverlap testNebulaTexturePolygonOverlap)
++     SET_TARGET_PROPERTIES(testNebulaTexturePolygonOverlap PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testLensDistortionCsv tests/testLensDistortionCsv.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testLensDistortionCsv PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
+      TARGET_LINK_LIBRARIES(testLensDistortionCsv ${TESTS_LIBRARIES})
+diff --git a/src/tests/testNebulaTexturePolygonOverlap.cpp b/src/tests/testNebulaTexturePolygonOverlap.cpp
+new file mode 100644
+index 0000000..87f08c8
+--- /dev/null
++++ b/src/tests/testNebulaTexturePolygonOverlap.cpp
+@@ -0,0 +1,49 @@
++#include <QtTest>
++
++#include "NebulaTexturePolygonOverlap.hpp"
++#include "StelUtils.hpp"
++
++class TestNebulaTexturePolygonOverlap : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void detectsOverlapInLaterPolygons()
++	{
++		const auto square = [](double centerRaDegrees)
++		{
++			QVector<Vec3d> vertices;
++			for (const auto& corner : {QPair<double, double>{-1., -1.}, {1., -1.}, {1., 1.}, {-1., 1.}})
++			{
++				Vec3d vertex;
++				StelUtils::spheToRect((centerRaDegrees + corner.first) * M_PI / 180., corner.second * M_PI / 180., vertex);
++				vertices.append(vertex);
++			}
++			return SphericalRegionP(new SphericalConvexPolygon(vertices));
++		};
++
++		const QList<SphericalRegionP> first{square(40.), square(0.)};
++		const QList<SphericalRegionP> second{square(0.)};
++		QVERIFY(!first.first()->intersects(second.first()));
++		QVERIFY(NebulaTexturePolygonOverlap::anyPairIntersects(first, second));
++	}
++
++	void reportsNoOverlapForSeparatedPolygons()
++	{
++		const auto square = [](double centerRaDegrees)
++		{
++			QVector<Vec3d> vertices;
++			for (const auto& corner : {QPair<double, double>{-1., -1.}, {1., -1.}, {1., 1.}, {-1., 1.}})
++			{
++				Vec3d vertex;
++				StelUtils::spheToRect((centerRaDegrees + corner.first) * M_PI / 180., corner.second * M_PI / 180., vertex);
++				vertices.append(vertex);
++			}
++			return SphericalRegionP(new SphericalConvexPolygon(vertices));
++		};
++		QVERIFY(!NebulaTexturePolygonOverlap::anyPairIntersects({square(40.)}, {square(0.)}));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestNebulaTexturePolygonOverlap)
++#include "testNebulaTexturePolygonOverlap.moc"

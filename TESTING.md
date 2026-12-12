@@ -257,3 +257,10 @@ For LensDistortionEstimator CSV fields containing commas, quotes, or line breaks
 cmake --build "$STELLARIUM_BUILD_DIR" --target LensDistortionEstimator-static testLensDistortionCsv
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testLensDistortionCsv"
 ```
+
+For conflict checks across multiple polygons in a NebulaTextures tile, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target NebulaTextures-static testNebulaTexturePolygonOverlap
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testNebulaTexturePolygonOverlap"
+```
