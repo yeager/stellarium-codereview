@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–059, 1 950 rader). Samtliga 2 068 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 520; totalt **562 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–060, 2 000 rader). Samtliga 2 118 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 525; totalt **567 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 522 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 472 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -54,7 +54,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 057 | 50 | 3 |
 | Planetary Features 058 | 50 | 6 |
 | Planetary Features 059 | 50 | 3 |
-| **Totalt** | **2068** | **562** |
+| Planetary Features 060 | 50 | 5 |
+| **Totalt** | **2118** | **567** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -635,6 +636,11 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 059 | `d93f3319383212189adbb16061afaac8` | Soviet builder of unmanned space stations (1914-1970). | other: Sovjetisk byggare av obemannade rymdstationer (1914–1970). | other: Sovjetisk konstruktör av obemannade rymdstationer (1914–1970). |
 | Planetary Features 059 | `926cf3916f0666ff6f2d08e027de54ef` | Bahn | other: Järnväg | other: Bahn |
 | Planetary Features 059 | `c42e2e5e371c9f85c4cff6ed5e23297d` | Hendrik G.; Dutch astronomer (1838-1923). | other: Hendrik G.; holländsk astronom (1838–1923). | other: Hendrik G.; nederländsk astronom (1838–1923). |
+| Planetary Features 060 | `401eb58b11ce6d96f98cb376b250818b` | Basin | other: Bassäng | other: Basin |
+| Planetary Features 060 | `6ed5eae1147220c36d0ef04a21ee8c1a` | Beer | other: Öl | other: Beer |
+| Planetary Features 060 | `48b040be67b71cb1375c513c12602232` | Bend | other: Böj | other: Bend |
+| Planetary Features 060 | `57a44ec023e2ae25b4afedb936c0e465` | Town in Namibia. | other: Town i Namibia. | other: Stad i Namibia. |
+| Planetary Features 060 | `6170b663d43686de1ea2bc1742c6b9dd` | Town in New S. Wales, Australia. | other: Stad i New S. Wales, Australien. | other: Stad i New South Wales, Australien. |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
