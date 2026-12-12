@@ -1,0 +1,104 @@
+diff --git a/src/core/StelFileMgr.cpp b/src/core/StelFileMgr.cpp
+index 564d390..2d00672 100644
+--- a/src/core/StelFileMgr.cpp
++++ b/src/core/StelFileMgr.cpp
+@@ -26,6 +26,8 @@
+ #include <QDebug>
+ #include <QStandardPaths>
+ #include <QProcessEnvironment>
++#include <QQueue>
++#include <QSet>
+ #include <QtGlobal>
+ 
+ #include <cstdio>
+@@ -273,15 +275,43 @@ QSet<QString> StelFileMgr::listContents(const QString& path, const StelFileMgr::
+ 
+ 	if (recursive)
+ 	{
+-		QSet<QString> dirs = listContents(path, Directory, false);
+-		result = listContents(path, flags, false); // root
+-		// add results for each sub-directory
+-		for (const auto& d : std::as_const(dirs))
++		QQueue<QPair<QString, QString>> directories;
++		QSet<QString> visitedDirectories;
++		for (const auto& rootPath : findFileInAllPaths(path, Directory))
+ 		{
+-			QSet<QString> subDirResult = listContents(path + "/" + d, flags, true);
+-			for (const auto& r : std::as_const(subDirResult))
++			const QString canonicalPath = QFileInfo(rootPath).canonicalFilePath();
++			if (!canonicalPath.isEmpty() && !visitedDirectories.contains(canonicalPath))
+ 			{
+-				result.insert(d + "/" + r);
++				visitedDirectories.insert(canonicalPath);
++				directories.enqueue(qMakePair(rootPath, QString()));
++			}
++		}
++
++		while (!directories.isEmpty())
++		{
++			const auto [directoryPath, relativePath] = directories.dequeue();
++			const QDir directory(directoryPath);
++			for (const auto& entryName : directory.entryList())
++			{
++				if (entryName == "." || entryName == "..")
++					continue;
++
++				const QString entryRelativePath = relativePath.isEmpty()
++						? entryName
++						: relativePath + "/" + entryName;
++				const QFileInfo entryInfo(directory.filePath(entryName));
++				if (fileFlagsCheck(entryInfo, flags))
++					result.insert(entryRelativePath);
++
++				if (entryInfo.isDir())
++				{
++					const QString canonicalPath = entryInfo.canonicalFilePath();
++					if (!canonicalPath.isEmpty() && !visitedDirectories.contains(canonicalPath))
++					{
++						visitedDirectories.insert(canonicalPath);
++						directories.enqueue(qMakePair(entryInfo.filePath(), entryRelativePath));
++					}
++				}
+ 			}
+ 		}
+ 		return result;
+diff --git a/src/tests/testStelFileMgr.cpp b/src/tests/testStelFileMgr.cpp
+index a3454e1..73af44a 100644
+--- a/src/tests/testStelFileMgr.cpp
++++ b/src/tests/testStelFileMgr.cpp
+@@ -284,3 +284,23 @@ void TestStelFileMgr::testListContentsDirAbs()
+ 	resultSetQueryExpected << "ls1" << "ls3";
+ 	QVERIFY(resultSetQuery==resultSetQueryExpected);
+ }
++
++void TestStelFileMgr::testListContentsRecursiveSymlinkLoop()
++{
++#ifndef Q_OS_WIN
++	QTemporaryDir dir;
++	QVERIFY(dir.isValid());
++	const QString root = dir.path() + "/scripts";
++	QVERIFY(QDir().mkpath(root + "/nested"));
++	QVERIFY(QFile::link(root, root + "/nested/back"));
++	QVERIFY(QFileInfo(root + "/nested/back").isSymLink());
++	QVERIFY(QFileInfo(root + "/nested/back").isDir());
++	QVERIFY(StelFileMgr::listContents(root + "/nested", StelFileMgr::Directory).contains("back"));
++	QFile script(root + "/example.ssc");
++	QVERIFY(script.open(QIODevice::WriteOnly));
++	script.close();
++
++	const QSet<QString> files = StelFileMgr::listContents(root, StelFileMgr::File, true);
++	QCOMPARE(files, QSet<QString>{QStringLiteral("example.ssc")});
++#endif
++}
+diff --git a/src/tests/testStelFileMgr.hpp b/src/tests/testStelFileMgr.hpp
+index d672f89..eef0888 100644
+--- a/src/tests/testStelFileMgr.hpp
++++ b/src/tests/testStelFileMgr.hpp
+@@ -47,6 +47,7 @@ private slots:
+ 	void testListContentsFileAbs();
+ 	void testListContentsDir();
+ 	void testListContentsDirAbs();
++	void testListContentsRecursiveSymlinkLoop();
+ 
+ private:
+ 	QTemporaryDir tempDir;

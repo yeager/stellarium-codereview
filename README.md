@@ -282,4 +282,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0226 | Medium | [Bound trigonometry in navigational azimuth calculations](reports/0226-bound-navigation-azimuth-trigonometry.md) | [patch](patches/0226-bound-navigation-azimuth-trigonometry.patch) |
 | 0227 | Low | [Reject invalid Remote Control location altitudes](reports/0227-reject-invalid-location-altitude.md) | [patch](patches/0227-reject-invalid-location-altitude.patch) |
 | 0228 | Medium | [Canonicalize Remote Control location planet names](reports/0228-canonicalize-location-planet-names.md) | [patch](patches/0228-canonicalize-location-planet-names.patch) |
+| 0229 | Low | [Stop recursive file listing at symlink cycles](reports/0229-stop-recursive-file-listing-symlink-cycles.md) | [patch](patches/0229-stop-recursive-file-listing-symlink-cycles.patch) |
 </details>

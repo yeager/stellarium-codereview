@@ -2776,6 +2776,18 @@
       "files": [
         "plugins/RemoteControl/src/LocationService.cpp"
       ]
+    },
+    {
+      "id": "0229",
+      "title": "Stop recursive file listing at symlink cycles",
+      "patch": "patches/0229-stop-recursive-file-listing-symlink-cycles.patch",
+      "report": "reports/0229-stop-recursive-file-listing-symlink-cycles.md",
+      "sha256": "3dd0f72df9fa1b96a830b9cf46b4ab75de11290a43d7e740a61bb5b85d5707fa",
+      "files": [
+        "src/core/StelFileMgr.cpp",
+        "src/tests/testStelFileMgr.cpp",
+        "src/tests/testStelFileMgr.hpp"
+      ]
     }
   ]
 }
