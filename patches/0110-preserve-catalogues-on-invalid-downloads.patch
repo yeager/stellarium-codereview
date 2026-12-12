@@ -1,0 +1,371 @@
+diff --git a/plugins/Exoplanets/src/Exoplanets.cpp b/plugins/Exoplanets/src/Exoplanets.cpp
+index fc0868c..bf5fe80 100644
+--- a/plugins/Exoplanets/src/Exoplanets.cpp
++++ b/plugins/Exoplanets/src/Exoplanets.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ 
++#include "core/CatalogDownload.hpp"
+ #include "StelProjector.hpp"
+ #include "StelPainter.hpp"
+ #include "StelApp.hpp"
+@@ -1045,19 +1046,18 @@ void Exoplanets::downloadComplete(QNetworkReply *reply)
+ 	try
+ 	{
+ 		QString jsonFilePath = StelFileMgr::findFile("modules/Exoplanets", StelFileMgr::Flags(StelFileMgr::Writable|StelFileMgr::Directory)) + "/exoplanets.json";
+-		QFile jsonFile(jsonFilePath);
+-		if (jsonFile.exists())
+-			jsonFile.remove();
+-
+-		if (jsonFile.open(QIODevice::WriteOnly | QIODevice::Text))
++		QString writeError;
++		if (!writeCatalogDownload(jsonFilePath, reply->readAll(), QStringLiteral("stars"), &writeError))
+ 		{
+-			jsonFile.write(reply->readAll());
+-			jsonFile.close();
++			qWarning() << "[Exoplanets] Cannot save downloaded catalogue:" << writeError;
++			updateState = Exoplanets::DownloadError;
++		}
++		else
++		{
++			updateState = Exoplanets::CompleteUpdates;
++			lastUpdate = QDateTime::currentDateTime();
++			conf->setValue("Exoplanets/last_update", lastUpdate.toString(Qt::ISODate));
+ 		}
+-
+-		updateState = Exoplanets::CompleteUpdates;
+-		lastUpdate = QDateTime::currentDateTime();
+-		conf->setValue("Exoplanets/last_update", lastUpdate.toString(Qt::ISODate));
+ 	}
+ 	catch (std::runtime_error &e)
+ 	{
+diff --git a/plugins/MeteorShowers/src/MeteorShowersMgr.cpp b/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
+index 52a3492..e556b50 100644
+--- a/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
++++ b/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
+@@ -23,6 +23,7 @@
+ #include <QSettings>
+ #include <QTimer>
+ 
++#include "core/CatalogDownload.hpp"
+ #include "LabelMgr.hpp"
+ #include "StelObjectMgr.hpp"
+ #ifndef NO_GUI
+@@ -443,20 +444,19 @@ void MeteorShowersMgr::downloadComplete(QNetworkReply *reply)
+ 	try
+ 	{
+ 		QString jsonFilePath = StelFileMgr::findFile("modules/MeteorShowers", StelFileMgr::Flags(StelFileMgr::Writable|StelFileMgr::Directory)) + "/MeteorShowers.json";
+-		QFile jsonFile(jsonFilePath);
+-		if (jsonFile.exists())
+-			jsonFile.remove();
+-
+-		if (jsonFile.open(QIODevice::WriteOnly | QIODevice::Text))
++		QString writeError;
++		if (!writeCatalogDownload(jsonFilePath, reply->readAll(), QStringLiteral("showers"), &writeError))
+ 		{
+-			jsonFile.write(reply->readAll());
+-			jsonFile.close();
++			qWarning() << "[MeteorShowersMgr] Cannot save downloaded catalogue:" << writeError;
++			m_updateState = MeteorShowersMgr::DownloadError;
++		}
++		else
++		{
++			m_updateState = MeteorShowersMgr::CompleteUpdates;
++			qDebug() << "[MeteorShowersMgr] Updating Meteor Showers catalog is complete...";
++			m_lastUpdate = QDateTime::currentDateTime();
++			m_conf->setValue("MeteorShowers/last_update", m_lastUpdate.toString(Qt::ISODate));
+ 		}
+-
+-		m_updateState = MeteorShowersMgr::CompleteUpdates;
+-		qDebug() << "[MeteorShowersMgr] Updating Meteor Showers catalog is complete...";
+-		m_lastUpdate = QDateTime::currentDateTime();
+-		m_conf->setValue("MeteorShowers/last_update", m_lastUpdate.toString(Qt::ISODate));
+ 	}
+ 	catch (std::runtime_error &e)
+ 	{
+diff --git a/plugins/Novae/src/Novae.cpp b/plugins/Novae/src/Novae.cpp
+index 667ee49..061e8ac 100644
+--- a/plugins/Novae/src/Novae.cpp
++++ b/plugins/Novae/src/Novae.cpp
+@@ -16,6 +16,7 @@
+  * Foundation, Inc., 51 Franklin Street, Suite 500, Boston, MA  02110-1335, USA.
+  */
+ 
++#include "core/CatalogDownload.hpp"
+ #include "StelProjector.hpp"
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+@@ -701,20 +702,19 @@ void Novae::downloadComplete(QNetworkReply *reply)
+ 	try
+ 	{
+ 		QString jsonFilePath = StelFileMgr::findFile("modules/Novae", StelFileMgr::Flags(StelFileMgr::Writable|StelFileMgr::Directory)) + "/novae.json";
+-		QFile jsonFile(jsonFilePath);
+-		if (jsonFile.exists())
+-			jsonFile.remove();
+-
+-		if (jsonFile.open(QIODevice::WriteOnly | QIODevice::Text))
++		QString writeError;
++		if (!writeCatalogDownload(jsonFilePath, reply->readAll(), QStringLiteral("nova"), &writeError))
+ 		{
+-			jsonFile.write(reply->readAll());
+-			jsonFile.close();
++			qWarning() << "[Novae] Cannot save downloaded catalogue:" << writeError;
++			updateState = Novae::DownloadError;
+ 		}
++		else
++		{
++			updateState = Novae::CompleteUpdates;
+ 
+-		updateState = Novae::CompleteUpdates;
+-
+-		lastUpdate = QDateTime::currentDateTime();
+-		conf->setValue("Novae/last_update", lastUpdate.toString(Qt::ISODate));
++			lastUpdate = QDateTime::currentDateTime();
++			conf->setValue("Novae/last_update", lastUpdate.toString(Qt::ISODate));
++		}
+ 	}
+ 	catch (std::runtime_error &e)
+ 	{
+diff --git a/plugins/Pulsars/src/Pulsars.cpp b/plugins/Pulsars/src/Pulsars.cpp
+index 23c1103..cce3b2e 100644
+--- a/plugins/Pulsars/src/Pulsars.cpp
++++ b/plugins/Pulsars/src/Pulsars.cpp
+@@ -16,6 +16,7 @@
+  * Foundation, Inc., 51 Franklin Street, Suite 500, Boston, MA  02110-1335, USA.
+  */
+ 
++#include "core/CatalogDownload.hpp"
+ #include "StelProjector.hpp"
+ #include "StelPainter.hpp"
+ #include "StelApp.hpp"
+@@ -780,20 +781,19 @@ void Pulsars::downloadComplete(QNetworkReply *reply)
+ 	try
+ 	{
+ 		QString jsonFilePath = StelFileMgr::findFile("modules/Pulsars", StelFileMgr::Flags(StelFileMgr::Writable|StelFileMgr::Directory)) + "/pulsars.json";
+-		QFile jsonFile(jsonFilePath);
+-		if (jsonFile.exists())
+-			jsonFile.remove();
+-
+-		if (jsonFile.open(QIODevice::WriteOnly | QIODevice::Text))
++		QString writeError;
++		if (!writeCatalogDownload(jsonFilePath, reply->readAll(), QStringLiteral("pulsars"), &writeError))
+ 		{
+-			jsonFile.write(reply->readAll());
+-			jsonFile.close();
++			qWarning() << "[Pulsars] Cannot save downloaded catalogue:" << writeError;
++			updateState = Pulsars::DownloadError;
+ 		}
++		else
++		{
++			updateState = Pulsars::CompleteUpdates;
+ 
+-		updateState = Pulsars::CompleteUpdates;
+-
+-		lastUpdate = QDateTime::currentDateTime();
+-		conf->setValue("Pulsars/last_update", lastUpdate.toString(Qt::ISODate));
++			lastUpdate = QDateTime::currentDateTime();
++			conf->setValue("Pulsars/last_update", lastUpdate.toString(Qt::ISODate));
++		}
+ 	}
+ 	catch (std::runtime_error &e)
+ 	{
+diff --git a/plugins/Quasars/src/Quasars.cpp b/plugins/Quasars/src/Quasars.cpp
+index fe7915e..af9907e 100644
+--- a/plugins/Quasars/src/Quasars.cpp
++++ b/plugins/Quasars/src/Quasars.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ 
++#include "core/CatalogDownload.hpp"
+ #include "StelProjector.hpp"
+ #include "StelPainter.hpp"
+ #include "StelApp.hpp"
+@@ -736,20 +737,19 @@ void Quasars::downloadComplete(QNetworkReply *reply)
+ 	try
+ 	{
+ 		QString jsonFilePath = StelFileMgr::findFile("modules/Quasars", StelFileMgr::Flags(StelFileMgr::Writable|StelFileMgr::Directory)) + "/quasars.json";
+-		QFile jsonFile(jsonFilePath);
+-		if (jsonFile.exists())
+-			jsonFile.remove();
+-
+-		if (jsonFile.open(QIODevice::WriteOnly | QIODevice::Text))
++		QString writeError;
++		if (!writeCatalogDownload(jsonFilePath, reply->readAll(), QStringLiteral("quasars"), &writeError))
+ 		{
+-			jsonFile.write(reply->readAll());
+-			jsonFile.close();
++			qWarning() << "[Quasars] Cannot save downloaded catalogue:" << writeError;
++			updateState = Quasars::DownloadError;
+ 		}
++		else
++		{
++			updateState = Quasars::CompleteUpdates;
+ 
+-		updateState = Quasars::CompleteUpdates;
+-
+-		lastUpdate = QDateTime::currentDateTime();
+-		conf->setValue("Quasars/last_update", lastUpdate.toString(Qt::ISODate));
++			lastUpdate = QDateTime::currentDateTime();
++			conf->setValue("Quasars/last_update", lastUpdate.toString(Qt::ISODate));
++		}
+ 	}
+ 	catch (std::runtime_error &e)
+ 	{
+diff --git a/plugins/Supernovae/src/Supernovae.cpp b/plugins/Supernovae/src/Supernovae.cpp
+index b26bef4..15a90dc 100644
+--- a/plugins/Supernovae/src/Supernovae.cpp
++++ b/plugins/Supernovae/src/Supernovae.cpp
+@@ -16,6 +16,7 @@
+  * Foundation, Inc., 51 Franklin Street, Suite 500, Boston, MA  02110-1335, USA.
+  */
+ 
++#include "core/CatalogDownload.hpp"
+ #include "StelProjector.hpp"
+ #include "StelPainter.hpp"
+ #include "StelApp.hpp"
+@@ -694,20 +695,19 @@ void Supernovae::downloadComplete(QNetworkReply *reply)
+ 	try
+ 	{
+ 		QString jsonFilePath = StelFileMgr::findFile("modules/Supernovae", StelFileMgr::Flags(StelFileMgr::Writable|StelFileMgr::Directory)) + "/supernovae.json";
+-		QFile jsonFile(jsonFilePath);
+-		if (jsonFile.exists())
+-			jsonFile.remove();
+-
+-		if (jsonFile.open(QIODevice::WriteOnly | QIODevice::Text))
++		QString writeError;
++		if (!writeCatalogDownload(jsonFilePath, reply->readAll(), QStringLiteral("supernova"), &writeError))
+ 		{
+-			jsonFile.write(reply->readAll());
+-			jsonFile.close();
++			qWarning() << "[Supernovae] Cannot save downloaded catalogue:" << writeError;
++			updateState = Supernovae::DownloadError;
+ 		}
++		else
++		{
++			updateState = Supernovae::CompleteUpdates;
+ 
+-		updateState = Supernovae::CompleteUpdates;
+-
+-		lastUpdate = QDateTime::currentDateTime();
+-		conf->setValue("Supernovae/last_update", lastUpdate.toString(Qt::ISODate));
++			lastUpdate = QDateTime::currentDateTime();
++			conf->setValue("Supernovae/last_update", lastUpdate.toString(Qt::ISODate));
++		}
+ 	}
+ 	catch (std::runtime_error &e)
+ 	{
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 499a6db..b50b3f6 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -875,6 +875,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testSkyCoords testSkyCoords)
+      SET_TARGET_PROPERTIES(testSkyCoords PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testCatalogDownload tests/testCatalogDownload.cpp)
++     TARGET_LINK_LIBRARIES(testCatalogDownload ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testCatalogDownload)
++     ADD_TEST(testCatalogDownload testCatalogDownload)
++     SET_TARGET_PROPERTIES(testCatalogDownload PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testHipsTileWidth tests/testHipsTileWidth.cpp)
+      TARGET_LINK_LIBRARIES(testHipsTileWidth ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testHipsTileWidth)
+diff --git a/src/core/CatalogDownload.hpp b/src/core/CatalogDownload.hpp
+new file mode 100644
+index 0000000..b2ffc19
+--- /dev/null
++++ b/src/core/CatalogDownload.hpp
+@@ -0,0 +1,46 @@
++#ifndef CATALOGDOWNLOAD_HPP
++#define CATALOGDOWNLOAD_HPP
++
++#include <QFile>
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <QJsonParseError>
++#include <QSaveFile>
++#include <QString>
++
++//! Validate and atomically replace a downloaded JSON catalogue.
++inline bool writeCatalogDownload(const QString& path, const QByteArray& data, const QString& rootKey, QString* error = nullptr)
++{
++	QJsonParseError parseError;
++	const QJsonDocument document = QJsonDocument::fromJson(data, &parseError);
++	if (parseError.error != QJsonParseError::NoError || !document.isObject() || !document.object().value(rootKey).isObject())
++	{
++		if (error)
++			*error = QStringLiteral("invalid JSON catalogue or missing object '%1'").arg(rootKey);
++		return false;
++	}
++
++	QSaveFile file(path);
++	if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
++	{
++		if (error)
++			*error = file.errorString();
++		return false;
++	}
++	if (file.write(data) != data.size())
++	{
++		if (error)
++			*error = file.errorString();
++		file.cancelWriting();
++		return false;
++	}
++	if (!file.commit())
++	{
++		if (error)
++			*error = file.errorString();
++		return false;
++	}
++	return true;
++}
++
++#endif // CATALOGDOWNLOAD_HPP
+diff --git a/src/tests/testCatalogDownload.cpp b/src/tests/testCatalogDownload.cpp
+new file mode 100644
+index 0000000..13cfe50
+--- /dev/null
++++ b/src/tests/testCatalogDownload.cpp
+@@ -0,0 +1,38 @@
++#include <QtTest>
++#include <QTemporaryDir>
++
++#include "core/CatalogDownload.hpp"
++
++class TestCatalogDownload : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void replacesExistingCatalogueAfterValidation()
++	{
++		QTemporaryDir directory;
++		QVERIFY(directory.isValid());
++		const QString path = directory.filePath("catalog.json");
++		QFile original(path);
++		QVERIFY(original.open(QIODevice::WriteOnly));
++		const QByteArray oldData = R"({"items":{"old":true}})";
++		QCOMPARE(original.write(oldData), qint64(oldData.size()));
++		original.close();
++
++		QString error;
++		QVERIFY(!writeCatalogDownload(path, "not json", "items", &error));
++		QVERIFY(!error.isEmpty());
++		QFile preserved(path);
++		QVERIFY(preserved.open(QIODevice::ReadOnly));
++		QCOMPARE(preserved.readAll(), oldData);
++		preserved.close();
++
++		QVERIFY(!writeCatalogDownload(path, R"({"other":{}})", "items", &error));
++		QVERIFY(writeCatalogDownload(path, R"({"items":{"new":true}})", "items", &error));
++		QVERIFY(preserved.open(QIODevice::ReadOnly));
++		QCOMPARE(preserved.readAll(), QByteArray(R"({"items":{"new":true}})"));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestCatalogDownload)
++#include "testCatalogDownload.moc"

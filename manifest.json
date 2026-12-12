@@ -1290,6 +1290,24 @@
         "plugins/Quasars/src/Quasars.cpp",
         "plugins/Supernovae/src/Supernovae.cpp"
       ]
+    },
+    {
+      "id": "0110",
+      "title": "Preserve catalogues on invalid downloads",
+      "patch": "patches/0110-preserve-catalogues-on-invalid-downloads.patch",
+      "report": "reports/0110-preserve-catalogues-on-invalid-downloads.md",
+      "sha256": "3725fbd8c3cf3b836ca2694892fcb9b4b0dda0c84eb433a562f220b2aa954192",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/CatalogDownload.hpp",
+        "src/tests/testCatalogDownload.cpp",
+        "plugins/Exoplanets/src/Exoplanets.cpp",
+        "plugins/MeteorShowers/src/MeteorShowersMgr.cpp",
+        "plugins/Novae/src/Novae.cpp",
+        "plugins/Pulsars/src/Pulsars.cpp",
+        "plugins/Quasars/src/Quasars.cpp",
+        "plugins/Supernovae/src/Supernovae.cpp"
+      ]
     }
   ]
 }
