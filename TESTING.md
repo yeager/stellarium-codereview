@@ -236,3 +236,10 @@ For meteor shower activity across solar longitude zero, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target MeteorShowers-static testMeteorShowers
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/MeteorShowers/src/test/testMeteorShowers"
 ```
+
+For height queries on mesh maximum boundaries, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target Scenery3d-static testHeightmap
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testHeightmap"
+```

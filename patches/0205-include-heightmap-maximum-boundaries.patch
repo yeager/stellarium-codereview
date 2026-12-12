@@ -1,0 +1,42 @@
+diff --git a/plugins/Scenery3d/src/Heightmap.cpp b/plugins/Scenery3d/src/Heightmap.cpp
+index 9d7bd2d..5c41203 100644
+--- a/plugins/Scenery3d/src/Heightmap.cpp
++++ b/plugins/Scenery3d/src/Heightmap.cpp
+@@ -225,8 +225,13 @@ Heightmap::GridSpace* Heightmap::getSpace(const float x, const float y) const
+ 	if (grid == nullptr)
+ 		return nullptr;
+ 
+-	int ix = (x - min[0]) / (range[0]) * GRID_LENGTH;
+-	int iy = (y - min[1]) / (range[1]) * GRID_LENGTH;
++	if (x < min[0] || x > max[0] || y < min[1] || y > max[1])
++		return nullptr;
++
++	int ix = (x - min[0]) / range[0] * GRID_LENGTH;
++	int iy = (y - min[1]) / range[1] * GRID_LENGTH;
++	ix = std::min(ix, GRID_LENGTH - 1);
++	iy = std::min(iy, GRID_LENGTH - 1);
+ 
+ 	if ((ix < 0) || (ix >= GRID_LENGTH) || (iy < 0) || (iy >= GRID_LENGTH))
+ 	{
+diff --git a/src/tests/testHeightmap.cpp b/src/tests/testHeightmap.cpp
+index 2e97201..7f81eb8 100644
+--- a/src/tests/testHeightmap.cpp
++++ b/src/tests/testHeightmap.cpp
+@@ -13,6 +13,17 @@ class TestHeightmap : public QObject
+ 	Q_OBJECT
+ 
+ private slots:
++	void includesMaximumMeshBoundaries()
++	{
++		Heightmap heightmap;
++		heightmap.setNullHeight(-5.f);
++		heightmap.setMeshData(Heightmap::IdxList{0, 1, 2}, Heightmap::PosList{
++			Vec3f(0.f, 0.f, 1.f), Vec3f(1.f, 0.f, 2.f), Vec3f(0.f, 1.f, 3.f)
++		});
++		QCOMPARE(heightmap.getHeight(1.f, 0.f), 2.f);
++		QCOMPARE(heightmap.getHeight(0.f, 1.f), 3.f);
++	}
++
+ 	void degenerateHorizontalExtentReturnsNullHeight()
+ 	{
+ 		Heightmap heightmap;

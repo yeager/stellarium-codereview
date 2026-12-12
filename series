@@ -202,3 +202,4 @@ patches/0201-reject-nonfinite-remote-movement-values.patch
 patches/0202-reject-nonfinite-satellite-extra-data.patch
 patches/0203-include-nearby-time-navigator-events.patch
 patches/0204-handle-meteor-shower-longitude-wrap.patch
+patches/0205-include-heightmap-maximum-boundaries.patch

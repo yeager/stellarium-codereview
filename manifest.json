@@ -2486,6 +2486,17 @@
         "plugins/MeteorShowers/src/test/testMeteorShowers.cpp",
         "plugins/MeteorShowers/src/test/testMeteorShowers.hpp"
       ]
+    },
+    {
+      "id": "0205",
+      "title": "Include heightmap maximum boundaries",
+      "patch": "patches/0205-include-heightmap-maximum-boundaries.patch",
+      "report": "reports/0205-include-heightmap-maximum-boundaries.md",
+      "sha256": "72a79fc4dcd1c9e32752086a67fb96e29f102e0fff459012b351c2fd02762495",
+      "files": [
+        "plugins/Scenery3d/src/Heightmap.cpp",
+        "src/tests/testHeightmap.cpp"
+      ]
     }
   ]
 }
