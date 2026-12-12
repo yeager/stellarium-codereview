@@ -2309,6 +2309,17 @@
         "src/core/modules/SolarSystem.cpp",
         "src/tests/testDisplayScale.cpp"
       ]
+    },
+    {
+      "id": "0190",
+      "title": "Validate spherical mirror radii",
+      "patch": "patches/0190-validate-spherical-mirror-radii.patch",
+      "report": "reports/0190-validate-spherical-mirror-radii.md",
+      "sha256": "3abb47b9315b1d46338e5721d93302d2c887724deb643b1562e39e68240088fe",
+      "files": [
+        "src/core/SphericMirrorCalculator.cpp",
+        "src/tests/testSphericMirrorCalculator.cpp"
+      ]
     }
   ]
 }

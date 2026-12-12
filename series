@@ -187,3 +187,4 @@ patches/0186-angle-measure-ignore-invalid-endpoints.patch
 patches/0187-reject-invalid-tonemapping-parameters.patch
 patches/0188-validate-dynamic-moon-fov-range.patch
 patches/0189-validate-solar-system-display-scales.patch
+patches/0190-validate-spherical-mirror-radii.patch

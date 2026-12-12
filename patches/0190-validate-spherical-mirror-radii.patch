@@ -1,0 +1,54 @@
+diff --git a/src/core/SphericMirrorCalculator.cpp b/src/core/SphericMirrorCalculator.cpp
+index 7f22fd5..0abd653 100644
+--- a/src/core/SphericMirrorCalculator.cpp
++++ b/src/core/SphericMirrorCalculator.cpp
+@@ -19,6 +19,7 @@
+  */
+ 
+ #include "SphericMirrorCalculator.hpp"
++#include "PositiveFiniteValue.hpp"
+ #include <QSettings>
+ #include <QDebug>
+ #include "StelUtils.hpp"
+@@ -29,9 +30,9 @@ SphericMirrorCalculator::SphericMirrorCalculator(const QSettings& conf)
+ 				conf.value("spheric_mirror/mirror_position_x",0.0).toFloat(),
+ 				conf.value("spheric_mirror/mirror_position_y",2.0).toFloat(),
+ 				conf.value("spheric_mirror/mirror_position_z",0.0).toFloat());
+-	const float mirror_radius(conf.value("spheric_mirror/mirror_radius",0.25).toFloat());
++	const float mirror_radius(positiveFiniteOr(conf.value("spheric_mirror/mirror_radius",0.25).toFloat(), 0.25f));
+ 	DomeCenter = mirror_position * (-1.0f/mirror_radius);
+-	const float dome_radius(conf.value("spheric_mirror/dome_radius",2.5).toFloat());
++	const float dome_radius(positiveFiniteOr(conf.value("spheric_mirror/dome_radius",2.5).toFloat(), 2.5f));
+ 	DomeRadius = dome_radius / mirror_radius;
+ 	const Vec3f projector_position(
+ 				conf.value("spheric_mirror/projector_position_x",0.0).toFloat(),
+diff --git a/src/tests/testSphericMirrorCalculator.cpp b/src/tests/testSphericMirrorCalculator.cpp
+index 9616af7..06b8660 100644
+--- a/src/tests/testSphericMirrorCalculator.cpp
++++ b/src/tests/testSphericMirrorCalculator.cpp
+@@ -17,6 +17,25 @@ class TestSphericMirrorCalculator : public QObject
+ 	Q_OBJECT
+ 
+ private slots:
++	void invalidConfiguredRadiiUseDefaults()
++	{
++		QTemporaryDir directory;
++		QVERIFY(directory.isValid());
++		QSettings settings(directory.filePath("mirror.ini"), QSettings::IniFormat);
++		settings.setValue("spheric_mirror/mirror_radius", 0.0);
++		settings.setValue("spheric_mirror/dome_radius", 0.0);
++		settings.setValue("spheric_mirror/image_distance_div_height", 1.0);
++		settings.setValue("spheric_mirror/flip_horz", false);
++		settings.setValue("spheric_mirror/flip_vert", false);
++		settings.setValue("spheric_mirror/projector_delta", 0.0);
++
++		const SphericMirrorCalculator calculator(settings);
++		Vec3f position;
++		QVERIFY(calculator.retransform(0.0f, 0.0f, position));
++		for (int i = 0; i < 3; ++i)
++			QVERIFY(std::isfinite(position[i]));
++	}
++
+ 	void tangentRayDoesNotProduceNonFiniteDerivatives()
+ 	{
+ 		QTemporaryDir directory;

@@ -131,3 +131,10 @@ For Solar System display scale validation, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testDisplayScale
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testDisplayScale"
 ```
+
+For spherical mirror radius validation, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testSphericMirrorCalculator
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testSphericMirrorCalculator"
+```
