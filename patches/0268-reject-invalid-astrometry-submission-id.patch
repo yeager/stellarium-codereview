@@ -1,0 +1,120 @@
+diff --git a/plugins/NebulaTextures/src/CMakeLists.txt b/plugins/NebulaTextures/src/CMakeLists.txt
+--- a/plugins/NebulaTextures/src/CMakeLists.txt
++++ b/plugins/NebulaTextures/src/CMakeLists.txt
+@@ -15,6 +15,7 @@
+      gui/NebulaTexturesDialog.cpp
+      PlateSolver.hpp
+      PlateSolver.cpp
++     PlateSolverResponse.hpp
+      TextureConfigManager.hpp
+      TextureConfigManager.cpp
+      SkyCoords.hpp
+diff --git a/plugins/NebulaTextures/src/PlateSolver.cpp b/plugins/NebulaTextures/src/PlateSolver.cpp
+--- a/plugins/NebulaTextures/src/PlateSolver.cpp
++++ b/plugins/NebulaTextures/src/PlateSolver.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "PlateSolver.hpp"
++#include "PlateSolverResponse.hpp"
+ #include <QFile>
+ #include <QFileInfo>
+ #include <QDateTime>
+@@ -277,8 +278,11 @@
+ 		return;
+ 	}
+ 
+-	QJsonObject json = QJsonDocument::fromJson(content).object();
+-	subId = QString::number(json["subid"].toInt());
++	if (!parseAstrometrySubmissionId(content, subId))
++	{
++		emit uploadFailed(q_("Invalid submission response."));
++		return;
++	}
+ 
+ 	subStatusTimer->start(5000);
+ 	emit uploadSuccess();
+diff --git a/plugins/NebulaTextures/src/PlateSolverResponse.hpp b/plugins/NebulaTextures/src/PlateSolverResponse.hpp
+new file mode 100644
+--- /dev/null
++++ b/plugins/NebulaTextures/src/PlateSolverResponse.hpp
+@@ -0,0 +1,37 @@
++/*
++ * Nebula Textures plug-in for Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef PLATESOLVERRESPONSE_HPP
++#define PLATESOLVERRESPONSE_HPP
++
++#include <QByteArray>
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <QJsonParseError>
++#include <QString>
++
++#include <cmath>
++#include <limits>
++
++inline bool parseAstrometrySubmissionId(const QByteArray& response, QString& submissionId)
++{
++	QJsonParseError error;
++	const QJsonDocument document = QJsonDocument::fromJson(response, &error);
++	if (error.error != QJsonParseError::NoError || !document.isObject())
++		return false;
++
++	const QJsonValue value = document.object().value(QStringLiteral("subid"));
++	if (!value.isDouble())
++		return false;
++
++	const double id = value.toDouble();
++	if (!std::isfinite(id) || id < 1.0 || id > std::numeric_limits<int>::max() || std::floor(id) != id)
++		return false;
++
++	submissionId = QString::number(static_cast<int>(id));
++	return true;
++}
++
++#endif // PLATESOLVERRESPONSE_HPP
+diff --git a/plugins/NebulaTextures/src/testPlateSolver.cpp b/plugins/NebulaTextures/src/testPlateSolver.cpp
+--- a/plugins/NebulaTextures/src/testPlateSolver.cpp
++++ b/plugins/NebulaTextures/src/testPlateSolver.cpp
+@@ -6,12 +6,38 @@
+ #include <QtTest>
+ 
+ #include "PlateSolver.hpp"
++#include "PlateSolverResponse.hpp"
+ 
+ class TestPlateSolver : public QObject
+ {
+ 	Q_OBJECT
+ 
+ private slots:
++	void parsesValidSubmissionId()
++	{
++		QString submissionId;
++		QVERIFY(parseAstrometrySubmissionId(R"({"status":"success","subid":12345})", submissionId));
++		QCOMPARE(submissionId, QStringLiteral("12345"));
++	}
++
++	void rejectsInvalidSubmissionIds()
++	{
++		const QStringList invalidResponses{
++			"not json",
++			R"({"status":"error"})",
++			R"({"subid":0})",
++			R"({"subid":-1})",
++			R"({"subid":1.5})",
++			R"({"subid":2147483648})",
++			R"({"subid":"123"})"
++		};
++		for (const QString& response : invalidResponses)
++		{
++			QString submissionId;
++			QVERIFY2(!parseAstrometrySubmissionId(response.toUtf8(), submissionId), qPrintable(response));
++		}
++	}
++
+ 	void rejectsEmptyAndIncompleteWcs()
+ 	{
+ 		QVERIFY(!PlateSolver::parseWcsText(QString()).valid);

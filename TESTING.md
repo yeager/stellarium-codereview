@@ -455,3 +455,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testLocationDistance
 "$STELLARIUM_BUILD_DIR/src/testLocationDistance" serializeToLinePreservesLightPollution
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testLocationDistance$' --output-on-failure
 ```
+
+For Astrometry.net submission response validation, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testPlateSolver
+"$STELLARIUM_BUILD_DIR/plugins/NebulaTextures/src/testPlateSolver" parsesValidSubmissionId rejectsInvalidSubmissionIds
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testPlateSolver$' --output-on-failure
+```

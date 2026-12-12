@@ -3244,6 +3244,19 @@
         "src/core/StelLocation.cpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0268",
+      "title": "Reject invalid Astrometry submission IDs",
+      "patch": "patches/0268-reject-invalid-astrometry-submission-id.patch",
+      "report": "reports/0268-reject-invalid-astrometry-submission-id.md",
+      "sha256": "fac996bbffc8956efe93e34ca30ce4d3a6c5b8ab0433b958ad5453e763487f32",
+      "files": [
+        "plugins/NebulaTextures/src/CMakeLists.txt",
+        "plugins/NebulaTextures/src/PlateSolver.cpp",
+        "plugins/NebulaTextures/src/PlateSolverResponse.hpp",
+        "plugins/NebulaTextures/src/testPlateSolver.cpp"
+      ]
     }
   ]
 }
