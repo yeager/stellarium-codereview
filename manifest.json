@@ -1568,6 +1568,18 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0132",
+      "title": "Handle short line arrays in discontinuity checks",
+      "patch": "patches/0132-core-handle-short-line-arrays.patch",
+      "report": "reports/0132-core-handle-short-line-arrays.md",
+      "sha256": "0e81116fcfd9e71829cddd6ad788102ff6d88ef455e48bf5e6e8ec17a9db1b3d",
+      "files": [
+        "src/core/StelVertexArray.cpp",
+        "src/tests/testStelVertexArray.cpp",
+        "src/tests/testStelVertexArray.hpp"
+      ]
     }
   ]
 }

@@ -1,0 +1,49 @@
+--- a/src/core/StelVertexArray.cpp
++++ b/src/core/StelVertexArray.cpp
+@@ -23,6 +23,13 @@
+ StelVertexArray StelVertexArray::removeDiscontinuousTriangles(const StelProjector* prj) const
+ {
+ 	StelVertexArray ret = *this;
++	if (!isIndexed() && vertex.size() < 2 &&
++	    (primitiveType == LineLoop || primitiveType == LineStrip))
++	{
++		ret.vertex.clear();
++		ret.indices.clear();
++		return ret;
++	}
+ 
+ 	if (isIndexed())
+ 	{
+--- a/src/tests/testStelVertexArray.cpp
++++ b/src/tests/testStelVertexArray.cpp
+@@ -51,6 +51,20 @@
+ 	}
+ }
+ 
++void TestStelVertexArray::testShortLineArrays()
++{
++	for (const auto primitive : {StelVertexArray::LineLoop, StelVertexArray::LineStrip})
++	{
++		for (const QVector<Vec3d>& vertices : {QVector<Vec3d>(), QVector<Vec3d>{Vec3d(1.0, 0.0, 0.0)}})
++		{
++			const StelVertexArray array(vertices, primitive);
++			const StelVertexArray result = array.removeDiscontinuousTriangles(nullptr);
++			QVERIFY(result.vertex.isEmpty());
++			QVERIFY(result.indices.isEmpty());
++		}
++	}
++}
++
+ 
+ void TestStelVertexArray::initTestCase()
+ {
+--- a/src/tests/testStelVertexArray.hpp
++++ b/src/tests/testStelVertexArray.hpp
+@@ -30,6 +30,7 @@
+ Q_OBJECT
+ private slots:
+ 	void testIndexedTriangleCounts();
++	void testShortLineArrays();
+ 	void initTestCase();
+ 	void benchmarkForeachTriangleNoOp();
+ 	void benchmarkForeachTriangle();
