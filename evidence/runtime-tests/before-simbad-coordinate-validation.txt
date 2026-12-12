@@ -1,0 +1,4 @@
+Original SIMBAD coordinate check (Qt 6.11.2):
+raOk=1 decOk=1 accepted=1 raFinite=0 decFinite=1
+
+The original parser rejects only failed conversions. Both conversions succeed here, so NaN RA and declination 91 degrees were accepted.

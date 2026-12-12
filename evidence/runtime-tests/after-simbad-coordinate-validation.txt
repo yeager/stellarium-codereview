@@ -1,0 +1,8 @@
+********* Start testing of TestSimbadCoordinates *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestSimbadCoordinates::initTestCase()
+PASS   : TestSimbadCoordinates::acceptsFiniteCoordinatesInRange()
+PASS   : TestSimbadCoordinates::rejectsInvalidCoordinatesWithoutChangingOutputs()
+PASS   : TestSimbadCoordinates::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 0ms
+********* Finished testing of TestSimbadCoordinates *********

@@ -3071,6 +3071,19 @@
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
       ]
+    },
+    {
+      "id": "0254",
+      "title": "Validate SIMBAD result coordinates",
+      "patch": "patches/0254-validate-simbad-result-coordinates.patch",
+      "report": "reports/0254-validate-simbad-result-coordinates.md",
+      "sha256": "1e3f93ea90279b85176f0ac830b0feb8c853d068551b6cce7e45f7747130ef29",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/SimbadCoordinates.hpp",
+        "src/core/SimbadSearcher.cpp",
+        "src/tests/testSimbadCoordinates.cpp"
+      ]
     }
   ]
 }

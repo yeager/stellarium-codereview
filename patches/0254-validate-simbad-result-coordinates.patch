@@ -1,0 +1,121 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 1440c80..6dbb355 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1461,4 +1461,10 @@ IF(ENABLE_TESTING)
+      SET_TESTS_PROPERTIES(testStelSkyCultureMgr PROPERTIES
+           ENVIRONMENT "STELLARIUM_DATA_ROOT=${PROJECT_SOURCE_DIR}")
+ 
++     ADD_EXECUTABLE(testSimbadCoordinates tests/testSimbadCoordinates.cpp)
++     TARGET_LINK_LIBRARIES(testSimbadCoordinates Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testSimbadCoordinates)
++     ADD_TEST(testSimbadCoordinates testSimbadCoordinates)
++     SET_TARGET_PROPERTIES(testSimbadCoordinates PROPERTIES FOLDER "src/tests")
++
+ ENDIF (ENABLE_TESTING)
+diff --git a/src/core/SimbadCoordinates.hpp b/src/core/SimbadCoordinates.hpp
+new file mode 100644
+index 0000000..2504f0c
+--- /dev/null
++++ b/src/core/SimbadCoordinates.hpp
+@@ -0,0 +1,26 @@
++#ifndef SIMBADCOORDINATES_HPP
++#define SIMBADCOORDINATES_HPP
++
++#include <QByteArray>
++#include <QList>
++#include <cmath>
++
++inline bool parseSimbadCoordinates(const QList<QByteArray> &fields, double &raRadians, double &decRadians)
++{
++	if (fields.size() != 2)
++		return false;
++
++	bool raOk = false;
++	bool decOk = false;
++	const double raDegrees = fields.at(0).toDouble(&raOk);
++	const double decDegrees = fields.at(1).toDouble(&decOk);
++	if (!raOk || !decOk || !std::isfinite(raDegrees) || !std::isfinite(decDegrees) ||
++	    raDegrees < 0.0 || raDegrees > 360.0 || decDegrees < -90.0 || decDegrees > 90.0)
++		return false;
++
++	raRadians = raDegrees * M_PI / 180.0;
++	decRadians = decDegrees * M_PI / 180.0;
++	return true;
++}
++
++#endif // SIMBADCOORDINATES_HPP
+diff --git a/src/core/SimbadSearcher.cpp b/src/core/SimbadSearcher.cpp
+index 0e8c0bb..54848d3 100644
+--- a/src/core/SimbadSearcher.cpp
++++ b/src/core/SimbadSearcher.cpp
+@@ -21,6 +21,7 @@
+ #include "StelUtils.hpp"
+ #include "StelTranslator.hpp"
+ #include "SimbadResponse.hpp"
++#include "SimbadCoordinates.hpp"
+ #include <QNetworkReply>
+ #include <QNetworkAccessManager>
+ #include <QDebug>
+@@ -137,10 +138,9 @@ void SimbadLookupReply::httpQueryFinished()
+ 				}
+ 				else
+ 				{
+-					bool ok1, ok2;
+-					const double ra = l[0].toDouble(&ok1)*M_PI/180.;
+-					const double dec = l[1].toDouble(&ok2)*M_PI/180.;
+-					if (ok1==false || ok2==false)
++					double ra = 0.0;
++					double dec = 0.0;
++					if (!parseSimbadCoordinates(l, ra, dec))
+ 					{
+ 						currentStatus = SimbadLookupErrorOccured;
+ 						errorString = q_("Error parsing position");
+diff --git a/src/tests/testSimbadCoordinates.cpp b/src/tests/testSimbadCoordinates.cpp
+new file mode 100644
+index 0000000..6b78caf
+--- /dev/null
++++ b/src/tests/testSimbadCoordinates.cpp
+@@ -0,0 +1,42 @@
++#include <QtTest>
++
++#include "core/SimbadCoordinates.hpp"
++
++class TestSimbadCoordinates : public QObject
++{
++	Q_OBJECT
++private slots:
++	void acceptsFiniteCoordinatesInRange();
++	void rejectsInvalidCoordinatesWithoutChangingOutputs();
++};
++
++void TestSimbadCoordinates::acceptsFiniteCoordinatesInRange()
++{
++	double ra = 0.0;
++	double dec = 0.0;
++	QVERIFY(parseSimbadCoordinates({"180", "-90"}, ra, dec));
++	QCOMPARE(ra, M_PI);
++	QCOMPARE(dec, -M_PI / 2.0);
++	QVERIFY(parseSimbadCoordinates({"360", "90"}, ra, dec));
++	QCOMPARE(ra, 2.0 * M_PI);
++	QCOMPARE(dec, M_PI / 2.0);
++}
++
++void TestSimbadCoordinates::rejectsInvalidCoordinatesWithoutChangingOutputs()
++{
++	const QList<QList<QByteArray>> invalid = {
++		{"nan", "0"}, {"inf", "0"}, {"-inf", "0"}, {"0", "nan"},
++		{"-1", "0"}, {"361", "0"}, {"0", "-91"}, {"0", "91"}, {"0"}
++	};
++	for (const auto &fields : invalid)
++	{
++		double ra = 1.0;
++		double dec = 2.0;
++		QVERIFY(!parseSimbadCoordinates(fields, ra, dec));
++		QCOMPARE(ra, 1.0);
++		QCOMPARE(dec, 2.0);
++	}
++}
++
++QTEST_APPLESS_MAIN(TestSimbadCoordinates)
++#include "testSimbadCoordinates.moc"
