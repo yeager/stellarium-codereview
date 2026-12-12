@@ -215,3 +215,10 @@ For finite Remote Control movement and view values, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target RemoteControl-static testRemoteControl
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl"
 ```
+
+For satellite extra-data validation, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target Satellites-static testSatellites
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites"
+```

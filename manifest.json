@@ -2450,6 +2450,17 @@
       "files": [
         "plugins/RemoteControl/src/MainService.cpp"
       ]
+    },
+    {
+      "id": "0202",
+      "title": "Reject non-finite satellite extra data",
+      "patch": "patches/0202-reject-nonfinite-satellite-extra-data.patch",
+      "report": "reports/0202-reject-nonfinite-satellite-extra-data.md",
+      "sha256": "f45a833f85d2f558fc934545220ed72f8f18e63e1382eccb55ce0c1333618a4b",
+      "files": [
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.cpp"
+      ]
     }
   ]
 }

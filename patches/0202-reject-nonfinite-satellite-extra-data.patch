@@ -1,0 +1,26 @@
+diff --git a/plugins/Satellites/src/Satellites.cpp b/plugins/Satellites/src/Satellites.cpp
+index cbb326b..95ce5bb 100644
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -3491,7 +3491,7 @@ bool Satellites::parseExtraDataLine(const QString& line, int& noradId, double& s
+ 	bool crossSectionOk = true;
+ 	const double magnitude = magnitudeText.isEmpty() ? 0.0 : magnitudeText.toDouble(&magnitudeOk);
+ 	const double crossSection = crossSectionText.isEmpty() ? 0.0 : crossSectionText.toDouble(&crossSectionOk);
+-	if (!magnitudeOk || !crossSectionOk)
++	if (!magnitudeOk || !crossSectionOk || !std::isfinite(magnitude) || !std::isfinite(crossSection))
+ 		return false;
+ 
+ 	noradId = parsedId;
+diff --git a/plugins/Satellites/src/test/testSatellites.cpp b/plugins/Satellites/src/test/testSatellites.cpp
+index 9aa3457..263a60d 100644
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -251,6 +251,8 @@ void TestSatellites::testParseExtraDataLine()
+ 	QVERIFY(!Satellites::parseExtraDataLine(QStringLiteral("1234\t2.5"), noradId, magnitude, crossSection, hasMagnitude, hasCrossSection));
+ 	QVERIFY(!Satellites::parseExtraDataLine(QStringLiteral("bad\t2.5\t1.0"), noradId, magnitude, crossSection, hasMagnitude, hasCrossSection));
+ 	QVERIFY(!Satellites::parseExtraDataLine(QStringLiteral("1234\tbad\t1.0"), noradId, magnitude, crossSection, hasMagnitude, hasCrossSection));
++	QVERIFY(!Satellites::parseExtraDataLine(QStringLiteral("1234\tnan\t1.0"), noradId, magnitude, crossSection, hasMagnitude, hasCrossSection));
++	QVERIFY(!Satellites::parseExtraDataLine(QStringLiteral("1234\t2.5\tinf"), noradId, magnitude, crossSection, hasMagnitude, hasCrossSection));
+ 	QCOMPARE(noradId, -1);
+ 	QCOMPARE(magnitude, -1.0);
+ 	QCOMPARE(crossSection, -1.0);

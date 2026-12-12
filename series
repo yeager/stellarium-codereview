@@ -199,3 +199,4 @@ patches/0198-keep-minute-hiPS-release-cache-version.patch
 patches/0199-fallback-to-standard-utm-zones-outside-special-bands.patch
 patches/0200-reject-invalid-remote-window-dimensions.patch
 patches/0201-reject-nonfinite-remote-movement-values.patch
+patches/0202-reject-nonfinite-satellite-extra-data.patch
