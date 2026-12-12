@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–085, 3 250 rader). Samtliga 3 368 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 650; totalt **692 översättningar korrigerades**. 18 222 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–086, 3 300 rader). Samtliga 3 418 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 657; totalt **699 översättningar korrigerades**. 18 172 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 222 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 172 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -80,7 +80,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 083 | 50 | 2 |
 | Planetary Features 084 | 50 | 4 |
 | Planetary Features 085 | 50 | 3 |
-| **Totalt** | **3368** | **692** |
+| Planetary Features 086 | 50 | 7 |
+| **Totalt** | **3418** | **699** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -824,13 +825,21 @@ Följande problem gäller källbeskrivningarna, inte svensk grammatik. Översät
 | Planetary Features 085 | `2850970c4dfb819c85adc29a5525ca9d` | Town in China (Jiangsu Province). | other: Stad i Kina (Jiangsu-provinsen). | other: Stad i provinsen Jiangsu i Kina. |
 | Planetary Features 085 | `fbf73bdd3b85dacaf71a7426b2ad05c7` | Güimar | other: Güimar | other: Güímar |
 
+| Planetary Features 086 | `e93f32e887a8f6678a404aab9573aff5` | Airy | other: Luftig | other: Airy |
+| Planetary Features 086 | `366d871314e9cfd14c263a5b096d1556` | ”Deucalion's region;” Deucalion was King of Thessaly who saved himself from flood. | other: "Deucalions region;" Deucalion var kung av Thessalien som räddade sig själv från översvämning. | other: ”Deucalions region”; Deucalion var kung i Thessalien och överlevde översvämningen. |
+| Planetary Features 086 | `c2ca0f1d39d270f61a4e2ec56228f7d7` | Designation of 2nd part of old feature “Nilus.” | other: Beteckning på 2:a delen av det gamla kännetecknet ”Nilus”. | other: Beteckning för den andra delen av den äldre formationen ”Nilus”. |
+| Planetary Features 086 | `1e2e05760da7ea254556112dcdf6f9f4` | Country of the Aruncii (Ausones in Greek). | other: Land för Aruncii (Ausones på grekiska). | other: Aruncii-folkets land (på grekiska: Ausones). |
+| Planetary Features 086 | `7a188b5896f3c8bb152c271d40ee7b96` | Amazonis | other: Amazonas | other: Amazonis |
+| Planetary Features 086 | `cad1897ecb46292e433bd6945167be88` | Egyptian drug of forgetfulness. | other: Egyptisk drog för glömska. | other: Egyptiskt medel som framkallar glömska. |
+| Planetary Features 086 | `5f2ef8e3fe84696ba9b540ffaeb1e095` | Named for Aonides, or Muses. | other: Uppkallad efter Aonides eller Muses. | other: Uppkallad efter Aoniderna, det vill säga muserna. |
+
 ## Källtext att rätta
 
 Planetary Features batch 085 har strängnyckeln `Güimar` (resource string ID `fbf73bdd3b85dacaf71a7426b2ad05c7`). Den officiella stavningen av orten på Teneriffa är `Güímar`; den svenska översättningen har rättats till den formen. Källnyckeln behöver rättas uppströms. Se [Ayuntamiento de Güímar](https://www.guimar.es/).
 
 ## Kvalitetssäkring
 
-De tidigare batcharnas QA-resultat dokumenteras per batch i granskningsartefakterna. För batch 085 lästes alla 50 svenska måltexter och granskningsflaggor tillbaka exakt från Transifex; de tre ändrade måltexterna fick inga svlang-anglicism- eller skrivregelsvarningar. Hunspell markerade endast egennamnen Piscinas, Jiangsu och Güímar. Batch 080 har 0 l10n-lint-fel och 0 varningar, 0 svlang-fynd och 50/50 exakt API-avläsning med granskningsflagga. Dess Hunspell-okända ord granskades manuellt som orts- och personnamn, fackförkortning eller namnled; inget vanligt svenskt ord lämnades oklart. Batcharna har noll l10n-lint-fel och noll varningar efter korrigering, noll fynd i svlang-kontrollerna och exakta API-avläsningar av måltext och granskningsflagga. Hunspell-träffar granskades manuellt som namn, etnonymer, facktermer eller möjliga ordboksord; de har inte godkänts automatiskt.
+De tidigare batcharnas QA-resultat dokumenteras per batch i granskningsartefakterna. För batch 085 lästes alla 50 svenska måltexter och granskningsflaggor tillbaka exakt från Transifex; de tre ändrade måltexterna fick inga svlang-anglicism- eller skrivregelsvarningar. Hunspell markerade endast egennamnen Piscinas, Jiangsu och Güímar. För batch 086 lästes samtliga 50 måltexter och granskningsflaggor tillbaka exakt; de sju ändrade måltexterna gav inga svlang-fynd. Hunspell-utfallet för ändringarna bestod av egennamn och antika namnformer. Batch 080 har 0 l10n-lint-fel och 0 varningar, 0 svlang-fynd och 50/50 exakt API-avläsning med granskningsflagga. Dess Hunspell-okända ord granskades manuellt som orts- och personnamn, fackförkortning eller namnled; inget vanligt svenskt ord lämnades oklart. Batcharna har noll l10n-lint-fel och noll varningar efter korrigering, noll fynd i svlang-kontrollerna och exakta API-avläsningar av måltext och granskningsflagga. Hunspell-träffar granskades manuellt som namn, etnonymer, facktermer eller möjliga ordboksord; de har inte godkänts automatiskt.
 
 ## Underlag
 
