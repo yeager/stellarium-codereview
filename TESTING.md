@@ -487,3 +487,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testStelScriptOutput
 "$STELLARIUM_BUILD_DIR/src/testStelScriptOutput"
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testStelScriptOutput$' --output-on-failure
 ```
+
+For satellite download file writes, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target Satellites-static testSatelliteDownloadWriter
+"$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatelliteDownloadWriter"
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testSatelliteDownloadWriter$' --output-on-failure
+```

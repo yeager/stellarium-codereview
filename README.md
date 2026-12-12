@@ -257,7 +257,7 @@ Each report describes the defect, the fix, and the available validation. Severit
 </details>
 
 <details>
-<summary>0201–0271</summary>
+<summary>0201–0272</summary>
 
 | ID | Severity | Report | Patch |
 | --- | --- | --- | --- |
@@ -332,4 +332,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0269 | Medium | [Keep invalid telescope configurations open](reports/0269-keep-invalid-telescope-configs-open.md) | [patch](patches/0269-keep-invalid-telescope-configs-open.patch) |
 | 0270 | Medium | [Complete partial JSON device writes](reports/0270-complete-partial-json-device-writes.md) | [patch](patches/0270-complete-partial-json-device-writes.patch) |
 | 0271 | Medium | [Write script output as UTF-8](reports/0271-write-script-output-as-utf8.md) | [patch](patches/0271-write-script-output-as-utf8.patch) |
+| 0272 | Medium | [Reject partial satellite downloads](reports/0272-reject-partial-satellite-download-writes.md) | [patch](patches/0272-reject-partial-satellite-download-writes.patch) |
 </details>

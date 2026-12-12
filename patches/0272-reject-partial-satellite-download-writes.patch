@@ -1,0 +1,128 @@
+diff --git a/plugins/Satellites/src/gui/SatellitesImportDialog.cpp b/plugins/Satellites/src/gui/SatellitesImportDialog.cpp
+--- a/plugins/Satellites/src/gui/SatellitesImportDialog.cpp
++++ b/plugins/Satellites/src/gui/SatellitesImportDialog.cpp
+@@ -18,6 +18,7 @@
+ */
+ 
+ #include "SatellitesImportDialog.hpp"
++#include "SatelliteDownloadWriter.hpp"
+ #include "ui_satellitesImportDialog.h"
+ 
+ #include "StelApp.hpp"
+@@ -213,9 +214,17 @@
+ 	QTemporaryFile* tmpFile = new QTemporaryFile();
+ 	if (tmpFile->open())
+ 	{
+-		tmpFile->write(networkReply->readAll());
+-		tmpFile->close();
+-		sourceFiles.append(tmpFile);
++		const QByteArray data = networkReply->readAll();
++		if (writeSatelliteDownload(*tmpFile, data) && tmpFile->flush())
++		{
++			tmpFile->close();
++			sourceFiles.append(tmpFile);
++		}
++		else
++		{
++			qWarning() << "Satellites: could not save complete download" << url << tmpFile->errorString();
++			delete tmpFile;
++		}
+ 	}
+ 	else
+ 	{
+diff --git a/plugins/Satellites/src/test/CMakeLists.txt b/plugins/Satellites/src/test/CMakeLists.txt
+--- a/plugins/Satellites/src/test/CMakeLists.txt
++++ b/plugins/Satellites/src/test/CMakeLists.txt
+@@ -13,3 +13,8 @@
+ TARGET_LINK_LIBRARIES(testSatelliteUpdateSchedule Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+ ADD_TEST(testSatelliteUpdateSchedule testSatelliteUpdateSchedule)
+ SET_TARGET_PROPERTIES(testSatelliteUpdateSchedule PROPERTIES FOLDER "plugins/Satellites/test")
++
++ADD_EXECUTABLE(testSatelliteDownloadWriter testSatelliteDownloadWriter.cpp)
++TARGET_LINK_LIBRARIES(testSatelliteDownloadWriter Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testSatelliteDownloadWriter testSatelliteDownloadWriter)
++SET_TARGET_PROPERTIES(testSatelliteDownloadWriter PROPERTIES FOLDER "plugins/Satellites/test")
+diff --git a/plugins/Satellites/src/SatelliteDownloadWriter.hpp b/plugins/Satellites/src/SatelliteDownloadWriter.hpp
+new file mode 100644
+--- /dev/null
++++ b/plugins/Satellites/src/SatelliteDownloadWriter.hpp
+@@ -0,0 +1,24 @@
++/*
++ * Stellarium Satellites plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SATELLITE_DOWNLOAD_WRITER_HPP
++#define SATELLITE_DOWNLOAD_WRITER_HPP
++
++#include <QIODevice>
++
++inline bool writeSatelliteDownload(QIODevice& output, const QByteArray& data)
++{
++	qint64 written = 0;
++	while (written < data.size())
++	{
++		const qint64 count = output.write(data.constData() + written, data.size() - written);
++		if (count <= 0)
++			return false;
++		written += count;
++	}
++	return true;
++}
++
++#endif // SATELLITE_DOWNLOAD_WRITER_HPP
+diff --git a/plugins/Satellites/src/test/testSatelliteDownloadWriter.cpp b/plugins/Satellites/src/test/testSatelliteDownloadWriter.cpp
+new file mode 100644
+--- /dev/null
++++ b/plugins/Satellites/src/test/testSatelliteDownloadWriter.cpp
+@@ -0,0 +1,50 @@
++/*
++ * Stellarium Satellites plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++#include "../SatelliteDownloadWriter.hpp"
++
++class LimitedWriteDevice : public QIODevice
++{
++public:
++	explicit LimitedWriteDevice(qint64 limit) : limit(limit) { open(QIODevice::WriteOnly); }
++	QByteArray data;
++
++protected:
++	qint64 readData(char*, qint64) override { return -1; }
++	qint64 writeData(const char* buffer, qint64 size) override
++	{
++		const qint64 count = qMin(limit, size);
++		data.append(buffer, count);
++		return count;
++	}
++
++private:
++	qint64 limit;
++};
++
++class TestSatelliteDownloadWriter : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void completesShortWrites()
++	{
++		const QByteArray expected("a satellite catalog payload");
++		LimitedWriteDevice output(4);
++		QVERIFY(writeSatelliteDownload(output, expected));
++		QCOMPARE(output.data, expected);
++	}
++
++	void rejectsAWriteWithNoProgress()
++	{
++		LimitedWriteDevice output(0);
++		QVERIFY(!writeSatelliteDownload(output, QByteArray("data")));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestSatelliteDownloadWriter)
++
++#include "testSatelliteDownloadWriter.moc"

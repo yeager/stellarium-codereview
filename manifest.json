@@ -3300,6 +3300,19 @@
         "src/CMakeLists.txt",
         "src/tests/testStelScriptOutput.cpp"
       ]
+    },
+    {
+      "id": "0272",
+      "title": "Reject partial satellite downloads",
+      "patch": "patches/0272-reject-partial-satellite-download-writes.patch",
+      "report": "reports/0272-reject-partial-satellite-download-writes.md",
+      "sha256": "2f995e6caef809f889feba8e7877e112f5e03c25aa0cf3934bdb5eff4f6acb7e",
+      "files": [
+        "plugins/Satellites/src/gui/SatellitesImportDialog.cpp",
+        "plugins/Satellites/src/test/CMakeLists.txt",
+        "plugins/Satellites/src/SatelliteDownloadWriter.hpp",
+        "plugins/Satellites/src/test/testSatelliteDownloadWriter.cpp"
+      ]
     }
   ]
 }

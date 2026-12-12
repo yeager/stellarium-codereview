@@ -269,3 +269,4 @@ patches/0268-reject-invalid-astrometry-submission-id.patch
 patches/0269-keep-invalid-telescope-configs-open.patch
 patches/0270-complete-partial-json-device-writes.patch
 patches/0271-write-script-output-as-utf8.patch
+patches/0272-reject-partial-satellite-download-writes.patch
