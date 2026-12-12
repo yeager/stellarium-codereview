@@ -126,3 +126,4 @@ patches/0125-solar-system-editor-match-network-replies.patch
 patches/0126-satellites-preserve-tle-epoch-fraction.patch
 patches/0127-satellites-correct-earth-shadow-angle.patch
 patches/0128-satellites-reject-incomplete-update-files.patch
+patches/0129-satellites-select-newest-tle-epoch.patch

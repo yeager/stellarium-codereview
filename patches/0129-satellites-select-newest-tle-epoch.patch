@@ -1,0 +1,148 @@
+--- a/plugins/Satellites/src/SatelliteTleEpoch.hpp
++++ b/plugins/Satellites/src/SatelliteTleEpoch.hpp
+@@ -0,0 +1,33 @@
++#ifndef SATELLITETLEEPOCH_HPP
++#define SATELLITETLEEPOCH_HPP
++
++#include "TleEpoch.hpp"
++
++enum class TleEpochOrder
++{
++	Invalid,
++	Older,
++	Same,
++	Newer
++};
++
++inline TleEpochOrder compareTleEpochs(const QString& candidateLine1, const QString& currentLine1)
++{
++	QDate candidateDate;
++	QDate currentDate;
++	double candidateEpoch = 0.0;
++	double currentEpoch = 0.0;
++	if (candidateLine1.size() < 32 || currentLine1.size() < 32 ||
++	    !parseTleEpoch(candidateLine1.mid(18, 2), candidateLine1.mid(20, 12), candidateDate, candidateEpoch))
++		return TleEpochOrder::Invalid;
++
++	if (!parseTleEpoch(currentLine1.mid(18, 2), currentLine1.mid(20, 12), currentDate, currentEpoch))
++		return TleEpochOrder::Newer;
++	if (candidateEpoch < currentEpoch)
++		return TleEpochOrder::Older;
++	if (candidateEpoch > currentEpoch)
++		return TleEpochOrder::Newer;
++	return TleEpochOrder::Same;
++}
++
++#endif // SATELLITETLEEPOCH_HPP
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -31,6 +31,7 @@
+ #include "Satellites.hpp"
+ #include "Satellite.hpp"
+ #include "SatelliteFileWrite.hpp"
++#include "SatelliteTleEpoch.hpp"
+ #include "SatellitesListModel.hpp"
+ #include "Planet.hpp"
+ #include "SolarSystem.hpp"
+@@ -70,6 +71,28 @@
+ 
+ namespace
+ {
++
++void mergeTleData(TleDataHash& tleList, const TleData& candidate)
++{
++	auto existing = tleList.find(candidate.id);
++	if (existing == tleList.end())
++	{
++		tleList.insert(candidate.id, candidate);
++		return;
++	}
++
++	const bool shouldAdd = existing->addThis || candidate.addThis;
++	const TleEpochOrder epochOrder = compareTleEpochs(candidate.first, existing->first);
++	if (epochOrder == TleEpochOrder::Newer ||
++	    (epochOrder == TleEpochOrder::Same && candidate.addThis && !existing->addThis))
++	{
++		TleData replacement = candidate;
++		replacement.addThis = shouldAdd;
++		existing.value() = replacement;
++	}
++	else
++		existing->addThis = shouldAdd;
++}
+ 
+ QByteArray unzipData(const QByteArray& fd)
+ {
+@@ -3199,14 +3222,7 @@
+ 				if (!lastData.name.isEmpty() && !lastData.first.isEmpty())
+ 				{
+ 					parsedElements = true;
+-					// Some satellites can be listed in multiple files,
+-					// and only some of those files may be marked for adding,
+-					// so try to preserve the flag - if it's set,
+-					// feel free to overwrite the existing value.
+-					// If not, overwrite only if it's not in the list already.
+-					// NOTE: Second case overwrite may need to check which TLE set is newer. 
+-					if (lastData.addThis || !tleList.contains(id))
+-						tleList.insert(id, lastData); // Overwrite if necessary
++					mergeTleData(tleList, lastData);
+ 				}
+ 				//TODO: Error warnings? --BM
+ 			}
+@@ -3341,14 +3357,7 @@
+ 		if (data.second.isEmpty()) continue;
+ 
+ 		parsedElements = true;
+-		// Some satellites can be listed in multiple files,
+-		// and only some of those files may be marked for adding,
+-		// so try to preserve the flag - if it's set,
+-		// feel free to overwrite the existing value.
+-		// If not, overwrite only if it's not in the list already.
+-		// NOTE: Second case overwrite may need to check which TLE set is newer. 
+-		if (data.addThis || !tleList.contains(data.id))
+-			tleList.insert(data.id, data); // Overwrite if necessary
++		mergeTleData(tleList, data);
+ 	}
+ 	return parsedElements;
+ }
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -21,6 +21,7 @@
+ #include "testSatellites.hpp"
+ #include "SatelliteIdentity.hpp"
+ #include "TleEpoch.hpp"
++#include "SatelliteTleEpoch.hpp"
+ #include "SatelliteShadow.hpp"
+ #include "SatelliteFileWrite.hpp"
+ 
+@@ -69,6 +70,20 @@
+ 	QVERIFY(!isCompleteSatelliteFileWrite(127, 128, true));
+ 	QVERIFY(!isCompleteSatelliteFileWrite(-1, 128, false));
+ 	QVERIFY(!isCompleteSatelliteFileWrite(128, 128, false));
++}
++
++void TestSatellites::testTleEpochOrdering()
++{
++	const QString earlier = QStringLiteral("1 25544U 98067A   24001.00000000  .00000000  00000-0  00000-0 0  9990");
++	const QString later = QStringLiteral("1 25544U 98067A   24002.00000000  .00000000  00000-0  00000-0 0  9990");
++	const QString same = QStringLiteral("1 25544U 98067A   24001.00000000  .00000001  00000-0  00000-0 0  9990");
++	const QString invalid = QStringLiteral("1 25544U 98067A   24367.00000000  .00000000  00000-0  00000-0 0  9990");
++
++	QCOMPARE(compareTleEpochs(later, earlier), TleEpochOrder::Newer);
++	QCOMPARE(compareTleEpochs(earlier, later), TleEpochOrder::Older);
++	QCOMPARE(compareTleEpochs(same, earlier), TleEpochOrder::Same);
++	QCOMPARE(compareTleEpochs(invalid, earlier), TleEpochOrder::Invalid);
++	QCOMPARE(compareTleEpochs(earlier, invalid), TleEpochOrder::Newer);
+ }
+ 
+ void TestSatellites::testCsvEpochAcrossNewYear()
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -41,6 +41,7 @@
+     void testTleEpochPrecisionAndValidation();
+     void testEarthSunAngleAtSatellite();
+     void testCompleteSatelliteFileWrite();
++    void testTleEpochOrdering();
+ };
+ 
+ #endif // TESTSATELLITES_HPP

@@ -1530,6 +1530,19 @@
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
       ]
+    },
+    {
+      "id": "0129",
+      "title": "Select the newest TLE across sources",
+      "patch": "patches/0129-satellites-select-newest-tle-epoch.patch",
+      "report": "reports/0129-satellites-select-newest-tle-epoch.md",
+      "sha256": "b524991351300abcb3dba152493df1d7d3e9c7f9f9660fedc992c2b55af93e30",
+      "files": [
+        "plugins/Satellites/src/SatelliteTleEpoch.hpp",
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }
