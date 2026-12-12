@@ -1,0 +1,47 @@
+diff --git a/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp b/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
+index c06375f..b1ca13c 100644
+--- a/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
++++ b/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
+@@ -881,17 +881,24 @@ void MpcImportWindow::readQueryReply(QNetworkReply * reply)
+ 	QTemporaryFile file;
+ 	if (file.open())
+ 	{
+-		file.write(reply->readAll());		
+-		file.close();
++		const QByteArray data = reply->readAll();
++		if (file.write(data) == data.size() && file.flush())
++		{
++			file.close();
+ 
+-		static const QRegularExpression cometIAUDesignation("[PCDXI]/");
+-		static const QRegularExpression cometDesignation("(\\d)+[PCDXI]/");
+-		QString queryData = ui->lineEditQuery->text().trimmed();
++			static const QRegularExpression cometIAUDesignation("[PCDXI]/");
++			static const QRegularExpression cometDesignation("(\\d)+[PCDXI]/");
++			QString queryData = ui->lineEditQuery->text().trimmed();
+ 
+-		if (queryData.indexOf(cometDesignation) == 0 || queryData.indexOf(cometIAUDesignation) == 0)
+-			objects = readElementsFromFile(MpcComets, file.fileName());
++			if (queryData.indexOf(cometDesignation) == 0 || queryData.indexOf(cometIAUDesignation) == 0)
++				objects = readElementsFromFile(MpcComets, file.fileName());
++			else
++				objects = readElementsFromFile(MpcMinorPlanets, file.fileName());
++		}
+ 		else
+-			objects = readElementsFromFile(MpcMinorPlanets, file.fileName());
++		{
++			qWarning() << "Unable to write the query response to a temporary file.";
++		}
+ 
+ 		/*
+ 		//Try to read it as a comet first?
+@@ -911,6 +918,9 @@ void MpcImportWindow::readQueryReply(QNetworkReply * reply)
+ 	{
+ 		qWarning() << "No objects found in the file downloaded from"
+ 				   << reply->url().toString();
++		ui->labelQueryMessage->setText(q_("No objects found."));
++		ui->labelQueryMessage->setVisible(true);
++		enableInterface(true);
+ 	}
+ 	else
+ 	{

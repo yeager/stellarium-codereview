@@ -1329,6 +1329,16 @@
       "files": [
         "plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp"
       ]
+    },
+    {
+      "id": "0113",
+      "title": "Recover MPC queries after empty results",
+      "patch": "patches/0113-recover-mpc-query-after-empty-results.patch",
+      "report": "reports/0113-recover-mpc-query-after-empty-results.md",
+      "sha256": "1c4e088824af385e7eebfeeaff78fed29fb08eaacafb89b7d2c6827759f2726c",
+      "files": [
+        "plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp"
+      ]
     }
   ]
 }
