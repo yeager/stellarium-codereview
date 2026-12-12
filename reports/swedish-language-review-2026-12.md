@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–077, 2 850 rader). Samtliga 2 968 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 615; totalt **657 översättningar korrigerades**. 18 622 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–078, 2 900 rader). Samtliga 3 018 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 621; totalt **663 översättningar korrigerades**. 18 572 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 622 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 572 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -72,7 +72,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 075 | 50 | 7 |
 | Planetary Features 076 | 50 | 3 |
 | Planetary Features 077 | 50 | 3 |
-| **Totalt** | **2968** | **657** |
+| Planetary Features 078 | 50 | 6 |
+| **Totalt** | **3018** | **663** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -759,6 +760,13 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 077 | `37f03d57bc87c59694c3a8936ca89b2d` | Carl E.; American astronomer (1934-1996). | other: Carl E.; Amerikansk astronom (1934–1996). | other: Carl E.; amerikansk astronom (1934–1996). |
 | Planetary Features 077 | `194b2c9be9c685cc06bf4982b05f526e` | Say | other: Säg | other: Say |
 | Planetary Features 077 | `54a9e9d4207f0f91cb7284c1eb356bac` | Marie; Polish-born French chemist (Mme P. Curie) (1867-1934). | other: Marie; polskfödd fransk kemist (Mme P. Curie) (1867–1934). | other: Marie; polskfödd fransk kemist (fru P. Curie) (1867–1934). |
+
+| Planetary Features 078 | `b43fc24da6b7120f67f8fe9407e9cfae` | William; British geologist-engineer (1769-1839). | other: William; brittisk geolog-ingenjör (1769–1839). | other: William; brittisk geolog och ingenjör (1769–1839). |
+| Planetary Features 078 | `e7a955eea37bda208efc6bad8f6c299d` | Town in China (Kiangsu). | other: Stad i Kina (Kiangsu). | other: Stad i Kina (Jiangsu). |
+| Planetary Features 078 | `d46915243434549ca95aee22cdfcfcb3` | South | other: Syd | other: South |
+| Planetary Features 078 | `54bbe59219fd17bfaf6d41c31c9459d6` | Spur | other: Sporre | other: Spur |
+| Planetary Features 078 | `0d98391d2f2c39faf661366541cb0950` | Eduard; Austrian geologist, engineer (1831-1914). | other: Eduard; österrikisk geolog, ingenjör (1831–1914). | other: Eduard; österrikisk geolog och ingenjör (1831–1914). |
+| Planetary Features 078 | `d3599d2712db827ea7c57bd8b3cc93bf` | Tak | other: Ja | other: Tak |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
