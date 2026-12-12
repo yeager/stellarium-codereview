@@ -257,7 +257,7 @@ Each report describes the defect, the fix, and the available validation. Severit
 </details>
 
 <details>
-<summary>0201–0264</summary>
+<summary>0201–0265</summary>
 
 | ID | Severity | Report | Patch |
 | --- | --- | --- | --- |
@@ -325,4 +325,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0262 | Medium | [Count fragmented HTTP bytes once](reports/0262-count-fragmented-http-bytes-once.md) | [patch](patches/0262-count-fragmented-http-bytes-once.patch) |
 | 0263 | Medium | [Parse multipart boundary parameters](reports/0263-parse-multipart-boundary-parameter.md) | [patch](patches/0263-parse-multipart-boundary-parameter.patch) |
 | 0264 | High | [Reject conflicting Content-Length headers](reports/0264-reject-conflicting-content-length.md) | [patch](patches/0264-reject-conflicting-content-length.patch) |
+| 0265 | Medium | [Clamp the sporadic meteor rate](reports/0265-clamp-sporadic-meteor-rate.md) | [patch](patches/0265-clamp-sporadic-meteor-rate.patch) |
 </details>

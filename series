@@ -262,3 +262,4 @@ patches/0261-prevent-http-body-size-overflow.patch
 patches/0262-count-fragmented-http-bytes-once.patch
 patches/0263-parse-multipart-boundary-parameter.patch
 patches/0264-reject-conflicting-content-length.patch
+patches/0265-clamp-sporadic-meteor-rate.patch

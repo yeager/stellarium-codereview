@@ -1,0 +1,2 @@
+$ TMPDIR="$PWD/.build-tmp" cmake --build . --target testSporadicMeteorRate -j2
+[100%] Built target testSporadicMeteorRate

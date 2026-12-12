@@ -1,0 +1,5 @@
+$ ./src/testSporadicMeteorRate constructorClampsUntrustedRate  # before fix
+FAIL: actual 2147483647, expected 240000
+
+$ ctest --output-on-failure -R '^testSporadicMeteorRate$'  # after fix
+100% tests passed, 0 tests failed

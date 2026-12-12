@@ -3207,6 +3207,20 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0265",
+      "title": "Clamp the sporadic meteor rate",
+      "patch": "patches/0265-clamp-sporadic-meteor-rate.patch",
+      "report": "reports/0265-clamp-sporadic-meteor-rate.md",
+      "sha256": "2d73632d8598e8a4e1d6d7b06e6fcee1e6a2d8e81342e6cc2a2ddb9bd109acd9",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/SporadicMeteorMgr.cpp",
+        "src/core/modules/SporadicMeteorMgr.hpp",
+        "src/core/modules/SporadicMeteorRate.hpp",
+        "src/tests/testSporadicMeteorRate.cpp"
+      ]
     }
   ]
 }

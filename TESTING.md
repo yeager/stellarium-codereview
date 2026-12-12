@@ -432,3 +432,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testRemoteControl RemoteControl-s
 "$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl" testConflictingContentLengthsRejected
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testRemoteControl$' --output-on-failure
 ```
+
+
+For the sporadic meteor-rate upper bound, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testSporadicMeteorRate
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testSporadicMeteorRate$' --output-on-failure
+```

@@ -1,0 +1,104 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1325,6 +1325,13 @@
+      ADD_TEST(testMeteorShowerActivity testMeteorShowerActivity)
+      SET_TARGET_PROPERTIES(testMeteorShowerActivity PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testSporadicMeteorRate tests/testSporadicMeteorRate.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testSporadicMeteorRate PRIVATE ${CMAKE_SOURCE_DIR}/src)
++     TARGET_LINK_LIBRARIES(testSporadicMeteorRate Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test stelMain)
++     ADD_DEPENDENCIES(buildTests testSporadicMeteorRate)
++     ADD_TEST(testSporadicMeteorRate testSporadicMeteorRate)
++     SET_TARGET_PROPERTIES(testSporadicMeteorRate PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testComparisons_SRCS
+           tests/testComparisons.hpp
+           tests/testComparisons.cpp
+diff --git a/src/core/modules/SporadicMeteorMgr.cpp b/src/core/modules/SporadicMeteorMgr.cpp
+--- a/src/core/modules/SporadicMeteorMgr.cpp
++++ b/src/core/modules/SporadicMeteorMgr.cpp
+@@ -30,7 +30,7 @@
+ #include <QSettings>
+ 
+ SporadicMeteorMgr::SporadicMeteorMgr(int zhr, int maxv)
+-	: m_zhr(zhr)
++	: m_zhr(clampSporadicMeteorZHR(zhr))
+ 	, m_maxVelocity(maxv)
+ 	, m_flagShow(true)
+ 	, m_flagForcedShow(false)
+@@ -142,6 +142,7 @@
+ 
+ void SporadicMeteorMgr::setZHR(int zhr)
+ {
++	zhr = clampSporadicMeteorZHR(zhr);
+ 	if(zhr!=m_zhr)
+ 	{
+ 		m_zhr = zhr;
+diff --git a/src/core/modules/SporadicMeteorMgr.hpp b/src/core/modules/SporadicMeteorMgr.hpp
+--- a/src/core/modules/SporadicMeteorMgr.hpp
++++ b/src/core/modules/SporadicMeteorMgr.hpp
+@@ -21,6 +21,7 @@
+ #define SPORADICMETEORMGR_HPP
+ 
+ #include "SporadicMeteor.hpp"
++#include "SporadicMeteorRate.hpp"
+ #include "StelModule.hpp"
+ 
+ //! @class SporadicMeteorMgr
+diff --git a/src/core/modules/SporadicMeteorRate.hpp b/src/core/modules/SporadicMeteorRate.hpp
+new file mode 100644
+--- /dev/null
++++ b/src/core/modules/SporadicMeteorRate.hpp
+@@ -0,0 +1,13 @@
++#ifndef SPORADICMETEORRATE_HPP
++#define SPORADICMETEORRATE_HPP
++
++#include <QtGlobal>
++
++constexpr int MaximumSporadicMeteorZHR = 240000;
++
++inline int clampSporadicMeteorZHR(const int zhr) noexcept
++{
++	return qBound(0, zhr, MaximumSporadicMeteorZHR);
++}
++
++#endif // SPORADICMETEORRATE_HPP
+diff --git a/src/tests/testSporadicMeteorRate.cpp b/src/tests/testSporadicMeteorRate.cpp
+new file mode 100644
+--- /dev/null
++++ b/src/tests/testSporadicMeteorRate.cpp
+@@ -0,0 +1,33 @@
++#include <QtTest>
++#include <limits>
++
++#include "core/modules/SporadicMeteorRate.hpp"
++#include "core/modules/SporadicMeteorMgr.hpp"
++
++class TestSporadicMeteorRate : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void clampsToSupportedRange();
++	void constructorClampsUntrustedRate();
++};
++
++void TestSporadicMeteorRate::clampsToSupportedRange()
++{
++	QCOMPARE(clampSporadicMeteorZHR(-1), 0);
++	QCOMPARE(clampSporadicMeteorZHR(0), 0);
++	QCOMPARE(clampSporadicMeteorZHR(10), 10);
++	QCOMPARE(clampSporadicMeteorZHR(MaximumSporadicMeteorZHR), MaximumSporadicMeteorZHR);
++	QCOMPARE(clampSporadicMeteorZHR(MaximumSporadicMeteorZHR + 1), MaximumSporadicMeteorZHR);
++	QCOMPARE(clampSporadicMeteorZHR(std::numeric_limits<int>::max()), MaximumSporadicMeteorZHR);
++}
++
++void TestSporadicMeteorRate::constructorClampsUntrustedRate()
++{
++	SporadicMeteorMgr manager(std::numeric_limits<int>::max(), 72);
++	QCOMPARE(manager.getZHR(), MaximumSporadicMeteorZHR);
++}
++
++QTEST_APPLESS_MAIN(TestSporadicMeteorRate)
++#include "testSporadicMeteorRate.moc"
