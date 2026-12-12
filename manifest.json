@@ -1239,6 +1239,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0106",
+      "title": "Reject unknown spherical-region operators",
+      "patch": "patches/0106-core-reject-unknown-spherical-region-operators.patch",
+      "report": "reports/0106-core-reject-unknown-spherical-region-operators.md",
+      "sha256": "16039475bb840fc05c3f98b10aaa7879c793ee15da18ce0395cf4695face618e",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

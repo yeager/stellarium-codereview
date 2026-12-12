@@ -1,0 +1,62 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index e64bcfb..c359202 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -1389,10 +1389,14 @@ SphericalRegionP SphericalRegionP::loadFromQVariant(const QVariantList& l)
+ 	}
+ 	
+ #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+-	Q_ASSERT(l.at(0).metaType()==QMetaType(QMetaType::QString) || l.at(0).metaType()==QMetaType(QMetaType::QByteArray));
++	const QMetaType codeType = l.at(0).metaType();
++	const bool hasStringCode = codeType==QMetaType(QMetaType::QString) || codeType==QMetaType(QMetaType::QByteArray);
+ #else
+-	Q_ASSERT(l.at(0).type()==QVariant::String || l.at(0).type()==QVariant::ByteArray);
++	const QVariant::Type codeType = l.at(0).type();
++	const bool hasStringCode = codeType==QVariant::String || codeType==QVariant::ByteArray;
+ #endif
++	if (!hasStringCode)
++		throw std::runtime_error("invalid region definition: expected an operator name");
+ 	const QString& code=l.at(0).toString();
+ 	if (code=="CAP")
+ 		return capFromQVariantList(l);
+@@ -1437,8 +1441,7 @@ SphericalRegionP SphericalRegionP::loadFromQVariant(const QVariantList& l)
+ 		return SphericalRegionP(new SphericalConvexPolygon(singleContourFromQVariantList(l.at(1).toList())));
+ 	}
+ 
+-	Q_ASSERT(0);
+-	return EmptySphericalRegion::staticInstance;
++	throw std::runtime_error(qPrintable(QString("invalid region definition: unsupported operator \"%1\"").arg(code)));
+ }
+ 
+ SphericalRegionP SphericalRegionP::loadFromQVariant(const QVariantMap& map)
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index a374d78..4ab7c0c 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -394,6 +394,14 @@ void TestStelSphericalGeometry::testCapRejectsInvalidApertures()
+ 	QVERIFY(SphericalRegionP::loadFromJson("{\"worldCoords\":[[\"CAP\",[0,0],180]]}"));
+ }
+ 
++void TestStelSphericalGeometry::testUnknownRegionOperatorsAreRejected()
++{
++	const QByteArray unknown = "{\"worldCoords\":[[\"NOT_A_REGION\"]]}";
++	const QByteArray invalidType = "{\"worldCoords\":[[123]]}";
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(unknown), std::runtime_error);
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(invalidType), std::runtime_error);
++}
++
+ void TestStelSphericalGeometry::testLoadingRejectsInvalidTextureCoordinateComponents()
+ {
+ 	const QByteArray invalidX = "{\"worldCoords\":[[[0,0],[10,0],[10,10]]],\"textureCoords\":[[[\"bad\",0],[1,0],[1,1]]]}";
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index 802617e..ede7792 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -53,6 +53,7 @@ private slots:
+ 	void testLoadingRejectsOutOfRangeDeclination();
+ 	void testRejectsNonFiniteRegionAngles();
+ 	void testCapRejectsInvalidApertures();
++	void testUnknownRegionOperatorsAreRejected();
+ 	void testLoadingRejectsInvalidTextureCoordinateComponents();
+ 	void testRegionOperatorsRejectMissingArguments();
+ 	void testEnlarge();
