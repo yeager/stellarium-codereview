@@ -1,0 +1,177 @@
+--- a/plugins/Scenery3d/src/SceneCameraClipPlanes.hpp
++++ b/plugins/Scenery3d/src/SceneCameraClipPlanes.hpp
+@@ -0,0 +1,56 @@
++/*
++ * Stellarium Scenery3d Plug-in
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SCENECAMERACLIPPLANES_HPP
++#define SCENECAMERACLIPPLANES_HPP
++
++#include <algorithm>
++#include <cmath>
++
++#include <QString>
++
++struct SceneCameraClipPlanes
++{
++	float nearPlane = 0.3f;
++	float farPlane = 10000.f;
++	float shadowFarPlane = 10000.f;
++};
++
++inline bool parseSceneCameraClipPlanes(const QString& nearText, const QString& farText,
++					       const QString& shadowFarText, SceneCameraClipPlanes& planes)
++{
++	SceneCameraClipPlanes parsed = planes;
++	bool valid = true;
++	bool nearOk = false;
++	bool farOk = false;
++	const float nearPlane = nearText.toFloat(&nearOk);
++	const float farPlane = farText.toFloat(&farOk);
++	if (nearOk && farOk && std::isfinite(nearPlane) && std::isfinite(farPlane) &&
++	    nearPlane > 0.f && farPlane > nearPlane)
++	{
++		parsed.nearPlane = nearPlane;
++		parsed.farPlane = farPlane;
++	}
++	else
++	{
++		valid = false;
++	}
++
++	bool shadowOk = false;
++	const float shadowFarPlane = shadowFarText.toFloat(&shadowOk);
++	if (shadowOk && std::isfinite(shadowFarPlane) && shadowFarPlane > parsed.nearPlane)
++		parsed.shadowFarPlane = std::min(shadowFarPlane, parsed.farPlane);
++	else
++	{
++		parsed.shadowFarPlane = parsed.farPlane;
++		valid = false;
++	}
++
++	planes = parsed;
++	return valid;
++}
++
++#endif // SCENECAMERACLIPPLANES_HPP
+--- a/plugins/Scenery3d/src/SceneInfo.cpp
++++ b/plugins/Scenery3d/src/SceneInfo.cpp
+@@ -30,6 +30,7 @@
+ #include "VecMath.hpp"
+ #include "StelUtils.hpp"
+ #include "SceneTransform.hpp"
++#include "SceneCameraClipPlanes.hpp"
+ 
+ #include <QDebug>
+ #include <QDir>
+@@ -88,14 +89,15 @@
+ 	else if (!info.vertexOrder.compare("ZYX", Qt::CaseInsensitive)) info.vertexOrderEnum=StelOBJ::ZYX;
+ 	else qCWarning(sceneInfo)<<"Invalid vertex order statement:"<<info.vertexOrder;
+ 
+-	info.camNearZ = ini.value("camNearZ",0.3f).toFloat();
+-	info.camFarZ = ini.value("camFarZ",10000.0f).toFloat();
+-	info.shadowFarZ = ini.value("shadowDistance",info.camFarZ).toFloat();
++	SceneCameraClipPlanes clipPlanes;
++	if (!parseSceneCameraClipPlanes(ini.value("camNearZ", clipPlanes.nearPlane).toString(),
++					ini.value("camFarZ", clipPlanes.farPlane).toString(),
++					ini.value("shadowDistance", clipPlanes.farPlane).toString(), clipPlanes))
++		qCWarning(sceneInfo) << "Invalid camera clip planes; using valid defaults for invalid values";
++	info.camNearZ = clipPlanes.nearPlane;
++	info.camFarZ = clipPlanes.farPlane;
++	info.shadowFarZ = clipPlanes.shadowFarPlane;
+ 	info.shadowSplitWeight = ini.value("shadowSplitWeight",-1.0f).toFloat();
+-
+-	//constrain shadow range to cam far z, makes no sense to extend it further
+-	if(info.shadowFarZ>info.camFarZ)
+-		info.shadowFarZ = info.camFarZ;
+ 
+ 	// In case we don't have an axis-aligned OBJ model, this is the chance to correct it.
+ 	if (ini.contains("obj2grid_trafo"))
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1093,6 +1093,13 @@
+      ADD_TEST(testSceneTransform testSceneTransform)
+      SET_TARGET_PROPERTIES(testSceneTransform PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testSceneCameraClipPlanes tests/testSceneCameraClipPlanes.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testSceneCameraClipPlanes PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Scenery3d/src)
++     TARGET_LINK_LIBRARIES(testSceneCameraClipPlanes Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testSceneCameraClipPlanes)
++     ADD_TEST(testSceneCameraClipPlanes testSceneCameraClipPlanes)
++     SET_TARGET_PROPERTIES(testSceneCameraClipPlanes PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testPoly5DistortionLimit tests/testPoly5DistortionLimit.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testPoly5DistortionLimit PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
+      TARGET_LINK_LIBRARIES(testPoly5DistortionLimit Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+--- a/src/tests/testSceneCameraClipPlanes.cpp
++++ b/src/tests/testSceneCameraClipPlanes.cpp
+@@ -0,0 +1,66 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "SceneCameraClipPlanes.hpp"
++
++class TestSceneCameraClipPlanes : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsOrderedPositiveClipPlanes()
++	{
++		SceneCameraClipPlanes planes;
++		QVERIFY(parseSceneCameraClipPlanes(QStringLiteral("0.2"), QStringLiteral("500"),
++							  QStringLiteral("100"), planes));
++		QCOMPARE(planes.nearPlane, 0.2f);
++		QCOMPARE(planes.farPlane, 500.f);
++		QCOMPARE(planes.shadowFarPlane, 100.f);
++	}
++
++	void rejectsZeroNearPlaneAndUsesDefaults()
++	{
++		SceneCameraClipPlanes planes;
++		QVERIFY(!parseSceneCameraClipPlanes(QStringLiteral("invalid"), QStringLiteral("500"),
++							   QStringLiteral("100"), planes));
++		QCOMPARE(planes.nearPlane, 0.3f);
++		QCOMPARE(planes.farPlane, 10000.f);
++		QCOMPARE(planes.shadowFarPlane, 100.f);
++	}
++
++	void rejectsInvalidFarPlaneAndRepairsShadowRange()
++	{
++		SceneCameraClipPlanes planes;
++		QVERIFY(!parseSceneCameraClipPlanes(QStringLiteral("1"), QStringLiteral("1"),
++							   QStringLiteral("0"), planes));
++		QCOMPARE(planes.nearPlane, 0.3f);
++		QCOMPARE(planes.farPlane, 10000.f);
++		QCOMPARE(planes.shadowFarPlane, 10000.f);
++	}
++
++	void clampsShadowFarPlaneToCameraFarPlane()
++	{
++		SceneCameraClipPlanes planes;
++		QVERIFY(parseSceneCameraClipPlanes(QStringLiteral("0.1"), QStringLiteral("100"),
++							  QStringLiteral("200"), planes));
++		QCOMPARE(planes.shadowFarPlane, 100.f);
++	}
++
++	void invalidShadowFarPlaneUsesCameraFarPlane()
++	{
++		SceneCameraClipPlanes planes;
++		QVERIFY(!parseSceneCameraClipPlanes(QStringLiteral("0.4"), QStringLiteral("500"),
++							   QStringLiteral("invalid"), planes));
++		QCOMPARE(planes.nearPlane, 0.4f);
++		QCOMPARE(planes.farPlane, 500.f);
++		QCOMPARE(planes.shadowFarPlane, 500.f);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestSceneCameraClipPlanes)
++#include "testSceneCameraClipPlanes.moc"

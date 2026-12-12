@@ -1785,6 +1785,19 @@
         "src/CMakeLists.txt",
         "src/tests/testSceneTransform.cpp"
       ]
+    },
+    {
+      "id": "0150",
+      "title": "Validate Scenery3D camera clip planes",
+      "patch": "patches/0150-validate-scenery3d-camera-clip-planes.patch",
+      "report": "reports/0150-validate-scenery3d-camera-clip-planes.md",
+      "sha256": "460209466fd198ac464e19557993219d07754e6cc7a1d71985bc7b91a261e936",
+      "files": [
+        "plugins/Scenery3d/src/SceneCameraClipPlanes.hpp",
+        "plugins/Scenery3d/src/SceneInfo.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testSceneCameraClipPlanes.cpp"
+      ]
     }
   ]
 }

@@ -147,3 +147,4 @@ patches/0146-initialize-sky-culture-description-metadata.patch
 patches/0147-skip-heightmap-grid-when-horizontal-range-is-degenerate.patch
 patches/0148-reject-obj-files-without-faces.patch
 patches/0149-parse-scenery3d-transform-matrices-atomically.patch
+patches/0150-validate-scenery3d-camera-clip-planes.patch
