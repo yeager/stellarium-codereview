@@ -3160,6 +3160,18 @@
         "src/tests/testStelSkyCultureMgr.cpp",
         "src/tests/testStelSkyCultureMgr.hpp"
       ]
+    },
+    {
+      "id": "0261",
+      "title": "Prevent HTTP body size overflow",
+      "patch": "patches/0261-prevent-http-body-size-overflow.patch",
+      "report": "reports/0261-prevent-http-body-size-overflow.md",
+      "sha256": "3f4c1a4ca3cf63ae023478560f7ada5dbd6cbbde5b5aa3f53343249678e4d23c",
+      "files": [
+        "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }

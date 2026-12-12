@@ -322,3 +322,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0259 | Low | [Reject invalid exoplanet coordinates](reports/0259-reject-invalid-exoplanet-coordinates.md) | [patch](patches/0259-reject-invalid-exoplanet-coordinates.patch) |
 | 0260 | Medium | [Guard short Creative Commons license strings](reports/0260-guard-short-creative-commons-license.md) | [patch](patches/0260-guard-short-creative-commons-license.patch) |
 </details>
+| 0261 | High | [Prevent HTTP body size overflow](reports/0261-prevent-http-body-size-overflow.md) | [patch](patches/0261-prevent-http-body-size-overflow.patch) |

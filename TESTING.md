@@ -398,3 +398,11 @@ For the short Creative Commons license regression, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testStelSkyCultureMgr stelMain
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testStelSkyCultureMgr$' --output-on-failure
 ```
+
+
+For the HTTP request body size overflow regression, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testRemoteControl RemoteControl-static
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testRemoteControl$' --output-on-failure
+```

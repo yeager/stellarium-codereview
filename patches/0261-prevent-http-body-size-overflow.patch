@@ -1,0 +1,64 @@
+diff --git a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+index a182e76..761f837 100644
+--- a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
++++ b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+@@ -141,7 +141,7 @@ void HttpRequest::readHeader(QTcpSocket* socket)
+ #endif
+ 			status=complete;
+ 		}
+-		else if (boundary.isEmpty() && expectedBodySize+currentSize>maxSize)
++		else if (boundary.isEmpty() && static_cast<qint64>(expectedBodySize) + currentSize > maxSize)
+ 		{
+ 			qWarning("HttpRequest: expected body is too large");
+ 			status=abort;
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+index 054630c..00e0a5b 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -211,6 +211,34 @@ void TestRemoteControl::testInvalidContentLength()
+     QCOMPARE(request.getStatus(), HttpRequest::abort);
+ }
+ 
++void TestRemoteControl::testContentLengthIntegerLimitRejected()
++{
++    const QByteArray rawRequest = "POST /upload HTTP/1.1\r\n"
++                                  "Host: localhost\r\n"
++                                  "Content-Length: 2147483647\r\n\r\n";
++
++    QTcpServer server;
++    QVERIFY(server.listen(QHostAddress::LocalHost));
++    QTcpSocket client;
++    client.connectToHost(QHostAddress::LocalHost, server.serverPort());
++    QVERIFY(client.waitForConnected());
++    QVERIFY(server.waitForNewConnection(2000));
++    QScopedPointer<QTcpSocket> peer(server.nextPendingConnection());
++    QVERIFY(peer);
++
++    QCOMPARE(client.write(rawRequest), qint64(rawRequest.size()));
++    QVERIFY(client.waitForBytesWritten());
++
++    HttpRequest request(4096, 4096);
++    while (request.getStatus() == HttpRequest::waitForRequest || request.getStatus() == HttpRequest::waitForHeader)
++    {
++        if (!peer->bytesAvailable())
++            QVERIFY(peer->waitForReadyRead());
++        request.readFromSocket(peer.data());
++    }
++    QCOMPARE(request.getStatus(), HttpRequest::abort);
++}
++
+ void TestRemoteControl::testCaseInsensitiveHeaders_data()
+ {
+     QTest::addColumn<QByteArray>("contentLengthHeader");
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.hpp b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+index 07a06f3..7b6c916 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -36,6 +36,7 @@ private slots:
+     void testMultipartFile();
+     void testInvalidContentLength_data();
+     void testInvalidContentLength();
++    void testContentLengthIntegerLimitRejected();
+     void testCaseInsensitiveHeaders_data();
+     void testCaseInsensitiveHeaders();
+     void testPlusInPathAndQuery();
