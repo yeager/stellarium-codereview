@@ -1798,6 +1798,19 @@
         "src/CMakeLists.txt",
         "src/tests/testSceneCameraClipPlanes.cpp"
       ]
+    },
+    {
+      "id": "0151",
+      "title": "Guard short TLE designator lines",
+      "patch": "patches/0151-guard-short-tle-designator-lines.patch",
+      "report": "reports/0151-guard-short-tle-designator-lines.md",
+      "sha256": "5d4589da44e8e6e1caabc1a6b97e155116a362b31d6fdd43ff76a4e748b0c48f",
+      "files": [
+        "plugins/Satellites/src/Satellite.cpp",
+        "plugins/Satellites/src/SatelliteDesignator.hpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }

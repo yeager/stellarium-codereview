@@ -1,0 +1,69 @@
+--- a/plugins/Satellites/src/Satellite.cpp
++++ b/plugins/Satellites/src/Satellite.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "Satellite.hpp"
++#include "SatelliteDesignator.hpp"
+ #include "TleEpoch.hpp"
+ #include "SatelliteIdentity.hpp"
+ 
+@@ -1079,8 +1080,7 @@
+ 	Q_ASSERT(!tle1.isEmpty());
+ 	
+ 	// The designator is encoded in chunk 3 on the first line.
+-	QStringList tleData = tle1.split(" ");
+-	QString rawString = tleData.at(2);
++	const QString rawString = satelliteInternationalDesignatorToken(tle1);
+ 	bool ok;
+ 	int year = rawString.left(2).toInt(&ok);
+ 	if (!rawString.isEmpty() && ok)
+--- a/plugins/Satellites/src/SatelliteDesignator.hpp
++++ b/plugins/Satellites/src/SatelliteDesignator.hpp
+@@ -0,0 +1,12 @@
++#ifndef SATELLITEDESIGNATOR_HPP
++#define SATELLITEDESIGNATOR_HPP
++
++#include <QString>
++#include <QStringList>
++
++inline QString satelliteInternationalDesignatorToken(const QString& tle1)
++{
++	return tle1.split(QLatin1Char(' ')).value(2);
++}
++
++#endif // SATELLITEDESIGNATOR_HPP
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -20,6 +20,7 @@
+ #include <QTemporaryFile>
+ #include "testSatellites.hpp"
+ #include "SatelliteIdentity.hpp"
++#include "SatelliteDesignator.hpp"
+ #include "TleEpoch.hpp"
+ #include "SatelliteTleEpoch.hpp"
+ #include "SatelliteShadow.hpp"
+@@ -34,6 +35,13 @@
+ 	QVERIFY(isInternationalSpaceStationId(QStringLiteral("25544")));
+ 	QVERIFY(!isInternationalSpaceStationId(QStringLiteral("12345")));
+ 	QVERIFY(!isInternationalSpaceStationId(QStringLiteral("ISS (ZARYA)")));
++}
++
++void TestSatellites::testMalformedTleDesignatorToken()
++{
++	QCOMPARE(satelliteInternationalDesignatorToken(QString()), QString());
++	QCOMPARE(satelliteInternationalDesignatorToken(QStringLiteral("1 25544")), QString());
++	QCOMPARE(satelliteInternationalDesignatorToken(QStringLiteral("1 25544U 98067A")), QStringLiteral("98067A"));
+ }
+ 
+ void TestSatellites::testTleEpochPrecisionAndValidation()
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -38,6 +38,7 @@
+     void testParseHintColor();
+     void testParseExtraDataLine();
+     void testInternationalSpaceStationIdentification();
++    void testMalformedTleDesignatorToken();
+     void testTleEpochPrecisionAndValidation();
+     void testEarthSunAngleAtSatellite();
+     void testCompleteSatelliteFileWrite();
