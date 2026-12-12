@@ -2602,6 +2602,16 @@
         "src/tests/testConversions.cpp",
         "src/tests/testConversions.hpp"
       ]
+    },
+    {
+      "id": "0214",
+      "title": "Ignore invalid command-line coordinates",
+      "patch": "patches/0214-ignore-invalid-cli-coordinates.patch",
+      "report": "reports/0214-ignore-invalid-cli-coordinates.md",
+      "sha256": "eb32d549153cdc9b855d9c815ea1db0147723cd3995bdb46bd532694e0683f09",
+      "files": [
+        "src/CLIProcessor.cpp"
+      ]
     }
   ]
 }

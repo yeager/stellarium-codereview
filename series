@@ -211,3 +211,4 @@ patches/0210-save-nebula-texture-config-atomically.patch
 patches/0211-default-invalid-remotesync-reconnect-interval.patch
 patches/0212-reject-impossible-nova-declinations.patch
 patches/0213-reject-malformed-catalog-coordinates.patch
+patches/0214-ignore-invalid-cli-coordinates.patch

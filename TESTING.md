@@ -293,3 +293,9 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testConversions Novae-static Supe
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testConversions" testGetDecAngleReportsParseStatus
 QT_QPA_PLATFORM=offscreen ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testConversions$' --output-on-failure
 ```
+
+For invalid CLI latitude and longitude values, run:
+
+```bash
+python3 tests/runtime/cli-invalid-coordinates.py
+```
