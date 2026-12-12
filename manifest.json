@@ -2403,6 +2403,19 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0198",
+      "title": "Preserve HiPS release time in cache versions",
+      "patch": "patches/0198-keep-minute-hiPS-release-cache-version.patch",
+      "report": "reports/0198-keep-minute-hiPS-release-cache-version.md",
+      "sha256": "a8be1b74d12137dc6f013d94db6e0b31ec27710a4548ae563e87f443eac767a1",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/HipsReleaseVersion.hpp",
+        "src/core/StelHips.cpp",
+        "src/tests/testHipsPropertyLine.cpp"
+      ]
     }
   ]
 }

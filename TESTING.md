@@ -187,3 +187,10 @@ For spherical region JSON array roots, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain testStelSphereGeometry
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry"
 ```
+
+For HiPS release cache-version behavior, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain testHipsPropertyLine
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testHipsPropertyLine"
+```

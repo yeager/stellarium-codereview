@@ -1,0 +1,85 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index c7b4a54..1b3ba40 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -141,6 +141,7 @@ SET(stellarium_lib_SRCS
+      core/HipsTileFormat.hpp
+      core/HipsStatus.hpp
+      core/HipsPropertyLine.hpp
++     core/HipsReleaseVersion.hpp
+      core/StelHips.cpp
+      core/StelHealpix.hpp
+      core/StelHealpix.cpp
+diff --git a/src/core/HipsReleaseVersion.hpp b/src/core/HipsReleaseVersion.hpp
+new file mode 100644
+index 0000000..ce44676
+--- /dev/null
++++ b/src/core/HipsReleaseVersion.hpp
+@@ -0,0 +1,21 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef HIPSRELEASEVERSION_HPP
++#define HIPSRELEASEVERSION_HPP
++
++#include <QString>
++
++inline QString hipsReleaseCacheVersion(const double releaseDate)
++{
++	return QString::number(releaseDate, 'f', 8);
++}
++
++#endif // HIPSRELEASEVERSION_HPP
+diff --git a/src/core/StelHips.cpp b/src/core/StelHips.cpp
+index fa5d7d1..0b661c5 100644
+--- a/src/core/StelHips.cpp
++++ b/src/core/StelHips.cpp
+@@ -35,6 +35,7 @@
+ #include "HipsStatus.hpp"
+ #include "HipsTileFormat.hpp"
+ #include "HipsPropertyLine.hpp"
++#include "HipsReleaseVersion.hpp"
+ 
+ #include <QNetworkReply>
+ #include <QTimeLine>
+@@ -77,7 +78,7 @@ QUrl HipsSurvey::getUrlFor(const QString& path) const
+ 	QString args = "";
+ 	if (base.scheme().isEmpty()) base.setScheme("file");
+ 	if (base.scheme() != "file")
+-		args += QString("?v=%1").arg(static_cast<int>(releaseDate));
++		args += QString("?v=%1").arg(hipsReleaseCacheVersion(releaseDate));
+ 	return QString("%1/%2%3").arg(base.url(), path, args);
+ }
+ 
+diff --git a/src/tests/testHipsPropertyLine.cpp b/src/tests/testHipsPropertyLine.cpp
+index b47bae4..ff3a907 100644
+--- a/src/tests/testHipsPropertyLine.cpp
++++ b/src/tests/testHipsPropertyLine.cpp
+@@ -1,4 +1,5 @@
+ #include "core/HipsPropertyLine.hpp"
++#include "core/HipsReleaseVersion.hpp"
+ 
+ #include <QtTest/QtTest>
+ 
+@@ -31,6 +32,14 @@ private slots:
+ 		QVERIFY(!parseHipsPropertyLine("not a property", key, value));
+ 		QVERIFY(!parseHipsPropertyLine("=value", key, value));
+ 	}
++
++	void releaseCacheVersionDistinguishesUpdatesWithinOneDay()
++	{
++		const double firstRelease = 2460676.5;
++		const double secondRelease = firstRelease + 1.0 / 1440.0;
++		QCOMPARE(static_cast<int>(firstRelease), static_cast<int>(secondRelease));
++		QVERIFY(hipsReleaseCacheVersion(firstRelease) != hipsReleaseCacheVersion(secondRelease));
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestHipsPropertyLine)
