@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–088, 3 400 rader). Samtliga 3 518 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 695; totalt **737 översättningar korrigerades**. 18 072 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–089, 3 450 rader). Samtliga 3 568 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 715; totalt **757 översättningar korrigerades**. 18 022 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 072 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 022 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -83,7 +83,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 086 | 50 | 7 |
 | Planetary Features 087 | 50 | 22 |
 | Planetary Features 088 | 50 | 16 |
-| **Totalt** | **3518** | **737** |
+| Planetary Features 089 | 50 | 20 |
+| **Totalt** | **3568** | **757** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -898,3 +899,30 @@ Granskade 50 rader och korrigerade 16 svenska beskrivningar. Alla 50 måltexter 
 - `”Sea of the Sirens.”`: `"Sirenernas hav."` → `”Sirenernas hav”.`
 
 Källnot: [USGS Gazetteer, Hesperia](https://planetarynames.wr.usgs.gov/Feature/2486) visar den avbrutna källformuleringen “The Occiden”.
+
+## Planetary Features batch 089
+
+Granskade 50 rader och korrigerade 20 texter. Alla 50 måltexter och granskningsflaggor verifierades genom exakt API-avläsning. `svlang` hittade inga anglicismer eller skrivregelfel. Hunspell-träffar granskades manuellt som egennamn, historiska namn och svenska sammansättningar. Den tomma måltexten för det officiella IAU-namnet `Sinus Meridiani` har fyllts med det oförändrade egennamnet; `Nektar` har återställts till IAU-namnet `Nectar`.
+
+Källor: [USGS Gazetteer, Nectar](https://planetarynames.wr.usgs.gov/Feature/4183), [USGS Gazetteer, Sinus Meridiani](https://planetarynames.wr.usgs.gov/Feature/5568), [NE, Amu-Darja](https://www.ne.se/uppslagsverk/skola/avancerad/amu-darja).
+
+- `”Horn of the Nile;” part of “Nulus” Canal.`: `"Nilens horn"; del av "Nulus" kanal.` → `”Nilens horn”; en del av kanalen ”Nulus”.`
+- `Syrtis of the Nile; part of Nilus (Nile) Canal.`: `Syrtis of the Nile; del av Nilus (Nilen) Canal.` → `Nilens Syrtis; en del av Niluskanalen, även kallad Nilenkanalen.`
+- `Land of Memnon, King of Ethiopia.`: `Memnons land, Etiopiens kung.` → `Memnons land; Memnon var kung av Etiopien.`
+- `Biblical town bordering Edom.`: `Biblisk stad som gränsar till Edom.` → `Biblisk stad vid gränsen till Edom.`
+- `Nectar`: `Nektar` → `Nectar`
+- `Biblical; “Noah's (Region).”`: `Biblisk; "Noahs (region)."` → `Bibliskt namn på Noas område.`
+- `”Snows of Olympus;” Olympus was mountain home of gods in Greece.`: `”Olympens snö”; Olympos var gudarnas bergshem i Grekland.` → `”Olympens snö”; Olympos var gudarnas hem på ett berg i Grekland.`
+- `Ancient and modern Greek city.`: `Antik och modern grekisk stad.` → `Grekisk stad i både antik och modern tid.`
+- `”Of Phaethon;” who recklessly drove Chariot of Sun.`: `"Av Phaethon;" som vårdslöst körde solens vagn.` → `”Phaethons”; Phaethon körde vårdslöst solens vagn.`
+- `Floating island (present Delos) where Leto bore Apollo and Artemis.`: `Flytande ö (nuvarande Delos) där Leto födde Apollon och Artemis.` → `Flytande ö (dagens Delos) där Leto födde Apollon och Artemis.`
+- `Lake (swamp into which Oxus River flows; i.e. Sea of Aral).`: `Sjö (träsk som floden Oxus rinner ut i, t.ex. Aralsjön).` → `Sjö (träsk som Oxusfloden mynnar ut i, det vill säga Aralsjön).`
+- `Present Amoo-Darya River.`: `Nuvarande Amoo-Darya River.` → `Den nutida floden Amu-Darja.`
+- `Situated near Heliopolis, Egypt; or island in Red Sea rich in frankincense, gold, silver, thus Utopia.`: `Beläget nära Heliopolis, Egypten; eller ö i Röda havet rik på rökelse, guld, silver, alltså Utopia.` → `Beläget nära Heliopolis i Egypten eller på en ö i Röda havet, rik på rökelse, guld och silver; därmed en utopi.`
+- `Woman who let loose evils of world when she opened a box.`: `Kvinna som släppte lös världens ondska när hon öppnade en låda.` → `Kvinnan som släppte lös världens olyckor genom att öppna en ask.`
+- `”Lake of the Phoenix;” Arabia or India.`: `"Fenix sjö"; Arabien eller Indien.` → `”Fenixsjön”; Arabien eller Indien.`
+- `”Phrixus' Region;” Phrixus and sister Helle escaped sacrifice in Boeotia on back of ram with golden fleece.`: `”Frixos område”; Frixos och hans syster Helle undkom att offras i Boiotien genom att fly på ryggen av en bagge med gyllene skinn.` → `”Frixos område”; Frixos och hans syster Helle undkom offret i Boiotien genom att fly på ryggen av en bagge med gyllene skinn.`
+- `Prometheus' Bay; Greek mythological character.`: `Prometheus' Bay; grekisk mytologisk figur.` → `”Prometheusviken”; Prometheus är en gestalt i grekisk mytologi.`
+- `The Sea of Marmora, Asia Minor.`: `Marmorahavet i Mindre Asien.` → `Marmarasjön i Mindre Asien.`
+- `Designation of first (Eastern) part of “Nilus” or Nile Canal.`: `Beteckning på den första (östra) delen av "Nilus" eller Nilenkanalen.` → `Beteckning för den första (östra) delen av den så kallade Nilenkanalen (Nilus).`
+- `Sinus Meridiani`: `Sinus Meridiani` → `Sinus Meridiani`
