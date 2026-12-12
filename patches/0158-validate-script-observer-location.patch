@@ -1,0 +1,28 @@
+--- a/src/scripting/StelMainScriptAPI.cpp
++++ b/src/scripting/StelMainScriptAPI.cpp
+@@ -41,6 +41,7 @@
+ #include "StelCore.hpp"
+ #include "StelFileMgr.hpp"
+ #include "StelLocation.hpp"
++#include "LocationCoordinateParser.hpp"
+ #include "StelLocationMgr.hpp"
+ #include "StelMainView.hpp"
+ #include "StelModuleMgr.hpp"
+@@ -260,6 +261,17 @@
+ 
+ void StelMainScriptAPI::setObserverLocation(double longitude, double latitude, double altitude, double duration, const QString& name, const QString& planet)
+ {
++	if (!StelLocationCoordinates::isValidGeographicCoordinates(latitude, longitude))
++	{
++		qCWarning(Scripting) << "core.setObserverLocation: invalid coordinates; not changing location.";
++		return;
++	}
++	if (altitude > -1000 && !StelLocationCoordinates::isValidLocationAltitude(altitude))
++	{
++		qCWarning(Scripting) << "core.setObserverLocation: invalid altitude; not changing location.";
++		return;
++	}
++
+ 	StelCore* core = StelApp::getInstance().getCore();
+ 	StelLocation loc = core->getCurrentLocation();
+ 	loc.setLongitude(static_cast<float>(longitude));

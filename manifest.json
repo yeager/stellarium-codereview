@@ -1884,6 +1884,16 @@
         "src/core/StelLocationMgr.cpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0158",
+      "title": "Validate scripted observer locations",
+      "patch": "patches/0158-validate-script-observer-location.patch",
+      "report": "reports/0158-validate-script-observer-location.md",
+      "sha256": "379e19bd2da0350a6b89b873b2ba74ee371b7cd69ec7906a49b37d73bff2f9b5",
+      "files": [
+        "src/scripting/StelMainScriptAPI.cpp"
+      ]
     }
   ]
 }

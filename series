@@ -155,3 +155,4 @@ patches/0154-validate-location-population-and-altitude.patch
 patches/0155-validate-ip-geolocation-coordinates.patch
 patches/0156-validate-external-gps-coordinates.patch
 patches/0157-validate-external-location-altitudes.patch
+patches/0158-validate-script-observer-location.patch
