@@ -1227,6 +1227,18 @@
         "src/tests/testStelSkyImageTile.cpp",
         "src/tests/testStelSkyImageTile.hpp"
       ]
+    },
+    {
+      "id": "0105",
+      "title": "Reject invalid spherical-cap apertures",
+      "patch": "patches/0105-core-reject-invalid-spherical-cap-apertures.patch",
+      "report": "reports/0105-core-reject-invalid-spherical-cap-apertures.md",
+      "sha256": "b25a54ca9feddce33d780ec1b73dea0f9e786209980cc5d51024b9fdd5601f9e",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

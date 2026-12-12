@@ -1,0 +1,53 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index 6872f5d..e64bcfb 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -1261,10 +1261,11 @@ SphericalRegionP capFromQVariantList(const QVariantList& l)
+ 		throw std::runtime_error(qPrintable(QString("invalid CAP description: %1 (expect \"CAP\",[ra, dec],aperture)").arg(QString::fromUtf8(StelJsonParser::write(l)))));
+ 	Vec3d v;
+ 	parseRaDec(l.at(1), v);
+-	bool ok;
+-	double d = l.at(2).toDouble(&ok)*M_PI/180.;
+-	if (!ok || !std::isfinite(d))
+-		throw std::runtime_error(qPrintable(QString("invalid aperture angle: \"%1\" (expect a finite double value in degree)").arg(l.at(2).toString())));
++	bool ok = false;
++	const double apertureDegrees = l.at(2).toDouble(&ok);
++	if (!ok || !std::isfinite(apertureDegrees) || apertureDegrees < 0. || apertureDegrees > 180.)
++		throw std::runtime_error(qPrintable(QString("invalid aperture angle: \"%1\" (expect a value in [0, 180] degrees)").arg(l.at(2).toString())));
++	const double d = apertureDegrees*M_PI/180.;
+ 	return SphericalRegionP(new SphericalCap(v,std::cos(d)));
+ }
+ 
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index a3e59bc..a374d78 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -384,6 +384,16 @@ void TestStelSphericalGeometry::testRejectsNonFiniteRegionAngles()
+ 	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(path), std::runtime_error);
+ }
+ 
++void TestStelSphericalGeometry::testCapRejectsInvalidApertures()
++{
++	for (const double aperture : {-1.0, 181.0})
++	{
++		const QByteArray region = QString("{\"worldCoords\":[[\"CAP\",[0,0],%1]]}").arg(aperture).toUtf8();
++		QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(region), std::runtime_error);
++	}
++	QVERIFY(SphericalRegionP::loadFromJson("{\"worldCoords\":[[\"CAP\",[0,0],180]]}"));
++}
++
+ void TestStelSphericalGeometry::testLoadingRejectsInvalidTextureCoordinateComponents()
+ {
+ 	const QByteArray invalidX = "{\"worldCoords\":[[[0,0],[10,0],[10,10]]],\"textureCoords\":[[[\"bad\",0],[1,0],[1,1]]]}";
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index 54dffca..802617e 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -52,6 +52,7 @@ private slots:
+ 	void testLoadingRejectsNonFiniteRaDecComponents();
+ 	void testLoadingRejectsOutOfRangeDeclination();
+ 	void testRejectsNonFiniteRegionAngles();
++	void testCapRejectsInvalidApertures();
+ 	void testLoadingRejectsInvalidTextureCoordinateComponents();
+ 	void testRegionOperatorsRejectMissingArguments();
+ 	void testEnlarge();
