@@ -1602,6 +1602,19 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0135",
+      "title": "Reject invalid Scenery3D move coordinates",
+      "patch": "patches/0135-scenery3d-reject-invalid-move-coordinates.patch",
+      "report": "reports/0135-scenery3d-reject-invalid-move-coordinates.md",
+      "sha256": "cfb20bee1210b9e0a73d3d754f08df57e0d6a9059f7f12b10674a8a7f8409c42",
+      "files": [
+        "plugins/Scenery3d/src/Scenery3dMove.hpp",
+        "plugins/Scenery3d/src/Scenery3dRemoteControlService.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testScenery3dMove.cpp"
+      ]
     }
   ]
 }

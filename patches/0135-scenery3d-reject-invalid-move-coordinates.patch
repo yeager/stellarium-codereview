@@ -1,0 +1,169 @@
+--- a/plugins/Scenery3d/src/Scenery3dMove.hpp
++++ b/plugins/Scenery3d/src/Scenery3dMove.hpp
+@@ -0,0 +1,42 @@
++/*
++ * Stellarium Scenery3d plugin
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef SCENERY3DMOVE_HPP
++#define SCENERY3DMOVE_HPP
++
++#include <QByteArray>
++
++#include <array>
++#include <cmath>
++
++inline bool parseScenery3dMove(const QByteArray& xText, const QByteArray& yText, const QByteArray& zText,
++			       std::array<double, 3>& result)
++{
++	const std::array<QByteArray, 3> input{xText, yText, zText};
++	std::array<double, 3> parsed{};
++	bool hasCoordinate = false;
++	for (std::size_t i = 0; i < input.size(); ++i)
++	{
++		if (input[i].isEmpty())
++			continue;
++		hasCoordinate = true;
++		bool ok = false;
++		parsed[i] = input[i].toDouble(&ok);
++		if (!ok || !std::isfinite(parsed[i]))
++			return false;
++	}
++	if (!hasCoordinate)
++		return false;
++
++	result = parsed;
++	return true;
++}
++
++#endif // SCENERY3DMOVE_HPP
+--- a/plugins/Scenery3d/src/Scenery3dRemoteControlService.cpp
++++ b/plugins/Scenery3d/src/Scenery3dRemoteControlService.cpp
+@@ -19,6 +19,7 @@
+  */
+ 
+ #include "Scenery3dRemoteControlService.hpp"
++#include "Scenery3dMove.hpp"
+ 
+ #include "StelApp.hpp"
+ #include "StelModuleMgr.hpp"
+@@ -144,20 +145,16 @@
+ 
+ 	if(operation == "move")
+ 	{
+-		bool xOk,yOk,zOk;
+-		double x = parameters.value("x").toDouble(&xOk);
+-		double y = parameters.value("y").toDouble(&yOk);
+-		double z = parameters.value("z").toDouble(&zOk);
+-
+-		if(xOk || yOk || zOk)
++		std::array<double, 3> coordinates;
++		if(parseScenery3dMove(parameters.value("x"), parameters.value("y"), parameters.value("z"), coordinates))
+ 		{
+-			move.set(x,y,z);
++			move.set(coordinates[0], coordinates[1], coordinates[2]);
+ 
+ 			lastMoveUpdateTime = QDateTime::currentMSecsSinceEpoch();
+ 			response.setData("ok");
+ 		}
+ 		else
+-			response.writeRequestError("requires x,y and/or z parameter");
++			response.writeRequestError("requires at least one finite numeric x, y, or z parameter");
+ 	}
+ 	else if(operation == "loadscene")
+ 	{
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1038,6 +1038,13 @@
+      ADD_TEST(testVtsProtocol testVtsProtocol)
+      SET_TARGET_PROPERTIES(testVtsProtocol PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testScenery3dMove tests/testScenery3dMove.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testScenery3dMove PRIVATE ${CMAKE_SOURCE_DIR})
++     TARGET_LINK_LIBRARIES(testScenery3dMove Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testScenery3dMove)
++     ADD_TEST(testScenery3dMove testScenery3dMove)
++     SET_TARGET_PROPERTIES(testScenery3dMove PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testNebulaCatalogRecords tests/testNebulaCatalogRecords.cpp)
+      TARGET_LINK_LIBRARIES(testNebulaCatalogRecords ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testNebulaCatalogRecords)
+--- a/src/tests/testScenery3dMove.cpp
++++ b/src/tests/testScenery3dMove.cpp
+@@ -0,0 +1,70 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#include <QtTest>
++
++#include "plugins/Scenery3d/src/Scenery3dMove.hpp"
++
++class TestScenery3dMove : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void parsesOptionalFiniteCoordinates_data();
++	void parsesOptionalFiniteCoordinates();
++};
++
++QTEST_GUILESS_MAIN(TestScenery3dMove)
++
++void TestScenery3dMove::parsesOptionalFiniteCoordinates_data()
++{
++	QTest::addColumn<QByteArray>("x");
++	QTest::addColumn<QByteArray>("y");
++	QTest::addColumn<QByteArray>("z");
++	QTest::addColumn<bool>("expectedValid");
++	QTest::addColumn<double>("expectedX");
++	QTest::addColumn<double>("expectedY");
++	QTest::addColumn<double>("expectedZ");
++
++	QTest::newRow("one axis") << QByteArray("1.5") << QByteArray() << QByteArray() << true << 1.5 << 0.0 << 0.0;
++	QTest::newRow("all axes") << QByteArray("1") << QByteArray("-2") << QByteArray("3") << true << 1.0 << -2.0 << 3.0;
++	QTest::newRow("no axes") << QByteArray() << QByteArray() << QByteArray() << false << 0.0 << 0.0 << 0.0;
++	QTest::newRow("invalid with valid axis") << QByteArray("oops") << QByteArray("2") << QByteArray() << false << 0.0 << 0.0 << 0.0;
++	QTest::newRow("nan with valid axis") << QByteArray("nan") << QByteArray("2") << QByteArray() << false << 0.0 << 0.0 << 0.0;
++	QTest::newRow("infinity") << QByteArray() << QByteArray() << QByteArray("inf") << false << 0.0 << 0.0 << 0.0;
++}
++
++void TestScenery3dMove::parsesOptionalFiniteCoordinates()
++{
++	QFETCH(QByteArray, x);
++	QFETCH(QByteArray, y);
++	QFETCH(QByteArray, z);
++	QFETCH(bool, expectedValid);
++	QFETCH(double, expectedX);
++	QFETCH(double, expectedY);
++	QFETCH(double, expectedZ);
++
++	std::array<double, 3> coordinates{9.0, 9.0, 9.0};
++	QCOMPARE(parseScenery3dMove(x, y, z, coordinates), expectedValid);
++	if (expectedValid)
++	{
++		QCOMPARE(coordinates[0], expectedX);
++		QCOMPARE(coordinates[1], expectedY);
++		QCOMPARE(coordinates[2], expectedZ);
++	}
++	else
++	{
++		QCOMPARE(coordinates[0], 9.0);
++		QCOMPARE(coordinates[1], 9.0);
++		QCOMPARE(coordinates[2], 9.0);
++	}
++}
++
++#include "testScenery3dMove.moc"
