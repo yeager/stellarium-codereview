@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–076, 2 800 rader). Samtliga 2 918 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 612; totalt **654 översättningar korrigerades**. 18 672 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–077, 2 850 rader). Samtliga 2 968 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 615; totalt **657 översättningar korrigerades**. 18 622 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 672 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 622 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -71,7 +71,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 074 | 50 | 3 |
 | Planetary Features 075 | 50 | 7 |
 | Planetary Features 076 | 50 | 3 |
-| **Totalt** | **2918** | **654** |
+| Planetary Features 077 | 50 | 3 |
+| **Totalt** | **2968** | **657** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -754,6 +755,10 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 076 | `1ba379cbab1adf474c4d990050a38128` | Town in Netherlands. Antilles (Bonaire Is). | other: Stad i Nederländerna. Antillerna (Bonaire Is). | other: Stad på ön Bonaire i Nederländska Antillerna. |
 | Planetary Features 076 | `dfd855cddd9a805a08f977889c013e25` | Gene; American engineer, television producer (1921-1991). | other: Gene; amerikansk ingenjör, TV-producent (1921–1991). | other: Gene; amerikansk ingenjör och tv-producent (1921–1991). |
 | Planetary Features 076 | `1acf78474efc8f4e72d1226f453614ef` | Lewis F.; British meteorologist, chemist (1881-1953). | other: Lewis F.; brittisk meteorolog, kemist (1881–1953). | other: Lewis F.; brittisk meteorolog och kemist (1881–1953). |
+
+| Planetary Features 077 | `37f03d57bc87c59694c3a8936ca89b2d` | Carl E.; American astronomer (1934-1996). | other: Carl E.; Amerikansk astronom (1934–1996). | other: Carl E.; amerikansk astronom (1934–1996). |
+| Planetary Features 077 | `194b2c9be9c685cc06bf4982b05f526e` | Say | other: Säg | other: Say |
+| Planetary Features 077 | `54a9e9d4207f0f91cb7284c1eb356bac` | Marie; Polish-born French chemist (Mme P. Curie) (1867-1934). | other: Marie; polskfödd fransk kemist (Mme P. Curie) (1867–1934). | other: Marie; polskfödd fransk kemist (fru P. Curie) (1867–1934). |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
