@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–086, 3 300 rader). Samtliga 3 418 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 657; totalt **699 översättningar korrigerades**. 18 172 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–087, 3 350 rader). Samtliga 3 468 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 657; totalt **699 översättningar korrigerades**. 18 172 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 172 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 122 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -81,7 +81,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 084 | 50 | 4 |
 | Planetary Features 085 | 50 | 3 |
 | Planetary Features 086 | 50 | 7 |
-| **Totalt** | **3418** | **699** |
+| Planetary Features 087 | 50 | 22 |
+| **Totalt** | **3468** | **721** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -846,3 +847,30 @@ De tidigare batcharnas QA-resultat dokumenteras per batch i granskningsartefakte
 - Granskningsartefakter och PO/API-avläsningar: [`translations` — Stellarium Core review](https://github.com/yeager/translations/tree/main/Transifex/2026-12-12/stellarium-core).
 - Granskade translation units: [`swedish-tm` — Stellarium TMX](https://github.com/yeager/swedish-tm).
 - Källnoteringar och tidigare uppföljningar finns i granskningsartefakterna; existerande kommentarer är samlade i [Stellarium issue #5246](https://github.com/Stellarium/stellarium/issues/5246).
+
+## Planetary Features batch 087
+
+Granskade 50 rader och korrigerade 22 översättningar. Alla måltexter och granskningsflaggor lästes tillbaka exakt via API. `svlang` rapporterade inga anglicismer eller skrivregelfel. Hunspell-träffar granskades manuellt som egennamn, historiska ortnamn eller sammansättningar. Alla tio Stellarium-issues om språkfel som öppnats i samband med granskningen är stängda; inga sådana issues är öppna.
+
+- `Classical name for present El-Mojib River, Jordan.`: `Klassiskt namn på nuvarande floden El-Mojib i Jordanien.` → `Klassiskt namn på den nuvarande floden El-Mojib i Jordanien.`
+- `Latin, meaning “bright.”`: `Latin, som betyder ”ljus”.` → `Latin, ”ljus”.`
+- `Named for marsh north of Mt. Helicon in Boeotia, Greece.`: `Uppkallad efter träsk norr om Mt. Helicon i Boeotia, Grekland.` → `Uppkallad efter ett träsk norr om berget Helikon i Bojotien, Grekland.`
+- `Old name for Persian River Ab-I-Diz.`: `Gamla namnet på Persiska floden Ab-I-Diz.` → `Äldre namn på den persiska floden Ab-i-Diz.`
+- `Name of large island in northern Europe where amber was found.`: `Namn på stor ö i norra Europa där bärnsten hittades.` → `Namn på en stor ö i norra Europa där man fann bärnsten.`
+- `Biblical second River of Paradise; bordering Eden.`: `Biblisk andra flod i paradiset; gränsar till Eden.` → `Biblisk beteckning på Paradisets andra flod, som utgjorde gränsen till Eden.`
+- `Means “Blaze” or “White” in Latin.`: `Betyder "flamma" eller "vit" på latin.` → `Betyder ”flamma” eller ”vit” på latin.`
+- `Epithet of Zeus; for his two sanctuaries in Egypt/Arabia and Syria.`: `Epitet för Zeus; för hans två helgedomar i Egypten/Arabien och Syrien.` → `Zeus epitet efter hans två helgedomar i Egypten/Arabien respektive Syrien.`
+- `”Bay of the triangle”; makes triangle with Iapygia and Oenotria.`: `"Triangelns vik"; bildar triangel med Iapygia och Oenotria.` → `”Triangelns vik”; bildar en triangel med Iapygia och Oenotria.`
+- `”Thunderclap”; named for Ceraunii Mountains on coast of Epirus, Greece.`: `”Åskknall”; uppkallad efter Kerauniska bergen vid kusten i Epirus, Grekland.` → `”Åskknall”; uppkallad efter Kerauniska bergen vid Epiros kust i Grekland.`
+- `Home of the blessed on western edge of world.`: `De välsignade människornas hem i världens västra utkant.` → `De saligas hem vid världens västra kant.`
+- `Depression southwest of Hellespontus.`: `Depression sydväst om Hellespontus.` → `Sänka sydväst om Hellespontus.`
+- `Main country of the Trojan Plain.`: `Huvudlandet på den trojanska slätten.` → `Huvudområde på den trojanska slätten.`
+- `Old name for Acropolis; used to mean Athens.`: `Gammalt namn för Akropolis; användes för att beteckna Aten.` → `Äldre namn på Akropolis; användes om Aten.`
+- `Hound who had 3 heads; guarded gates of hell.`: `Hund som hade 3 huvuden; vaktade helvetets portar.` → `Hund med tre huvuden som vaktade underjordens portar.`
+- `Old name of island of Khalki, west of Rhodes.`: `Gammalt namn på ön Khalki, väster om Rhodos.` → `Äldre namn på ön Khalki, väster om Rhodos.`
+- `Island rich in gold; region of Thailand/Malacca.`: `Guldrik ö; region i Thailand/Malacca.` → `Guldrik ö; region i Thailand och på Malackahalvön.`
+- `”Golden Horn”; Byzantine Peninsula (now Turkey), or its inlet.`: `"Gyllene hornet"; Bysantinska halvön (nuvarande Turkiet), eller dess inlopp.` → `”Gyllene hornet”; den bysantinska halvön (nuvarande Turkiet) eller dess inlopp.`
+- `Electra's island near River Eridanus; famous for amber formed from tears shed by Phaethon's sisters.`: `Electras ö nära floden Eridanus; känd för bärnsten som bildats av tårar som fällts av Phaethons systrar.` → `Electras ö nära floden Eridanos; känd för bärnsten som enligt myten bildades av Phaethons systrars tårar.`
+- `The “Fountain of Youth;” a fountain in India.`: `"Ungdomens fontän"; en fontän i Indien.` → `”Ungdomens fontän”; en fontän i Indien.`
+- `”Home of Dioscuri,” Polydeuces and Pollux; symbolic name for Sparta.`: `"Dioskuriernas hem", Polydeuces och Pollux; symboliskt namn för Sparta.` → `”Dioskubernas hem”, Polydeukes och Pollux; symboliskt namn på Sparta.`
+- `Biblical fourth River of Paradise.`: `Bibliska fjärde floden i paradiset.` → `Biblisk beteckning på Paradisets fjärde flod.`
