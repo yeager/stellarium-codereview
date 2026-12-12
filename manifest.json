@@ -1591,6 +1591,17 @@
         "src/core/OctahedronPolygon.cpp",
         "src/tests/testStelSphereGeometry.cpp"
       ]
+    },
+    {
+      "id": "0134",
+      "title": "Reject malformed OBJ numeric tokens",
+      "patch": "patches/0134-core-reject-malformed-obj-numbers.patch",
+      "report": "reports/0134-core-reject-malformed-obj-numbers.md",
+      "sha256": "fe53ec602670d666c30d544fe0ccc983684f3f151162bd4ad090c1fd23fc7f66",
+      "files": [
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }

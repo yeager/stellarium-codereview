@@ -1,0 +1,146 @@
+--- a/src/core/StelOBJ.cpp
++++ b/src/core/StelOBJ.cpp
+@@ -47,6 +47,9 @@
+ #include <QRegularExpression>
+ #include <QTextStream>
+ 
++#include <cmath>
++#include <type_traits>
++
+ Q_LOGGING_CATEGORY(stelOBJ,"stel.OBJ")
+ 
+ namespace
+@@ -79,6 +82,17 @@
+ 	return res;
+ }
+ 
++template <typename Number>
++bool parseNumber(const std::string_view& str, Number& value)
++{
++	const auto result = from_chars(str.data(), str.data() + str.size(), value);
++	if (result.ec != std::errc{} || result.ptr != str.data() + str.size())
++		return false;
++	if constexpr (std::is_floating_point_v<Number>)
++		return std::isfinite(value);
++	return true;
++}
++
+ // Split line by spaces without allocating memory, including allocation for storing
+ // the result (we assume that the output vector has a reasonable amount of space reserved)
+ void splitBySpacesWithoutEmptyParts(const QByteArray& line, std::vector<std::string_view>& splits)
+@@ -198,7 +212,7 @@
+ 
+ bool StelOBJ::parseInt(const std::string_view& str, int& out)
+ {
+-	return from_chars(str.data(), str.data() + str.size(), out).ec == std::errc{};
++	return parseNumber(str, out);
+ }
+ 
+ bool StelOBJ::parseInt(const ParseParams &params, int &out, int paramsStart)
+@@ -251,8 +265,7 @@
+ 	}
+ 
+ 	const auto& str = params[paramsStart];
+-	const auto res = from_chars(str.data(), str.data() + str.size(), out);
+-	return res.ec == std::errc{};
++	return parseNumber(str, out);
+ }
+ 
+ template <typename T>
+@@ -268,15 +281,9 @@
+ 	const auto& yStr = params[paramsStart+1];
+ 	const auto& zStr = params[paramsStart+2];
+ 
+-	from_chars_result res;
+-	res = from_chars(xStr.data(), xStr.data() + xStr.size(), out[0]);
+-	if (res.ec != std::errc{}) goto error;
+-
+-	res = from_chars(yStr.data(), yStr.data() + yStr.size(), out[1]);
+-	if (res.ec != std::errc{}) goto error;
+-
+-	res = from_chars(zStr.data(), zStr.data() + zStr.size(), out[2]);
+-	if (res.ec != std::errc{}) goto error;
++	if (!parseNumber(xStr, out[0])) goto error;
++	if (!parseNumber(yStr, out[1])) goto error;
++	if (!parseNumber(zStr, out[2])) goto error;
+ 
+ 	return true;
+ 
+@@ -297,12 +304,8 @@
+ 	const auto& xStr = params[paramsStart+0];
+ 	const auto& yStr = params[paramsStart+1];
+ 
+-	from_chars_result res;
+-	res = from_chars(xStr.data(), xStr.data() + xStr.size(), out[0]);
+-	if (res.ec != std::errc{}) goto error;
+-
+-	res = from_chars(yStr.data(), yStr.data() + yStr.size(), out[1]);
+-	if (res.ec != std::errc{}) goto error;
++	if (!parseNumber(xStr, out[0])) goto error;
++	if (!parseNumber(yStr, out[1])) goto error;
+ 
+ 	return true;
+ 
+@@ -865,9 +868,9 @@
+ 				//check the optional w coord if we have a vec4, must be 1
+ 				if(splits.size()>4)
+ 				{
+-					float w;
+-					parseFloat(splits,w,4);
+-					if((!qFuzzyCompare(w,1.0f)) && (!vertexWWarned))
++					float w = 1.f;
++					ok = parseFloat(splits,w,4);
++					if(ok && (!qFuzzyCompare(w,1.0f)) && (!vertexWWarned))
+ 					{
+ 						qWarning(stelOBJ)<<"Vertex w coordinates different from 1.0 are not supported, changed to 1.0, starting on line"<<lineNr;
+ 						vertexWWarned=true;
+@@ -905,9 +908,9 @@
+ 				//check the optional w coord if we have a vec3, must be 0
+ 				if(splits.size()>3)
+ 				{
+-					float w;
+-					parseFloat(splits,w,3);
+-					if( (!qFuzzyIsNull(w)) && (!textureWWarned))
++					float w = 0.f;
++					ok = parseFloat(splits,w,3);
++					if(ok && (!qFuzzyIsNull(w)) && (!textureWWarned))
+ 					{
+ 						qWarning(stelOBJ)<<"Texture w coordinates are not supported, starting on line"<<lineNr;
+ 						textureWWarned=true;
+--- a/src/tests/testStelOBJ.cpp
++++ b/src/tests/testStelOBJ.cpp
+@@ -20,6 +20,8 @@
+ private slots:
+ 	void rejectsInvalidFaceIndices_data();
+ 	void rejectsInvalidFaceIndices();
++	void rejectsMalformedNumbers_data();
++	void rejectsMalformedNumbers();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestStelOBJ)
+@@ -52,4 +54,25 @@
+ 	QCOMPARE(obj.load(buffer, QString()), expectedLoaded);
+ }
+ 
++void TestStelOBJ::rejectsMalformedNumbers_data()
++{
++	QTest::addColumn<QByteArray>("data");
++
++	QTest::newRow("vertex trailing text") << QByteArray("v 0 0 1junk\nv 1 0 0\nv 0 1 0\nf 1 2 3\n");
++	QTest::newRow("face index trailing text") << QByteArray("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2junk 3\n");
++	QTest::newRow("non-finite vertex") << QByteArray("v nan 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n");
++	QTest::newRow("malformed vertex w") << QByteArray("v 0 0 0 1junk\nv 1 0 0\nv 0 1 0\nf 1 2 3\n");
++	QTest::newRow("malformed texture w") << QByteArray("v 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0 1junk\nvt 1 0\nvt 0 1\nf 1/1 2/2 3/3\n");
++}
++
++void TestStelOBJ::rejectsMalformedNumbers()
++{
++	QFETCH(QByteArray, data);
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++
++	StelOBJ obj;
++	QVERIFY(!obj.load(buffer, QString()));
++}
++
+ #include "testStelOBJ.moc"
