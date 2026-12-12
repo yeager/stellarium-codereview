@@ -1,0 +1,113 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 8707369..a994ab8 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1243,6 +1243,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testSimbadResponse testSimbadResponse)
+      SET_TARGET_PROPERTIES(testSimbadResponse PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testLandscapeHorizonMode tests/testLandscapeHorizonMode.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testLandscapeHorizonMode PRIVATE ${CMAKE_SOURCE_DIR}/src)
++     TARGET_LINK_LIBRARIES(testLandscapeHorizonMode Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testLandscapeHorizonMode)
++     ADD_TEST(testLandscapeHorizonMode testLandscapeHorizonMode)
++     SET_TARGET_PROPERTIES(testLandscapeHorizonMode PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testPoly5DistortionLimit tests/testPoly5DistortionLimit.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testPoly5DistortionLimit PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
+      TARGET_LINK_LIBRARIES(testPoly5DistortionLimit Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+diff --git a/src/core/modules/Landscape.cpp b/src/core/modules/Landscape.cpp
+index 6c4d673..c89013f 100644
+--- a/src/core/modules/Landscape.cpp
++++ b/src/core/modules/Landscape.cpp
+@@ -20,6 +20,7 @@
+  */
+ 
+ #include "Landscape.hpp"
++#include "LandscapeHorizonMode.hpp"
+ #include "StelApp.hpp"
+ #include "StelSRGB.hpp"
+ #include "StelTextureMgr.hpp"
+@@ -227,9 +228,7 @@ void Landscape::createPolygonalHorizon(const QString& lineFileName, const float
+ {
+ 	// qDebug() << _name << " " << _fullpath << " " << _lineFileName ;
+ 
+-	const QStringList horizonModeList = { "azDeg_altDeg", "azDeg_zdDeg", "azRad_altRad",
+-					      "azRad_zdRad", "azGrad_zdGrad", "azGrad_zdGrad"};
+-	const horizonListMode coordMode=static_cast<horizonListMode>(horizonModeList.indexOf(listMode));
++	const horizonListMode coordMode=static_cast<horizonListMode>(landscapeHorizonModeIndex(listMode));
+ 
+ 	QVector<Vec3d> horiPoints(0);
+ 	QFile file(lineFileName);
+diff --git a/src/core/modules/LandscapeHorizonMode.hpp b/src/core/modules/LandscapeHorizonMode.hpp
+new file mode 100644
+index 0000000..94d69b3
+--- /dev/null
++++ b/src/core/modules/LandscapeHorizonMode.hpp
+@@ -0,0 +1,24 @@
++/*
++ * Copyright (C) 2026
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ */
++
++#ifndef LANDSCAPEHORIZONMODE_HPP
++#define LANDSCAPEHORIZONMODE_HPP
++
++#include <QStringList>
++
++inline int landscapeHorizonModeIndex(const QString& mode)
++{
++	static const QStringList modes = {
++		QStringLiteral("azDeg_altDeg"), QStringLiteral("azDeg_zdDeg"),
++		QStringLiteral("azRad_altRad"), QStringLiteral("azRad_zdRad"),
++		QStringLiteral("azGrad_altGrad"), QStringLiteral("azGrad_zdGrad")
++	};
++	return modes.indexOf(mode);
++}
++
++#endif // LANDSCAPEHORIZONMODE_HPP
+diff --git a/src/tests/testLandscapeHorizonMode.cpp b/src/tests/testLandscapeHorizonMode.cpp
+new file mode 100644
+index 0000000..e85aa11
+--- /dev/null
++++ b/src/tests/testLandscapeHorizonMode.cpp
+@@ -0,0 +1,36 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest/QtTest>
++
++#include "core/modules/LandscapeHorizonMode.hpp"
++
++class TestLandscapeHorizonMode : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void mapsEverySupportedMode();
++	void rejectsUnknownMode();
++};
++
++void TestLandscapeHorizonMode::mapsEverySupportedMode()
++{
++	QCOMPARE(landscapeHorizonModeIndex("azDeg_altDeg"), 0);
++	QCOMPARE(landscapeHorizonModeIndex("azDeg_zdDeg"), 1);
++	QCOMPARE(landscapeHorizonModeIndex("azRad_altRad"), 2);
++	QCOMPARE(landscapeHorizonModeIndex("azRad_zdRad"), 3);
++	QCOMPARE(landscapeHorizonModeIndex("azGrad_altGrad"), 4);
++	QCOMPARE(landscapeHorizonModeIndex("azGrad_zdGrad"), 5);
++}
++
++void TestLandscapeHorizonMode::rejectsUnknownMode()
++{
++	QCOMPARE(landscapeHorizonModeIndex("unknown"), -1);
++}
++
++QTEST_APPLESS_MAIN(TestLandscapeHorizonMode)
++#include "testLandscapeHorizonMode.moc"

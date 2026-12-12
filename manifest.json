@@ -2715,6 +2715,19 @@
         "src/core/SimbadSearcher.cpp",
         "src/tests/testSimbadResponse.cpp"
       ]
+    },
+    {
+      "id": "0224",
+      "title": "Map all landscape horizon modes",
+      "patch": "patches/0224-map-all-landscape-horizon-modes.patch",
+      "report": "reports/0224-map-all-landscape-horizon-modes.md",
+      "sha256": "088d3dfc1bf6637311d8e63990727a26b65096140968ba24119d037720b02f46",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/Landscape.cpp",
+        "src/core/modules/LandscapeHorizonMode.hpp",
+        "src/tests/testLandscapeHorizonMode.cpp"
+      ]
     }
   ]
 }
