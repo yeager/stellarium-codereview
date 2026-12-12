@@ -2343,6 +2343,18 @@
         "src/tests/testStelSkyImageTile.cpp",
         "src/tests/testStelSkyImageTile.hpp"
       ]
+    },
+    {
+      "id": "0193",
+      "title": "Separate OctahedronPolygon JSON values",
+      "patch": "patches/0193-separate-octahedron-json-values.patch",
+      "report": "reports/0193-separate-octahedron-json-values.md",
+      "sha256": "c167ba99d6b3d273f4c8507bc47aa9600aff6f1972ca431511bb5dd13020d497",
+      "files": [
+        "src/core/OctahedronPolygon.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

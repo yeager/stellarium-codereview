@@ -200,7 +200,7 @@ Each report describes the defect, the fix, and the available validation. Severit
 </details>
 
 <details>
-<summary>0151–0190</summary>
+<summary>0151–0200</summary>
 
 | ID | Severity | Report | Patch |
 | --- | --- | --- | --- |
@@ -244,6 +244,7 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0188 | Medium | [Validate dynamic Moon scale FOV limits](reports/0188-validate-dynamic-moon-fov-range.md) | [patch](patches/0188-validate-dynamic-moon-fov-range.patch) |
 | 0189 | Medium | [Validate Solar System display scales](reports/0189-validate-solar-system-display-scales.md) | [patch](patches/0189-validate-solar-system-display-scales.patch) |
 | 0190 | Medium | [Validate spherical mirror radii](reports/0190-validate-spherical-mirror-radii.md) | [patch](patches/0190-validate-spherical-mirror-radii.patch) |
-</details>
 | 0191 | Medium | [Triangulate concave OBJ faces](reports/0191-triangulate-concave-obj-faces.md) | [patch](patches/0191-triangulate-concave-obj-faces.patch) |
 | 0192 | Low | [Serialize server credits correctly](reports/0192-serialize-server-credits-correctly.md) | [patch](patches/0192-serialize-server-credits-correctly.patch) |
+| 0193 | Low | [Separate OctahedronPolygon JSON values](reports/0193-separate-octahedron-json-values.md) | [patch](patches/0193-separate-octahedron-json-values.patch) |
+</details>
