@@ -1,0 +1,14 @@
+********* Start testing of TestLocationDistance *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestLocationDistance::initTestCase()
+PASS   : TestLocationDistance::serializeToLinePreservesLightPollution()
+PASS   : TestLocationDistance::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 0ms
+********* Finished testing of TestLocationDistance *********
+Test project /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation
+    Start 26: testLocationDistance
+1/1 Test #26: testLocationDistance .............   Passed    0.06 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.06 sec

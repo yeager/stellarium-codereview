@@ -3233,6 +3233,17 @@
         "src/tests/testDates.cpp",
         "src/tests/testDates.hpp"
       ]
+    },
+    {
+      "id": "0267",
+      "title": "Preserve light pollution in serialized locations",
+      "patch": "patches/0267-preserve-location-light-pollution.patch",
+      "report": "reports/0267-preserve-location-light-pollution.md",
+      "sha256": "97c9b2c7aaf6ba7e65da67acb4a25f782c0ab6c98e5743d70d2d1892c36057e0",
+      "files": [
+        "src/core/StelLocation.cpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }

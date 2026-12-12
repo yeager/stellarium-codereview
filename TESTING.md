@@ -447,3 +447,11 @@ For ISO date year and Julian-day bounds, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testDates
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testDates$' --output-on-failure
 ```
+
+For serialized location light-pollution round trips, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testLocationDistance
+"$STELLARIUM_BUILD_DIR/src/testLocationDistance" serializeToLinePreservesLightPollution
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testLocationDistance$' --output-on-failure
+```

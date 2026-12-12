@@ -1,0 +1,86 @@
+diff --git a/src/core/StelLocation.cpp b/src/core/StelLocation.cpp
+--- a/src/core/StelLocation.cpp
++++ b/src/core/StelLocation.cpp
+@@ -71,6 +71,11 @@
+ QString StelLocation::serializeToLine() const
+ {
+ 	QString sanitizedTZ=StelLocationMgr::sanitizeTimezoneStringForLocationDB(ianaTimeZone);
++	QString lightPollution = QString::number(lightPollutionLuminance.isValid() ? lightPollutionLuminance.toFloat() : DEFAULT_LIGHT_POLLUTION_LUMINANCE,
++	                                         'g', std::numeric_limits<float>::max_digits10);
++	// An explicit decimal point distinguishes serialized luminance from the integer Bortle index used by city catalogs.
++	if (!lightPollution.contains('.') && !lightPollution.contains('e', Qt::CaseInsensitive))
++		lightPollution += ".0";
+ 	return QString("%1\t%2\t%3\t%4\t%5\t%6\t%7\t%8\t%9\t%10\t%11\t%12").arg(
+ 			name,
+ 			state,
+@@ -80,7 +85,7 @@
+ 			latitude<0 ? QString("%1S").arg(-latitude, 0, 'f', 6) : QString("%1N").arg(latitude, 0, 'f', 6),
+ 			longitude<0 ? QString("%1W").arg(-longitude, 0, 'f', 6) : QString("%1E").arg(longitude, 0, 'f', 6),
+ 			QString::number(altitude),
+-            QString::number(lightPollutionLuminance.isValid() ? lightPollutionLuminance.toFloat() : DEFAULT_LIGHT_POLLUTION_LUMINANCE)
++		    lightPollution
+             ).arg(
+ 			sanitizedTZ,
+ 			planetName,
+@@ -233,12 +238,23 @@
+ 
+ 	if (splitline.size()>8)
+ 	{
+-		bool ok;
+-		const auto bortleScaleIndex = splitline.at(8).toInt(&ok);
+-		if(bortleScaleIndex > 0)
+-			loc.lightPollutionLuminance = StelCore::bortleScaleIndexToLuminance(bortleScaleIndex);
+-		if (ok==false)
+-			loc.lightPollutionLuminance = DEFAULT_LIGHT_POLLUTION_LUMINANCE;
++		const QString lightPollution = splitline.at(8).trimmed();
++		if (lightPollution.contains('.') || lightPollution.contains('e', Qt::CaseInsensitive))
++		{
++			bool ok = false;
++			const float luminance = lightPollution.toFloat(&ok);
++			loc.lightPollutionLuminance = ok && std::isfinite(luminance) && luminance >= 0.f
++				? luminance : DEFAULT_LIGHT_POLLUTION_LUMINANCE;
++		}
++		else
++		{
++			bool ok = false;
++			const auto bortleScaleIndex = lightPollution.toInt(&ok);
++			if (ok && bortleScaleIndex > 0)
++				loc.lightPollutionLuminance = StelCore::bortleScaleIndexToLuminance(bortleScaleIndex);
++			else if (!ok)
++				loc.lightPollutionLuminance = DEFAULT_LIGHT_POLLUTION_LUMINANCE;
++		}
+ 	}
+ 	else
+ 		loc.lightPollutionLuminance = DEFAULT_LIGHT_POLLUTION_LUMINANCE;
+diff --git a/src/tests/testLocationDistance.cpp b/src/tests/testLocationDistance.cpp
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -7,6 +7,7 @@
+ #include "StelLocation.hpp"
+ #include "LocationCoordinateParser.hpp"
+ #include "StelLocationMgr.hpp"
++#include "StelCore.hpp"
+ #include <QtTest>
+ #include <cmath>
+ #include <limits>
+@@ -46,6 +47,20 @@
+ 	{
+ 		const StelLocation location = StelLocation::createFromLine("Test\t\tEarth\t\t0\t0N\t0E\t0");
+ 		QCOMPARE(location.role, QChar('X'));
++	}
++
++	void serializeToLinePreservesLightPollution()
++	{
++		for (const float luminance : {0.0006546497f, 1.0f})
++		{
++			StelLocation original("Test", "", "Earth", 0.f, 0.f, 0, 0, "UTC", 5);
++			original.lightPollutionLuminance = luminance;
++			const StelLocation restored = StelLocation::createFromLine(original.serializeToLine());
++			QCOMPARE(restored.lightPollutionLuminance.toFloat(), luminance);
++		}
++
++		const StelLocation bortleLocation = StelLocation::createFromLine("Test\t\tEarth\tX\t0\t0N\t0E\t0\t5");
++		QCOMPARE(bortleLocation.lightPollutionLuminance.toFloat(), StelCore::bortleScaleIndexToLuminance(5));
+ 	}
+ 
+ 	void createFromLineRejectsMissingFields()

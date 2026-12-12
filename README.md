@@ -257,7 +257,7 @@ Each report describes the defect, the fix, and the available validation. Severit
 </details>
 
 <details>
-<summary>0201–0266</summary>
+<summary>0201–0267</summary>
 
 | ID | Severity | Report | Patch |
 | --- | --- | --- | --- |
@@ -327,4 +327,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0264 | High | [Reject conflicting Content-Length headers](reports/0264-reject-conflicting-content-length.md) | [patch](patches/0264-reject-conflicting-content-length.patch) |
 | 0265 | Medium | [Clamp the sporadic meteor rate](reports/0265-clamp-sporadic-meteor-rate.md) | [patch](patches/0265-clamp-sporadic-meteor-rate.patch) |
 | 0266 | Medium | [Reject ISO dates outside the supported range](reports/0266-reject-out-of-range-iso-dates.md) | [patch](patches/0266-reject-out-of-range-iso-dates.patch) |
+| 0267 | Medium | [Preserve light pollution in serialized locations](reports/0267-preserve-location-light-pollution.md) | [patch](patches/0267-preserve-location-light-pollution.patch) |
 </details>
