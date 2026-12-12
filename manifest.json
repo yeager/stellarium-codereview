@@ -2355,6 +2355,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0194",
+      "title": "Serialize sky image tile polygons",
+      "patch": "patches/0194-serialize-sky-image-tile-polygons.patch",
+      "report": "reports/0194-serialize-sky-image-tile-polygons.md",
+      "sha256": "1d17e86ee07ec09e77811ddb1a20ca8bb9e926269b83016eb772307631d5b344",
+      "files": [
+        "src/core/StelSkyImageTile.cpp",
+        "src/tests/testStelSkyImageTile.cpp",
+        "src/tests/testStelSkyImageTile.hpp"
+      ]
     }
   ]
 }

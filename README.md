@@ -247,4 +247,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0191 | Medium | [Triangulate concave OBJ faces](reports/0191-triangulate-concave-obj-faces.md) | [patch](patches/0191-triangulate-concave-obj-faces.patch) |
 | 0192 | Low | [Serialize server credits correctly](reports/0192-serialize-server-credits-correctly.md) | [patch](patches/0192-serialize-server-credits-correctly.patch) |
 | 0193 | Low | [Separate OctahedronPolygon JSON values](reports/0193-separate-octahedron-json-values.md) | [patch](patches/0193-separate-octahedron-json-values.patch) |
+| 0194 | Medium | [Serialize sky image tile polygons](reports/0194-serialize-sky-image-tile-polygons.md) | [patch](patches/0194-serialize-sky-image-tile-polygons.patch) |
 </details>

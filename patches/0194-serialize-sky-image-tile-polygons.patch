@@ -1,0 +1,98 @@
+diff --git a/src/core/StelSkyImageTile.cpp b/src/core/StelSkyImageTile.cpp
+index 0b8b296..ce5a7f5 100644
+--- a/src/core/StelSkyImageTile.cpp
++++ b/src/core/StelSkyImageTile.cpp
+@@ -659,11 +659,39 @@ QVariantMap StelSkyImageTile::toQVariantMap() const
+ 		res["birthJD"]=birthJD;
+ 	res["withAberration"] = withAberration;
+ 
+-	// Polygons
+-	// TODO
+-
+-	// textures positions
+-	// TODO
++	// Polygon coordinates and matching texture coordinates, if present.
++	if (!skyConvexPolygons.isEmpty())
++	{
++		QVariantList worldCoords;
++		QVariantList textureCoords;
++		bool hasTextureCoords = true;
++		for (const auto& polygon : skyConvexPolygons)
++		{
++			const StelVertexArray polygonData = polygon->getFillVertexArray();
++			QVariantList polygonVertices;
++			for (const Vec3d& vertex : polygonData.vertex)
++			{
++				double ra = 0.0;
++				double dec = 0.0;
++				StelUtils::rectToSphe(&ra, &dec, vertex);
++				QVariantList coordinate{ra * M_180_PI, dec * M_180_PI};
++				polygonVertices.append(QVariant::fromValue(coordinate));
++			}
++			worldCoords.append(QVariant::fromValue(polygonVertices));
++			if (polygonData.isTextured())
++			{
++				QVariantList polygonTextureCoords;
++				for (const Vec2f& coordinate : polygonData.texCoords)
++					polygonTextureCoords.append(QVariant::fromValue(QVariantList{coordinate[0], coordinate[1]}));
++				textureCoords.append(QVariant::fromValue(polygonTextureCoords));
++			}
++			else
++				hasTextureCoords = false;
++		}
++		res["worldCoords"] = worldCoords;
++		if (hasTextureCoords)
++			res["textureCoords"] = textureCoords;
++	}
+ 
+ 	if (!subTilesUrls.empty())
+ 	{
+diff --git a/src/tests/testStelSkyImageTile.cpp b/src/tests/testStelSkyImageTile.cpp
+index e880403..a8ed6c5 100644
+--- a/src/tests/testStelSkyImageTile.cpp
++++ b/src/tests/testStelSkyImageTile.cpp
+@@ -242,3 +242,32 @@ void TestStelSkyImageTile::serverCreditsAreSerializedSeparately()
+ 	QCOMPARE(serverCredits.value("full").toString(), QString("Hosting service full credit"));
+ 	QCOMPARE(serverCredits.value("infoUrl").toString(), QString("https://example.test/server"));
+ }
++
++void TestStelSkyImageTile::polygonDataIsSerialized()
++{
++	const QVariantList worldPolygon{
++		QVariantList{0.0, 0.0}, QVariantList{1.0, 0.0},
++		QVariantList{1.0, 1.0}, QVariantList{0.0, 1.0}};
++	const QVariantList texturePolygon{
++		QVariantList{0.0, 0.0}, QVariantList{1.0, 0.0},
++		QVariantList{1.0, 1.0}, QVariantList{0.0, 1.0}};
++	for (const bool textured : {false, true})
++	{
++		StelSkyImageTile original;
++		QVariantMap input{{"minResolution", 1.0}, {"worldCoords", QVariantList{worldPolygon}}};
++		if (textured)
++			input["textureCoords"] = QVariantList{texturePolygon};
++		original.loadFromQVariantMap(input);
++
++		const QVariantMap serialized = original.toQVariantMap();
++		QVERIFY(serialized.contains("worldCoords"));
++		QCOMPARE(serialized.value("worldCoords").toList().size(), 1);
++		QCOMPARE(serialized.contains("textureCoords"), textured);
++
++		StelSkyImageTile restored;
++		restored.loadFromQVariantMap(serialized);
++		QCOMPARE(restored.getSkyConvexPolygons().size(), 1);
++		QCOMPARE(restored.getSkyConvexPolygons().first()->getType(), SphericalRegion::ConvexPolygon);
++		QCOMPARE(dynamic_cast<SphericalTexturedConvexPolygon*>(restored.getSkyConvexPolygons().first().data()) != nullptr, textured);
++	}
++}
+diff --git a/src/tests/testStelSkyImageTile.hpp b/src/tests/testStelSkyImageTile.hpp
+index 73d97d7..78e1cef 100644
+--- a/src/tests/testStelSkyImageTile.hpp
++++ b/src/tests/testStelSkyImageTile.hpp
+@@ -41,6 +41,7 @@ private slots:
+ 	void invalidBirthJulianDateIsRejected();
+ 	void malformedTextureCoordinatesAreRejected();
+ 	void serverCreditsAreSerializedSeparately();
++	void polygonDataIsSerialized();
+ 
+ private:
+ 	//! A 2° wide tile around @p center, with a texture not loaded yet

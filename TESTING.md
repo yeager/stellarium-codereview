@@ -159,3 +159,10 @@ For OctahedronPolygon JSON output, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain testStelSphereGeometry
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry"
 ```
+
+For sky image tile polygon serialization, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain testStelSkyImageTile
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelSkyImageTile"
+```
