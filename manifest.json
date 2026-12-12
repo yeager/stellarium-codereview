@@ -1556,6 +1556,18 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0131",
+      "title": "Reject out-of-range OBJ face indices",
+      "patch": "patches/0131-core-reject-out-of-range-obj-face-indices.patch",
+      "report": "reports/0131-core-reject-out-of-range-obj-face-indices.md",
+      "sha256": "4b9e57f465414407ac22d6eb58860b54f13a7cd5c35bc5ef89e7dbbb2ac2040b",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }

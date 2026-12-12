@@ -1,0 +1,90 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -817,6 +817,12 @@
+      ADD_TEST(testStelSphereGeometry testStelSphereGeometry)
+      SET_TARGET_PROPERTIES(testStelSphereGeometry PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testStelOBJ tests/testStelOBJ.cpp)
++     TARGET_LINK_LIBRARIES(testStelOBJ ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testStelOBJ)
++     ADD_TEST(testStelOBJ testStelOBJ)
++     SET_TARGET_PROPERTIES(testStelOBJ PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testStelSphericalIndex_SRCS
+           tests/testStelSphericalIndex.hpp
+           tests/testStelSphericalIndex.cpp
+--- a/src/core/StelOBJ.cpp
++++ b/src/core/StelOBJ.cpp
+@@ -459,6 +459,14 @@
+ 			default: //invalid line
+ 				qCCritical(stelOBJ)<<"Invalid face statement"<<params;
+ 				return false;
++		}
++
++		if (posIdx <= 0 || posIdx > posList.size() ||
++		    ((mode == 2 || mode == 3) && (texIdx <= 0 || texIdx > texList.size())) ||
++		    ((mode == 3 || mode == 4) && (normIdx <= 0 || normIdx > normList.size())))
++		{
++			qCCritical(stelOBJ) << "Face index is outside the available vertex, texture, or normal data" << params;
++			return false;
+ 		}
+ 
+ 		//create a temporary Vertex by copying the info from the lists
+--- a/src/tests/testStelOBJ.cpp
++++ b/src/tests/testStelOBJ.cpp
+@@ -0,0 +1,55 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#include "core/StelOBJ.hpp"
++
++#include <QBuffer>
++#include <QtTest>
++
++class TestStelOBJ : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void rejectsInvalidFaceIndices_data();
++	void rejectsInvalidFaceIndices();
++};
++
++QTEST_GUILESS_MAIN(TestStelOBJ)
++
++void TestStelOBJ::rejectsInvalidFaceIndices_data()
++{
++	QTest::addColumn<QByteArray>("face");
++	QTest::addColumn<bool>("expectedLoaded");
++
++	QTest::newRow("valid face") << QByteArray("f 1 2 3\n") << true;
++	QTest::newRow("position zero") << QByteArray("f 1 2 0\n") << false;
++	QTest::newRow("position too large") << QByteArray("f 1 2 4\n") << false;
++	QTest::newRow("relative position too small") << QByteArray("f -1 -2 -4\n") << false;
++	QTest::newRow("texture too large") << QByteArray("f 1/1 2/2 3/4\n") << false;
++	QTest::newRow("normal too large") << QByteArray("f 1//1 2//2 3//4\n") << false;
++}
++
++void TestStelOBJ::rejectsInvalidFaceIndices()
++{
++	QFETCH(QByteArray, face);
++	QFETCH(bool, expectedLoaded);
++	QByteArray data = "v 0 0 0\nv 1 0 0\nv 0 1 0\n"
++	                  "vt 0 0\nvt 1 0\nvt 0 1\n"
++	                  "vn 0 0 1\n";
++	data += face;
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++
++	StelOBJ obj;
++	QCOMPARE(obj.load(buffer, QString()), expectedLoaded);
++}
++
++#include "testStelOBJ.moc"
