@@ -1,0 +1,119 @@
+diff --git a/src/core/StelSkyImageTile.cpp b/src/core/StelSkyImageTile.cpp
+index 3dedd8f..9ee44e2 100644
+--- a/src/core/StelSkyImageTile.cpp
++++ b/src/core/StelSkyImageTile.cpp
+@@ -32,6 +32,7 @@
+ #include <QDebug>
+ 
+ #include <cstdio>
++#include <cmath>
+ 
+ StelSkyImageTile::StelSkyImageTile()
+ {
+@@ -465,16 +466,16 @@ void StelSkyImageTile::loadFromQVariantMap(const QVariantMap& map)
+ 	if (!map.contains("minResolution"))
+ 		throw std::runtime_error(qPrintable(QString("minResolution is mandatory")));
+ 	minResolution = map.value("minResolution").toFloat(&ok);
+-	if (!ok)
++	if (!ok || !std::isfinite(minResolution))
+ 	{
+-		throw std::runtime_error(qPrintable(QString("minResolution expects a double value, found: \"%1\"").arg(map.value("minResolution").toString())));
++		throw std::runtime_error(qPrintable(QString("minResolution expects a finite double value, found: \"%1\"").arg(map.value("minResolution").toString())));
+ 	}
+ 
+ 	if (map.contains("luminance"))
+ 	{
+ 		luminance = map.value("luminance").toFloat(&ok);
+-		if (!ok)
+-			throw std::runtime_error("luminance expects a float value");
++		if (!ok || !std::isfinite(luminance))
++			throw std::runtime_error("luminance expects a finite float value");
+ 		qWarning() << "luminance in preview JSON files is deprecated. Replace with maxBrightness.";
+ 	}
+ 
+@@ -482,9 +483,11 @@ void StelSkyImageTile::loadFromQVariantMap(const QVariantMap& map)
+ 	{
+ 		// maxBrightness is the maximum nebula brightness in Vmag/arcmin^2
+ 		luminance = map.value("maxBrightness").toFloat(&ok);
+-		if (!ok)
+-			throw std::runtime_error("maxBrightness expects a float value");
++		if (!ok || !std::isfinite(luminance))
++			throw std::runtime_error("maxBrightness expects a finite float value");
+ 		luminance = StelApp::getInstance().getCore()->getSkyDrawer()->surfaceBrightnessToLuminance(luminance);
++		if (!std::isfinite(luminance))
++			throw std::runtime_error("maxBrightness produced a non-finite luminance");
+ 	}
+ 
+ 	if (map.contains("alphaBlend"))
+@@ -520,8 +523,8 @@ void StelSkyImageTile::loadFromQVariantMap(const QVariantMap& map)
+ 			bool decOk = false;
+ 			const float ra = vl.at(0).toFloat(&raOk);
+ 			const float dec = vl.at(1).toFloat(&decOk);
+-			if (!raOk || !decOk)
+-				throw std::runtime_error("wrong Ra and Dec, expect numeric values");
++			if (!raOk || !decOk || !std::isfinite(ra) || !std::isfinite(dec) || dec < -90.f || dec > 90.f)
++				throw std::runtime_error("wrong Ra and Dec, expect finite coordinates and declination in [-90, 90]");
+ 			Vec3d v;
+ 			StelUtils::spheToRect(ra*M_PI_180f, dec*M_PI_180f, v);
+ 			vertices.append(v);
+@@ -543,8 +546,8 @@ void StelSkyImageTile::loadFromQVariantMap(const QVariantMap& map)
+ 				bool yOk = false;
+ 				const float x = vl.at(0).toFloat(&xOk);
+ 				const float y = vl.at(1).toFloat(&yOk);
+-				if (!xOk || !yOk)
+-					throw std::runtime_error("wrong X and Y, expect numeric values");
++				if (!xOk || !yOk || !std::isfinite(x) || !std::isfinite(y))
++					throw std::runtime_error("wrong X and Y, expect finite numeric values");
+ 				texCoords.append(Vec2f(x, y));
+ 			}
+ 
+diff --git a/src/tests/testStelSkyImageTile.cpp b/src/tests/testStelSkyImageTile.cpp
+index bc67481..37e58a5 100644
+--- a/src/tests/testStelSkyImageTile.cpp
++++ b/src/tests/testStelSkyImageTile.cpp
+@@ -170,6 +170,33 @@ void TestStelSkyImageTile::malformedWorldCoordinatesAreRejected()
+ 	}
+ }
+ 
++void TestStelSkyImageTile::nonFiniteMinResolutionIsRejected()
++{
++	for (const QVariant& value : {QVariant("nan"), QVariant("inf"), QVariant("-inf")})
++	{
++		StelSkyImageTile tile;
++		QVERIFY_EXCEPTION_THROWN(tile.loadFromQVariantMap({{"minResolution", value}}), std::runtime_error);
++		QVERIFY_EXCEPTION_THROWN(tile.loadFromQVariantMap({{"minResolution", 1.0}, {"luminance", value}}), std::runtime_error);
++
++		const QVariantList polygon{
++			QVariantList{value, 0.0}, QVariantList{1.0, 0.0},
++			QVariantList{1.0, 1.0}, QVariantList{0.0, 1.0}};
++		QVERIFY_EXCEPTION_THROWN(tile.loadFromQVariantMap({{"minResolution", 1.0}, {"worldCoords", QVariantList{polygon}}}), std::runtime_error);
++	}
++
++	const QVariantList worldPolygon{
++		QVariantList{0.0, 0.0}, QVariantList{1.0, 0.0},
++		QVariantList{1.0, 1.0}, QVariantList{0.0, 1.0}};
++	for (const QVariant& value : {QVariant("nan"), QVariant("inf"), QVariant("-inf")})
++	{
++		const QVariantList texturePolygon{
++			QVariantList{value, 0.0}, QVariantList{1.0, 0.0},
++			QVariantList{1.0, 1.0}, QVariantList{0.0, 1.0}};
++		StelSkyImageTile tile;
++		QVERIFY_EXCEPTION_THROWN(tile.loadFromQVariantMap({{"minResolution", 1.0}, {"worldCoords", QVariantList{worldPolygon}}, {"textureCoords", QVariantList{texturePolygon}}}), std::runtime_error);
++	}
++}
++
+ void TestStelSkyImageTile::malformedTextureCoordinatesAreRejected()
+ {
+ 	const QVariantList worldPolygon{
+diff --git a/src/tests/testStelSkyImageTile.hpp b/src/tests/testStelSkyImageTile.hpp
+index 1a86108..b3f04af 100644
+--- a/src/tests/testStelSkyImageTile.hpp
++++ b/src/tests/testStelSkyImageTile.hpp
+@@ -37,6 +37,7 @@ private slots:
+ 	void tilesDrawnByThePainterAreKept();
+ 	void centerTileSurvivesWideFisheye();
+ 	void malformedWorldCoordinatesAreRejected();
++	void nonFiniteMinResolutionIsRejected();
+ 	void malformedTextureCoordinatesAreRejected();
+ 
+ private:

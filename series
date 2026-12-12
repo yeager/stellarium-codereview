@@ -100,3 +100,4 @@ patches/0099-core-reject-trailing-dms-text.patch
 patches/0100-core-reject-nonfinite-region-coordinates.patch
 patches/0101-core-reject-out-of-range-declination.patch
 patches/0102-core-reject-nonfinite-region-angles.patch
+patches/0103-core-reject-nonfinite-sky-tile-data.patch

@@ -1203,6 +1203,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0103",
+      "title": "Reject non-finite sky-image tile data",
+      "patch": "patches/0103-core-reject-nonfinite-sky-tile-data.patch",
+      "report": "reports/0103-core-reject-nonfinite-sky-tile-data.md",
+      "sha256": "57d2802343818ae684b606aa2244b888260abca175b1a48681ba32f0d121bfb2",
+      "files": [
+        "src/core/StelSkyImageTile.cpp",
+        "src/tests/testStelSkyImageTile.cpp",
+        "src/tests/testStelSkyImageTile.hpp"
+      ]
     }
   ]
 }
