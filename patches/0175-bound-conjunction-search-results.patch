@@ -1,0 +1,50 @@
+diff --git a/plugins/TimeNavigator/src/ExtremumRefinement.hpp b/plugins/TimeNavigator/src/ExtremumRefinement.hpp
+index f41c58c..efb19d6 100644
+--- a/plugins/TimeNavigator/src/ExtremumRefinement.hpp
++++ b/plugins/TimeNavigator/src/ExtremumRefinement.hpp
+@@ -13,6 +13,11 @@
+ 
+ namespace TimeNavigatorAlgorithms
+ {
++inline bool eventInsideSearchInterval(double eventJD, double startJD, double stopJD)
++{
++	return eventJD >= startJD && eventJD <= stopJD;
++}
++
+ template<typename Function>
+ double refineUnimodalExtremum(double lo, double hi, Function valueAt, bool minimum)
+ {
+diff --git a/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp b/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp
+index 0a57443..9246580 100644
+--- a/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp
++++ b/plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp
+@@ -372,7 +372,7 @@ PlanetaryEventsMgr::scanConjOpp(const PlanetP& planet, const PlanetP& ref,
+             if (refineConjOpp(extremum, planet, ref, jd, step, sgn, mode))
+             {
+                 double sepDeg = extremum.second * M_180_PI;
+-                if (sepDeg < 180.0)
++                if (sepDeg < 180.0 && TimeNavigatorAlgorithms::eventInsideSearchInterval(extremum.first, startJD, stopJD))
+                     result.insert(extremum.first, extremum.second);
+             }
+         }
+diff --git a/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp b/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp
+index 71cb555..bee9801 100644
+--- a/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp
++++ b/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp
+@@ -35,6 +35,16 @@ private slots:
+ 		QVERIFY(std::abs(result - expected) < 1.0 / 1440.0);
+ 	}
+ 
++	void excludesExtremaOutsideTheRequestedInterval()
++	{
++		const double start = 2451545.0;
++		const double stop = start + 10.0;
++		QVERIFY(!TimeNavigatorAlgorithms::eventInsideSearchInterval(start - 0.1, start, stop));
++		QVERIFY(TimeNavigatorAlgorithms::eventInsideSearchInterval(start, start, stop));
++		QVERIFY(TimeNavigatorAlgorithms::eventInsideSearchInterval(stop, start, stop));
++		QVERIFY(!TimeNavigatorAlgorithms::eventInsideSearchInterval(stop + 0.1, start, stop));
++	}
++
+ 	void computesMeeusPerihelion()
+ 	{
+ 		// Meeus' 2003 example is 2003 Jan 4 at 05:01 TD.

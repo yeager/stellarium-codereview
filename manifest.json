@@ -2119,6 +2119,18 @@
         "src/core/StelHips.cpp",
         "src/tests/testHipsStatus.cpp"
       ]
+    },
+    {
+      "id": "0175",
+      "title": "Bound conjunction search results",
+      "patch": "patches/0175-bound-conjunction-search-results.patch",
+      "report": "reports/0175-bound-conjunction-search-results.md",
+      "sha256": "d52433fdfa46d2723090427b414635eb846efae996597f17a9973c6ec04b8749",
+      "files": [
+        "plugins/TimeNavigator/src/ExtremumRefinement.hpp",
+        "plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp",
+        "plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp"
+      ]
     }
   ]
 }
