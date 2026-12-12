@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–075, 2 750 rader). Samtliga 2 868 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 609; totalt **651 översättningar korrigerades**. 18 722 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–076, 2 800 rader). Samtliga 2 918 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 612; totalt **654 översättningar korrigerades**. 18 672 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 722 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 672 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -70,7 +70,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 073 | 50 | 5 |
 | Planetary Features 074 | 50 | 3 |
 | Planetary Features 075 | 50 | 7 |
-| **Totalt** | **2868** | **651** |
+| Planetary Features 076 | 50 | 3 |
+| **Totalt** | **2918** | **654** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -750,6 +751,10 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 075 | `d91f67c206a2172b958e6218c1b8467a` | Claudius; Greco-Egyptian astronomer (c. A.D. 90-160). | other: Claudius; grekisk-egyptisk astronom (ca 90–160 e.Kr.). | other: Claudius; grekisk-egyptisk astronom (cirka 90–160 e.Kr.). |
 | Planetary Features 075 | `e28da27682e93a59821f43edab43cdf1` | Quick | other: Snabbt | other: Quick |
 
+| Planetary Features 076 | `1ba379cbab1adf474c4d990050a38128` | Town in Netherlands. Antilles (Bonaire Is). | other: Stad i Nederländerna. Antillerna (Bonaire Is). | other: Stad på ön Bonaire i Nederländska Antillerna. |
+| Planetary Features 076 | `dfd855cddd9a805a08f977889c013e25` | Gene; American engineer, television producer (1921-1991). | other: Gene; amerikansk ingenjör, TV-producent (1921–1991). | other: Gene; amerikansk ingenjör och tv-producent (1921–1991). |
+| Planetary Features 076 | `1acf78474efc8f4e72d1226f453614ef` | Lewis F.; British meteorologist, chemist (1881-1953). | other: Lewis F.; brittisk meteorolog, kemist (1881–1953). | other: Lewis F.; brittisk meteorolog och kemist (1881–1953). |
+
 ## Källtext som behöver faktakorrigering eller precisering
 
 Följande problem gäller källbeskrivningarna, inte svensk grammatik. Översättningen har hållits trogen där källan behöver rättas eller där underlaget inte räcker för en säker omskrivning. Några rader använder en aktuell svensk term trots att den engelska källan är inaktuell. Inga nya issue, PR eller kommentarer har skapats för Stellarium GitHub efter användarens instruktion.
@@ -764,6 +769,7 @@ Följande problem gäller källbeskrivningarna, inte svensk grammatik. Översät
 - Källtexterna använder breda eller daterade etiketter som ”Bushman”, ”Pygmy”, ”Tupi-Guarani Indians”, ”Sioux”, ”Chibcha” och ”Mordvinian”; specifik grupp eller språk bör anges där källan medger det.
 - Namarrkun kallas endast ”Australian lightning man” trots specifik koppling till Kunwinjku/Kuninjku. Päive kallas ”Saami-Lapp”.
 - Hatchawa har den misstänkta kombinationen ”Yaroro (Slavic)”; namnet/traditionen behöver kontrolleras.
+- Källan har skiljeteckensfelet ”Netherlands. Antilles”; det ska läsas ”Netherlands Antilles”.
 - Tien Mu-texten stavar ”Lightening” där ”Lightning” verkar avses. Reshet-texten stavar ”Caananite” i stället för ”Canaanite”. Qechua bör vara Quechua. Babakin-beskrivningen anger ”builder” och levnadsår 1914–1970; USGS-gazetteern anger sovjetisk rymdforskare Georgii Nikolaevich (1914–1971). Cerullis namn är felstavat ”Vicenzo” i källan; det korrekta namnet är Vincenzo [Treccani](https://www.treccani.it/enciclopedia/vincenzo-cerulli_%28Enciclopedia-Italiana%29/). Källan till Comas Sola och de Vaucouleurs utelämnar accenterna i förnamnen José och Gérard; deras korrekta namnformer framgår av [USGS-gazetteern](https://planetarynames.wr.usgs.gov/Feature/1276) och [National Academy of Sciences](https://www.nationalacademies.org/read/10683/chapter/7). Ursprungsraden om Etiopien innehåller stavfelet ”Ethiopa”. Magalhães skrivs utan tilde som ”Fernao” i källan; korrekt form är Fernão. Flaugergues förnamn saknar accenten i källan ”Honore”; korrekt form är Honoré [Académie des sciences](https://www.academie-sciences.fr/pdf/dossiers/ama/astronomes.pdf).
 
 ## Kvalitetssäkring
