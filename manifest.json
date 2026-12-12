@@ -2015,6 +2015,21 @@
         "src/core/NetworkCacheSize.hpp",
         "src/tests/testNetworkCacheSize.cpp"
       ]
+    },
+    {
+      "id": "0167",
+      "title": "Bound TOAST survey grid levels",
+      "patch": "patches/0167-bound-toast-survey-grid-level.patch",
+      "report": "reports/0167-bound-toast-survey-grid-level.md",
+      "sha256": "490d5cea9e7379e67f4842192de156d91182869728d15459ca852d7aa9ae6ff1",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelToast.cpp",
+        "src/core/StelToastGrid.cpp",
+        "src/core/StelToastGrid.hpp",
+        "src/core/ToastMaxLevel.hpp",
+        "src/tests/testToastMaxLevel.cpp"
+      ]
     }
   ]
 }

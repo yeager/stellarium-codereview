@@ -1,0 +1,121 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index f6c84b11887daa41cd6d1f9bb198a1e2c2474fe6..d9239e122664d939017aa008b191fc6cbde8d864 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -123,6 +123,7 @@ SET(stellarium_lib_SRCS
+      core/StelToast.hpp
+      core/StelToast.cpp
+      core/StelToastGrid.hpp
++     core/ToastMaxLevel.hpp
+      core/StelToastGrid.cpp
+      core/StelActionMgr.hpp
+      core/StelActionMgr.cpp
+@@ -1007,6 +1008,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testNetworkCacheSize testNetworkCacheSize)
+      SET_TARGET_PROPERTIES(testNetworkCacheSize PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testToastMaxLevel tests/testToastMaxLevel.cpp)
++     TARGET_LINK_LIBRARIES(testToastMaxLevel ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testToastMaxLevel)
++     ADD_TEST(testToastMaxLevel testToastMaxLevel)
++     SET_TARGET_PROPERTIES(testToastMaxLevel PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testCatalogUpdateFrequency tests/testCatalogUpdateFrequency.cpp)
+      TARGET_LINK_LIBRARIES(testCatalogUpdateFrequency ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testCatalogUpdateFrequency)
+diff --git a/src/core/StelToast.cpp b/src/core/StelToast.cpp
+index 7f5d9d7159d2ee0d5d03badd481d35b50d595f64..45349e2d8e049e0301d095dd4bb48c6e34af9980 100644
+--- a/src/core/StelToast.cpp
++++ b/src/core/StelToast.cpp
+@@ -274,7 +274,7 @@ void ToastTile::draw(StelPainter* sPainter, const SphericalCap& viewportShape, i
+ 
+ /////// ToastSurvey methods ////////////
+ ToastSurvey::ToastSurvey(const QString& path, int amaxLevel)
+-	: grid(Q_NULLPTR), path(path), rootTile(Q_NULLPTR), maxLevel(amaxLevel), toastCache(200)
++	: grid(Q_NULLPTR), path(path), rootTile(Q_NULLPTR), maxLevel(validToastGridLevel(amaxLevel)), toastCache(200)
+ {
+ }
+ 
+diff --git a/src/core/StelToastGrid.cpp b/src/core/StelToastGrid.cpp
+index b4b90b74aaf81d1a0e1c753c3bbacdf7f904f2bc..5e7480755851211b7c7ca8e2a65680f1d52e680b 100644
+--- a/src/core/StelToastGrid.cpp
++++ b/src/core/StelToastGrid.cpp
+@@ -31,7 +31,7 @@ static inline Vec3d middle(const Vec3d& a, const Vec3d b)
+ 
+ 
+ ToastGrid::ToastGrid(int amaxLevel)
+-	: maxLevel(amaxLevel), size(pow2(amaxLevel) + 1)
++	: maxLevel(validToastGridLevel(amaxLevel)), size(pow2(maxLevel) + 1)
+ {
+ 	// We assume that initialization of the grid is fast enough to be
+ 	// done in the constructor.
+diff --git a/src/core/StelToastGrid.hpp b/src/core/StelToastGrid.hpp
+index bd8563c97141ef52b7df06c6d6117fb102907b9f..890501e81264fe1470f2ab5deab731ddf19dae29 100644
+--- a/src/core/StelToastGrid.hpp
++++ b/src/core/StelToastGrid.hpp
+@@ -21,6 +21,7 @@
+ #define STELTOASTGRID_HPP
+ 
+ #include <QVector>
++#include "ToastMaxLevel.hpp"
+ #include "VecMath.hpp"
+ 
+ //! Compute 2^x
+diff --git a/src/core/ToastMaxLevel.hpp b/src/core/ToastMaxLevel.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb01f7e5f020dbdafc500a8a6cf3b87ab0a80200
+--- /dev/null
++++ b/src/core/ToastMaxLevel.hpp
+@@ -0,0 +1,19 @@
++/*
++ * Stellarium source-code review
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef TOASTMAXLEVEL_HPP
++#define TOASTMAXLEVEL_HPP
++
++#include <QtGlobal>
++
++constexpr int ToastMinimumGridLevel = 1;
++constexpr int ToastMaximumGridLevel = 11;
++
++inline int validToastGridLevel(int level)
++{
++	return qBound(ToastMinimumGridLevel, level, ToastMaximumGridLevel);
++}
++
++#endif // TOASTMAXLEVEL_HPP
+diff --git a/src/tests/testToastMaxLevel.cpp b/src/tests/testToastMaxLevel.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..968d11fb06860bf3f304d6679e26a0f72eeac5fc
+--- /dev/null
++++ b/src/tests/testToastMaxLevel.cpp
+@@ -0,0 +1,27 @@
++/*
++ * Stellarium source-code review
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "core/ToastMaxLevel.hpp"
++#include <QtTest>
++
++#include <limits>
++
++class TestToastMaxLevel : public QObject
++{
++	Q_OBJECT
++private slots:
++	void clampsToSupportedGridLevels()
++	{
++		QCOMPARE(validToastGridLevel(std::numeric_limits<int>::min()), ToastMinimumGridLevel);
++		QCOMPARE(validToastGridLevel(0), ToastMinimumGridLevel);
++		QCOMPARE(validToastGridLevel(10), 10);
++		QCOMPARE(validToastGridLevel(ToastMaximumGridLevel), ToastMaximumGridLevel);
++		QCOMPARE(validToastGridLevel(ToastMaximumGridLevel + 1), ToastMaximumGridLevel);
++		QCOMPARE(validToastGridLevel(std::numeric_limits<int>::max()), ToastMaximumGridLevel);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestToastMaxLevel)
++#include "testToastMaxLevel.moc"
