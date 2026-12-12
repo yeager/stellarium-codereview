@@ -2864,6 +2864,17 @@
         "src/core/CLIDate.hpp",
         "src/tests/testCLIDate.cpp"
       ]
+    },
+    {
+      "id": "0236",
+      "title": "Avoid quadratic sky-culture partition construction",
+      "patch": "patches/0236-avoid-quadratic-sky-culture-partitions.patch",
+      "report": "reports/0236-avoid-quadratic-sky-culture-partitions.md",
+      "sha256": "09f9922e2f7f3deb2bdcbab4ebc02b9f6f0e9e7bc549f896047b37161afcd445",
+      "files": [
+        "src/core/StelSkyCultureSkyPartition.cpp",
+        "src/tests/testStelSkyCultureSkyPartition.cpp"
+      ]
     }
   ]
 }

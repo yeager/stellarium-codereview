@@ -289,4 +289,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0233 | Low | [Preserve negative command-line altitudes](reports/0233-parse-cli-altitude-with-presence-flag.md) | [patch](patches/0233-parse-cli-altitude-with-presence-flag.patch) |
 | 0234 | Low | [Reject invalid command-line sky times](reports/0234-reject-invalid-cli-sky-time.md) | [patch](patches/0234-reject-invalid-cli-sky-time.patch) |
 | 0235 | Low | [Reject malformed command-line sky dates](reports/0235-reject-malformed-cli-sky-date.md) | [patch](patches/0235-reject-malformed-cli-sky-date.patch) |
+| 0236 | Medium | [Avoid quadratic sky-culture partition construction](reports/0236-avoid-quadratic-sky-culture-partitions.md) | [patch](patches/0236-avoid-quadratic-sky-culture-partitions.patch) |
 </details>

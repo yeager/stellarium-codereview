@@ -1,0 +1,86 @@
+diff --git a/src/core/StelSkyCultureSkyPartition.cpp b/src/core/StelSkyCultureSkyPartition.cpp
+index 24e8fd0..8e75109 100644
+--- a/src/core/StelSkyCultureSkyPartition.cpp
++++ b/src/core/StelSkyCultureSkyPartition.cpp
+@@ -22,6 +22,7 @@
+ #include <QJsonArray>
+ #include <QFont>
+ #include <QFontMetrics>
++#include <QSet>
+ #include <cmath>
+ #include <limits>
+ 
+@@ -33,9 +34,15 @@
+ #include "StelSkyCultureSkyPartition.hpp"
+ #include "GridLinesMgr.hpp"
+ 
++namespace
++{
++constexpr int MaxCulturalPartitionLevels = 4;
++}
++
+ bool isValidSkyCultureGridLineCount(const QList<int> &partitions, int maximum)
+ {
+-	if (partitions.isEmpty() || partitions.first() < 1 || maximum < 360)
++	// GridLinesMgr renders only levels 0 through 3.
++	if (partitions.isEmpty() || partitions.size() > MaxCulturalPartitionLevels || partitions.first() < 1 || maximum < 360)
+ 		return false;
+ 	qint64 count = 1;
+ 	for (int value : partitions)
+@@ -107,6 +114,11 @@ StelSkyCultureSkyPartition::StelSkyCultureSkyPartition(const QJsonObject &json):
+ 			}
+ 			partitions.append(static_cast<int>(value));
+ 		}
++		if (partitions.size() > MaxCulturalPartitionLevels)
++		{
++			qWarning() << "Ignoring cultural partition levels beyond those supported by the grid renderer.";
++			partitions = partitions.mid(0, MaxCulturalPartitionLevels);
++		}
+ 		if (!isValidSkyCultureGridLineCount(partitions))
+ 		{
+ 			qWarning() << "Invalid or excessive partition counts in JSON data for zodiac or lunar system.";
+@@ -115,6 +127,7 @@ StelSkyCultureSkyPartition::StelSkyCultureSkyPartition(const QJsonObject &json):
+ 
+ 		// From this definition, build the list of sub-tick lists for the central line.
+ 		QList<QList<double>>cParts;
++		QSet<double> previousAngles;
+ 		for (int i=0; i<partitions.length(); ++i)
+ 		{
+ 			QList<double> partList;
+@@ -129,19 +142,13 @@ StelSkyCultureSkyPartition::StelSkyCultureSkyPartition(const QJsonObject &json):
+ 			{
+ 				partList.append(angle);
+ 				angle += 360. / partNum;
+-				bool take=true;
+-				// build test...
+-				for (int j=0; j<=i; ++j)
+-				{
+-					if (cParts.length() > j && cParts.at(j).contains(angle))
+-					{
+-						take=false;
+-						//qDebug() << "Angle taken:" << QString::number(angle);
+-					}
+-				}
+-				if (take)
++				// Previous levels contain every angle already drawn; hash lookup avoids
++				// rescanning a large finer-level list for each candidate angle.
++				if (!previousAngles.contains(angle))
+ 					partList.append(angle);
+ 			}
++			for (const double part : std::as_const(partList))
++				previousAngles.insert(part);
+ 			cParts.append(partList);
+ 		}
+ 		if (!partitions.isEmpty())
+diff --git a/src/tests/testStelSkyCultureSkyPartition.cpp b/src/tests/testStelSkyCultureSkyPartition.cpp
+index 3672b37..dec22c1 100644
+--- a/src/tests/testStelSkyCultureSkyPartition.cpp
++++ b/src/tests/testStelSkyCultureSkyPartition.cpp
+@@ -11,6 +11,7 @@ void TestStelSkyCultureSkyPartition::rejectsInvalidCounts()
+ 	QVERIFY(!isValidSkyCultureGridLineCount({12, 0}));
+ 	QVERIFY(!isValidSkyCultureGridLineCount({12, 30001}));
+ 	QVERIFY(!isValidSkyCultureGridLineCount({std::numeric_limits<int>::max()}));
++	QVERIFY(!isValidSkyCultureGridLineCount({1, 1, 1, 1, 1}));
+ }
+ 
+ void TestStelSkyCultureSkyPartition::acceptsSupportedCounts()
