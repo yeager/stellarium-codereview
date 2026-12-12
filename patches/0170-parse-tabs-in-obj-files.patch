@@ -1,0 +1,49 @@
+diff --git a/src/core/StelOBJ.cpp b/src/core/StelOBJ.cpp
+index a686692..436fb7e 100644
+--- a/src/core/StelOBJ.cpp
++++ b/src/core/StelOBJ.cpp
+@@ -48,6 +48,7 @@ using std::from_chars_result;
+ #include <QTextStream>
+ 
+ #include <cmath>
++#include <cctype>
+ #include <type_traits>
+ 
+ Q_LOGGING_CATEGORY(stelOBJ,"stel.OBJ")
+@@ -101,7 +102,7 @@ void splitBySpacesWithoutEmptyParts(const QByteArray& line, std::vector<std::str
+ 	int startPos = 0;
+ 	for(int n = 0; n < line.size(); ++n)
+ 	{
+-		if(line[n] != ' ') continue;
++		if (!std::isspace(static_cast<unsigned char>(line[n]))) continue;
+ 		const int currStartPos = startPos;
+ 		startPos = n + 1;
+ 		if(n == currStartPos) continue; // skip empty entry
+diff --git a/src/tests/testStelOBJ.cpp b/src/tests/testStelOBJ.cpp
+index b3e8c04..b8d7f9b 100644
+--- a/src/tests/testStelOBJ.cpp
++++ b/src/tests/testStelOBJ.cpp
+@@ -24,6 +24,7 @@ private slots:
+ 	void rejectsMalformedNumbers();
+ 	void rejectsFilesWithoutFaces_data();
+ 	void rejectsFilesWithoutFaces();
++	void loadsTabSeparatedStatements();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestStelOBJ)
+@@ -96,4 +97,15 @@ void TestStelOBJ::rejectsFilesWithoutFaces()
+ 	QVERIFY(!obj.load(buffer, QString()));
+ }
+ 
++void TestStelOBJ::loadsTabSeparatedStatements()
++{
++	QByteArray data("v\t0\t0\t0\nv\t1\t0\t0\nv\t0\t1\t0\nf\t1\t2\t3\n");
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++
++	StelOBJ obj;
++	QVERIFY(obj.load(buffer, QString()));
++	QCOMPARE(obj.getFaceCount(), 1);
++}
++
+ #include "testStelOBJ.moc"

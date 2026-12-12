@@ -167,3 +167,4 @@ patches/0166-fix-network-cache-size-overflow.patch
 patches/0167-bound-toast-survey-grid-level.patch
 patches/0168-validate-custom-screenshot-dimensions.patch
 patches/0169-bound-remote-sync-message-payloads.patch
+patches/0170-parse-tabs-in-obj-files.patch

@@ -2058,6 +2058,17 @@
         "src/CMakeLists.txt",
         "src/tests/testRemoteSyncPayload.cpp"
       ]
+    },
+    {
+      "id": "0170",
+      "title": "Parse tabs in OBJ files",
+      "patch": "patches/0170-parse-tabs-in-obj-files.patch",
+      "report": "reports/0170-parse-tabs-in-obj-files.md",
+      "sha256": "e3ac9d62efe0746fb22a3ea0b2c669c9947c44ad2374992f01568d765ca5656d",
+      "files": [
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }
