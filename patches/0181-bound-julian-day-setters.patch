@@ -1,0 +1,129 @@
+diff --git a/src/core/StelCore.cpp b/src/core/StelCore.cpp
+--- a/src/core/StelCore.cpp
++++ b/src/core/StelCore.cpp
+@@ -20,6 +20,7 @@
+ #include "StelCore.hpp"
+ #include "DeltaTAlgorithmValidation.hpp"
+ #include "TimeRateValidation.hpp"
++#include "JulianDayValidation.hpp"
+ 
+ #include "StelProjector.hpp"
+ #include "StelProjectorClasses.hpp"
+@@ -1249,6 +1250,11 @@
+ 
+ void StelCore::setJD(double newJD)
+ {
++	if (!isValidJulianDay(newJD))
++	{
++		qWarning() << "StelCore: ignoring Julian Day outside the supported range" << newJD;
++		return;
++	}
+ 	JD.first=newJD;
+ 	JD.second=computeDeltaT(newJD);	
+ 	resetSync();
+@@ -1262,9 +1268,21 @@
+ 
+ void StelCore::setJDE(double newJDE)
+ {
++	if (!isValidJulianDay(newJDE))
++	{
++		qWarning() << "StelCore: ignoring Julian Day outside the supported range" << newJDE;
++		return;
++	}
+ 	// nitpickerish this is not exact, but as good as it gets...
+-	JD.second=computeDeltaT(newJDE);
+-	JD.first=newJDE-JD.second/86400.0;
++	const double deltaT = computeDeltaT(newJDE);
++	const double newJD = newJDE - deltaT / 86400.0;
++	if (!isValidJulianDay(newJD) || !std::isfinite(deltaT))
++	{
++		qWarning() << "StelCore: ignoring invalid Julian Day conversion" << newJDE;
++		return;
++	}
++	JD.second=deltaT;
++	JD.first=newJD;
+ 	resetSync();
+ 	setClearSkyOnce();
+ }
+@@ -2321,8 +2339,8 @@
+ 	}
+ 
+ 	// Fix time limits to -200000 to +200000 to prevent bugs
+-	if (JD.first>74769924.499988) JD.first = 74769924.499988;
+-	if (JD.first<-71328212.500012) JD.first = -71328212.500012;
++	if (JD.first > MaximumJulianDay) JD.first = MaximumJulianDay;
++	if (JD.first < MinimumJulianDay) JD.first = MinimumJulianDay;
+ 	JD.second=computeDeltaT(JD.first);
+ 
+ 	if (position->isObserverLifeOver())
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1071,6 +1071,12 @@
+      ADD_TEST(testTimeRateValidation testTimeRateValidation)
+      SET_TARGET_PROPERTIES(testTimeRateValidation PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testJulianDayValidation tests/testJulianDayValidation.cpp)
++     TARGET_LINK_LIBRARIES(testJulianDayValidation ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testJulianDayValidation)
++     ADD_TEST(testJulianDayValidation testJulianDayValidation)
++     SET_TARGET_PROPERTIES(testJulianDayValidation PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testCursorTimeout tests/testCursorTimeout.cpp)
+      TARGET_LINK_LIBRARIES(testCursorTimeout ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testCursorTimeout)
+diff --git a/src/core/JulianDayValidation.hpp b/src/core/JulianDayValidation.hpp
+new file mode 100644
+--- /dev/null
++++ b/src/core/JulianDayValidation.hpp
+@@ -0,0 +1,14 @@
++#ifndef JULIANDAYVALIDATION_HPP
++#define JULIANDAYVALIDATION_HPP
++
++#include <cmath>
++
++constexpr double MinimumJulianDay = -71328212.500012;
++constexpr double MaximumJulianDay = 74769924.499988;
++
++inline bool isValidJulianDay(double julianDay) noexcept
++{
++	return std::isfinite(julianDay) && julianDay >= MinimumJulianDay && julianDay <= MaximumJulianDay;
++}
++
++#endif // JULIANDAYVALIDATION_HPP
+diff --git a/src/tests/testJulianDayValidation.cpp b/src/tests/testJulianDayValidation.cpp
+new file mode 100644
+--- /dev/null
++++ b/src/tests/testJulianDayValidation.cpp
+@@ -0,0 +1,31 @@
++#include <QtTest>
++#include <limits>
++
++#include "core/JulianDayValidation.hpp"
++
++class TestJulianDayValidation : public QObject
++{
++	Q_OBJECT
++private slots:
++	void acceptsSupportedRange();
++	void rejectsOutsideRangeAndNonFiniteValues();
++};
++
++void TestJulianDayValidation::acceptsSupportedRange()
++{
++	QVERIFY(isValidJulianDay(MinimumJulianDay));
++	QVERIFY(isValidJulianDay(2451545.0));
++	QVERIFY(isValidJulianDay(MaximumJulianDay));
++}
++
++void TestJulianDayValidation::rejectsOutsideRangeAndNonFiniteValues()
++{
++	QVERIFY(!isValidJulianDay(MinimumJulianDay - 1.0));
++	QVERIFY(!isValidJulianDay(MaximumJulianDay + 1.0));
++	QVERIFY(!isValidJulianDay(std::numeric_limits<double>::quiet_NaN()));
++	QVERIFY(!isValidJulianDay(std::numeric_limits<double>::infinity()));
++	QVERIFY(!isValidJulianDay(-std::numeric_limits<double>::infinity()));
++}
++
++QTEST_GUILESS_MAIN(TestJulianDayValidation)
++#include "testJulianDayValidation.moc"

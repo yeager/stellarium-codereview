@@ -2192,6 +2192,19 @@
         "src/core/TimeRateValidation.hpp",
         "src/tests/testTimeRateValidation.cpp"
       ]
+    },
+    {
+      "id": "0181",
+      "title": "Bound Julian Day setters",
+      "patch": "patches/0181-bound-julian-day-setters.patch",
+      "report": "reports/0181-bound-julian-day-setters.md",
+      "sha256": "9f02e919942ba1caa27f7b011256557f3698ff3dd1b670c64cc3c69197626917",
+      "files": [
+        "src/core/StelCore.cpp",
+        "src/CMakeLists.txt",
+        "src/core/JulianDayValidation.hpp",
+        "src/tests/testJulianDayValidation.cpp"
+      ]
     }
   ]
 }

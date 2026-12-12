@@ -208,3 +208,4 @@ Apply patches in the order listed below. [series](series) contains the patch pat
 | 0178 | [Reject invalid DeltaT algorithm values](reports/0178-reject-invalid-delta-t-algorithms.md) | [patch](patches/0178-reject-invalid-delta-t-algorithms.patch) |
 | 0179 | [Emit bounded astronomy factors](reports/0179-emit-bounded-astro-factors.md) | [patch](patches/0179-emit-bounded-astro-factors.patch) |
 | 0180 | [Reject non-finite time rates](reports/0180-reject-nonfinite-time-rates.md) | [patch](patches/0180-reject-nonfinite-time-rates.patch) |
+| 0181 | [Bound Julian Day setters](reports/0181-bound-julian-day-setters.md) | [patch](patches/0181-bound-julian-day-setters.patch) |
