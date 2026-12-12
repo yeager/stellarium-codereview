@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–069, 2 450 rader). Samtliga 2 568 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 581; totalt **623 översättningar korrigerades**. 19 022 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–070, 2 500 rader). Samtliga 2 618 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 583; totalt **625 översättningar korrigerades**. 18 972 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 022 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 972 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -64,7 +64,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 067 | 50 | 5 |
 | Planetary Features 068 | 50 | 6 |
 | Planetary Features 069 | 50 | 2 |
-| **Totalt** | **2568** | **623** |
+| Planetary Features 070 | 50 | 2 |
+| **Totalt** | **2618** | **625** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -709,6 +710,9 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 
 | Planetary Features 069 | `3059e7f0a05bd35f0e24473807524925` | Kinda | other: Ungefär | other: Kinda |
 | Planetary Features 069 | `9332d73c7af7ff97e229672b3a71bdd0` | French Guianan launch site. | other: Uppskjutningsplats i Franska Guianan. | other: Uppskjutningsplats i Franska Guyana. |
+
+| Planetary Features 070 | `7c32811c699e606c289a81da20713f96` | Chinese astronomer (c. A.D. 85). | other: Kinesisk astronom (ca 85 e.Kr.). | other: Kinesisk astronom (cirka 85 e.Kr.). |
+| Planetary Features 070 | `b1313153d82396f62557b68ea37d768d` | Town in China (Chekiang). | other: Stad i Kina (Chekiang). | other: Stad i Kina (Zhejiang). |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
