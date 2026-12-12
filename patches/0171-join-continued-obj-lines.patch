@@ -1,0 +1,71 @@
+diff --git a/src/core/StelOBJ.cpp b/src/core/StelOBJ.cpp
+index 436fb7e..2e820e4 100644
+--- a/src/core/StelOBJ.cpp
++++ b/src/core/StelOBJ.cpp
+@@ -843,12 +843,27 @@ bool StelOBJ::load(QIODevice& device, const QString &basePath, const VertexOrder
+ 	int lineNr=0;
+ 
+ 	ParseParams splits;
+-	//read file line by line
++	// Read physical lines and join records continued with a trailing backslash.
++	QByteArray line;
+ 	while(!device.atEnd())
+ 	{
+ 		++lineNr;
+-		//ignore front/back whitespace
+-		const QByteArray line = device.readLine().trimmed();
++		//ignore front/back whitespace on each physical line
++		QByteArray physicalLine = device.readLine().trimmed();
++		const bool continued = physicalLine.endsWith('\\');
++		if (continued)
++			physicalLine.chop(1);
++		line += physicalLine;
++		if (continued)
++		{
++			line += ' ';
++			if (device.atEnd())
++			{
++				qCCritical(stelOBJ) << "OBJ file ends during a continued line";
++				return false;
++			}
++			continue;
++		}
+ 		splitBySpacesWithoutEmptyParts(line, splits);
+ 
+ 		if(!splits.empty())
+@@ -1038,6 +1053,7 @@ bool StelOBJ::load(QIODevice& device, const QString &basePath, const VertexOrder
+ 				return false;
+ 			}
+ 		}
++		line.clear();
+ 	}
+ 
+ 	if (m_indices.isEmpty())
+diff --git a/src/tests/testStelOBJ.cpp b/src/tests/testStelOBJ.cpp
+index b8d7f9b..b608fda 100644
+--- a/src/tests/testStelOBJ.cpp
++++ b/src/tests/testStelOBJ.cpp
+@@ -25,6 +25,7 @@ private slots:
+ 	void rejectsFilesWithoutFaces_data();
+ 	void rejectsFilesWithoutFaces();
+ 	void loadsTabSeparatedStatements();
++	void loadsContinuedStatements();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestStelOBJ)
+@@ -108,4 +109,15 @@ void TestStelOBJ::loadsTabSeparatedStatements()
+ 	QCOMPARE(obj.getFaceCount(), 1);
+ }
+ 
++void TestStelOBJ::loadsContinuedStatements()
++{
++	QByteArray data = QByteArray("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 \\") + "\n3\n";
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++
++	StelOBJ obj;
++	QVERIFY(obj.load(buffer, QString()));
++	QCOMPARE(obj.getFaceCount(), 1);
++}
++
+ #include "testStelOBJ.moc"

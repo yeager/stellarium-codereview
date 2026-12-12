@@ -2069,6 +2069,17 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0171",
+      "title": "Join continued OBJ lines",
+      "patch": "patches/0171-join-continued-obj-lines.patch",
+      "report": "reports/0171-join-continued-obj-lines.md",
+      "sha256": "64eeef7c8f99be5e3c20917050578d141e9f22b6461092e34f3f043b9f30f449",
+      "files": [
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }

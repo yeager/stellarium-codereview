@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-170 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+171 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
@@ -206,3 +206,4 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0168 | [Validate custom screenshot dimensions](reports/0168-validate-custom-screenshot-dimensions.md) | [diff](patches/0168-validate-custom-screenshot-dimensions.patch) |
 | 0169 | [Bound RemoteSync message payloads](reports/0169-bound-remote-sync-message-payloads.md) | [diff](patches/0169-bound-remote-sync-message-payloads.patch) |
 | 0170 | [Parse tabs in OBJ files](reports/0170-parse-tabs-in-obj-files.md) | [diff](patches/0170-parse-tabs-in-obj-files.patch) |
+| 0171 | [Join continued OBJ lines](reports/0171-join-continued-obj-lines.md) | [diff](patches/0171-join-continued-obj-lines.patch) |
