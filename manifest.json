@@ -1894,6 +1894,18 @@
       "files": [
         "src/scripting/StelMainScriptAPI.cpp"
       ]
+    },
+    {
+      "id": "0159",
+      "title": "Validate Astrometry WCS responses",
+      "patch": "patches/0159-validate-plate-solver-wcs.patch",
+      "report": "reports/0159-validate-plate-solver-wcs.md",
+      "sha256": "8d573e40aa807d6bf132ef45d3fe15545217ba2302cd107c37406c72bfade113",
+      "files": [
+        "plugins/NebulaTextures/src/CMakeLists.txt",
+        "plugins/NebulaTextures/src/PlateSolver.cpp",
+        "plugins/NebulaTextures/src/testPlateSolver.cpp"
+      ]
     }
   ]
 }

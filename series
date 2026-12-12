@@ -156,3 +156,4 @@ patches/0155-validate-ip-geolocation-coordinates.patch
 patches/0156-validate-external-gps-coordinates.patch
 patches/0157-validate-external-location-altitudes.patch
 patches/0158-validate-script-observer-location.patch
+patches/0159-validate-plate-solver-wcs.patch

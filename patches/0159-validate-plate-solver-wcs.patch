@@ -1,0 +1,149 @@
+--- a/plugins/NebulaTextures/src/CMakeLists.txt
++++ b/plugins/NebulaTextures/src/CMakeLists.txt
+@@ -46,3 +46,11 @@
+ ADD_DEPENDENCIES(AllStaticPlugins NebulaTextures-static)
+ 
+ SET_TARGET_PROPERTIES(NebulaTextures-static PROPERTIES FOLDER "plugins/NebulaTextures")
++
++IF(ENABLE_TESTING)
++     FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++     ADD_EXECUTABLE(testPlateSolver testPlateSolver.cpp)
++     TARGET_LINK_LIBRARIES(testPlateSolver Qt${QT_VERSION_MAJOR}::Test NebulaTextures-static stelMain)
++     ADD_TEST(testPlateSolver testPlateSolver)
++     SET_TARGET_PROPERTIES(testPlateSolver PROPERTIES FOLDER "plugins/NebulaTextures/test")
++ENDIF()
+--- a/plugins/NebulaTextures/src/PlateSolver.cpp
++++ b/plugins/NebulaTextures/src/PlateSolver.cpp
+@@ -29,6 +29,9 @@
+ #include <QRandomGenerator>
+ #include <QRegularExpression>
+ #include <QDebug>
++#include <QSet>
++#include <cmath>
++#include <limits>
+ 
+ #define API_URL "http://nova.astrometry.net/"
+ 
+@@ -61,10 +64,10 @@
+  */
+ WcsResult PlateSolver::parseWcsText(const QString& wcsText)
+ {
+-	WcsResult result;
+-	result.valid = false;
+-
+-	QRegularExpression regex(R"((CRPIX1|CRPIX2|CRVAL1|CRVAL2|CD1_1|CD1_2|CD2_1|CD2_2|IMAGEW|IMAGEH)\s*=\s*(-?\d+(\.\d+)?([eE][-+]?\d+)?))");
++	WcsResult result{};
++	QSet<QString> parsedKeys;
++
++	QRegularExpression regex(R"(^\s*(CRPIX1|CRPIX2|CRVAL1|CRVAL2|CD1_1|CD1_2|CD2_1|CD2_2|IMAGEW|IMAGEH)\s*=\s*(-?\d+(\.\d+)?([eE][-+]?\d+)?)\s*$)");
+ 	QStringList lines;
+ 	for (int i = 0; i < wcsText.length(); i += 80)
+ 		lines.append(wcsText.mid(i, 80));
+@@ -75,7 +78,11 @@
+ 		if (match.hasMatch())
+ 		{
+ 			QString key = match.captured(1);
+-			double value = match.captured(2).toDouble();
++			bool ok = false;
++			double value = match.captured(2).toDouble(&ok);
++			if (!ok || !std::isfinite(value) || parsedKeys.contains(key))
++				return result;
++			parsedKeys.insert(key);
+ 
+ 			if (key == "CRPIX1") result.CRPIX1 = value;
+ 			else if (key == "CRPIX2") result.CRPIX2 = value;
+@@ -85,10 +92,25 @@
+ 			else if (key == "CD1_2")  result.CD1_2  = value;
+ 			else if (key == "CD2_1")  result.CD2_1  = value;
+ 			else if (key == "CD2_2")  result.CD2_2  = value;
+-			else if (key == "IMAGEW") result.IMAGEW = value;
+-			else if (key == "IMAGEH") result.IMAGEH = value;
++			else if (key == "IMAGEW")
++			{
++				if (value < 1. || value > std::numeric_limits<int>::max() || std::floor(value) != value)
++					return result;
++				result.IMAGEW = static_cast<int>(value);
++			}
++			else if (key == "IMAGEH")
++			{
++				if (value < 1. || value > std::numeric_limits<int>::max() || std::floor(value) != value)
++					return result;
++				result.IMAGEH = static_cast<int>(value);
++			}
+ 		}
+ 	}
++
++	if (parsedKeys.size() != 10 || result.CRPIX1 <= 0. || result.CRPIX2 <= 0. ||
++	    result.CRVAL1 < 0. || result.CRVAL1 >= 360. || result.CRVAL2 < -90. || result.CRVAL2 > 90. ||
++	    (result.CD1_1 == 0. && result.CD1_2 == 0. && result.CD2_1 == 0. && result.CD2_2 == 0.))
++		return result;
+ 
+ 	result.valid = true;
+ 	return result;
+--- a/plugins/NebulaTextures/src/testPlateSolver.cpp
++++ b/plugins/NebulaTextures/src/testPlateSolver.cpp
+@@ -0,0 +1,64 @@
++/*
++ * Nebula Textures plug-in for Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "PlateSolver.hpp"
++
++class TestPlateSolver : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void rejectsEmptyAndIncompleteWcs()
++	{
++		QVERIFY(!PlateSolver::parseWcsText(QString()).valid);
++		QVERIFY(!PlateSolver::parseWcsText("CRPIX1  =                  1.0").valid);
++	}
++
++	void rejectsMalformedAndDuplicateValues()
++	{
++		QString wcs = validWcs();
++		wcs.replace("CRVAL2  =                 20.0", "CRVAL2  =                  nan");
++		QVERIFY(!PlateSolver::parseWcsText(wcs).valid);
++
++		wcs = validWcs() + "CRVAL1  =                 10.0";
++		QVERIFY(!PlateSolver::parseWcsText(wcs).valid);
++	}
++
++	void acceptsCompleteWcs()
++	{
++		const WcsResult result = PlateSolver::parseWcsText(validWcs());
++		QVERIFY(result.valid);
++		QCOMPARE(result.IMAGEW, 2048);
++		QCOMPARE(result.IMAGEH, 1024);
++		QCOMPARE(result.CRVAL1, 10.0);
++		QCOMPARE(result.CRVAL2, 20.0);
++	}
++
++private:
++	static QString validWcs()
++	{
++		const QStringList cards{
++			"CRPIX1  =               1024.0",
++			"CRPIX2  =                512.0",
++			"CRVAL1  =                 10.0",
++			"CRVAL2  =                 20.0",
++			"CD1_1   =              -0.0001",
++			"CD1_2   =                  0.0",
++			"CD2_1   =                  0.0",
++			"CD2_2   =               0.0001",
++			"IMAGEW  =                 2048",
++			"IMAGEH  =                 1024"
++		};
++		QString wcs;
++		for (const QString& card : cards)
++			wcs += card.leftJustified(80, QLatin1Char(' '));
++		return wcs;
++	}
++};
++
++QTEST_GUILESS_MAIN(TestPlateSolver)
++#include "testPlateSolver.moc"
