@@ -1872,6 +1872,18 @@
         "src/core/StelLocationMgr.cpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0157",
+      "title": "Validate external location altitudes",
+      "patch": "patches/0157-validate-external-location-altitudes.patch",
+      "report": "reports/0157-validate-external-location-altitudes.md",
+      "sha256": "6739f3e5416e343a20e65b2ba552f90494cdd83a349ed0041acb7aab6d7b4bfe",
+      "files": [
+        "src/core/LocationCoordinateParser.hpp",
+        "src/core/StelLocationMgr.cpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }

@@ -1,0 +1,119 @@
+--- a/src/core/LocationCoordinateParser.hpp
++++ b/src/core/LocationCoordinateParser.hpp
+@@ -10,6 +10,7 @@
+ #include <QString>
+ 
+ #include <cmath>
++#include <limits>
+ 
+ namespace StelLocationCoordinates
+ {
+@@ -18,6 +19,13 @@
+ 	return std::isfinite(latitude) && std::isfinite(longitude) &&
+ 	       latitude >= -90.0 && latitude <= 90.0 &&
+ 	       longitude >= -180.0 && longitude <= 180.0;
++}
++
++inline bool isValidLocationAltitude(double altitude)
++{
++	return std::isfinite(altitude) &&
++	       altitude >= std::numeric_limits<int>::min() &&
++	       altitude <= std::numeric_limits<int>::max();
+ }
+ 
+ inline float parseAngle(const QString& text, bool* ok)
+--- a/src/core/StelLocationMgr.cpp
++++ b/src/core/StelLocationMgr.cpp
+@@ -200,10 +200,17 @@
+ 			else
+ 			{
+ #if GPSD_API_MAJOR_VERSION < 9
+-				loc.altitude=static_cast<int>(newdata->fix.altitude);
++				const double altitude = newdata->fix.altitude;
+ #else
+-				loc.altitude=static_cast<int>(newdata->fix.altHAE);
++				const double altitude = newdata->fix.altHAE;
+ #endif
++				if (!StelLocationCoordinates::isValidLocationAltitude(altitude))
++				{
++					qCWarning(GPS) << "Ignoring GPSD fix with invalid altitude:" << altitude;
++					fixmode = 0;
++					continue;
++				}
++				loc.altitude = static_cast<int>(altitude);
+ 				qCDebug(GPS) << "GPSDfix " << fixmode << ": Location" << QString("lat %1, long %2, alt %3").arg(loc.getLatitude()).arg(loc.getLongitude()).arg(loc.altitude);
+ 				qCDebug(GPS) << "    Estimated HDOP " << newdata->dop.hdop << "m, VDOP " << newdata->dop.vdop <<  "m from " << newdata->satellites_used << "(of" << newdata->satellites_visible  << "visible) satellites";
+ 				break; // escape from the tries loop
+@@ -375,7 +382,17 @@
+ 		loc.setLongitude(static_cast<float>(coord.longitude()));
+ 		loc.setLatitude(static_cast<float>(coord.latitude()));
+ 		// 2D fix may have only long/lat, invalid altitude.
+-		loc.altitude=( qIsNaN(coord.altitude()) ? 0 : static_cast<int>(std::floor(coord.altitude())));
++		const double altitude = coord.altitude();
++		if (qIsNaN(altitude))
++			loc.altitude = 0;
++		else if (StelLocationCoordinates::isValidLocationAltitude(altitude))
++			loc.altitude = static_cast<int>(std::floor(altitude));
++		else
++		{
++			qCWarning(GPS) << "NMEA update has an invalid altitude:" << altitude;
++			emit queryError("NMEA update: invalid altitude");
++			return;
++		}
+ 		loc.role='X';
+ 		emit queryFinished(loc);
+ 	}
+@@ -1034,7 +1051,15 @@
+ 	StelLocation loc=core->getCurrentLocation();
+ 	loc.setLatitude  (static_cast<float>(gCoord.latitude()));
+ 	loc.setLongitude (static_cast<float>(gCoord.longitude()));
+-	loc.altitude = gCoord.type() == QGeoCoordinate::Coordinate3D ? int(gCoord.altitude()) : 0;
++	if (gCoord.type() == QGeoCoordinate::Coordinate3D)
++	{
++		const double altitude = gCoord.altitude();
++		if (!StelLocationCoordinates::isValidLocationAltitude(altitude))
++			return;
++		loc.altitude = static_cast<int>(altitude);
++	}
++	else
++		loc.altitude = 0;
+ 	loc.name = QString("%1%2, %3%4").arg(gCoord.latitude() <0 ? "S" : "N", QString::number(fabs(gCoord.latitude()), 'g', 6),
+ 	                                     gCoord.longitude()<0 ? "W" : "E", QString::number(fabs(gCoord.longitude()), 'g', 6));
+ 	loc.role = 'X'; // User-defined
+@@ -1153,7 +1178,16 @@
+ 		loc.setLongitude(info.coordinate().longitude());
+ 		loc.setLatitude(info.coordinate().latitude());
+ 		double a = info.coordinate().altitude();
+-		loc.altitude = qIsNaN(a) ? 0 : qRound(a);
++		if (qIsNaN(a))
++			loc.altitude = 0;
++		else if (StelLocationCoordinates::isValidLocationAltitude(a))
++			loc.altitude = qRound(a);
++		else
++		{
++			qCWarning(GPS) << "Position update has an invalid altitude:" << a;
++			emit gpsQueryFinished(false);
++			return;
++		}
+ 		loc.role='X';
+ 		changeLocationFromGPSQuery(loc);
+ 	}
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -68,6 +68,16 @@
+ 		QVERIFY(!StelLocationCoordinates::isValidGeographicCoordinates(0.0, std::numeric_limits<double>::infinity()));
+ 	}
+ 
++	void validatesLocationAltitudeBeforeIntegerConversion()
++	{
++		QVERIFY(StelLocationCoordinates::isValidLocationAltitude(std::numeric_limits<int>::min()));
++		QVERIFY(StelLocationCoordinates::isValidLocationAltitude(std::numeric_limits<int>::max()));
++		QVERIFY(!StelLocationCoordinates::isValidLocationAltitude(std::numeric_limits<double>::quiet_NaN()));
++		QVERIFY(!StelLocationCoordinates::isValidLocationAltitude(std::numeric_limits<double>::infinity()));
++		QVERIFY(!StelLocationCoordinates::isValidLocationAltitude(static_cast<double>(std::numeric_limits<int>::max()) + 1.0));
++		QVERIFY(!StelLocationCoordinates::isValidLocationAltitude(static_cast<double>(std::numeric_limits<int>::min()) - 1.0));
++	}
++
+ 	void parsesCompleteAngleTokens()
+ 	{
+ 		bool ok = false;
