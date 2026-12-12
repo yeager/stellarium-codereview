@@ -1,0 +1,168 @@
+--- a/plugins/Exoplanets/src/CMakeLists.txt
++++ b/plugins/Exoplanets/src/CMakeLists.txt
+@@ -12,6 +12,7 @@
+      Exoplanets.cpp
+      Exoplanet.hpp
+      Exoplanet.cpp
++     ExoplanetChartData.hpp
+ )
+ IF (STELLARIUM_GUI_MODE STREQUAL "Standard")
+ LIST(APPEND Exoplanets_SRCS
+--- a/plugins/Exoplanets/src/Exoplanets.hpp
++++ b/plugins/Exoplanets/src/Exoplanets.hpp
+@@ -23,6 +23,7 @@
+ #include "StelObject.hpp"
+ #include "StelTextureTypes.hpp"
+ #include "Exoplanet.hpp"
++#include "ExoplanetChartData.hpp"
+ #include <QVariantMap>
+ #include <QDateTime>
+ #include <QList>
+@@ -188,39 +189,10 @@
+ 
+ 	QList<double> getExoplanetsData(int mode) const
+ 	{
+-		switch(mode)
+-		{
+-			case 1:
+-				return EPSemiAxisAll;
+-			case 2:
+-				return EPMassAll;
+-			case 3:
+-				return EPRadiusAll;
+-			case 4:
+-				return EPPeriodAll;
+-			case 5:
+-				return EPAngleDistanceAll;
+-			case 6:
+-				return EPEffectiveTempHostStarAll;
+-			case 7:
+-				return EPYearDiscoveryAll;
+-			case 8:
+-				return EPMetallicityHostStarAll;
+-			case 9:
+-				return EPVMagHostStarAll;
+-			case 10:
+-				return EPRAHostStarAll;
+-			case 11:
+-				return EPDecHostStarAll;
+-			case 12:
+-				return EPDistanceHostStarAll;
+-			case 13:
+-				return EPMassHostStarAll;
+-			case 14:
+-				return EPRadiusHostStarAll;
+-			default:
+-				return EPEccentricityAll;
+-		}
++		return exoplanetChartData({EPEccentricityAll, EPSemiAxisAll, EPMassAll, EPRadiusAll, EPPeriodAll,
++					   EPAngleDistanceAll, EPEffectiveTempHostStarAll, EPYearDiscoveryAll,
++					   EPMetallicityHostStarAll, EPVMagHostStarAll, EPRAHostStarAll, EPDecHostStarAll,
++					   EPDistanceHostStarAll, EPMassHostStarAll, EPRadiusHostStarAll}, mode);
+ 	}
+ 
+ 	//! Get the list of all exoplanetary systems.
+--- a/plugins/Exoplanets/src/ExoplanetChartData.hpp
++++ b/plugins/Exoplanets/src/ExoplanetChartData.hpp
+@@ -0,0 +1,54 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef EXOPLANETCHARTDATA_HPP
++#define EXOPLANETCHARTDATA_HPP
++
++#include <QList>
++
++struct ExoplanetChartData
++{
++	QList<double> eccentricity;
++	QList<double> semiAxis;
++	QList<double> mass;
++	QList<double> radius;
++	QList<double> period;
++	QList<double> angleDistance;
++	QList<double> hostTemperature;
++	QList<double> discoveryYear;
++	QList<double> hostMetallicity;
++	QList<double> hostMagnitude;
++	QList<double> hostRightAscension;
++	QList<double> hostDeclination;
++	QList<double> hostDistance;
++	QList<double> hostMass;
++	QList<double> hostRadius;
++};
++
++inline QList<double> exoplanetChartData(const ExoplanetChartData& data, int mode)
++{
++	switch (mode)
++	{
++		case 0: return data.eccentricity;
++		case 1: return data.semiAxis;
++		case 2: return data.mass;
++		case 3: return data.radius;
++		case 4: return data.period;
++		case 5: return data.angleDistance;
++		case 6: return data.hostTemperature;
++		case 7: return data.discoveryYear;
++		case 8: return data.hostMetallicity;
++		case 9: return data.hostMagnitude;
++		case 10: return data.hostRightAscension;
++		case 11: return data.hostDeclination;
++		case 12: return data.hostDistance;
++		case 13: return data.hostMass;
++		case 14: return data.hostRadius;
++		default: return {};
++	}
++}
++
++#endif
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1058,6 +1058,13 @@
+      ADD_TEST(testExoplanetChartRange testExoplanetChartRange)
+      SET_TARGET_PROPERTIES(testExoplanetChartRange PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testExoplanetChartData tests/testExoplanetChartData.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testExoplanetChartData PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Exoplanets/src)
++     TARGET_LINK_LIBRARIES(testExoplanetChartData Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testExoplanetChartData)
++     ADD_TEST(testExoplanetChartData testExoplanetChartData)
++     SET_TARGET_PROPERTIES(testExoplanetChartData PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testPoly5DistortionLimit tests/testPoly5DistortionLimit.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testPoly5DistortionLimit PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
+      TARGET_LINK_LIBRARIES(testPoly5DistortionLimit Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+--- a/src/tests/testExoplanetChartData.cpp
++++ b/src/tests/testExoplanetChartData.cpp
+@@ -0,0 +1,28 @@
++#include <QtTest>
++
++#include "ExoplanetChartData.hpp"
++
++class TestExoplanetChartData : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void mapsEveryAxisToItsData()
++	{
++		const ExoplanetChartData data{
++			{0.}, {1.}, {2.}, {3.}, {4.}, {5.}, {6.}, {7.}, {8.}, {9.},
++			{10.}, {11.}, {12.}, {13.}, {14.}
++		};
++		for (int mode = 0; mode < 15; ++mode)
++			QCOMPARE(exoplanetChartData(data, mode), QList<double>{static_cast<double>(mode)});
++	}
++
++	void rejectsUnknownAxis()
++	{
++		QVERIFY(exoplanetChartData({}, -1).isEmpty());
++		QVERIFY(exoplanetChartData({}, 15).isEmpty());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestExoplanetChartData)
++#include "testExoplanetChartData.moc"

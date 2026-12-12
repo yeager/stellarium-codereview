@@ -1627,6 +1627,20 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0137",
+      "title": "Map exoplanet chart axes to the correct data",
+      "patch": "patches/0137-exoplanets-map-chart-axes-to-correct-data.patch",
+      "report": "reports/0137-exoplanets-map-chart-axes-to-correct-data.md",
+      "sha256": "2758997234a579102ad9b939c2ec4288bcc546162856c280349691ca827f4426",
+      "files": [
+        "plugins/Exoplanets/src/CMakeLists.txt",
+        "plugins/Exoplanets/src/Exoplanets.hpp",
+        "plugins/Exoplanets/src/ExoplanetChartData.hpp",
+        "src/CMakeLists.txt",
+        "src/tests/testExoplanetChartData.cpp"
+      ]
     }
   ]
 }

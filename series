@@ -134,3 +134,4 @@ patches/0133-core-serialize-empty-subcontours.patch
 patches/0134-core-reject-malformed-obj-numbers.patch
 patches/0135-scenery3d-reject-invalid-move-coordinates.patch
 patches/0136-core-return-zero-area-for-empty-convex-polygon.patch
+patches/0137-exoplanets-map-chart-axes-to-correct-data.patch
