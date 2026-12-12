@@ -1,0 +1,113 @@
+diff --git a/src/core/modules/Nebula.cpp b/src/core/modules/Nebula.cpp
+index 24c8742233dbc130238a93b2c4b6d45689822dc8..820808f5f91504271711bdce994638c5c44341f4 100644
+--- a/src/core/modules/Nebula.cpp
++++ b/src/core/modules/Nebula.cpp
+@@ -20,6 +20,8 @@
+  */
+ 
+ #include "Nebula.hpp"
++
++#include <cmath>
+ #include "NebulaMgr.hpp"
+ #include "Planet.hpp"
+ #include "StelLocaleMgr.hpp"
+@@ -1416,6 +1418,12 @@ bool Nebula::objectInDisplayedCatalog() const
+ 	return r;
+ }
+ 
++bool Nebula::isValidSizeRange(double minSize, double maxSize)
++{
++	return std::isfinite(minSize) && std::isfinite(maxSize) &&
++		minSize >= 0.01 && maxSize <= 1200.0 && minSize <= maxSize;
++}
++
+ bool Nebula::objectInAllowedSizeRangeLimits(void) const
+ {
+ 	bool r = true;
+diff --git a/src/core/modules/Nebula.hpp b/src/core/modules/Nebula.hpp
+index b9e32a9bc10922e008b0debaa576aface6191b11..8c9c76654ae3bcb008eecea7fff44e9ed8ee0232 100644
+--- a/src/core/modules/Nebula.hpp
++++ b/src/core/modules/Nebula.hpp
+@@ -267,6 +267,7 @@ public:
+ 	bool objectInDisplayedCatalog() const;
+ 
+ 	bool objectInAllowedSizeRangeLimits() const;
++	static bool isValidSizeRange(double minSize, double maxSize);
+ 
+ 	//! Return a narration text ready for synthesized speech output
+ 	QString getNarration(const StelCore *core, const InfoStringGroup& flags=StelObject::AllInfo) const override;
+diff --git a/src/core/modules/NebulaMgr.cpp b/src/core/modules/NebulaMgr.cpp
+index be423daebaf55dd1714f58cf7a06600ca7cb5ace..15784560d9c98c371afdd437cb3fe51dd87d9584 100644
+--- a/src/core/modules/NebulaMgr.cpp
++++ b/src/core/modules/NebulaMgr.cpp
+@@ -832,12 +832,11 @@ double NebulaMgr::getHintsBrightness(void) const
+ 
+ void NebulaMgr::setMinSizeLimit(double s)
+ {
+-	if((Nebula::minSizeLimit-s) != 0.)
+-	{
+-		Nebula::minSizeLimit = s;
+-		StelApp::immediateSave("astro/size_limit_min", Nebula::minSizeLimit);
+-		emit minSizeLimitChanged(s);
+-	}
++	if (!Nebula::isValidSizeRange(s, Nebula::maxSizeLimit) || s == Nebula::minSizeLimit)
++		return;
++	Nebula::minSizeLimit = s;
++	StelApp::immediateSave("astro/size_limit_min", s);
++	emit minSizeLimitChanged(s);
+ }
+ 
+ double NebulaMgr::getMinSizeLimit() const
+@@ -847,12 +846,11 @@ double NebulaMgr::getMinSizeLimit() const
+ 
+ void NebulaMgr::setMaxSizeLimit(double s)
+ {
+-	if((Nebula::maxSizeLimit-s) != 0.)
+-	{
+-		Nebula::maxSizeLimit = s;
+-		StelApp::immediateSave("astro/size_limit_max", Nebula::maxSizeLimit);
+-		emit maxSizeLimitChanged(s);
+-	}
++	if (!Nebula::isValidSizeRange(Nebula::minSizeLimit, s) || s == Nebula::maxSizeLimit)
++		return;
++	Nebula::maxSizeLimit = s;
++	StelApp::immediateSave("astro/size_limit_max", s);
++	emit maxSizeLimitChanged(s);
+ }
+ 
+ double NebulaMgr::getMaxSizeLimit() const
+diff --git a/src/tests/testNebulaCatalogRecords.cpp b/src/tests/testNebulaCatalogRecords.cpp
+index b868cd26baca2856580ce9bc1eef62817fc7ac39..660830adfdf53e4ce3eb6e29663816c2c73595a2 100644
+--- a/src/tests/testNebulaCatalogRecords.cpp
++++ b/src/tests/testNebulaCatalogRecords.cpp
+@@ -1,5 +1,7 @@
+ #include <QtTest>
+ 
++#include <limits>
++
+ #include "core/modules/NebulaMgr.hpp"
+ 
+ class TestNebulaCatalogRecords : public QObject
+@@ -13,6 +15,7 @@ private slots:
+ 	void rejectsIncompleteRecords();
+ 	void rejectsExtraFields();
+ 	void acceptsThreeFieldsIncludingEmptyValues();
++	void validatesDsoSizeRange();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestNebulaCatalogRecords)
+@@ -61,3 +64,14 @@ void TestNebulaCatalogRecords::acceptsThreeFieldsIncludingEmptyValues()
+ }
+ 
+ #include "testNebulaCatalogRecords.moc"
++
++void TestNebulaCatalogRecords::validatesDsoSizeRange()
++{
++	QVERIFY(Nebula::isValidSizeRange(1.0, 600.0));
++	QVERIFY(Nebula::isValidSizeRange(0.01, 1200.0));
++	QVERIFY(!Nebula::isValidSizeRange(120.0, 60.0));
++	QVERIFY(!Nebula::isValidSizeRange(0.0, 600.0));
++	QVERIFY(!Nebula::isValidSizeRange(1.0, 1200.01));
++	QVERIFY(!Nebula::isValidSizeRange(std::numeric_limits<double>::quiet_NaN(), 600.0));
++	QVERIFY(!Nebula::isValidSizeRange(1.0, std::numeric_limits<double>::infinity()));
++}

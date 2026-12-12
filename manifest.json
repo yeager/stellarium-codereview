@@ -1051,6 +1051,19 @@
         "src/core/ScreenshotDpi.hpp",
         "src/tests/testScreenshotDpi.cpp"
       ]
+    },
+    {
+      "id": "0090",
+      "title": "Validate DSO size limits",
+      "patch": "patches/0090-nebula-validate-size-limits.patch",
+      "report": "reports/0090-nebula-validate-size-limits.md",
+      "sha256": "683e0b9577c3a9b51796e51af4039bb2152f0dcd71f1e530746277d01618a79e",
+      "files": [
+        "src/core/modules/Nebula.cpp",
+        "src/core/modules/Nebula.hpp",
+        "src/core/modules/NebulaMgr.cpp",
+        "src/tests/testNebulaCatalogRecords.cpp"
+      ]
     }
   ]
 }
