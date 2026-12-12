@@ -194,3 +194,10 @@ For HiPS release cache-version behavior, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain testHipsPropertyLine
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testHipsPropertyLine"
 ```
+
+For UTM zone selection outside the Norway and Svalbard special bands, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain testLocationDistance
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testLocationDistance"
+```

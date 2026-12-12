@@ -252,4 +252,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0196 | Medium | [Round-trip spherical point JSON](reports/0196-round-trip-spherical-point-json.md) | [patch](patches/0196-round-trip-spherical-point-json.patch) |
 | 0197 | Medium | [Load spherical region JSON arrays](reports/0197-load-spherical-region-json-arrays.md) | [patch](patches/0197-load-spherical-region-json-arrays.patch) |
 | 0198 | Medium | [Preserve HiPS release time in cache versions](reports/0198-keep-minute-hiPS-release-cache-version.md) | [patch](patches/0198-keep-minute-hiPS-release-cache-version.patch) |
+| 0199 | Medium | [Fall back to standard UTM zones outside special bands](reports/0199-fallback-to-standard-utm-zones-outside-special-bands.md) | [patch](patches/0199-fallback-to-standard-utm-zones-outside-special-bands.patch) |
 </details>

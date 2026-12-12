@@ -196,3 +196,4 @@ patches/0195-round-trip-convex-polygon-json.patch
 patches/0196-round-trip-spherical-point-json.patch
 patches/0197-load-spherical-region-json-arrays.patch
 patches/0198-keep-minute-hiPS-release-cache-version.patch
+patches/0199-fallback-to-standard-utm-zones-outside-special-bands.patch

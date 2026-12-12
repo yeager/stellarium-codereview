@@ -1,0 +1,52 @@
+diff --git a/src/core/StelLocationMgr.cpp b/src/core/StelLocationMgr.cpp
+index 87deeb2..89fc8ec 100644
+--- a/src/core/StelLocationMgr.cpp
++++ b/src/core/StelLocationMgr.cpp
+@@ -1671,7 +1671,7 @@ QPair<int, QChar> StelLocationMgr::utmZone(const double longitude, const double
+ 	QChar letter='I'; // I does not exist as letter code. It signifies "invalid".
+ 	int zone=0; // remains 0 for polar zones
+ 	// Special zones for Svalbard
+-	if (latitude >= 72.0 && latitude <= 84.0 ) {
++	if (latitude >= 72.0 && latitude <= 84.0 && longitude >= 0.0 && longitude < 42.0) {
+ 		if (longitude >= 0.0  && longitude <  9.0)
+ 			zone=31;
+ 		if (longitude >= 9.0  && longitude < 21.0)
+@@ -1683,7 +1683,7 @@ QPair<int, QChar> StelLocationMgr::utmZone(const double longitude, const double
+ 		letter='X';
+ 	}
+ 	// Special zones for Norway
+-	else if (latitude >= 56.0 && latitude < 64.0 ) {
++	else if (latitude >= 56.0 && latitude < 64.0 && longitude >= 0.0 && longitude < 12.0) {
+ 		if (longitude >= 0.0  && longitude <  3.0)
+ 			zone=31;
+ 		if (longitude >= 3.0  && longitude < 12.0)
+diff --git a/src/tests/testLocationDistance.cpp b/src/tests/testLocationDistance.cpp
+index 938b24b..eef9c46 100644
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -6,6 +6,7 @@
+ 
+ #include "StelLocation.hpp"
+ #include "LocationCoordinateParser.hpp"
++#include "StelLocationMgr.hpp"
+ #include <QtTest>
+ #include <cmath>
+ #include <limits>
+@@ -14,6 +15,17 @@ class TestLocationDistance : public QObject
+ {
+ 	Q_OBJECT
+ private slots:
++	void utmZoneFallsBackOutsideNorwaySpecialZone()
++	{
++		const auto zone = StelLocationMgr::utmZone(-1.0, 60.0);
++		QCOMPARE(zone.first, 30);
++		QCOMPARE(zone.second, QChar('V'));
++
++		const auto svalbardZone = StelLocationMgr::utmZone(45.0, 75.0);
++		QCOMPARE(svalbardZone.first, 38);
++		QCOMPARE(svalbardZone.second, QChar('X'));
++	}
++
+ 	void nearbyCoordinatesHaveAccurateDistance()
+ 	{
+ 		const float longitude = 18.0f;

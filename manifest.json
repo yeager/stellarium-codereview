@@ -2416,6 +2416,17 @@
         "src/core/StelHips.cpp",
         "src/tests/testHipsPropertyLine.cpp"
       ]
+    },
+    {
+      "id": "0199",
+      "title": "Fall back to standard UTM zones outside special bands",
+      "patch": "patches/0199-fallback-to-standard-utm-zones-outside-special-bands.patch",
+      "report": "reports/0199-fallback-to-standard-utm-zones-outside-special-bands.md",
+      "sha256": "7817430cd7ea5c35b3b96ef7a9ae08e20367a3055d40564955217c53619d92d2",
+      "files": [
+        "src/core/StelLocationMgr.cpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }
