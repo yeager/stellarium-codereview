@@ -1,0 +1,31 @@
+diff --git a/src/gui/SearchDialog.cpp b/src/gui/SearchDialog.cpp
+--- a/src/gui/SearchDialog.cpp
++++ b/src/gui/SearchDialog.cpp
+@@ -1211,14 +1211,6 @@
+ 		return;
+ 	}
+ 
+-	QFile jsonFile(recentObjectSearchesJsonPath);
+-	if(!jsonFile.open(QFile::WriteOnly | QFile::Text))
+-	{
+-		qWarning() << "[Search] Recent search could not be save. A file can not be open for writing:"
+-			   << QDir::toNativeSeparators(recentObjectSearchesJsonPath);
+-		return;
+-	}
+-
+ 	QVariantMap rslDataList;
+ 	rslDataList.insert("maxSize", recentObjectSearchesData.maxSize);
+ 	QVariantList recentList;
+@@ -1243,9 +1235,9 @@
+ 	rsList.insert("recentObjectSearches", rslDataList);
+ 
+ 	// Convert the tree to JSON
+-	StelJsonParser::write(rsList, &jsonFile);
+-	jsonFile.flush();
+-	jsonFile.close();
++	if (!StelJsonParser::writeAtomically(recentObjectSearchesJsonPath, rsList))
++		qWarning() << "[Search] Recent searches could not be saved to:"
++			   << QDir::toNativeSeparators(recentObjectSearchesJsonPath);
+ }
+ 
+ QVector<ObjectFound> SearchDialog::listMatchingRecentObjects(const QString& objPrefix, int maxNbItem, bool useStartOfWords) const

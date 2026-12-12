@@ -2967,6 +2967,16 @@
       "files": [
         "plugins/Satellites/src/Satellites.cpp"
       ]
+    },
+    {
+      "id": "0245",
+      "title": "Save recent searches atomically",
+      "patch": "patches/0245-save-recent-searches-atomically.patch",
+      "report": "reports/0245-save-recent-searches-atomically.md",
+      "sha256": "819f6a091eebf6fab22ddf716e79188f1a9372cb102f39e653bebe67996a44d4",
+      "files": [
+        "src/gui/SearchDialog.cpp"
+      ]
     }
   ]
 }
