@@ -1,0 +1,53 @@
+--- a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
++++ b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+@@ -186,7 +186,7 @@
+ 			toRead=65536;
+ 		}
+ 		fileSize+=tempFile.write(socket->read(toRead));
+-		if (fileSize>=maxMultiPartSize)
++		if (fileSize>maxMultiPartSize)
+ 		{
+ 			qWarning("HttpRequest: received too many multipart bytes");
+ 			status=abort;
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -116,17 +116,25 @@
+ {
+     QTest::addColumn<QByteArray>("fileData");
+     QTest::addColumn<QByteArray>("expectedContents");
+-
+-    QTest::newRow("nonempty file") << QByteArray("contents\r\n") << QByteArray("contents");
+-    QTest::newRow("CRLF file contents") << QByteArray("\r\n\r\n") << QByteArray("\r\n");
+-    QTest::newRow("empty with body separator") << QByteArray("\r\n") << QByteArray();
+-    QTest::newRow("empty without body separator") << QByteArray() << QByteArray();
++    QTest::addColumn<int>("maxMultipartSize");
++
++    QTest::newRow("nonempty file") << QByteArray("contents\r\n") << QByteArray("contents") << 4096;
++    QTest::newRow("CRLF file contents") << QByteArray("\r\n\r\n") << QByteArray("\r\n") << 4096;
++    QTest::newRow("empty with body separator") << QByteArray("\r\n") << QByteArray() << 4096;
++    QTest::newRow("empty without body separator") << QByteArray() << QByteArray() << 4096;
++    const QByteArray exactLimitContents(1024, 'x');
++    const QByteArray exactLimitFile = exactLimitContents + "\r\n";
++    const QByteArray exactLimitBody = "--boundary\r\n"
++                                      "Content-Disposition: form-data; name=\"file\"; filename=\"upload.txt\"\r\n"
++                                      "\r\n" + exactLimitFile + "--boundary--\r\n";
++    QTest::newRow("body exactly at multipart limit") << exactLimitFile << exactLimitContents << exactLimitBody.size();
+ }
+ 
+ void TestRemoteControl::testMultipartFile()
+ {
+     QFETCH(QByteArray, fileData);
+     QFETCH(QByteArray, expectedContents);
++    QFETCH(int, maxMultipartSize);
+ 
+     const QByteArray body = "--boundary\r\n"
+                             "Content-Disposition: form-data; name=\"file\"; filename=\"upload.txt\"\r\n"
+@@ -147,7 +155,7 @@
+ 
+     QCOMPARE(client.write(rawRequest), qint64(rawRequest.size()));
+     QVERIFY(client.waitForBytesWritten());
+-    HttpRequest request(4096, 4096);
++    HttpRequest request(4096, maxMultipartSize);
+     while (request.getStatus() != HttpRequest::complete && request.getStatus() != HttpRequest::abort)
+     {
+         if (!peer->bytesAvailable())

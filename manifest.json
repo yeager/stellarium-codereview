@@ -1676,6 +1676,17 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0141",
+      "title": "Allow multipart bodies at the configured size limit",
+      "patch": "patches/0141-remote-control-allow-multipart-bodies-at-size-limit.patch",
+      "report": "reports/0141-remote-control-allow-multipart-bodies-at-size-limit.md",
+      "sha256": "1cf6ebb4098312df01636010d2ec74efa53ca7ffcb3f26948a24536ace9880df",
+      "files": [
+        "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp"
+      ]
     }
   ]
 }
