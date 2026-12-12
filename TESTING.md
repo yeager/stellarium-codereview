@@ -366,3 +366,11 @@ For the Exoplanet chart finite-point regression, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testExoplanetChartRange Exoplanets-static stellarium
 "$STELLARIUM_BUILD_DIR/src/testExoplanetChartRange"
 ```
+
+
+For non-finite coordinates in recent SIMBAD searches, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testSimbadRecentSearchCoordinates
+"$STELLARIUM_BUILD_DIR/src/testSimbadRecentSearchCoordinates"
+```

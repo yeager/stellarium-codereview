@@ -3108,6 +3108,19 @@
         "plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp",
         "src/tests/testExoplanetChartRange.cpp"
       ]
+    },
+    {
+      "id": "0257",
+      "title": "Reject non-finite SIMBAD search positions",
+      "patch": "patches/0257-reject-nonfinite-simbad-recent-coordinates.patch",
+      "report": "reports/0257-reject-nonfinite-simbad-recent-coordinates.md",
+      "sha256": "f934963fa4978f68be4de9069cf0c6dc55a9042c28ab53f27d5b51ec76011f1a",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/SimbadRecentSearchCoordinates.hpp",
+        "src/gui/SearchDialog.cpp",
+        "src/tests/testSimbadRecentSearchCoordinates.cpp"
+      ]
     }
   ]
 }

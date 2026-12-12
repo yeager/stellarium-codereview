@@ -311,3 +311,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0255 | Medium | [Reject non-finite imported pixel coordinates](reports/0255-reject-nonfinite-imported-pixel-coordinates.md) | [patch](patches/0255-reject-nonfinite-imported-pixel-coordinates.patch) |
 | 0256 | Low | [Skip non-finite Exoplanet chart points](reports/0256-skip-nonfinite-exoplanet-chart-points.md) | [patch](patches/0256-skip-nonfinite-exoplanet-chart-points.patch) |
 </details>
+| 0257 | Low | [Reject non-finite SIMBAD search positions](reports/0257-reject-nonfinite-simbad-recent-coordinates.md) | [patch](patches/0257-reject-nonfinite-simbad-recent-coordinates.patch) |

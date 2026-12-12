@@ -1,0 +1,66 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 6dbb355..7689c6d 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1467,4 +1467,10 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testSimbadCoordinates testSimbadCoordinates)
+      SET_TARGET_PROPERTIES(testSimbadCoordinates PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testSimbadRecentSearchCoordinates tests/testSimbadRecentSearchCoordinates.cpp)
++     TARGET_LINK_LIBRARIES(testSimbadRecentSearchCoordinates Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testSimbadRecentSearchCoordinates)
++     ADD_TEST(testSimbadRecentSearchCoordinates testSimbadRecentSearchCoordinates)
++     SET_TARGET_PROPERTIES(testSimbadRecentSearchCoordinates PROPERTIES FOLDER "src/tests")
++
+ ENDIF (ENABLE_TESTING)
+diff --git a/src/gui/SearchDialog.cpp b/src/gui/SearchDialog.cpp
+index bc1cbad..9c9883e 100644
+--- a/src/gui/SearchDialog.cpp
++++ b/src/gui/SearchDialog.cpp
+@@ -37,6 +37,7 @@
+ #include "StelObjectMgr.hpp"
+ #include "StelGui.hpp"
+ #include "StelUtils.hpp"
++#include "SimbadRecentSearchCoordinates.hpp"
+ 
+ #include "StelFileMgr.hpp"
+ #include "StelJsonParser.hpp"
+@@ -1160,22 +1161,11 @@ void SearchDialog::loadRecentSearches()
+ 				if (isSimbad)
+ 				{
+ 					const auto pos = map["position"].toList();
+-					bool good = true;
+-					if(pos.size() == 3)
++					double x = 0.0, y = 0.0, z = 0.0;
++					const bool good = parseSimbadRecentSearchCoordinates(pos, x, y, z);
++					if (good)
+ 					{
+-						bool okX = false, okY = false, okZ = false;
+-						const auto x = pos[0].toDouble(&okX);
+-						const auto y = pos[1].toDouble(&okY);
+-						const auto z = pos[2].toDouble(&okZ);
+-						good = okX && okY && okZ;
+-						if (good)
+-						{
+-							recentObjectSearchesData.recentList.append({name, searchableType, userVisibleType, Vec3d(x,y,z)});
+-						}
+-					}
+-					else
+-					{
+-						good = false;
++						recentObjectSearchesData.recentList.append({name, searchableType, userVisibleType, Vec3d(x,y,z)});
+ 					}
+ 
+ 					if (!good)
+@@ -1408,6 +1398,11 @@ void SearchDialog::gotoObject(const ObjectFound& obj)
+ 	StelMovementMgr* mvmgr = GETSTELMODULE(StelMovementMgr);
+ 	if (obj.isSimbad)
+ 	{
++		if (!std::isfinite(obj.position[0]) || !std::isfinite(obj.position[1]) || !std::isfinite(obj.position[2]))
++		{
++			qWarning() << "Ignoring SIMBAD search result with non-finite position:" << obj.name;
++			return;
++		}
+ 		updateRecentSearchList(obj);
+ 		saveRecentSearches();
+ 		recentsUpdated = true;
