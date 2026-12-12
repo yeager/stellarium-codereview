@@ -2851,6 +2851,19 @@
         "src/core/CLITime.hpp",
         "src/tests/testCLITime.cpp"
       ]
+    },
+    {
+      "id": "0235",
+      "title": "Reject malformed command-line sky dates",
+      "patch": "patches/0235-reject-malformed-cli-sky-date.patch",
+      "report": "reports/0235-reject-malformed-cli-sky-date.md",
+      "sha256": "fa6a083eb12d7a30a5469744586428b0d74cd05bed90d66c653bb4e01fc9d4a7",
+      "files": [
+        "src/CLIProcessor.cpp",
+        "src/CMakeLists.txt",
+        "src/core/CLIDate.hpp",
+        "src/tests/testCLIDate.cpp"
+      ]
     }
   ]
 }

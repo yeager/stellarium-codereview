@@ -288,4 +288,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0232 | Low | [Bound power-of-two rounding at integer overflow](reports/0232-bound-power-of-two-overflow.md) | [patch](patches/0232-bound-power-of-two-overflow.patch) |
 | 0233 | Low | [Preserve negative command-line altitudes](reports/0233-parse-cli-altitude-with-presence-flag.md) | [patch](patches/0233-parse-cli-altitude-with-presence-flag.patch) |
 | 0234 | Low | [Reject invalid command-line sky times](reports/0234-reject-invalid-cli-sky-time.md) | [patch](patches/0234-reject-invalid-cli-sky-time.patch) |
+| 0235 | Low | [Reject malformed command-line sky dates](reports/0235-reject-malformed-cli-sky-date.md) | [patch](patches/0235-reject-malformed-cli-sky-date.patch) |
 </details>

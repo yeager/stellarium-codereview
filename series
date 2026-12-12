@@ -232,3 +232,4 @@ patches/0231-stop-star-search-early-exit-on-qhash-order.patch
 patches/0232-bound-power-of-two-overflow.patch
 patches/0233-parse-cli-altitude-with-presence-flag.patch
 patches/0234-reject-invalid-cli-sky-time.patch
+patches/0235-reject-malformed-cli-sky-date.patch

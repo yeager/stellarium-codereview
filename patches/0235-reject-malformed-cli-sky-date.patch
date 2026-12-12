@@ -1,0 +1,48 @@
+diff --git a/src/CLIProcessor.cpp b/src/CLIProcessor.cpp
+index 6b1fdd7..50a31e0 100644
+--- a/src/CLIProcessor.cpp
++++ b/src/CLIProcessor.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "CLIProcessor.hpp"
+ #include "core/CLIAltitude.hpp"
++#include "core/CLIDate.hpp"
+ #include "core/CLITime.hpp"
+ #include "StelFileMgr.hpp"
+ #include "StelUtils.hpp"
+@@ -283,14 +284,11 @@ void CLIProcessor::parseCLIArgsPostConfig(const QStringList& argList, QSettings*
+ 		// Over-ride the skyDatePart if the user specified the date using --sky-date
+ 		if (!skyDate.isEmpty())
+ 		{
+-			// validate the argument format, we will tolerate yyyy-mm-dd.
+-			static const QRegularExpression dateRx("(-?\\d{4})-?(\\d{2})-?(\\d{2})");
+-			static const QRegularExpression boundaryRx("\\b-");
+-			QRegularExpressionMatch dateMatch=dateRx.match(skyDate);
+-			if (dateMatch.hasMatch())
+-			    StelUtils::getJDFromDate(&skyDatePart, dateMatch.captured(1).toInt(), dateMatch.captured(2).toInt(), dateMatch.captured(3).toInt(), 12, 0, 0);
++			const auto parsedDate = CLIDate::parse(skyDate);
++			if (parsedDate)
++			    StelUtils::getJDFromDate(&skyDatePart, parsedDate->year, parsedDate->month, parsedDate->day, 12, 0, 0);
+ 			else
+-			    qWarning() << "--sky-date argument has unrecognised format  (I want [-]yyyymmdd)" << skyDate.remove(boundaryRx);
++			    qWarning() << "--sky-date argument has unrecognised format (I want [-]yyyymmdd or [-]yyyy-mm-dd):" << skyDate;
+ 		}
+ 
+ 		if (!skyTime.isEmpty())
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index e4155a7..4ca84c1 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1027,6 +1027,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testCLITime testCLITime)
+      SET_TARGET_PROPERTIES(testCLITime PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testCLIDate tests/testCLIDate.cpp)
++     TARGET_LINK_LIBRARIES(testCLIDate Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testCLIDate)
++     ADD_TEST(testCLIDate testCLIDate)
++     SET_TARGET_PROPERTIES(testCLIDate PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testIpGeolocationCoordinates tests/testIpGeolocationCoordinates.cpp)
+      TARGET_LINK_LIBRARIES(testIpGeolocationCoordinates ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testIpGeolocationCoordinates)
