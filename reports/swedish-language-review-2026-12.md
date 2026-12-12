@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–079, 2 950 rader). Samtliga 3 068 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 624; totalt **666 översättningar korrigerades**. 18 522 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–080, 3 000 rader). Samtliga 3 118 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 637; totalt **679 översättningar korrigerades**. 18 472 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 522 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 472 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -74,7 +74,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 077 | 50 | 3 |
 | Planetary Features 078 | 50 | 6 |
 | Planetary Features 079 | 50 | 3 |
-| **Totalt** | **3068** | **666** |
+| Planetary Features 080 | 50 | 13 |
+| **Totalt** | **3118** | **679** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -772,6 +773,21 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 079 | `9d140e5a51cd850cdb9110825d4799af` | Merton Edward; American engineer, planetary geodesist (1917-2001). | other: Merton Edward; amerikansk ingenjör, planetarisk geodesist (1917–2001). | other: Merton Edward; amerikansk ingenjör och geodet inom planetforskning (1917–2001). |
 | Planetary Features 079 | `8bcedd328a1b31701e3f54194eee6de6` | Small crater within crater Airy that defines zero degrees longitude on Mars. | other: Liten krater inom krater Airy som definierar noll graders longitud på Mars. | other: Liten krater i Airy-kratern som definierar nollmeridianen på Mars. |
 
+| Planetary Features 080 | `7351e48bfea6f5835d7f95cae0914f83` | Town in the Union of the Comoros. | other: Stad i Unionen Komorerna. | other: Stad i Komorerna. |
+| Planetary Features 080 | `5d8ac3895bbadb1429b534348a19b4c7` | Village in Kerala, India. | other: By i Kerala, Indien. | other: By i Kerala i Indien. |
+| Planetary Features 080 | `31a3a08c845da03205e3daeaec1fdc46` | Town in Kerala, India. | other: Stad i Kerala, Indien. | other: Stad i Kerala i Indien. |
+| Planetary Features 080 | `32b34ad27de3b91910140bdc774a8d89` | Village in Saint Helena Island. | other: By i Saint Helena Island. | other: By på ön Sankta Helena. |
+| Planetary Features 080 | `cf31458dae67db4e6e6b1032eeab5deb` | Village in Hao atoll, Tuamotu Archipelago, French Polynesia. | other: By i Hao-atollen, Tuamotu-arkipelagen, Franska Polynesien. | other: By på Hao-atollen i Tuamotuöarna i Franska Polynesien. |
+| Planetary Features 080 | `95654ff265eb9c5b18998668ef8c7bf0` | Town in Uttar Pradesh, India. | other: Stad i Uttar Pradesh, Indien. | other: Stad i Uttar Pradesh i Indien. |
+| Planetary Features 080 | `dad2e7b57b8b2ff2e060a4b19ea29f32` | Town in Bihar, India. | other: Stad i Bihar, Indien. | other: Stad i Bihar i Indien. |
+| Planetary Features 080 | `cc4c559db5073be6e4cde936ad6c6554` | Nadine Gail; American planetary scientist who specialized in the impact cratering process, especially on Mars (1958-2020). | other: Nadine Gail; amerikansk planetforskare som specialiserade sig på kraterbildningsprocessen, särskilt på Mars (1958–2020). | other: Nadine Gail; amerikansk planetforskare som specialiserade sig på kraterbildning genom nedslag, särskilt på Mars (1958–2020). |
+| Planetary Features 080 | `a74f951be51a6c209a99387383ba97ee` | H. Jay; American geophysicist specializing in impact cratering (1947-2020). | other: H. Jay; amerikansk geofysiker som specialiserat sig på kraternedslag (1947–2020). | other: H. Jay; amerikansk geofysiker med specialisering på kraterbildning genom nedslag (1947–2020). |
+| Planetary Features 080 | `1745c197a7b682bfdd533de7dba98885` | Roman | other: Romersk | other: Roman |
+| Planetary Features 080 | `adcd68a899ae1941bff878d47b28d69d` | Town in Niue. | other: Stad i Niue. | other: Stad på Niue. |
+| Planetary Features 080 | `dc43b84893ac07f175e96eb2a78df54a` | Village in Bihar, India. | other: By i Bihar, Indien. | other: By i Bihar i Indien. |
+
+| Planetary Features 080 | `77f8d2999e626f80167a60f7f5017bd8` | Town in United Arab Emirates. | other: Stad i Förenade Arabemiraten. | other: Stad i Förenade arabemiraten. |
+
 ## Källtext som behöver faktakorrigering eller precisering
 
 Följande problem gäller källbeskrivningarna, inte svensk grammatik. Översättningen har hållits trogen där källan behöver rättas eller där underlaget inte räcker för en säker omskrivning. Några rader använder en aktuell svensk term trots att den engelska källan är inaktuell. Inga nya issue, PR eller kommentarer har skapats för Stellarium GitHub efter användarens instruktion.
@@ -791,7 +807,7 @@ Följande problem gäller källbeskrivningarna, inte svensk grammatik. Översät
 
 ## Kvalitetssäkring
 
-Varje batch kontrollerades med `msgfmt --check`, l10n-lint, svlang (anglicismer och skrivregler) och Hunspell. Batcharna har noll l10n-lint-fel och noll varningar efter korrigering, noll fynd i svlang-kontrollerna och exakta API-avläsningar av måltext och granskningsflagga. Hunspell-träffar granskades manuellt som namn, etnonymer, facktermer eller möjliga ordboksord; de har inte godkänts automatiskt.
+Varje batch kontrollerades med `msgfmt --check --check-format`, l10n-lint, svlang (anglicismer och skrivregler) och Hunspell. Batch 080 har 0 l10n-lint-fel och 0 varningar, 0 svlang-fynd och 50/50 exakt API-avläsning med granskningsflagga. Dess Hunspell-okända ord granskades manuellt som orts- och personnamn, fackförkortning eller namnled; inget vanligt svenskt ord lämnades oklart. Batcharna har noll l10n-lint-fel och noll varningar efter korrigering, noll fynd i svlang-kontrollerna och exakta API-avläsningar av måltext och granskningsflagga. Hunspell-träffar granskades manuellt som namn, etnonymer, facktermer eller möjliga ordboksord; de har inte godkänts automatiskt.
 
 ## Underlag
 
