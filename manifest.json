@@ -2331,6 +2331,18 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0192",
+      "title": "Serialize server credits correctly",
+      "patch": "patches/0192-serialize-server-credits-correctly.patch",
+      "report": "reports/0192-serialize-server-credits-correctly.md",
+      "sha256": "74b9c599e2178d506e3edc2da8128c945e32c7bb745688b835e5aec363f34a23",
+      "files": [
+        "src/core/StelSkyImageTile.cpp",
+        "src/tests/testStelSkyImageTile.cpp",
+        "src/tests/testStelSkyImageTile.hpp"
+      ]
     }
   ]
 }

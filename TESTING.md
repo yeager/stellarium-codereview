@@ -145,3 +145,10 @@ For concave OBJ face triangulation, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain testStelOBJ
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelOBJ"
 ```
+
+For tile credit serialization, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain testStelSkyImageTile
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelSkyImageTile"
+```

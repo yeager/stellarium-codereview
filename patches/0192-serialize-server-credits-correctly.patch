@@ -1,0 +1,58 @@
+diff --git a/src/core/StelSkyImageTile.cpp b/src/core/StelSkyImageTile.cpp
+index 87c1deb..0b8b296 100644
+--- a/src/core/StelSkyImageTile.cpp
++++ b/src/core/StelSkyImageTile.cpp
+@@ -636,11 +636,11 @@ QVariantMap StelSkyImageTile::toQVariantMap() const
+ 	// Server credits
+ 	QVariantMap serCredits;
+ 	if (!serverCredits.shortCredits.isEmpty())
+-		imCredits["short"]=serverCredits.shortCredits;
++		serCredits["short"]=serverCredits.shortCredits;
+ 	if (!serverCredits.fullCredits.isEmpty())
+-		imCredits["full"]=serverCredits.fullCredits;
++		serCredits["full"]=serverCredits.fullCredits;
+ 	if (!serverCredits.infoURL.isEmpty())
+-		imCredits["infoUrl"]=serverCredits.infoURL;
++		serCredits["infoUrl"]=serverCredits.infoURL;
+ 	if (!serCredits.empty())
+ 		res["serverCredits"]=serCredits;
+ 
+diff --git a/src/tests/testStelSkyImageTile.cpp b/src/tests/testStelSkyImageTile.cpp
+index e7c656e..e880403 100644
+--- a/src/tests/testStelSkyImageTile.cpp
++++ b/src/tests/testStelSkyImageTile.cpp
+@@ -223,3 +223,22 @@ void TestStelSkyImageTile::malformedTextureCoordinatesAreRejected()
+ 		QVERIFY_EXCEPTION_THROWN(tile.loadFromQVariantMap(map), std::runtime_error);
+ 	}
+ }
++
++void TestStelSkyImageTile::serverCreditsAreSerializedSeparately()
++{
++	StelSkyImageTile tile;
++	tile.dataSetCredits.shortCredits = "Survey creator";
++	tile.dataSetCredits.fullCredits = "Survey creator full credit";
++	tile.dataSetCredits.infoURL = "https://example.test/survey";
++	tile.serverCredits.shortCredits = "Hosting service";
++	tile.serverCredits.fullCredits = "Hosting service full credit";
++	tile.serverCredits.infoURL = "https://example.test/server";
++
++	const QVariantMap serialized = tile.toQVariantMap();
++	const QVariantMap imageCredits = serialized.value("imageCredits").toMap();
++	const QVariantMap serverCredits = serialized.value("serverCredits").toMap();
++	QCOMPARE(imageCredits.value("short").toString(), QString("Survey creator"));
++	QCOMPARE(serverCredits.value("short").toString(), QString("Hosting service"));
++	QCOMPARE(serverCredits.value("full").toString(), QString("Hosting service full credit"));
++	QCOMPARE(serverCredits.value("infoUrl").toString(), QString("https://example.test/server"));
++}
+diff --git a/src/tests/testStelSkyImageTile.hpp b/src/tests/testStelSkyImageTile.hpp
+index f166f52..73d97d7 100644
+--- a/src/tests/testStelSkyImageTile.hpp
++++ b/src/tests/testStelSkyImageTile.hpp
+@@ -40,6 +40,7 @@ private slots:
+ 	void nonFiniteMinResolutionIsRejected();
+ 	void invalidBirthJulianDateIsRejected();
+ 	void malformedTextureCoordinatesAreRejected();
++	void serverCreditsAreSerializedSeparately();
+ 
+ private:
+ 	//! A 2° wide tile around @p center, with a texture not loaded yet

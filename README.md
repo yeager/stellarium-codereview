@@ -246,3 +246,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0190 | Medium | [Validate spherical mirror radii](reports/0190-validate-spherical-mirror-radii.md) | [patch](patches/0190-validate-spherical-mirror-radii.patch) |
 </details>
 | 0191 | Medium | [Triangulate concave OBJ faces](reports/0191-triangulate-concave-obj-faces.md) | [patch](patches/0191-triangulate-concave-obj-faces.patch) |
+| 0192 | Low | [Serialize server credits correctly](reports/0192-serialize-server-credits-correctly.md) | [patch](patches/0192-serialize-server-credits-correctly.patch) |
