@@ -64,3 +64,86 @@ index bc1cbad..9c9883e 100644
  		updateRecentSearchList(obj);
  		saveRecentSearches();
  		recentsUpdated = true;
+
+diff --git a/src/core/SimbadRecentSearchCoordinates.hpp b/src/core/SimbadRecentSearchCoordinates.hpp
+new file mode 100644
+index 0000000..8fbba52
+--- /dev/null
++++ b/src/core/SimbadRecentSearchCoordinates.hpp
+@@ -0,0 +1,28 @@
++#ifndef SIMBADRECENTSEARCHCOORDINATES_HPP
++#define SIMBADRECENTSEARCHCOORDINATES_HPP
++
++#include <QVariantList>
++
++#include <cmath>
++
++inline bool parseSimbadRecentSearchCoordinates(const QVariantList& values, double& x, double& y, double& z)
++{
++	if (values.size() != 3)
++		return false;
++
++	bool okX = false;
++	bool okY = false;
++	bool okZ = false;
++	const double parsedX = values[0].toDouble(&okX);
++	const double parsedY = values[1].toDouble(&okY);
++	const double parsedZ = values[2].toDouble(&okZ);
++	if (!okX || !okY || !okZ || !std::isfinite(parsedX) || !std::isfinite(parsedY) || !std::isfinite(parsedZ))
++		return false;
++
++	x = parsedX;
++	y = parsedY;
++	z = parsedZ;
++	return true;
++}
++
++#endif // SIMBADRECENTSEARCHCOORDINATES_HPP
+diff --git a/src/tests/testSimbadRecentSearchCoordinates.cpp b/src/tests/testSimbadRecentSearchCoordinates.cpp
+new file mode 100644
+index 0000000..6d8a623
+--- /dev/null
++++ b/src/tests/testSimbadRecentSearchCoordinates.cpp
+@@ -0,0 +1,42 @@
++#include "core/SimbadRecentSearchCoordinates.hpp"
++
++#include <QtTest>
++
++class TestSimbadRecentSearchCoordinates : public QObject
++{
++	Q_OBJECT
++private slots:
++	void acceptsFiniteCoordinates();
++	void rejectsInvalidCoordinatesWithoutChangingOutputs();
++};
++
++void TestSimbadRecentSearchCoordinates::acceptsFiniteCoordinates()
++{
++	double x = 0.0, y = 0.0, z = 0.0;
++	QVERIFY(parseSimbadRecentSearchCoordinates({QVariant(1.0), QVariant(-2.0), QVariant(3.0)}, x, y, z));
++	QCOMPARE(x, 1.0);
++	QCOMPARE(y, -2.0);
++	QCOMPARE(z, 3.0);
++}
++
++void TestSimbadRecentSearchCoordinates::rejectsInvalidCoordinatesWithoutChangingOutputs()
++{
++	const QList<QVariantList> invalid = {
++		{QVariant(QStringLiteral("nan")), QVariant(0.0), QVariant(1.0)},
++		{QVariant(0.0), QVariant(QStringLiteral("inf")), QVariant(1.0)},
++		{QVariant(0.0), QVariant(1.0), QVariant(QStringLiteral("-inf"))},
++		{QVariant(QStringLiteral("bad")), QVariant(0.0), QVariant(1.0)},
++		{QVariant(0.0), QVariant(1.0)}
++	};
++	for (const QVariantList& values : invalid)
++	{
++		double x = 4.0, y = 5.0, z = 6.0;
++		QVERIFY(!parseSimbadRecentSearchCoordinates(values, x, y, z));
++		QCOMPARE(x, 4.0);
++		QCOMPARE(y, 5.0);
++		QCOMPARE(z, 6.0);
++	}
++}
++
++QTEST_APPLESS_MAIN(TestSimbadRecentSearchCoordinates)
++#include "testSimbadRecentSearchCoordinates.moc"

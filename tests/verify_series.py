@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import os
+import re
 
 review = Path(__file__).resolve().parents[1]
 default_source = review.parent/'stellarium'
@@ -26,6 +27,16 @@ for item in manifest['patches']:
     patch = review/item['patch']
     assert hashlib.sha256(patch.read_bytes()).hexdigest() == item['sha256'], patch
     assert (review/item['report']).is_file(), item['report']
+    patch_text = patch.read_text()
+    actual_files = set(re.findall(r'^diff --git a/(.*?) b/', patch_text, re.MULTILINE))
+    actual_files.update(re.findall(r'^--- a/(.*?)\s*$', patch_text, re.MULTILINE))
+    actual_files.update(re.findall(r'^\+\+\+ b/(.*?)\s*$', patch_text, re.MULTILINE))
+    expected_files = set(item['files'])
+    assert actual_files == expected_files, (
+        f"{item['id']} patch file list mismatch: "
+        f"missing={sorted(expected_files - actual_files)}, "
+        f"unlisted={sorted(actual_files - expected_files)}"
+    )
     files.update(item['files'])
 with tempfile.TemporaryDirectory(prefix='stellarium-series-', dir=review) as directory:
     root = Path(directory)

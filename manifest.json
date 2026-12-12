@@ -2140,7 +2140,6 @@
       "sha256": "da9d2d2c94ffbf26004f153cb97ec770962785fbbcd8ef372fedf6f2695e2275",
       "files": [
         "src/core/StelMovementMgr.cpp",
-        "src/core/StelMovementMgr.hpp",
         "src/tests/testMovementDuration.cpp"
       ]
     },
@@ -2794,7 +2793,7 @@
       "title": "Handle the zenith endpoint in lightweight atmosphere layers",
       "patch": "patches/0230-handle-atmosphere-zenith-layer-selection.patch",
       "report": "reports/0230-handle-atmosphere-zenith-layer-selection.md",
-      "sha256": "3d0f23b2c0c4dc97db7ce5c75ad0714d9ddee121dcdabdbf775e0ff3eb57e0ed",
+      "sha256": "d04cd5f832862ca33b45ad5afe62a59b00d5802e01f45bf06ba25beb9cb41a92",
       "files": [
         "src/CMakeLists.txt",
         "src/core/AtmosphereLayerSelection.hpp",
@@ -2807,7 +2806,7 @@
       "title": "Do not stop star search at an unrelated QHash key",
       "patch": "patches/0231-stop-star-search-early-exit-on-qhash-order.patch",
       "report": "reports/0231-stop-star-search-early-exit-on-qhash-order.md",
-      "sha256": "70d8b5c97b45efe2287b9afd6104b6361cd1fdd6e4fde48d9da2d93198a547c2",
+      "sha256": "69f4da4f26045d6186b87dd18d41d8208043fcf279dd91098728432457f4e412",
       "files": [
         "src/CMakeLists.txt",
         "src/core/StarSearchIndex.hpp",
@@ -2831,7 +2830,7 @@
       "title": "Preserve negative command-line altitudes",
       "patch": "patches/0233-parse-cli-altitude-with-presence-flag.patch",
       "report": "reports/0233-parse-cli-altitude-with-presence-flag.md",
-      "sha256": "daf4b9744fdb1e8f251367143dd32909b6a5b6377bc905a06af1a16220301f33",
+      "sha256": "14a3e5d329c060879787ca42c55aed4a161f734400348324604b3dc1dace75aa",
       "files": [
         "src/CLIProcessor.cpp",
         "src/CMakeLists.txt",
@@ -2844,7 +2843,7 @@
       "title": "Reject invalid command-line sky times",
       "patch": "patches/0234-reject-invalid-cli-sky-time.patch",
       "report": "reports/0234-reject-invalid-cli-sky-time.md",
-      "sha256": "a8880eca93e43c21e8ad14ee06925723f0768bad3f748c738d134a41c2264264",
+      "sha256": "f12b57262c5b61fb48e41d307b510fd92adf82feecfd4361acc11681f2f1dc8c",
       "files": [
         "src/CLIProcessor.cpp",
         "src/CMakeLists.txt",
@@ -2857,7 +2856,7 @@
       "title": "Reject malformed command-line sky dates",
       "patch": "patches/0235-reject-malformed-cli-sky-date.patch",
       "report": "reports/0235-reject-malformed-cli-sky-date.md",
-      "sha256": "fa6a083eb12d7a30a5469744586428b0d74cd05bed90d66c653bb4e01fc9d4a7",
+      "sha256": "9a3208939616f9b9bee0d1d32702ce37bc1e8092905bcf4bdb4e0b9f15d41123",
       "files": [
         "src/CLIProcessor.cpp",
         "src/CMakeLists.txt",
@@ -3114,12 +3113,25 @@
       "title": "Reject non-finite SIMBAD search positions",
       "patch": "patches/0257-reject-nonfinite-simbad-recent-coordinates.patch",
       "report": "reports/0257-reject-nonfinite-simbad-recent-coordinates.md",
-      "sha256": "f934963fa4978f68be4de9069cf0c6dc55a9042c28ab53f27d5b51ec76011f1a",
+      "sha256": "54cef0bd5fc93e7a4ea3be4e433f722708ea8b6547172f5fd5838d786b5a4f01",
       "files": [
         "src/CMakeLists.txt",
         "src/core/SimbadRecentSearchCoordinates.hpp",
         "src/gui/SearchDialog.cpp",
         "src/tests/testSimbadRecentSearchCoordinates.cpp"
+      ]
+    },
+    {
+      "id": "0258",
+      "title": "Fix leading-decimal CSS pixel scaling",
+      "patch": "patches/0258-fix-leading-decimal-css-pixel-scaling.patch",
+      "report": "reports/0258-fix-leading-decimal-css-pixel-scaling.md",
+      "sha256": "79f12fcd89feeec6dcd4cbfc8c79d9283216130014b4cc40818bf4c814405cb6",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/gui/StelGui.cpp",
+        "src/gui/StelGuiStyle.hpp",
+        "src/tests/testStelGuiStyle.cpp"
       ]
     }
   ]

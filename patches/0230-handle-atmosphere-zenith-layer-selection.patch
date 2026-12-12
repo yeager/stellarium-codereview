@@ -54,3 +54,105 @@ index fd10ef8..5032913 100644
  	p.fboColorScale = layerNorms_[p.layerToDrawA] + p.layerAlpha * (layerNorms_[p.layerToDrawB] - layerNorms_[p.layerToDrawA]);
  
  	switch(paramIdx)
+
+diff --git a/src/core/AtmosphereLayerSelection.hpp b/src/core/AtmosphereLayerSelection.hpp
+new file mode 100644
+index 0000000..4ba2a83
+--- /dev/null
++++ b/src/core/AtmosphereLayerSelection.hpp
+@@ -0,0 +1,47 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef ATMOSPHERE_LAYER_SELECTION_HPP
++#define ATMOSPHERE_LAYER_SELECTION_HPP
++
++#include <algorithm>
++#include <vector>
++
++namespace AtmosphereLayerSelection
++{
++struct Result
++{
++	unsigned lowerIndex;
++	unsigned higherIndex;
++	float alpha;
++};
++
++inline Result select(const std::vector<float>& elevations, const float elevation)
++{
++	if (elevations.empty() || elevation >= elevations.front())
++		return {0, 0, 0.f};
++	if (elevation <= elevations.back())
++	{
++		const auto last = static_cast<unsigned>(elevations.size() - 1);
++		return {last, last, 0.f};
++	}
++
++	const auto lowIt = std::lower_bound(elevations.begin(), elevations.end(), elevation, std::greater<float>{});
++	const auto highIt = lowIt - 1;
++	const float alpha = (elevation - *lowIt) / (*highIt - *lowIt);
++	return {
++		static_cast<unsigned>(lowIt - elevations.begin()),
++		static_cast<unsigned>(highIt - elevations.begin()),
++		alpha
++	};
++}
++}
++
++#endif // ATMOSPHERE_LAYER_SELECTION_HPP
+diff --git a/src/tests/testAtmosphereLayerSelection.cpp b/src/tests/testAtmosphereLayerSelection.cpp
+new file mode 100644
+index 0000000..bcf42e7
+--- /dev/null
++++ b/src/tests/testAtmosphereLayerSelection.cpp
+@@ -0,0 +1,42 @@
++#include "core/AtmosphereLayerSelection.hpp"
++
++#include <QtTest>
++#include <cmath>
++
++class TestAtmosphereLayerSelection : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void testZenithEndpoint()
++	{
++		const std::vector<float> elevations{1.57079637f, 1.0f, 0.0f};
++		const auto selection = AtmosphereLayerSelection::select(elevations, std::asin(1.f));
++		QCOMPARE(selection.lowerIndex, 0u);
++		QCOMPARE(selection.higherIndex, 0u);
++		QVERIFY(std::isfinite(selection.alpha));
++		QCOMPARE(selection.alpha, 0.f);
++	}
++
++	void testInteriorInterpolation()
++	{
++		const std::vector<float> elevations{1.5f, 0.5f, -0.5f};
++		const auto selection = AtmosphereLayerSelection::select(elevations, 1.0f);
++		QCOMPARE(selection.lowerIndex, 1u);
++		QCOMPARE(selection.higherIndex, 0u);
++		QCOMPARE(selection.alpha, 0.5f);
++	}
++
++	void testLowerEndpoint()
++	{
++		const std::vector<float> elevations{1.5f, 0.5f, -0.5f};
++		const auto selection = AtmosphereLayerSelection::select(elevations, -0.5f);
++		QCOMPARE(selection.lowerIndex, 2u);
++		QCOMPARE(selection.higherIndex, 2u);
++		QCOMPARE(selection.alpha, 0.f);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestAtmosphereLayerSelection)
++
++#include "testAtmosphereLayerSelection.moc"

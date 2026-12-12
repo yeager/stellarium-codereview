@@ -312,3 +312,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0256 | Low | [Skip non-finite Exoplanet chart points](reports/0256-skip-nonfinite-exoplanet-chart-points.md) | [patch](patches/0256-skip-nonfinite-exoplanet-chart-points.patch) |
 </details>
 | 0257 | Low | [Reject non-finite SIMBAD search positions](reports/0257-reject-nonfinite-simbad-recent-coordinates.md) | [patch](patches/0257-reject-nonfinite-simbad-recent-coordinates.patch) |
+| 0258 | Low | [Fix leading-decimal CSS pixel scaling](reports/0258-fix-leading-decimal-css-pixel-scaling.md) | [patch](patches/0258-fix-leading-decimal-css-pixel-scaling.patch) |

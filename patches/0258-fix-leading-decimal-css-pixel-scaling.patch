@@ -1,0 +1,125 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 7689c6d..7f20594 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1473,4 +1473,10 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testSimbadRecentSearchCoordinates testSimbadRecentSearchCoordinates)
+      SET_TARGET_PROPERTIES(testSimbadRecentSearchCoordinates PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testStelGuiStyle tests/testStelGuiStyle.cpp)
++     TARGET_LINK_LIBRARIES(testStelGuiStyle Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testStelGuiStyle)
++     ADD_TEST(testStelGuiStyle testStelGuiStyle)
++     SET_TARGET_PROPERTIES(testStelGuiStyle PROPERTIES FOLDER "src/tests")
++
+ ENDIF (ENABLE_TESTING)
+diff --git a/src/gui/StelGui.cpp b/src/gui/StelGui.cpp
+index 508d341..5741a11 100644
+--- a/src/gui/StelGui.cpp
++++ b/src/gui/StelGui.cpp
+@@ -19,6 +19,7 @@
+  */
+ 
+ #include "StelGui.hpp"
++#include "StelGuiStyle.hpp"
+ #include "StelGuiItems.hpp"
+ #include "SkyGui.hpp"
+ #include "StelApp.hpp"
+@@ -69,24 +70,7 @@
+ 
+ static QString applyScaleToCSS(const QString& css, const double scale)
+ {
+-	auto out = css;
+-	static const QRegularExpression pat("\\b([0-9.]+)px\\b");
+-	QRegularExpressionMatch match;
+-	int pos = 0;
+-	while((pos = out.indexOf(pat, pos, &match)) >= 0)
+-	{
+-		const auto numStr = match.captured(1);
+-		bool ok = false;
+-		const auto num = numStr.toDouble(&ok);
+-		assert(ok);
+-		const auto scaled = num * scale;
+-		const bool hasDot = numStr.contains(QLatin1Char('.'));
+-		const auto newNumStr = hasDot ? QString::number(scaled,'f',3)
+-		                              : QString::number(int(scaled));
+-		out.replace(pos, numStr.size(), newNumStr);
+-		pos += newNumStr.size() + 2; // skip the whole resulting pattern
+-	}
+-	return out;
++	return scalePixelValuesInStyleSheet(css, scale);
+ }
+ 
+ StelGui::StelGui()
+diff --git a/src/gui/StelGuiStyle.hpp b/src/gui/StelGuiStyle.hpp
+new file mode 100644
+index 0000000..23e7af6
+--- /dev/null
++++ b/src/gui/StelGuiStyle.hpp
+@@ -0,0 +1,33 @@
++#ifndef STELGUISTYLE_HPP
++#define STELGUISTYLE_HPP
++
++#include <QRegularExpression>
++#include <QString>
++
++inline QString scalePixelValuesInStyleSheet(const QString& css, const double scale)
++{
++	QString out = css;
++	static const QRegularExpression pixelValuePattern(QStringLiteral("(?<![\\w.])((?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+))px\\b"));
++	QRegularExpressionMatch match;
++	int pos = 0;
++	while ((pos = out.indexOf(pixelValuePattern, pos, &match)) >= 0)
++	{
++		const QString numberText = match.captured(1);
++		bool ok = false;
++		const double number = numberText.toDouble(&ok);
++		if (!ok)
++		{
++			pos += match.capturedLength();
++			continue;
++		}
++		const double scaled = number * scale;
++		const QString scaledText = numberText.contains(QLatin1Char('.'))
++			? QString::number(scaled, 'f', 3)
++			: QString::number(static_cast<int>(scaled));
++		out.replace(pos, numberText.size(), scaledText);
++		pos += scaledText.size() + 2;
++	}
++	return out;
++}
++
++#endif // STELGUISTYLE_HPP
+diff --git a/src/tests/testStelGuiStyle.cpp b/src/tests/testStelGuiStyle.cpp
+new file mode 100644
+index 0000000..a0a36de
+--- /dev/null
++++ b/src/tests/testStelGuiStyle.cpp
+@@ -0,0 +1,27 @@
++#include "gui/StelGuiStyle.hpp"
++
++#include <QtTest>
++
++class TestStelGuiStyle : public QObject
++{
++	Q_OBJECT
++private slots:
++	void scalesLeadingDecimalPixelValues();
++	void scalesStandardPixelValues();
++};
++
++void TestStelGuiStyle::scalesLeadingDecimalPixelValues()
++{
++	QCOMPARE(scalePixelValuesInStyleSheet(QStringLiteral("margin: .5px;"), 2.0), QStringLiteral("margin: 1.000px;"));
++	QCOMPARE(scalePixelValuesInStyleSheet(QStringLiteral("margin: .5px;"), 0.5), QStringLiteral("margin: 0.250px;"));
++}
++
++void TestStelGuiStyle::scalesStandardPixelValues()
++{
++	QCOMPARE(scalePixelValuesInStyleSheet(QStringLiteral("margin: 2px; padding: 1.25px;"), 2.0),
++	         QStringLiteral("margin: 4px; padding: 2.500px;"));
++	QCOMPARE(scalePixelValuesInStyleSheet(QStringLiteral("margin: 1.2.3px;"), 2.0), QStringLiteral("margin: 1.2.3px;"));
++}
++
++QTEST_APPLESS_MAIN(TestStelGuiStyle)
++#include "testStelGuiStyle.moc"

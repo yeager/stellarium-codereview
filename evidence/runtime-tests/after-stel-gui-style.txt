@@ -1,0 +1,4 @@
+TestStelGuiStyle: 4 passed, 0 failed, 0 skipped.
+Build: testStelGuiStyle and stelMain succeeded.
+Environment: Qt 6.11.2, GCC 15.3.0.
+Source: patch 0236 checkpoint plus patches 0237–0258.

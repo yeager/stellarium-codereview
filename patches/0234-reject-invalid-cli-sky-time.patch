@@ -40,3 +40,70 @@ index 6d3c87b..e4155a7 100644
       ADD_EXECUTABLE(testIpGeolocationCoordinates tests/testIpGeolocationCoordinates.cpp)
       TARGET_LINK_LIBRARIES(testIpGeolocationCoordinates ${TESTS_LIBRARIES})
       ADD_DEPENDENCIES(buildTests testIpGeolocationCoordinates)
+
+diff --git a/src/core/CLITime.hpp b/src/core/CLITime.hpp
+new file mode 100644
+index 0000000..75276f9
+--- /dev/null
++++ b/src/core/CLITime.hpp
+@@ -0,0 +1,31 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef CLI_TIME_HPP
++#define CLI_TIME_HPP
++
++#include <QTime>
++#include <QRegularExpression>
++#include <QString>
++
++#include <optional>
++
++namespace CLITime
++{
++inline std::optional<QTime> parse(const QString& text)
++{
++	static const QRegularExpression pattern(QStringLiteral("^\\d{2}:\\d{2}:\\d{2}$"));
++	if (!pattern.match(text).hasMatch())
++		return std::nullopt;
++
++	const QTime time = QTime::fromString(text, QStringLiteral("hh:mm:ss"));
++	if (!time.isValid())
++		return std::nullopt;
++	return time;
++}
++}
++
++#endif // CLI_TIME_HPP
+diff --git a/src/tests/testCLITime.cpp b/src/tests/testCLITime.cpp
+new file mode 100644
+index 0000000..4e9b002
+--- /dev/null
++++ b/src/tests/testCLITime.cpp
+@@ -0,0 +1,23 @@
++#include "core/CLITime.hpp"
++
++#include <QtTest>
++
++class TestCLITime : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void parsesStrictClockTime()
++	{
++		QCOMPARE(CLITime::parse(QStringLiteral("12:34:56")), std::optional<QTime>(QTime(12, 34, 56)));
++		QVERIFY(!CLITime::parse(QStringLiteral("x12:34:56")).has_value());
++		QVERIFY(!CLITime::parse(QStringLiteral("12:34:56tail")).has_value());
++		QVERIFY(!CLITime::parse(QStringLiteral("99:34:56")).has_value());
++		QVERIFY(!CLITime::parse(QStringLiteral("12:60:56")).has_value());
++		QVERIFY(!CLITime::parse(QStringLiteral("12:34:60")).has_value());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestCLITime)
++
++#include "testCLITime.moc"

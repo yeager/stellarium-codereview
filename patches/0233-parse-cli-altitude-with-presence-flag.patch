@@ -66,3 +66,67 @@ index a815a90..6d3c87b 100644
       ADD_EXECUTABLE(testIpGeolocationCoordinates tests/testIpGeolocationCoordinates.cpp)
       TARGET_LINK_LIBRARIES(testIpGeolocationCoordinates ${TESTS_LIBRARIES})
       ADD_DEPENDENCIES(buildTests testIpGeolocationCoordinates)
+
+diff --git a/src/core/CLIAltitude.hpp b/src/core/CLIAltitude.hpp
+new file mode 100644
+index 0000000..3e3fbde
+--- /dev/null
++++ b/src/core/CLIAltitude.hpp
+@@ -0,0 +1,29 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef CLI_ALTITUDE_HPP
++#define CLI_ALTITUDE_HPP
++
++#include <QVariant>
++
++#include <optional>
++
++namespace CLIAltitude
++{
++inline std::optional<int> parse(const QVariant& argument)
++{
++	if (!argument.isValid())
++		return std::nullopt;
++
++	bool ok = false;
++	const int altitude = argument.toString().toInt(&ok);
++	if (!ok)
++		return std::nullopt;
++	return altitude;
++}
++}
++
++#endif // CLI_ALTITUDE_HPP
+diff --git a/src/tests/testCLIAltitude.cpp b/src/tests/testCLIAltitude.cpp
+new file mode 100644
+index 0000000..2823994
+--- /dev/null
++++ b/src/tests/testCLIAltitude.cpp
+@@ -0,0 +1,22 @@
++#include "core/CLIAltitude.hpp"
++
++#include <QtTest>
++
++class TestCLIAltitude : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void parsesOptionalAltitude()
++	{
++		QVERIFY(!CLIAltitude::parse(QVariant()).has_value());
++		QCOMPARE(CLIAltitude::parse(QStringLiteral("-1")), std::optional<int>(-1));
++		QCOMPARE(CLIAltitude::parse(QStringLiteral("0")), std::optional<int>(0));
++		QVERIFY(!CLIAltitude::parse(QStringLiteral("not-an-integer")).has_value());
++		QVERIFY(!CLIAltitude::parse(QStringLiteral("2147483648")).has_value());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestCLIAltitude)
++
++#include "testCLIAltitude.moc"

@@ -353,4 +353,117 @@ index dd9e065..aae1c50 100644
 -				break;
  		}
  	}
- 
+
+diff --git a/src/core/StarSearchIndex.hpp b/src/core/StarSearchIndex.hpp
+new file mode 100644
+index 0000000..9f89fee
+--- /dev/null
++++ b/src/core/StarSearchIndex.hpp
+@@ -0,0 +1,36 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef STAR_SEARCH_INDEX_HPP
++#define STAR_SEARCH_INDEX_HPP
++
++#include <QPair>
++#include <QString>
++#include <QVector>
++
++#include <type_traits>
++
++namespace StarSearchIndex
++{
++template<typename Index, typename Predicate>
++auto matchingEntries(const Index& index, Predicate matches)
++{
++	using Value = std::decay_t<decltype(index.constBegin().value())>;
++	QVector<QPair<QString, Value>> entries;
++	for (auto it = index.constBegin(); it != index.constEnd(); ++it)
++	{
++		if (matches(it.key()))
++			entries.append(qMakePair(it.key(), it.value()));
++	}
++	return entries;
++}
++}
++
++#endif // STAR_SEARCH_INDEX_HPP
+diff --git a/src/tests/testStarSearchIndex.cpp b/src/tests/testStarSearchIndex.cpp
+new file mode 100644
+index 0000000..7c575e2
+--- /dev/null
++++ b/src/tests/testStarSearchIndex.cpp
+@@ -0,0 +1,65 @@
++#include "core/StarSearchIndex.hpp"
++
++#include <QHash>
++#include <QSet>
++#include <QtTest>
++
++class TestStarSearchIndex : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void testPrefixSearchDoesNotDependOnHashOrder()
++	{
++		QHash<QString, quint64> index;
++		index.insert(QStringLiteral("Beta Cyg"), 10);
++		index.insert(QStringLiteral("Alpha Cen"), 20);
++		index.insert(QStringLiteral("Gamma Cyg"), 30);
++		index.insert(QStringLiteral("Alpha2 Cen"), 40);
++
++		QHashIterator<QString, quint64> iterator(index);
++		QVERIFY(iterator.hasNext());
++		iterator.next();
++		const QChar firstUnrelatedCharacter = iterator.key().at(0);
++		QString query;
++		while (iterator.hasNext())
++		{
++			iterator.next();
++			if (iterator.key().at(0) != firstUnrelatedCharacter)
++			{
++				query = iterator.key().left(1);
++				break;
++			}
++		}
++		QVERIFY(!query.isEmpty());
++
++		QSet<QString> expected;
++		for (auto it = index.constBegin(); it != index.constEnd(); ++it)
++		{
++			if (it.key().startsWith(query))
++				expected.insert(it.key());
++		}
++
++		QSet<QString> legacyMatches;
++		for (auto it = index.constBegin(); it != index.constEnd(); ++it)
++		{
++			if (it.key().startsWith(query))
++				legacyMatches.insert(it.key());
++			else if (it.key().at(0) != query.at(0))
++				break;
++		}
++		QVERIFY(legacyMatches != expected);
++
++		const auto matches = StarSearchIndex::matchingEntries(index, [&](const QString& key) {
++			return key.startsWith(query);
++		});
++		QSet<QString> names;
++		for (const auto& match : matches)
++			names.insert(match.first);
++		QCOMPARE(names, expected);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestStarSearchIndex)
++
++#include "testStarSearchIndex.moc"

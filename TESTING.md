@@ -374,3 +374,11 @@ For non-finite coordinates in recent SIMBAD searches, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testSimbadRecentSearchCoordinates
 "$STELLARIUM_BUILD_DIR/src/testSimbadRecentSearchCoordinates"
 ```
+
+
+For GUI stylesheet pixel scaling, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelGuiStyle
+"$STELLARIUM_BUILD_DIR/src/testStelGuiStyle"
+```

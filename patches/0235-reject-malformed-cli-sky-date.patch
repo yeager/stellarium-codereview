@@ -46,3 +46,102 @@ index e4155a7..4ca84c1 100644
       ADD_EXECUTABLE(testIpGeolocationCoordinates tests/testIpGeolocationCoordinates.cpp)
       TARGET_LINK_LIBRARIES(testIpGeolocationCoordinates ${TESTS_LIBRARIES})
       ADD_DEPENDENCIES(buildTests testIpGeolocationCoordinates)
+
+diff --git a/src/core/CLIDate.hpp b/src/core/CLIDate.hpp
+new file mode 100644
+index 0000000..7e3d5f9
+--- /dev/null
++++ b/src/core/CLIDate.hpp
+@@ -0,0 +1,48 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef CLI_DATE_HPP
++#define CLI_DATE_HPP
++
++#include <QRegularExpression>
++#include <QString>
++
++#include <optional>
++
++namespace CLIDate
++{
++struct DateParts
++{
++	int year;
++	int month;
++	int day;
++};
++
++inline std::optional<DateParts> parse(const QString& text)
++{
++	static const QRegularExpression compact(QStringLiteral("^(-?\\d{4})(\\d{2})(\\d{2})$"));
++	static const QRegularExpression dashed(QStringLiteral("^(-?\\d{4})-(\\d{2})-(\\d{2})$"));
++	QRegularExpressionMatch match = compact.match(text);
++	if (!match.hasMatch())
++		match = dashed.match(text);
++	if (!match.hasMatch())
++		return std::nullopt;
++
++	bool yearOk = false;
++	bool monthOk = false;
++	bool dayOk = false;
++	const DateParts date {
++		match.captured(1).toInt(&yearOk),
++		match.captured(2).toInt(&monthOk),
++		match.captured(3).toInt(&dayOk)
++	};
++	if (!yearOk || !monthOk || !dayOk)
++		return std::nullopt;
++	return date;
++}
++}
++
++#endif // CLI_DATE_HPP
+diff --git a/src/tests/testCLIDate.cpp b/src/tests/testCLIDate.cpp
+new file mode 100644
+index 0000000..f3cdae9
+--- /dev/null
++++ b/src/tests/testCLIDate.cpp
+@@ -0,0 +1,38 @@
++#include "core/CLIDate.hpp"
++
++#include <QtTest>
++
++class TestCLIDate : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void parsesOnlyCompleteDateFormats()
++	{
++		const auto compact = CLIDate::parse(QStringLiteral("20240131"));
++		QVERIFY(compact);
++		QCOMPARE(compact->year, 2024);
++		QCOMPARE(compact->month, 1);
++		QCOMPARE(compact->day, 31);
++
++		const auto dashed = CLIDate::parse(QStringLiteral("2024-01-31"));
++		QVERIFY(dashed);
++		QCOMPARE(dashed->year, 2024);
++		QCOMPARE(dashed->month, 1);
++		QCOMPARE(dashed->day, 31);
++
++		const auto negativeYear = CLIDate::parse(QStringLiteral("-00010102"));
++		QVERIFY(negativeYear);
++		QCOMPARE(negativeYear->year, -1);
++		QCOMPARE(negativeYear->month, 1);
++		QCOMPARE(negativeYear->day, 2);
++		QVERIFY(!CLIDate::parse(QStringLiteral("prefix20240131")).has_value());
++		QVERIFY(!CLIDate::parse(QStringLiteral("20240131suffix")).has_value());
++		QVERIFY(!CLIDate::parse(QStringLiteral("2024-0131")).has_value());
++		QVERIFY(!CLIDate::parse(QStringLiteral("202401-31")).has_value());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestCLIDate)
++
++#include "testCLIDate.moc"
