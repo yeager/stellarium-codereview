@@ -1,0 +1,25 @@
+diff --git a/plugins/MeteorShowers/src/gui/MSConfigDialog.cpp b/plugins/MeteorShowers/src/gui/MSConfigDialog.cpp
+index 4ef680e..084da07 100644
+--- a/plugins/MeteorShowers/src/gui/MSConfigDialog.cpp
++++ b/plugins/MeteorShowers/src/gui/MSConfigDialog.cpp
+@@ -215,7 +215,8 @@
+ 	+ q_(
+ 	"<p>"
+ 		"It has three types of markers:"
+-		"<dl>"
++	"</p>"
++	"<dl>"
+ 			"<dt><strong>Confirmed</strong></dt><dd>"
+ 				"The radiant is active and its data was confirmed."
+ 				" Thus, this is a historical (really occurred in the past) or predicted"
+@@ -228,9 +229,8 @@
+ 			"</dd>"
+ 			"<dt><strong>Inactive</strong></dt><dd>"
+ 				"The radiant is inactive for the current sky date."
+-			"</dt>"
++			"</dd>"
+ 		"</dl>"
+-	"</p>"
+ 	)
+ 	+ "<p>"
+ 	+ q_("This plugin uses two models to calculate ZHR, assuming that the activity profile of meteor "

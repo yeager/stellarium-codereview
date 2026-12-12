@@ -2497,6 +2497,16 @@
         "plugins/Scenery3d/src/Heightmap.cpp",
         "src/tests/testHeightmap.cpp"
       ]
+    },
+    {
+      "id": "0206",
+      "title": "Fix malformed meteor-shower help HTML",
+      "patch": "patches/0206-fix-meteor-shower-help-html.patch",
+      "report": "reports/0206-fix-meteor-shower-help-html.md",
+      "sha256": "71ad46836afbd9573cd1f74770e85e8ab7258b79efd1981a1c2fc19486ce0d65",
+      "files": [
+        "plugins/MeteorShowers/src/gui/MSConfigDialog.cpp"
+      ]
     }
   ]
 }
