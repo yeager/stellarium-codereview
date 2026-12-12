@@ -1,0 +1,3 @@
+Qt 6.11.2 check of the old import validation:
+toDouble_ok=1 finite=0 old_import_accepts=1
+The importer rejected only a failed conversion. A successful NaN conversion therefore passed and was stored as an image coordinate.

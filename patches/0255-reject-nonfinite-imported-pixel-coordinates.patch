@@ -1,0 +1,78 @@
+diff --git a/plugins/LensDistortionEstimator/src/LensDistortionCsv.hpp b/plugins/LensDistortionEstimator/src/LensDistortionCsv.hpp
+index fef7cbc..f679be0 100644
+--- a/plugins/LensDistortionEstimator/src/LensDistortionCsv.hpp
++++ b/plugins/LensDistortionEstimator/src/LensDistortionCsv.hpp
+@@ -7,9 +7,20 @@
+ 
+ #include <QString>
+ #include <QStringList>
++#include <cmath>
+ 
+ namespace LensDistortionCsv
+ {
++inline bool parseFiniteCoordinate(const QString& text, double& value)
++{
++	bool ok = false;
++	const double parsed = text.toDouble(&ok);
++	if (!ok || !std::isfinite(parsed))
++		return false;
++	value = parsed;
++	return true;
++}
++
+ inline bool parseRecord(const QString& line, QStringList& fields)
+ {
+ 	fields.clear();
+diff --git a/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp b/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
+index 1ab9a41..006e312 100644
+--- a/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
++++ b/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
+@@ -459,16 +459,15 @@ void LensDistortionEstimatorDialog::importPoints()
+ 			return;
+ 		}
+ 		const auto locObjName = entries[1];
+-		bool ok = false;
+-		const auto imgPosX = entries[2].toDouble(&ok);
+-		if(!ok)
++		double imgPosX = 0.0;
++		if(!LensDistortionCsv::parseFiniteCoordinate(entries[2], imgPosX))
+ 		{
+ 			QMessageBox::critical(&StelMainView::getInstance(), q_("File format error"),
+ 			                      q_("Can't import file: failed to parse image position X at line %1.").arg(lineNum));
+ 			return;
+ 		}
+-		const auto imgPosY = entries[3].toDouble(&ok);
+-		if(!ok)
++		double imgPosY = 0.0;
++		if(!LensDistortionCsv::parseFiniteCoordinate(entries[3], imgPosY))
+ 		{
+ 			QMessageBox::critical(&StelMainView::getInstance(), q_("File format error"),
+ 			                      q_("Can't import file: failed to parse image position Y at line %1.").arg(lineNum));
+diff --git a/src/tests/testLensDistortionCsv.cpp b/src/tests/testLensDistortionCsv.cpp
+index cca3221..657d83e 100644
+--- a/src/tests/testLensDistortionCsv.cpp
++++ b/src/tests/testLensDistortionCsv.cpp
+@@ -7,6 +7,23 @@ class TestLensDistortionCsv : public QObject
+ 	Q_OBJECT
+ 
+ private slots:
++	void parsesFinitePixelCoordinates()
++	{
++		double value = 0.0;
++		QVERIFY(LensDistortionCsv::parseFiniteCoordinate("125.5", value));
++		QCOMPARE(value, 125.5);
++	}
++
++	void rejectsNonFinitePixelCoordinates()
++	{
++		for (const QString& text : {QStringLiteral("nan"), QStringLiteral("inf"), QStringLiteral("-inf"), QStringLiteral("invalid")})
++		{
++			double value = 7.0;
++			QVERIFY(!LensDistortionCsv::parseFiniteCoordinate(text, value));
++			QCOMPARE(value, 7.0);
++		}
++	}
++
+ 	void parsesQuotedCommaAndEscapedQuote()
+ 	{
+ 		QStringList fields;

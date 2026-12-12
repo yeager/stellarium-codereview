@@ -3084,6 +3084,18 @@
         "src/core/SimbadSearcher.cpp",
         "src/tests/testSimbadCoordinates.cpp"
       ]
+    },
+    {
+      "id": "0255",
+      "title": "Reject non-finite imported pixel coordinates",
+      "patch": "patches/0255-reject-nonfinite-imported-pixel-coordinates.patch",
+      "report": "reports/0255-reject-nonfinite-imported-pixel-coordinates.md",
+      "sha256": "f99096757d87c5db647ce2bfba4fbb4b25c1ef8cbb8d3d4222331ef37c53fd26",
+      "files": [
+        "plugins/LensDistortionEstimator/src/LensDistortionCsv.hpp",
+        "plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp",
+        "src/tests/testLensDistortionCsv.cpp"
+      ]
     }
   ]
 }

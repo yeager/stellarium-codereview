@@ -308,4 +308,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0252 | Medium | [Avoid time sync timestamp overflow](reports/0252-avoid-time-sync-timestamp-overflow.md) | [patch](patches/0252-avoid-time-sync-timestamp-overflow.patch) |
 | 0253 | Medium | [Reject non-finite MPC orbital values](reports/0253-reject-nonfinite-mpc-numbers.md) | [patch](patches/0253-reject-nonfinite-mpc-numbers.patch) |
 | 0254 | Medium | [Validate SIMBAD result coordinates](reports/0254-validate-simbad-result-coordinates.md) | [patch](patches/0254-validate-simbad-result-coordinates.patch) |
+| 0255 | Medium | [Reject non-finite imported pixel coordinates](reports/0255-reject-nonfinite-imported-pixel-coordinates.md) | [patch](patches/0255-reject-nonfinite-imported-pixel-coordinates.patch) |
 </details>

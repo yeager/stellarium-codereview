@@ -252,3 +252,4 @@ patches/0251-release-completed-online-query-replies.patch
 patches/0252-avoid-time-sync-timestamp-overflow.patch
 patches/0253-reject-nonfinite-mpc-numbers.patch
 patches/0254-validate-simbad-result-coordinates.patch
+patches/0255-reject-nonfinite-imported-pixel-coordinates.patch

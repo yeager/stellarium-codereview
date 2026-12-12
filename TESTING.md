@@ -350,3 +350,11 @@ For the SIMBAD coordinate validation regression, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testSimbadCoordinates stellarium
 "$STELLARIUM_BUILD_DIR/src/testSimbadCoordinates"
 ```
+
+
+For the imported pixel coordinate validation regression, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testLensDistortionCsv LensDistortionEstimator-static stellarium
+"$STELLARIUM_BUILD_DIR/src/testLensDistortionCsv"
+```

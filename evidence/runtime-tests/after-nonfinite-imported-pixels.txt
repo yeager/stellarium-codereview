@@ -1,0 +1,12 @@
+********* Start testing of TestLensDistortionCsv *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestLensDistortionCsv::initTestCase()
+PASS   : TestLensDistortionCsv::parsesFinitePixelCoordinates()
+PASS   : TestLensDistortionCsv::rejectsNonFinitePixelCoordinates()
+PASS   : TestLensDistortionCsv::parsesQuotedCommaAndEscapedQuote()
+PASS   : TestLensDistortionCsv::parsesQuotedMultilineFields()
+PASS   : TestLensDistortionCsv::rejectsMalformedQuoting()
+PASS   : TestLensDistortionCsv::escapesExportedFields()
+PASS   : TestLensDistortionCsv::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 0ms
+********* Finished testing of TestLensDistortionCsv *********
