@@ -1,0 +1,82 @@
+diff --git a/src/core/SkyCultureLicense.hpp b/src/core/SkyCultureLicense.hpp
+new file mode 100644
+index 0000000..379937d
+--- /dev/null
++++ b/src/core/SkyCultureLicense.hpp
+@@ -0,0 +1,20 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef STELSKYCULTURELICENSE_HPP
++#define STELSKYCULTURELICENSE_HPP
++
++#include <QString>
++#include <QStringList>
++
++inline QString skyCultureCreativeCommonsCode(const QString& license)
++{
++	const QStringList details = license.split(" ", Qt::SkipEmptyParts);
++	if (details.size() < 2 || details.at(0).startsWith("CC0", Qt::CaseInsensitive))
++		return {};
++	return details.at(1);
++}
++
++#endif // STELSKYCULTURELICENSE_HPP
+diff --git a/src/core/StelSkyCultureMgr.cpp b/src/core/StelSkyCultureMgr.cpp
+index d1ab2b0..fbaf2f3 100644
+--- a/src/core/StelSkyCultureMgr.cpp
++++ b/src/core/StelSkyCultureMgr.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "StelSkyCultureMgr.hpp"
++#include "SkyCultureLicense.hpp"
+ #include "Star.hpp"
+ #include "StarMgr.hpp"
+ #include "StelFileMgr.hpp"
+@@ -545,7 +546,7 @@ std::pair<QString/*color*/,QString/*info*/> StelSkyCultureMgr::getLicenseDescrip
+ 			color = "#ff6633"; // "red" area; nonfree license - strong restrictions
+ 
+ 		if (!details.at(0).startsWith("CC0", Qt::CaseInsensitive)) // Not public domain!
+-			description.append(QString(" %1").arg(options.value(details.at(1), "")));
++			description.append(QString(" %1").arg(options.value(skyCultureCreativeCommonsCode(license), "")));
+ 		else
+ 			description = q_("This sky culture is distributed as public domain.");
+ 	}
+diff --git a/src/tests/testStelSkyCultureMgr.cpp b/src/tests/testStelSkyCultureMgr.cpp
+index 517aab4..03c30ba 100644
+--- a/src/tests/testStelSkyCultureMgr.cpp
++++ b/src/tests/testStelSkyCultureMgr.cpp
+@@ -23,6 +23,7 @@
+ #include <QDebug>
+ 
+ #include "StelSkyCultureMgr.hpp"
++#include "SkyCultureLicense.hpp"
+ #include "StelFileMgr.hpp"
+ 
+ QTEST_GUILESS_MAIN(TestStelSkyCultureMgr)
+@@ -46,3 +47,10 @@ void TestStelSkyCultureMgr::testStelSkyCultureMgr()
+ 	QVERIFY(!scMgr.setDefaultSkyCultureID(""));
+ 	QVERIFY(scMgr.getSkyCultureListIDs().contains("modern", Qt::CaseInsensitive));
+ }
++
++void TestStelSkyCultureMgr::testCreativeCommonsLicenseCode()
++{
++	QCOMPARE(skyCultureCreativeCommonsCode("CC BY-SA 4.0"), QString("BY-SA"));
++	QVERIFY(skyCultureCreativeCommonsCode("CC-BY").isEmpty());
++	QVERIFY(skyCultureCreativeCommonsCode("CC0").isEmpty());
++}
+diff --git a/src/tests/testStelSkyCultureMgr.hpp b/src/tests/testStelSkyCultureMgr.hpp
+index befc171..39b1661 100644
+--- a/src/tests/testStelSkyCultureMgr.hpp
++++ b/src/tests/testStelSkyCultureMgr.hpp
+@@ -30,6 +30,7 @@ class TestStelSkyCultureMgr : public QObject
+ Q_OBJECT
+ private slots:
+ 	void testStelSkyCultureMgr();
++	void testCreativeCommonsLicenseCode();
+ 
+ private:
+ };

@@ -390,3 +390,11 @@ For invalid exoplanet catalog coordinates, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testExoplanetCoordinates Exoplanets-static
 "$STELLARIUM_BUILD_DIR/plugins/Exoplanets/src/test/testExoplanetCoordinates"
 ```
+
+
+For the short Creative Commons license regression, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelSkyCultureMgr stelMain
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testStelSkyCultureMgr$' --output-on-failure
+```

@@ -3147,6 +3147,19 @@
         "plugins/Exoplanets/src/test/CMakeLists.txt",
         "plugins/Exoplanets/src/test/testExoplanetCoordinates.cpp"
       ]
+    },
+    {
+      "id": "0260",
+      "title": "Guard short Creative Commons license strings",
+      "patch": "patches/0260-guard-short-creative-commons-license.patch",
+      "report": "reports/0260-guard-short-creative-commons-license.md",
+      "sha256": "a76bcb89ebce58249d6e1640ad53da6694cd00e71ef66a6810449b9578fd5158",
+      "files": [
+        "src/core/SkyCultureLicense.hpp",
+        "src/core/StelSkyCultureMgr.cpp",
+        "src/tests/testStelSkyCultureMgr.cpp",
+        "src/tests/testStelSkyCultureMgr.hpp"
+      ]
     }
   ]
 }

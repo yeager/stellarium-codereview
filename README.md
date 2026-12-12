@@ -314,3 +314,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0257 | Low | [Reject non-finite SIMBAD search positions](reports/0257-reject-nonfinite-simbad-recent-coordinates.md) | [patch](patches/0257-reject-nonfinite-simbad-recent-coordinates.patch) |
 | 0258 | Low | [Fix leading-decimal CSS pixel scaling](reports/0258-fix-leading-decimal-css-pixel-scaling.md) | [patch](patches/0258-fix-leading-decimal-css-pixel-scaling.patch) |
 | 0259 | Low | [Reject invalid exoplanet coordinates](reports/0259-reject-invalid-exoplanet-coordinates.md) | [patch](patches/0259-reject-invalid-exoplanet-coordinates.patch) |
+| 0260 | Medium | [Guard short Creative Commons license strings](reports/0260-guard-short-creative-commons-license.md) | [patch](patches/0260-guard-short-creative-commons-license.patch) |
