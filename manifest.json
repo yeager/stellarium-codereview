@@ -2030,6 +2030,20 @@
         "src/core/ToastMaxLevel.hpp",
         "src/tests/testToastMaxLevel.cpp"
       ]
+    },
+    {
+      "id": "0168",
+      "title": "Validate custom screenshot dimensions",
+      "patch": "patches/0168-validate-custom-screenshot-dimensions.patch",
+      "report": "reports/0168-validate-custom-screenshot-dimensions.md",
+      "sha256": "20c2bb160b7c7a2fadffdc8712872539427203e81063044674fd948f493096be",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/StelMainView.cpp",
+        "src/StelMainView.hpp",
+        "src/core/ScreenshotDimension.hpp",
+        "src/tests/testScreenshotDimension.cpp"
+      ]
     }
   ]
 }

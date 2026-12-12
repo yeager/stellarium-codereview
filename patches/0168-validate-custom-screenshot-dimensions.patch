@@ -1,0 +1,145 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index d9239e122664d939017aa008b191fc6cbde8d864..3b6bf2ce99cf265a057ee9ebb45f5285c216aaad 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1014,6 +1014,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testToastMaxLevel testToastMaxLevel)
+      SET_TARGET_PROPERTIES(testToastMaxLevel PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testScreenshotDimension tests/testScreenshotDimension.cpp)
++     TARGET_LINK_LIBRARIES(testScreenshotDimension ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testScreenshotDimension)
++     ADD_TEST(testScreenshotDimension testScreenshotDimension)
++     SET_TARGET_PROPERTIES(testScreenshotDimension PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testCatalogUpdateFrequency tests/testCatalogUpdateFrequency.cpp)
+      TARGET_LINK_LIBRARIES(testCatalogUpdateFrequency ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testCatalogUpdateFrequency)
+diff --git a/src/StelMainView.cpp b/src/StelMainView.cpp
+index 11ac512d6b1653ddae75b337fd6dd6d412ec1afa..b1a4d98afbf867b5f2c442c2e03af0328223a764 100644
+--- a/src/StelMainView.cpp
++++ b/src/StelMainView.cpp
+@@ -1041,8 +1041,8 @@ void StelMainView::init()
+ 	flagScreenshotDateFileName=configuration->value("main/screenshot_datetime_filename", false).toBool();
+ 	screenShotFileMask = configuration->value("main/screenshot_datetime_filemask", "yyyyMMdd-hhmmssz").toString();
+ 	flagUseCustomScreenshotSize=configuration->value("main/screenshot_custom_size", false).toBool();
+-	customScreenshotWidth=configuration->value("main/screenshot_custom_width", 1024).toInt();
+-	customScreenshotHeight=configuration->value("main/screenshot_custom_height", 768).toInt();
++	setCustomScreenshotWidth(configuration->value("main/screenshot_custom_width", 1024).toInt());
++	setCustomScreenshotHeight(configuration->value("main/screenshot_custom_height", 768).toInt());
+ 	setScreenshotDpi(configuration->value("main/screenshot_dpi", 72).toInt());
+ 	setFlagCursorTimeout(configuration->value("gui/flag_mouse_cursor_timeout", false).toBool());
+ 	setCursorTimeout(configuration->value("gui/mouse_cursor_timeout", 10.f).toDouble());
+@@ -1799,7 +1799,7 @@ void StelMainView::doScreenshot(void)
+ #ifdef GL_GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX
+ 			GLint freeGLmemory;
+ 			context->functions()->glGetIntegerv(GL_GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX, &freeGLmemory);
+-			qCDebug(mainview)<<"Free GPU memory:" << freeGLmemory << "kB -- we ask for " << customScreenshotWidth*customScreenshotHeight*8 / 1024 <<"kB";
++			qCDebug(mainview)<<"Free GPU memory:" << freeGLmemory << "kB -- we ask for " << screenshotBufferSizeKilobytes(customScreenshotWidth, customScreenshotHeight) <<"kB";
+ #endif
+ #ifdef GL_RENDERBUFFER_FREE_MEMORY_ATI
+ 			GLint freeGLmemoryAMD[4];
+@@ -1808,7 +1808,7 @@ void StelMainView::doScreenshot(void)
+ 			                 << static_cast<uint>(freeGLmemoryAMD[3])/1024 << " of "
+ 			                 << static_cast<uint>(freeGLmemoryAMD[0])/1024 << "+"
+ 			                 << static_cast<uint>(freeGLmemoryAMD[2])/1024 << "kB -- we ask for "
+-			                 << customScreenshotWidth*customScreenshotHeight*8 / 1024 <<"kB";
++			                 << screenshotBufferSizeKilobytes(customScreenshotWidth, customScreenshotHeight) <<"kB";
+ #endif
+ #endif
+ 			GLint texSize,viewportSize[2],rbSize;
+diff --git a/src/StelMainView.hpp b/src/StelMainView.hpp
+index 3d8f4e449e7bbd5bc1453077b2e761d4a5e774f6..37c0fce5cb3c1f38363d3bac215b36e561f8a241 100644
+--- a/src/StelMainView.hpp
++++ b/src/StelMainView.hpp
+@@ -30,6 +30,7 @@ class QOpenGLDebugLogger;
+ class QOpenGLDebugMessage;
+ #endif
+ #include "VecMath.hpp"
++#include "core/ScreenshotDimension.hpp"
+ #include "StelApp.hpp"
+ 
+ class StelGLWidget;
+@@ -184,11 +185,11 @@ public slots:
+ 	//! Get custom screenshot width
+ 	int getCustomScreenshotWidth() const {return customScreenshotWidth;}
+ 	//! Set custom width for screenshots
+-	void setCustomScreenshotWidth(int width) {customScreenshotWidth=width; StelApp::immediateSave("main/screenshot_custom_width", width); emit customScreenshotWidthChanged(width);}
++	void setCustomScreenshotWidth(int width) {customScreenshotWidth=normalizeScreenshotDimension(width); StelApp::immediateSave("main/screenshot_custom_width", customScreenshotWidth); emit customScreenshotWidthChanged(customScreenshotWidth);}
+ 	//! Get custom screenshot height
+ 	int getCustomScreenshotHeight() const {return customScreenshotHeight;}
+ 	//! Set custom height for screenshots
+-	void setCustomScreenshotHeight(int height) {customScreenshotHeight=height; StelApp::immediateSave("main/screenshot_custom_height", height); emit customScreenshotHeightChanged(height);}
++	void setCustomScreenshotHeight(int height) {customScreenshotHeight=normalizeScreenshotDimension(height); StelApp::immediateSave("main/screenshot_custom_height", customScreenshotHeight); emit customScreenshotHeightChanged(customScreenshotHeight);}
+ 	//! Get screenshot DPI. This is only an entry in the screenshot image metadata. The raster content is not influenced.
+ 	int getScreenshotDpi() const {return screenshotDpi;}
+ 	//! Set screenshot DPI. This is only an entry in the screenshot image metadata. The raster content is not influenced.
+diff --git a/src/core/ScreenshotDimension.hpp b/src/core/ScreenshotDimension.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..cce3359b2f19b0571e95170b323d9f1b7ada099a
+--- /dev/null
++++ b/src/core/ScreenshotDimension.hpp
+@@ -0,0 +1,25 @@
++/*
++ * Stellarium source-code review
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SCREENSHOTDIMENSION_HPP
++#define SCREENSHOTDIMENSION_HPP
++
++#include <algorithm>
++#include <QtGlobal>
++
++constexpr int MinimumScreenshotDimension = 128;
++constexpr int MaximumScreenshotDimension = 16384;
++
++inline int normalizeScreenshotDimension(int dimension)
++{
++	return std::clamp(dimension, MinimumScreenshotDimension, MaximumScreenshotDimension);
++}
++
++inline qint64 screenshotBufferSizeKilobytes(int width, int height)
++{
++	return static_cast<qint64>(normalizeScreenshotDimension(width)) * normalizeScreenshotDimension(height) * 8 / 1024;
++}
++
++#endif // SCREENSHOTDIMENSION_HPP
+diff --git a/src/tests/testScreenshotDimension.cpp b/src/tests/testScreenshotDimension.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c827ba8461f8770280e5015c9699752ebb77eea
+--- /dev/null
++++ b/src/tests/testScreenshotDimension.cpp
+@@ -0,0 +1,32 @@
++/*
++ * Stellarium source-code review
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "core/ScreenshotDimension.hpp"
++#include <QtTest>
++
++#include <limits>
++
++class TestScreenshotDimension : public QObject
++{
++	Q_OBJECT
++private slots:
++	void clampsToTheDialogRange()
++	{
++		QCOMPARE(normalizeScreenshotDimension(std::numeric_limits<int>::min()), MinimumScreenshotDimension);
++		QCOMPARE(normalizeScreenshotDimension(0), MinimumScreenshotDimension);
++		QCOMPARE(normalizeScreenshotDimension(127), MinimumScreenshotDimension);
++		QCOMPARE(normalizeScreenshotDimension(1024), 1024);
++		QCOMPARE(normalizeScreenshotDimension(MaximumScreenshotDimension), MaximumScreenshotDimension);
++		QCOMPARE(normalizeScreenshotDimension(std::numeric_limits<int>::max()), MaximumScreenshotDimension);
++	}
++
++	void estimatesMaximumBufferSizeWithoutOverflow()
++	{
++		QCOMPARE(screenshotBufferSizeKilobytes(MaximumScreenshotDimension, MaximumScreenshotDimension), qint64(2097152));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestScreenshotDimension)
++#include "testScreenshotDimension.moc"

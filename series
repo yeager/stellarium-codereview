@@ -165,3 +165,4 @@ patches/0164-fix-satellite-and-meteor-shower-schedules.patch
 patches/0165-prevent-catalog-update-frequency-overflow.patch
 patches/0166-fix-network-cache-size-overflow.patch
 patches/0167-bound-toast-survey-grid-level.patch
+patches/0168-validate-custom-screenshot-dimensions.patch

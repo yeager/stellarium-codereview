@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-167 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+168 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
@@ -203,3 +203,4 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0165 | [Prevent catalog update frequency overflow](reports/0165-prevent-catalog-update-frequency-overflow.md) | [diff](patches/0165-prevent-catalog-update-frequency-overflow.patch) |
 | 0166 | [Fix network cache size overflow](reports/0166-fix-network-cache-size-overflow.md) | [diff](patches/0166-fix-network-cache-size-overflow.patch) |
 | 0167 | [Bound TOAST survey grid levels](reports/0167-bound-toast-survey-grid-level.md) | [diff](patches/0167-bound-toast-survey-grid-level.patch) |
+| 0168 | [Validate custom screenshot dimensions](reports/0168-validate-custom-screenshot-dimensions.md) | [diff](patches/0168-validate-custom-screenshot-dimensions.patch) |
