@@ -207,3 +207,4 @@ patches/0206-fix-meteor-shower-help-html.patch
 patches/0207-reject-invalid-aircraft-coordinates.patch
 patches/0208-round-trip-lens-distortion-csv-fields.patch
 patches/0209-check-all-nebula-texture-polygons.patch
+patches/0210-save-nebula-texture-config-atomically.patch

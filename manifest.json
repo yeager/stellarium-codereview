@@ -2546,6 +2546,19 @@
         "src/CMakeLists.txt",
         "src/tests/testNebulaTexturePolygonOverlap.cpp"
       ]
+    },
+    {
+      "id": "0210",
+      "title": "Save nebula texture configuration atomically",
+      "patch": "patches/0210-save-nebula-texture-config-atomically.patch",
+      "report": "reports/0210-save-nebula-texture-config-atomically.md",
+      "sha256": "cba833c9dce96ed986e2615d49d44f31cf4ca6cadfa12200232559e443b85a22",
+      "files": [
+        "plugins/NebulaTextures/src/TextureConfigManager.cpp",
+        "plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testTextureConfigManager.cpp"
+      ]
     }
   ]
 }

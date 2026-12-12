@@ -264,3 +264,10 @@ For conflict checks across multiple polygons in a NebulaTextures tile, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target NebulaTextures-static testNebulaTexturePolygonOverlap
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testNebulaTexturePolygonOverlap"
 ```
+
+For NebulaTextures configuration persistence and write failures, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target NebulaTextures-static testTextureConfigManager
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testTextureConfigManager"
+```

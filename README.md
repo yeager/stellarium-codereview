@@ -263,4 +263,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0206 | Low | [Fix malformed meteor-shower help HTML](reports/0206-fix-meteor-shower-help-html.md) | [patch](patches/0206-fix-meteor-shower-help-html.patch) |
 | 0208 | Low | [Round-trip quoted LensDistortionEstimator CSV fields](reports/0208-round-trip-lens-distortion-csv-fields.md) | [patch](patches/0208-round-trip-lens-distortion-csv-fields.patch) |
 | 0209 | Medium | [Check all polygons when resolving nebula texture conflicts](reports/0209-check-all-nebula-texture-polygons.md) | [patch](patches/0209-check-all-nebula-texture-polygons.patch) |
+| 0210 | Medium | [Save nebula texture configuration atomically](reports/0210-save-nebula-texture-config-atomically.md) | [patch](patches/0210-save-nebula-texture-config-atomically.patch) |
 </details>

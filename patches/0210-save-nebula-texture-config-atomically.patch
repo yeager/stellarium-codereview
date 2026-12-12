@@ -1,0 +1,151 @@
+diff --git a/plugins/NebulaTextures/src/TextureConfigManager.cpp b/plugins/NebulaTextures/src/TextureConfigManager.cpp
+index 0168c17..b804cf4 100644
+--- a/plugins/NebulaTextures/src/TextureConfigManager.cpp
++++ b/plugins/NebulaTextures/src/TextureConfigManager.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "TextureConfigManager.hpp"
+ #include <QFile>
++#include <QSaveFile>
+ #include <QJsonDocument>
+ #include <QDebug>
+ 
+@@ -64,16 +65,17 @@ bool TextureConfigManager::load()
+  */
+ bool TextureConfigManager::save() const
+ {
+-	QFile file(filePath);
+-	// Open file for writing
++	QSaveFile file(filePath);
+ 	if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+ 		return false;
+ 
+-	// Write JSON document to file
+-	QJsonDocument doc(rootObject);
+-	file.write(doc.toJson(QJsonDocument::Indented));
+-	file.close();
+-	return true;
++	const QByteArray data = QJsonDocument(rootObject).toJson(QJsonDocument::Indented);
++	if (file.write(data) != data.size())
++	{
++		file.cancelWriting();
++		return false;
++	}
++	return file.commit();
+ }
+ 
+ /**
+diff --git a/plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp b/plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp
+index a930dfd..83b5515 100644
+--- a/plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp
++++ b/plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp
+@@ -733,7 +733,11 @@ void NebulaTexturesDialog::addTexture(QString cfgPath, QString groupName)
+ 	else
+ 		manager->addSubTile(imageUrl, coords, 0.2, brightness);
+ 
+-	manager->save();
++	if (!manager->save())
++	{
++		updateStatus(q_("Failed to save texture configuration."));
++		return;
++	}
+ 	updateStatus(q_("Imported custom textures successfully!"));
+ }
+ 
+@@ -818,11 +822,16 @@ void NebulaTexturesDialog::removeTexture()
+ 
+ 	if (configManager->removeSubTileByImageUrl(imageUrl))
+ 	{
+-		QString imgPath = StelFileMgr::getUserDir() + pluginDir + imageUrl;
+-		if (QFile::exists(imgPath))
+-			QFile::remove(imgPath);
++		if (!configManager->save())
++		{
++			updateStatus(q_("Failed to save texture configuration."));
++			return;
++		}
++
++		const QString imgPath = StelFileMgr::getUserDir() + pluginDir + imageUrl;
++		if (QFile::exists(imgPath) && !QFile::remove(imgPath))
++			qWarning() << "[NebulaTextures] Failed to remove texture image:" << imgPath;
+ 
+-		configManager->save();
+ 		delete selectedItem;
+ 		updateStatus(q_("Texture removed."));
+ 	}
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 112c696..3a270e3 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1125,6 +1125,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStarCatalogRecords testStarCatalogRecords)
+      SET_TARGET_PROPERTIES(testStarCatalogRecords PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testTextureConfigManager tests/testTextureConfigManager.cpp ${CMAKE_SOURCE_DIR}/plugins/NebulaTextures/src/TextureConfigManager.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testTextureConfigManager PRIVATE ${CMAKE_SOURCE_DIR}/plugins/NebulaTextures/src)
++     TARGET_LINK_LIBRARIES(testTextureConfigManager Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testTextureConfigManager)
++     ADD_TEST(testTextureConfigManager testTextureConfigManager)
++     SET_TARGET_PROPERTIES(testTextureConfigManager PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testNebulaTexturePolygonOverlap tests/testNebulaTexturePolygonOverlap.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testNebulaTexturePolygonOverlap PRIVATE ${CMAKE_SOURCE_DIR}/plugins/NebulaTextures/src ${CMAKE_SOURCE_DIR}/src/core)
+      TARGET_LINK_LIBRARIES(testNebulaTexturePolygonOverlap ${TESTS_LIBRARIES})
+diff --git a/src/tests/testTextureConfigManager.cpp b/src/tests/testTextureConfigManager.cpp
+new file mode 100644
+index 0000000..c4e0c14
+--- /dev/null
++++ b/src/tests/testTextureConfigManager.cpp
+@@ -0,0 +1,52 @@
++#include <QtTest>
++
++#include <QFile>
++#include <QJsonDocument>
++#include <QTemporaryDir>
++
++#include "TextureConfigManager.hpp"
++
++class TestTextureConfigManager : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void savesConfiguration()
++	{
++		QTemporaryDir directory;
++		QVERIFY(directory.isValid());
++		const QString path = directory.filePath("textures.json");
++		TextureConfigManager manager(path, "Custom");
++		QVERIFY(manager.load());
++		manager.addSubTile("nebula.png", QJsonArray{QJsonArray{10., 20.}}, 0.2, 1.0);
++		QVERIFY(manager.save());
++
++		QFile file(path);
++		QVERIFY(file.open(QIODevice::ReadOnly));
++		const QJsonDocument document = QJsonDocument::fromJson(file.readAll());
++		QVERIFY(document.isObject());
++		QCOMPARE(document.object().value("subTiles").toArray().size(), 1);
++	}
++
++	void preservesExistingFileWhenAtomicSaveCannotCreateTemporaryFile()
++	{
++		QTemporaryDir directory;
++		QVERIFY(directory.isValid());
++		const QString path = directory.filePath("textures.json");
++		TextureConfigManager manager(path, "Custom");
++		QVERIFY(manager.load());
++		manager.addSubTile("first.png", QJsonArray{QJsonArray{10., 20.}}, 0.2, 1.0);
++		QVERIFY(manager.save());
++		const QFileDevice::Permissions originalPermissions = QFile::permissions(directory.path());
++		QVERIFY(QFile::setPermissions(directory.path(), QFileDevice::ReadOwner | QFileDevice::ExeOwner));
++		QVERIFY(manager.load());
++		manager.addSubTile("second.png", QJsonArray{QJsonArray{30., 40.}}, 0.2, 1.0);
++		QVERIFY(!manager.save());
++		QVERIFY(QFile::setPermissions(directory.path(), originalPermissions));
++		QVERIFY(manager.load());
++		QCOMPARE(manager.getSubTiles().size(), 1);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestTextureConfigManager)
++#include "testTextureConfigManager.moc"
