@@ -1,0 +1,90 @@
+diff --git a/plugins/RemoteControl/include/RemoteControlNumeric.hpp b/plugins/RemoteControl/include/RemoteControlNumeric.hpp
+index d03c337..963761a 100644
+--- a/plugins/RemoteControl/include/RemoteControlNumeric.hpp
++++ b/plugins/RemoteControl/include/RemoteControlNumeric.hpp
+@@ -25,6 +25,16 @@ inline bool parseFiniteDouble(const QString& text, double& value)
+ 	value = parsed;
+ 	return true;
+ }
++
++inline bool parsePositiveInt(const QString& text, int& value)
++{
++	bool ok = false;
++	const int parsed = text.toInt(&ok);
++	if (!ok || parsed <= 0)
++		return false;
++	value = parsed;
++	return true;
++}
+ }
+ 
+ #endif
+diff --git a/plugins/RemoteControl/src/MainService.cpp b/plugins/RemoteControl/src/MainService.cpp
+index 332c4ab..6993d80 100644
+--- a/plugins/RemoteControl/src/MainService.cpp
++++ b/plugins/RemoteControl/src/MainService.cpp
+@@ -509,21 +509,19 @@ void MainService::post(const QByteArray& operation, const APIParameters &paramet
+ 	}
+ 	else if(operation == "window")
+ 	{
+-		bool wOk,hOk;
+-
+-		double w = parameters.value("w").toDouble(&wOk);
+-		double h = parameters.value("h").toDouble(&hOk);
+-
+-		if(wOk && hOk)
++		int width = 0;
++		int height = 0;
++		if (RemoteControlNumeric::parsePositiveInt(QString::fromLatin1(parameters.value("w")), width) &&
++		    RemoteControlNumeric::parsePositiveInt(QString::fromLatin1(parameters.value("h")), height))
+ 		{
+ 			QMetaObject::invokeMethod(this,"setWindowSize", SERVICE_DEFAULT_INVOKETYPE,
+-						  Q_ARG(int,w),
+-						  Q_ARG(int,h));
++						  Q_ARG(int,width),
++						  Q_ARG(int,height));
+ 
+ 			response.setData("ok");
+ 		}
+ 		else
+-			response.writeRequestError("requires w and h parameters");
++			response.writeRequestError("requires positive integer w and h parameters");
+ 	}
+ 	else
+ 	{
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+index db8050e..a9b24de 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -325,6 +325,19 @@ void TestRemoteControl::testLocationCoordinate()
+ 		QCOMPARE(value, 123.f);
+ }
+ 
++void TestRemoteControl::testPositiveIntDimensions()
++{
++	int value = 77;
++	QVERIFY(RemoteControlNumeric::parsePositiveInt("800", value));
++	QCOMPARE(value, 800);
++	for (const QString& text : {QString("0"), QString("-1"), QString("1.5"), QString("2147483648"), QString("invalid")})
++	{
++		value = 77;
++		QVERIFY(!RemoteControlNumeric::parsePositiveInt(text, value));
++		QCOMPARE(value, 77);
++	}
++}
++
+ void TestRemoteControl::testFiniteDouble_data()
+ {
+ 	QTest::addColumn<QString>("text");
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.hpp b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+index f46ba5e..094f5cb 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -42,6 +42,7 @@ private slots:
+     void testUrlDecodeMalformedEscapes();
+     void testLocationCoordinate_data();
+     void testLocationCoordinate();
++    void testPositiveIntDimensions();
+     void testFiniteDouble_data();
+     void testFiniteDouble();
+     void testFiniteJsonVector3_data();

@@ -2427,6 +2427,19 @@
         "src/core/StelLocationMgr.cpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0200",
+      "title": "Validate Remote Control window dimensions",
+      "patch": "patches/0200-reject-invalid-remote-window-dimensions.patch",
+      "report": "reports/0200-reject-invalid-remote-window-dimensions.md",
+      "sha256": "bef820f8625cd4a620b474e39df6be6f1cfa44e776dffcf004f5e09cd6565951",
+      "files": [
+        "plugins/RemoteControl/include/RemoteControlNumeric.hpp",
+        "plugins/RemoteControl/src/MainService.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }
