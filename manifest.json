@@ -1543,6 +1543,19 @@
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
       ]
+    },
+    {
+      "id": "0130",
+      "title": "Validate Remote Control direction vectors",
+      "patch": "patches/0130-remote-control-validate-json-directions.patch",
+      "report": "reports/0130-remote-control-validate-json-directions.md",
+      "sha256": "1b93f635eaf3bc00fbf37ebc775c5acc292e174865fd24b18a298d83a597d235",
+      "files": [
+        "plugins/RemoteControl/include/RemoteControlVector.hpp",
+        "plugins/RemoteControl/src/MainService.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }
