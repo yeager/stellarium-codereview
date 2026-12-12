@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-173 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+174 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
@@ -209,3 +209,4 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0171 | [Join continued OBJ lines](reports/0171-join-continued-obj-lines.md) | [diff](patches/0171-join-continued-obj-lines.patch) |
 | 0172 | [Preserve equals signs in HiPS properties](reports/0172-preserve-equals-in-hips-properties.md) | [diff](patches/0172-preserve-equals-in-hips-properties.patch) |
 | 0173 | [Parse tabs in HiPS format lists](reports/0173-parse-tabs-in-hips-formats.md) | [diff](patches/0173-parse-tabs-in-hips-formats.patch) |
+| 0174 | [Parse tab-separated HiPS status values](reports/0174-parse-tab-separated-hips-status.md) | [diff](patches/0174-parse-tab-separated-hips-status.patch) |

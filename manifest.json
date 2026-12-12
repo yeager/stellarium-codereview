@@ -2106,6 +2106,19 @@
         "src/core/StelHips.cpp",
         "src/tests/testHipsTileFormat.cpp"
       ]
+    },
+    {
+      "id": "0174",
+      "title": "Parse tab-separated HiPS status values",
+      "patch": "patches/0174-parse-tab-separated-hips-status.patch",
+      "report": "reports/0174-parse-tab-separated-hips-status.md",
+      "sha256": "a447192ebdabde0809504f5bdfd7ee94f77c34a9c2d7198084d9dfe205b25559",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/HipsStatus.hpp",
+        "src/core/StelHips.cpp",
+        "src/tests/testHipsStatus.cpp"
+      ]
     }
   ]
 }

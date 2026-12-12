@@ -1,0 +1,98 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 48ea836..77f0dc5 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -138,6 +138,7 @@ SET(stellarium_lib_SRCS
+      core/StelOpenGLArray.cpp
+      core/StelHips.hpp
+      core/HipsTileFormat.hpp
++     core/HipsStatus.hpp
+      core/HipsPropertyLine.hpp
+      core/StelHips.cpp
+      core/StelHealpix.hpp
+@@ -890,6 +891,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testCatalogDownload testCatalogDownload)
+      SET_TARGET_PROPERTIES(testCatalogDownload PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testHipsStatus tests/testHipsStatus.cpp)
++     TARGET_LINK_LIBRARIES(testHipsStatus ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testHipsStatus)
++     ADD_TEST(testHipsStatus testHipsStatus)
++     SET_TARGET_PROPERTIES(testHipsStatus PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testHipsTileFormat tests/testHipsTileFormat.cpp)
+      TARGET_LINK_LIBRARIES(testHipsTileFormat ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testHipsTileFormat)
+diff --git a/src/core/HipsStatus.hpp b/src/core/HipsStatus.hpp
+new file mode 100644
+index 0000000..c097a9e
+--- /dev/null
++++ b/src/core/HipsStatus.hpp
+@@ -0,0 +1,17 @@
++/*
++ * Stellarium source-code review
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef HIPSSTATUS_HPP
++#define HIPSSTATUS_HPP
++
++#include <QString>
++#include <QStringList>
++
++inline bool hipsStatusIsPublic(const QString& status)
++{
++	return status.simplified().split(' ', Qt::SkipEmptyParts).contains("public", Qt::CaseInsensitive);
++}
++
++#endif // HIPSSTATUS_HPP
+diff --git a/src/core/StelHips.cpp b/src/core/StelHips.cpp
+index c8ed014..fa5d7d1 100644
+--- a/src/core/StelHips.cpp
++++ b/src/core/StelHips.cpp
+@@ -32,6 +32,7 @@
+ #include "StelProgressController.hpp"
+ #include "StelHealpix.hpp"
+ #include "HipsTileWidth.hpp"
++#include "HipsStatus.hpp"
+ #include "HipsTileFormat.hpp"
+ #include "HipsPropertyLine.hpp"
+ 
+@@ -1019,7 +1020,7 @@ QList<HipsSurveyP> HipsSurvey::parseHipslist(const QString& hipslistURL, const Q
+ 			else if (key == "group")
+ 				group = value;
+ 		}
+-		if(status.split(' ').contains("public"))
++		if (hipsStatusIsPublic(status))
+ 			ret.append(HipsSurveyP(new HipsSurvey(url, group, frame, type, hipslistProps, releaseDate)));
+ 	}
+ 	return ret;
+diff --git a/src/tests/testHipsStatus.cpp b/src/tests/testHipsStatus.cpp
+new file mode 100644
+index 0000000..7605ee0
+--- /dev/null
++++ b/src/tests/testHipsStatus.cpp
+@@ -0,0 +1,23 @@
++#include "core/HipsStatus.hpp"
++
++#include <QtTest/QtTest>
++
++class TestHipsStatus : public QObject
++{
++	Q_OBJECT
++private slots:
++	void findsPublicAmongWhitespaceSeparatedStatusWords()
++	{
++		QVERIFY(hipsStatusIsPublic("public master clonable"));
++		QVERIFY(hipsStatusIsPublic("public\tmaster\tclonable"));
++		QVERIFY(hipsStatusIsPublic("  public   master  "));
++	}
++
++	void excludesPrivateStatus()
++	{
++		QVERIFY(!hipsStatusIsPublic("private master clonable"));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestHipsStatus)
++#include "testHipsStatus.moc"
