@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–087, 3 350 rader). Samtliga 3 468 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 679; totalt **721 översättningar korrigerades**. 18 122 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–088, 3 400 rader). Samtliga 3 518 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 679; totalt **737 översättningar korrigerades**. 18 072 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 122 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 072 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -82,7 +82,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 085 | 50 | 3 |
 | Planetary Features 086 | 50 | 7 |
 | Planetary Features 087 | 50 | 22 |
-| **Totalt** | **3468** | **721** |
+| Planetary Features 088 | 50 | 16 |
+| **Totalt** | **3518** | **737** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -874,3 +875,26 @@ Granskade 50 rader och korrigerade 22 översättningar. Alla måltexter och gran
 - `The “Fountain of Youth;” a fountain in India.`: `"Ungdomens fontän"; en fontän i Indien.` → `”Ungdomens fontän”; en fontän i Indien.`
 - `”Home of Dioscuri,” Polydeuces and Pollux; symbolic name for Sparta.`: `"Dioskuriernas hem", Polydeuces och Pollux; symboliskt namn för Sparta.` → `”Dioskubernas hem”, Polydeukes och Pollux; symboliskt namn på Sparta.`
 - `Biblical fourth River of Paradise.`: `Bibliska fjärde floden i paradiset.` → `Biblisk beteckning på Paradisets fjärde flod.`
+
+## Planetary Features batch 088
+
+Granskade 50 rader och korrigerade 16 svenska beskrivningar. Alla 50 måltexter och granskningsflaggor lästes tillbaka exakt via Transifex-API:t. `svlang` hittade inga anglicismer eller skrivregelfel. Hunspell-träffar granskades manuellt som egennamn, historiska namn och svenska sammansättningar. Källtexten för Hesperia har den avbrutna formuleringen “The Occiden”; den svenska texten återger den avsedda betydelsen och källfelet dokumenteras här.
+
+- `Far northern lake.`: `Fjärran norra sjön.` → `Sjön längst i norr.`
+- `Region on the Po River, Italy.`: `Region vid floden Po, Italien.` → `Område vid floden Po i Italien.`
+- `Present Jumna River, India.`: `Nuvarande Jumna River, Indien.` → `Floden Yamuna (även kallad Jumna) i Indien.`
+- `Named for Thule; may be middle Norway; used to indicate far northern lands.`: `Uppkallad efter Thule; kan vara mellersta Norge; används för att ange långt nordliga länder.` → `Uppkallad efter Thule; kan syfta på mellersta Norge och används som beteckning för fjärran nordliga länder.`
+- `”The Occiden”; name for Italy (Greek); or Spain (Roman) or West area of Ethiopians where sun sank.`: `"Occiden"; namn på Italien (grekiskt); eller Spanien (romerskt) eller Etiopiernas västra område där solen sjönk.` → `”Västerlandet”; namn på Italien i grekiska källor, på Spanien i romerska källor eller på den västra delen av Etiopien, där solen gick ned.`
+- `Tigris River, Babylonia; Biblical third River of Paradise.`: `Tigrisfloden, Babylonien; den bibliska tredje paradisfloden.` → `Tigris i Babylonien; Bibelns tredje flod i paradiset.`
+- `Classically, Iapygia was all of Apulia, or just the Salentine Peninsula.`: `Klassiskt sett var Iapygia hela Apulien, eller bara den salentinska halvön.` → `I klassisk tid omfattade Iapygia hela Apulien eller bara Salentohalvön.`
+- `Designation of purported drowned continent south of India; also relates to lemur monkeys found on Madagascar and Sunda Islands.`: `Beteckning på en kontinent som påstås ha drunknat söder om Indien; gäller även lemurapor som finns på Madagaskar och Sundaöarna.` → `Beteckning för en förmodat sjunken kontinent söder om Indien; namnet förknippas också med lemurerna på Madagaskar och Sundaöarna.`
+- `Man-eating giants who lived in the west.`: `Människoätande jättar som levde i väst.` → `Människoätande jättar som levde i väster.`
+- `Area from W. Egypt to greater Syrtis.`: `Område från västra Egypten till större Syrtis.` → `Område från västra Egypten till Stora Syrten.`
+- `Roman Moon goddess Luna; “Luna's Swamp,” or African Lunae Mountains where Nile was thought to originate.`: `Den romerska mångudinnan Luna; "Lunas träsk" eller de afrikanska Lunae-bergen där Nilen ansågs ha sitt ursprung.` → `Den romerska mångudinnan Luna; ”Lunas träsk” eller Lunaebergen i Afrika, där man trodde att Nilen hade sin källa.`
+- `Name for Acidalian (Venusian) fountain in Boeotia where the Graces bathed.`: `Namn på Acidalian (Venusian) fontän i Boeotia där Gracerna badade.` → `Namn efter Acidaliakällan i Boiotien, där gratierna badade och som var helgad åt Venus.`
+- `”South Sea”`: `"Söderhavet"` → `”Söderhavet”.`
+- `”Cronian Sea”, northern part of World Sea where eternal dead calm, dangerous to ships, prevailed.`: `”Kroniska havet”, den norra delen av världshavet där evig bleke rådde, farlig för fartyg.` → `”Kronos hav”, den norra delen av världshavet där evig stiltje rådde, vilket var farligt för fartyg.`
+- `Cimmerians were ancient Thracian seafarers; “far western sea” (Homer).`: `Kimmerierna var forntida thrakiska sjöfarare; "långt västerut i havet" (Homeros).` → `Kimmerierna var forntida thrakiska sjöfarare; Homeros kallade det ”det avlägsna västerhavet”.`
+- `”Sea of the Sirens.”`: `"Sirenernas hav."` → `”Sirenernas hav”.`
+
+Källnot: [USGS Gazetteer, Hesperia](https://planetarynames.wr.usgs.gov/Feature/2486) visar den avbrutna källformuleringen “The Occiden”.
