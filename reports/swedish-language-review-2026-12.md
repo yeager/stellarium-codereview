@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–049, 1 450 rader). Samtliga 1 568 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 489; totalt **531 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–050, 1 500 rader). Samtliga 1 618 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 492; totalt **534 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 20 022 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 972 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -44,7 +44,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 047 | 50 | 13 |
 | Planetary Features 048 | 50 | 7 |
 | Planetary Features 049 | 50 | 4 |
-| **Totalt** | **1568** | **531** |
+| Planetary Features 050 | 50 | 3 |
+| **Totalt** | **1618** | **534** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -585,6 +586,10 @@ Följande tabell innehåller varje granskad rad där den svenska måltexten änd
 | Planetary Features 049 | `1635d540fe99dc8ed6b7803af2b7288b` | American colonial town (South Carolina). | other: Amerikansk kolonialstad (South Carolina). | other: Amerikansk stad från kolonialtiden (South Carolina). |
 | Planetary Features 049 | `153cd5a08ca1649affcba8b24f1f28bf` | G. Edward Danielson, Jr.; American Engineer (1939-2005). | other: G. Edward Danielson, Jr; amerikansk ingenjör (1939–2005). | other: G. Edward Danielson, Jr.; amerikansk ingenjör (1939–2005). |
 | Planetary Features 049 | `c6cfae4cf0693bb55c50ffa74cea93ce` | Cross | other: Kors | other: Cross |
+
+| Planetary Features 050 | `1cda37cc663b71f2b70c9bc4c04896f7` | American colonial town (Maryland). | other: Amerikansk kolonialstad (Maryland). | other: Amerikansk stad från kolonialtiden (Maryland). |
+| Planetary Features 050 | `d9c5db3ce9af448c53f5e26ccf92c886` | Soviet tracking site (Soviet spelling used). | other: Sovjetisk spårningssajt (sovjetisk stavning används). | other: Sovjetisk spårningsstation (namn enligt sovjetisk stavning). |
+| Planetary Features 050 | `c228bd1a2f1d368ad16250c1bd4401e4` | Goldstone | other: Guldsten | other: Goldstone |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
