@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–064, 2 200 rader). Samtliga 2 318 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 549; totalt **591 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–065, 2 250 rader). Samtliga 2 368 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 558; totalt **600 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 272 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 222 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -59,7 +59,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 062 | 50 | 7 |
 | Planetary Features 063 | 50 | 9 |
 | Planetary Features 064 | 50 | 4 |
-| **Totalt** | **2318** | **591** |
+| Planetary Features 065 | 50 | 9 |
+| **Totalt** | **2368** | **600** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -669,6 +670,15 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 064 | `f0baf230ba1de1b7061769b7b8288abf` | Eagle | other: Örnen | other: Eagle |
 | Planetary Features 064 | `f871c65880c95346b1e761aca6b334c7` | Leif; Norse explorer (c. 1000). | other: Leif; nordisk upptäcktsresande (ca 1000). | other: Leif; fornnordisk upptäcktsresande (omkring år 1000). |
 | Planetary Features 064 | `adcf6638b256c7f0aa85fad891a99962` | Town in South Africa. | other: Town i Sydafrika. | other: Stad i Sydafrika. |
+| Planetary Features 065 | `35667bde2546753f847c5a315818057f` | F.; Mexican astronomer (c. 1930). | other: F.; mexikansk astronom (född 1930). | other: F.; mexikansk astronom (cirka 1930). |
+| Planetary Features 065 | `e2b8e351d3e479a395159c8dfec5deb2` | Greek astronomer (c. 408-355 B.C.). | other: Grekisk astronom (ca 408–355 f.Kr.). | other: Grekisk astronom (cirka 408–355 f.Kr.). |
+| Planetary Features 065 | `08c46af54dc5c9acb9cc224fe4ffc2dd` | Faith | other: Tro | other: Faith |
+| Planetary Features 065 | `734a61b0be517ec47a0d7a74897d1c8d` | Flat | other: Platt | other: Flat |
+| Planetary Features 065 | `1a2b371759c0a48fa36ecebdbce76b30` | Honore; French astronomer (1755-1835). | other: Honore; fransk astronom (1755–1835). | other: Honoré; fransk astronom (1755–1835). |
+| Planetary Features 065 | `0b25d6f8c137ab8d8c18c672cd394c45` | Freedom | other: Frihet | other: Freedom |
+| Planetary Features 065 | `6ce25c7e97fb3070db9f61b31b9674c4` | Port of Madeira Islands. | other: Madeira Islands hamn. | other: Hamn på Madeiraöarna. |
+| Planetary Features 065 | `59efeebc3aef6a9d411be60e6bd2864b` | Town in the Republic of Georgia. | other: Stad i Republiken Georgien. | other: Stad i Georgien. |
+| Planetary Features 065 | `80b5efbd0a02a26fbbf31ed8331e17f3` | Euskadi (Basque) town in Spain. | other: Euskadi (baskisk) stad i Spanien. | other: Stad i Baskien (Euskadi), Spanien. |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
@@ -684,7 +694,7 @@ Följande problem gäller källbeskrivningarna, inte svensk grammatik. Översät
 - Källtexterna använder breda eller daterade etiketter som ”Bushman”, ”Pygmy”, ”Tupi-Guarani Indians”, ”Sioux”, ”Chibcha” och ”Mordvinian”; specifik grupp eller språk bör anges där källan medger det.
 - Namarrkun kallas endast ”Australian lightning man” trots specifik koppling till Kunwinjku/Kuninjku. Päive kallas ”Saami-Lapp”.
 - Hatchawa har den misstänkta kombinationen ”Yaroro (Slavic)”; namnet/traditionen behöver kontrolleras.
-- Tien Mu-texten stavar ”Lightening” där ”Lightning” verkar avses. Reshet-texten stavar ”Caananite” i stället för ”Canaanite”. Qechua bör vara Quechua. Babakin-beskrivningen anger ”builder” och levnadsår 1914–1970; USGS-gazetteern anger sovjetisk rymdforskare Georgii Nikolaevich (1914–1971). Cerullis namn är felstavat ”Vicenzo” i källan; det korrekta namnet är Vincenzo [Treccani](https://www.treccani.it/enciclopedia/vincenzo-cerulli_%28Enciclopedia-Italiana%29/). Källan till Comas Sola och de Vaucouleurs utelämnar accenterna i förnamnen José och Gérard; deras korrekta namnformer framgår av [USGS-gazetteern](https://planetarynames.wr.usgs.gov/Feature/1276) och [National Academy of Sciences](https://www.nationalacademies.org/read/10683/chapter/7). Ursprungsraden om Etiopien innehåller stavfelet ”Ethiopa”.
+- Tien Mu-texten stavar ”Lightening” där ”Lightning” verkar avses. Reshet-texten stavar ”Caananite” i stället för ”Canaanite”. Qechua bör vara Quechua. Babakin-beskrivningen anger ”builder” och levnadsår 1914–1970; USGS-gazetteern anger sovjetisk rymdforskare Georgii Nikolaevich (1914–1971). Cerullis namn är felstavat ”Vicenzo” i källan; det korrekta namnet är Vincenzo [Treccani](https://www.treccani.it/enciclopedia/vincenzo-cerulli_%28Enciclopedia-Italiana%29/). Källan till Comas Sola och de Vaucouleurs utelämnar accenterna i förnamnen José och Gérard; deras korrekta namnformer framgår av [USGS-gazetteern](https://planetarynames.wr.usgs.gov/Feature/1276) och [National Academy of Sciences](https://www.nationalacademies.org/read/10683/chapter/7). Ursprungsraden om Etiopien innehåller stavfelet ”Ethiopa”. Flaugergues förnamn saknar accenten i källan ”Honore”; korrekt form är Honoré [Académie des sciences](https://www.academie-sciences.fr/pdf/dossiers/ama/astronomes.pdf).
 
 ## Kvalitetssäkring
 
