@@ -184,3 +184,4 @@ patches/0183-keep-tui-date-within-supported-range.patch
 patches/0184-use-negative-limits-for-unbounded-orbits.patch
 patches/0185-correct-negative-chart-extrema.patch
 patches/0186-angle-measure-ignore-invalid-endpoints.patch
+patches/0187-reject-invalid-tonemapping-parameters.patch

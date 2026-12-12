@@ -200,7 +200,7 @@ Each report describes the defect, the fix, and the available validation. Severit
 </details>
 
 <details>
-<summary>0151–0186</summary>
+<summary>0151–0187</summary>
 
 | ID | Severity | Report | Patch |
 | --- | --- | --- | --- |
@@ -240,4 +240,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0184 | Medium | [Use negative limits for unbounded orbit dates](reports/0184-use-negative-limits-for-unbounded-orbits.md) | [patch](patches/0184-use-negative-limits-for-unbounded-orbits.patch) |
 | 0185 | Medium | [Correct negative chart extrema](reports/0185-correct-negative-chart-extrema.md) | [patch](patches/0185-correct-negative-chart-extrema.patch) |
 | 0186 | Medium | [Skip AngleMeasure endpoints without a valid projection](reports/0186-angle-measure-ignore-invalid-endpoints.md) | [patch](patches/0186-angle-measure-ignore-invalid-endpoints.patch) |
+| 0187 | Medium | [Reject invalid tone-mapping parameters](reports/0187-reject-invalid-tonemapping-parameters.md) | [patch](patches/0187-reject-invalid-tonemapping-parameters.patch) |
 </details>

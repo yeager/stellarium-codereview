@@ -2269,6 +2269,20 @@
         "plugins/AngleMeasure/src/test/CMakeLists.txt",
         "plugins/AngleMeasure/src/test/testAngleMeasureGeometry.cpp"
       ]
+    },
+    {
+      "id": "0187",
+      "title": "Reject invalid tone-mapping parameters",
+      "patch": "patches/0187-reject-invalid-tonemapping-parameters.patch",
+      "report": "reports/0187-reject-invalid-tonemapping-parameters.md",
+      "sha256": "a089c88ff5a776a8e5c93b672e91fe54bde1b7266b1149f063659ad2a36b5ffa",
+      "files": [
+        "src/core/PositiveFiniteValue.hpp",
+        "src/core/StelToneReproducer.cpp",
+        "src/CMakeLists.txt",
+        "src/gui/tonemappingDialog.ui",
+        "src/tests/testPositiveFiniteValue.cpp"
+      ]
     }
   ]
 }

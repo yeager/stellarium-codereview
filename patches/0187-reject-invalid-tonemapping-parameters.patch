@@ -1,0 +1,212 @@
+diff --git a/src/core/PositiveFiniteValue.hpp b/src/core/PositiveFiniteValue.hpp
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/src/core/PositiveFiniteValue.hpp
+@@ -0,0 +1,16 @@
++/*
++ * Stellarium source-code review
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef POSITIVEFINITEVALUE_HPP
++#define POSITIVEFINITEVALUE_HPP
++
++#include <cmath>
++
++inline float positiveFiniteOr(float value, float fallback, float minimum = 0.0f)
++{
++	return std::isfinite(value) && value > 0.0f && value >= minimum ? value : fallback;
++}
++
++#endif // POSITIVEFINITEVALUE_HPP
+diff --git a/src/core/StelToneReproducer.cpp b/src/core/StelToneReproducer.cpp
+index 0000000..1111111 100644
+--- a/src/core/StelToneReproducer.cpp
++++ b/src/core/StelToneReproducer.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "StelToneReproducer.hpp"
++#include "PositiveFiniteValue.hpp"
+ #include "StelUtils.hpp"
+ #include "StelApp.hpp"
+ #include <QSettings>
+@@ -29,10 +30,11 @@
+ {
+ 	setObjectName("StelToneReproducer");
+ 	QSettings *conf = StelApp::getInstance().getSettings();
+-	Lda = conf->value("video/tm_display_adaptation_luminance", 50.f).toFloat();
+-	oneOverGamma=1.f / conf->value("video/tm_gamma", 2.2222f).toFloat();
++	Lda = positiveFiniteOr(conf->value("video/tm_display_adaptation_luminance", 50.f).toFloat(), 50.f, 0.1f);
++	oneOverGamma = 1.f / positiveFiniteOr(conf->value("video/tm_gamma", 2.2222f).toFloat(), 2.2222f, 0.1f);
+ 	flagUseTmGamma=conf->value("video/flag_use_tm_extra_gamma", true).toBool();
+-	const float maxDisplayLuminance=conf->value("video/tm_max_display_luminance", 100.f).toFloat();
++	const float maxDisplayLuminance = positiveFiniteOr(
++		conf->value("video/tm_max_display_luminance", 100.f).toFloat(), 100.f, 0.1f);
+ 	flagSRGB=conf->value("video/use_sRGB", true).toBool();
+ 
+ 	oneOverMaxdL=1.f/maxDisplayLuminance;
+@@ -63,7 +65,7 @@
+ *********************************************************************/
+ void StelToneReproducer::setInputScale(float scale)
+ {
+-	inputScale=scale;
++	inputScale = positiveFiniteOr(scale, inputScale);
+ 	lnInputScale = std::log(inputScale);
+ }
+ 	
+@@ -73,6 +75,7 @@
+ *********************************************************************/
+ void StelToneReproducer::setDisplayAdaptationLuminance(float Lda)
+ {
++	Lda = positiveFiniteOr(Lda, this->Lda, 0.1f);
+ 	this->Lda = Lda;
+ 
+ 	// Update alphaDa and betaDa values
+@@ -94,7 +97,8 @@
+ 
+ void StelToneReproducer::setMaxDisplayLuminance(float maxdL)
+ {
+-	oneOverMaxdL = 1.f/maxdL; lnOneOverMaxdL=std::log(oneOverMaxdL);
++	maxdL = positiveFiniteOr(maxdL, 1.f / oneOverMaxdL, 0.1f);
++	oneOverMaxdL = 1.f / maxdL; lnOneOverMaxdL=std::log(oneOverMaxdL);
+ 	term2TimesOneOverMaxdL = term2*oneOverMaxdL;
+ 	term2TimesOneOverMaxdLpOneOverGamma = std::pow(term2TimesOneOverMaxdL, oneOverGamma);
+ 	QSettings *conf = StelApp::getInstance().getSettings();
+@@ -104,7 +108,8 @@
+ 
+ void StelToneReproducer::setDisplayGamma(float gamma)
+ {
+-	oneOverGamma = 1.f/gamma;
++	gamma = positiveFiniteOr(gamma, 1.f / oneOverGamma, 0.1f);
++	oneOverGamma = 1.f / gamma;
+ 	term2TimesOneOverMaxdL = term2*oneOverMaxdL;
+ 	term2TimesOneOverMaxdLpOneOverGamma = std::pow(term2TimesOneOverMaxdL, oneOverGamma);
+ 	QSettings *conf = StelApp::getInstance().getSettings();
+@@ -133,7 +138,7 @@
+ *********************************************************************/
+ void StelToneReproducer::setWorldAdaptationLuminance(float _Lwa)
+ {
+-	Lwa = _Lwa;
++	Lwa = positiveFiniteOr(_Lwa, Lwa);
+ 
+ 	// Update alphaDa and betaDa values
+ 	float log10Lwa = std::log10(Lwa);
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 0000000..1111111 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -84,6 +84,7 @@
+      core/StelTexture.hpp
+      core/StelTextureTypes.hpp
+      core/StelToneReproducer.cpp
++     core/PositiveFiniteValue.hpp
+      core/StelToneReproducer.hpp
+      core/StelSkyLayerMgr.cpp
+      core/StelSkyLayerMgr.hpp
+@@ -1029,6 +1030,12 @@
+      ADD_TEST(testNetworkCacheSize testNetworkCacheSize)
+      SET_TARGET_PROPERTIES(testNetworkCacheSize PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testPositiveFiniteValue tests/testPositiveFiniteValue.cpp)
++     TARGET_LINK_LIBRARIES(testPositiveFiniteValue ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testPositiveFiniteValue)
++     ADD_TEST(testPositiveFiniteValue testPositiveFiniteValue)
++     SET_TARGET_PROPERTIES(testPositiveFiniteValue PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testToastMaxLevel tests/testToastMaxLevel.cpp)
+      TARGET_LINK_LIBRARIES(testToastMaxLevel ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testToastMaxLevel)
+diff --git a/src/gui/tonemappingDialog.ui b/src/gui/tonemappingDialog.ui
+index 0000000..1111111 100644
+--- a/src/gui/tonemappingDialog.ui
++++ b/src/gui/tonemappingDialog.ui
+@@ -87,7 +87,7 @@
+          <number>1</number>
+         </property>
+         <property name="minimum">
+-         <double>0.000000000000000</double>
++         <double>0.100000000000000</double>
+         </property>
+         <property name="maximum">
+          <double>2000.000000000000000</double>
+@@ -108,6 +108,9 @@
+         <property name="decimals">
+          <number>4</number>
+         </property>
++        <property name="minimum">
++         <double>0.100000000000000</double>
++        </property>
+         <property name="maximum">
+          <double>5.000000000000000</double>
+         </property>
+@@ -117,7 +120,7 @@
+         <property name="value">
+          <double>2.222200000000000</double>
+         </property>
+-       </widget>
++</widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QLabel" name="dalLabel">
+@@ -146,13 +149,16 @@
+         <property name="decimals">
+          <number>1</number>
+         </property>
++        <property name="minimum">
++         <double>0.100000000000000</double>
++        </property>
+         <property name="maximum">
+          <double>2500.000000000000000</double>
+         </property>
+         <property name="value">
+          <double>100.000000000000000</double>
+         </property>
+-       </widget>
++</widget>
+       </item>
+       <item row="3" column="0">
+        <widget class="QCheckBox" name="checkBox_extraGamma">
+diff --git a/src/tests/testPositiveFiniteValue.cpp b/src/tests/testPositiveFiniteValue.cpp
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/src/tests/testPositiveFiniteValue.cpp
+@@ -0,0 +1,36 @@
++#include "core/PositiveFiniteValue.hpp"
++
++#include <QtTest>
++#include <limits>
++#include <cmath>
++
++class TestPositiveFiniteValue : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void preservesPositiveFiniteValues();
++	void replacesNonPositiveAndNonFiniteValues();
++};
++
++void TestPositiveFiniteValue::preservesPositiveFiniteValues()
++{
++	QCOMPARE(positiveFiniteOr(2.5f, 4.0f), 2.5f);
++}
++
++void TestPositiveFiniteValue::replacesNonPositiveAndNonFiniteValues()
++{
++	const float fallback = 4.0f;
++	QCOMPARE(positiveFiniteOr(0.0f, fallback), fallback);
++	QCOMPARE(positiveFiniteOr(-1.0f, fallback), fallback);
++	QCOMPARE(positiveFiniteOr(std::numeric_limits<float>::infinity(), fallback), fallback);
++	QCOMPARE(positiveFiniteOr(std::numeric_limits<float>::quiet_NaN(), fallback), fallback);
++	QCOMPARE(positiveFiniteOr(0.05f, fallback, 0.1f), fallback);
++	QCOMPARE(positiveFiniteOr(0.1f, fallback, 0.1f), 0.1f);
++	const float gamma = positiveFiniteOr(0.0f, 2.2222f, 0.1f);
++	QCOMPARE(gamma, 2.2222f);
++	QVERIFY(std::isfinite(1.0f / gamma));
++}
++
++QTEST_GUILESS_MAIN(TestPositiveFiniteValue)
++#include "testPositiveFiniteValue.moc"

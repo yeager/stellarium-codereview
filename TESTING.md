@@ -110,3 +110,10 @@ For the AngleMeasure invalid-endpoint regression, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testAngleMeasureGeometry
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/AngleMeasure/src/test/testAngleMeasureGeometry"
 ```
+
+For tone-mapping parameter validation, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testPositiveFiniteValue
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testPositiveFiniteValue"
+```
