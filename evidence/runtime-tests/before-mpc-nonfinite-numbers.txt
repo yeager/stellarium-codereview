@@ -1,0 +1,7 @@
+Qt 6.11.2 conversion check for the MPC parser's former `QString::toDouble(&ok)` validation:
+
+nan ok=1 finite=0
+inf ok=1 finite=0
+-inf ok=1 finite=0
+
+The parser rejected only `!ok`, so each of these values passed validation and could be inserted into an orbital field.

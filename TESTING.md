@@ -334,3 +334,11 @@ For the synchronized time timestamp overflow regression, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testTimeRateValidation stellarium
 "$STELLARIUM_BUILD_DIR/src/testTimeRateValidation"
 ```
+
+
+For the MPC finite-number regression, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testSolarSystemEditor stellarium
+"$STELLARIUM_BUILD_DIR/plugins/SolarSystemEditor/src/test/testSolarSystemEditor"
+```

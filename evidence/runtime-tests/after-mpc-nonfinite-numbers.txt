@@ -1,0 +1,7 @@
+TestSolarSystemEditor::testMpcOrbitalNumbersMustBeFinite: PASS
+  finite scientific notation accepted
+  nan, inf, -inf, and malformed input rejected
+  output value unchanged after each rejected input
+
+TestSolarSystemEditor totals: 16 passed, 0 failed, 0 skipped.
+Builds: testSolarSystemEditor and stellarium targets completed successfully.

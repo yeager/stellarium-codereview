@@ -306,4 +306,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0250 | Medium | [Use robust geodesics for location distances](reports/0250-use-robust-geodesics-for-location-distances.md) | [patch](patches/0250-use-robust-geodesics-for-location-distances.patch) |
 | 0251 | Medium | [Release completed online query replies](reports/0251-release-completed-online-query-replies.md) | [patch](patches/0251-release-completed-online-query-replies.patch) |
 | 0252 | Medium | [Avoid time sync timestamp overflow](reports/0252-avoid-time-sync-timestamp-overflow.md) | [patch](patches/0252-avoid-time-sync-timestamp-overflow.patch) |
+| 0253 | Medium | [Reject non-finite MPC orbital values](reports/0253-reject-nonfinite-mpc-numbers.md) | [patch](patches/0253-reject-nonfinite-mpc-numbers.patch) |
 </details>

@@ -250,3 +250,4 @@ patches/0249-fix-antipodal-location-distances.patch
 patches/0250-use-robust-geodesics-for-location-distances.patch
 patches/0251-release-completed-online-query-replies.patch
 patches/0252-avoid-time-sync-timestamp-overflow.patch
+patches/0253-reject-nonfinite-mpc-numbers.patch

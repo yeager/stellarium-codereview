@@ -3058,6 +3058,19 @@
         "src/core/StelCore.cpp",
         "src/tests/testTimeRateValidation.cpp"
       ]
+    },
+    {
+      "id": "0253",
+      "title": "Reject non-finite MPC orbital values",
+      "patch": "patches/0253-reject-nonfinite-mpc-numbers.patch",
+      "report": "reports/0253-reject-nonfinite-mpc-numbers.md",
+      "sha256": "039dd083b48d7253b09926b8ccb4d073ca94dc8ccd560e74d66df88b714c2e4b",
+      "files": [
+        "plugins/SolarSystemEditor/src/MpcNumberValidation.hpp",
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
+      ]
     }
   ]
 }

@@ -1,0 +1,202 @@
+diff --git a/plugins/SolarSystemEditor/src/MpcNumberValidation.hpp b/plugins/SolarSystemEditor/src/MpcNumberValidation.hpp
+new file mode 100644
+index 0000000..3a33e9c
+--- /dev/null
++++ b/plugins/SolarSystemEditor/src/MpcNumberValidation.hpp
+@@ -0,0 +1,17 @@
++#ifndef MPCNUMBERVALIDATION_HPP
++#define MPCNUMBERVALIDATION_HPP
++
++#include <QString>
++#include <cmath>
++
++inline bool parseFiniteMpcNumber(const QString &text, double &value)
++{
++	bool ok = false;
++	const double parsed = text.toDouble(&ok);
++	if (!ok || !std::isfinite(parsed))
++		return false;
++	value = parsed;
++	return true;
++}
++
++#endif // MPCNUMBERVALIDATION_HPP
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+index f913842..f156ddf 100644
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -20,6 +20,7 @@
+ 
+ #include "SolarSystemEditor.hpp"
+ #include "MpcOrbitDate.hpp"
++#include "MpcNumberValidation.hpp"
+ #include "SolarSystemManagerWindow.hpp"
+ 
+ #include "StelUtils.hpp"
+@@ -926,7 +927,8 @@ SsoElements SolarSystemEditor::readMpcOneLineCometElements(const QString &oneLin
+ 		year=iauStr.split(' ').at(0).toInt(&ok1);
+ 	}
+ 	int month	= mpcMatch.captured(5).toInt(&ok2);
+-	double dayFraction	= mpcMatch.captured(6).toDouble(&ok3);
++	double dayFraction = 0.0;
++	ok3 = parseFiniteMpcNumber(mpcMatch.captured(6), dayFraction);
+ 
+ 	if (ok1 && ok2 && ok3 && isValidMpcPerihelionDate(year, month, dayFraction))
+ 	{
+@@ -941,11 +943,16 @@ SsoElements SolarSystemEditor::readMpcOneLineCometElements(const QString &oneLin
+ 		return SsoElements();
+ 	}
+ 
+-	double perihelionDistance = mpcMatch.captured(7).toDouble(&ok1); //AU
+-	double eccentricity = mpcMatch.captured(8).toDouble(&ok2); //NOT degrees, but without dimension.
+-	double argumentOfPerihelion = mpcMatch.captured(9).toDouble(&ok3);//J2000.0, degrees
+-	double longitudeOfAscendingNode = mpcMatch.captured(10).toDouble(&ok4);//J2000.0, degrees
+-	double inclination = mpcMatch.captured(11).toDouble(&ok5);
++	double perihelionDistance = 0.0;
++	double eccentricity = 0.0;
++	double argumentOfPerihelion = 0.0;
++	double longitudeOfAscendingNode = 0.0;
++	double inclination = 0.0;
++	ok1 = parseFiniteMpcNumber(mpcMatch.captured(7), perihelionDistance); //AU
++	ok2 = parseFiniteMpcNumber(mpcMatch.captured(8), eccentricity); //NOT degrees, but without dimension.
++	ok3 = parseFiniteMpcNumber(mpcMatch.captured(9), argumentOfPerihelion);//J2000.0, degrees
++	ok4 = parseFiniteMpcNumber(mpcMatch.captured(10), longitudeOfAscendingNode);//J2000.0, degrees
++	ok5 = parseFiniteMpcNumber(mpcMatch.captured(11), inclination);
+ 	if (ok1 && ok2 && ok3 && ok4 && ok5)
+ 	{
+ 		result.insert("orbit_PericenterDistance", perihelionDistance);
+@@ -989,10 +996,12 @@ SsoElements SolarSystemEditor::readMpcOneLineCometElements(const QString &oneLin
+ 		qWarning() << "Cannot read element epoch date for comet " << name << ". Will use T_perihel at load time.";
+ 	}
+ 
+-	double absoluteMagnitude = mpcMatch.captured(15).toDouble(&ok1);
++	double absoluteMagnitude = 0.0;
++	ok1 = parseFiniteMpcNumber(mpcMatch.captured(15), absoluteMagnitude);
+ 	if (ok1)
+ 		result.insert("absolute_magnitude", absoluteMagnitude);
+-	double slopeParameter = mpcMatch.captured(16).toDouble(&ok2);
++	double slopeParameter = 0.0;
++	ok2 = parseFiniteMpcNumber(mpcMatch.captured(16), slopeParameter);
+ 	if (ok2)
+ 		result.insert("slope_parameter", slopeParameter);
+ 	if (!(ok1 && ok2))
+@@ -1157,50 +1166,50 @@ SsoElements SolarSystemEditor::readMpcOneLineMinorPlanetElements(const QString &
+ 
+ 	//Magnitude and slope parameter
+ 	column = oneLineElements.mid(8,5).trimmed();
+-	double absoluteMagnitude = column.toDouble(&ok);
+-	if (!ok)
++	double absoluteMagnitude = 0.0;
++	if (!parseFiniteMpcNumber(column, absoluteMagnitude))
+ 		return SsoElements();
+ 	column = oneLineElements.mid(14,5).trimmed();
+-	double slopeParameter = column.toDouble(&ok);
+-	if (!ok)
++	double slopeParameter = 0.0;
++	if (!parseFiniteMpcNumber(column, slopeParameter))
+ 		return SsoElements();
+ 	result.insert("absolute_magnitude", absoluteMagnitude);
+ 	result.insert("slope_parameter", slopeParameter);
+ 
+ 	//Orbital parameters
+ 	column = oneLineElements.mid(37, 9).trimmed();
+-	double argumentOfPerihelion = column.toDouble(&ok);//J2000.0, degrees
+-	if (!ok)
++	double argumentOfPerihelion = 0.0;
++	if (!parseFiniteMpcNumber(column, argumentOfPerihelion))//J2000.0, degrees
+ 		return SsoElements();
+ 	result.insert("orbit_ArgOfPericenter", argumentOfPerihelion);
+ 
+ 	column = oneLineElements.mid(48, 9).trimmed();
+-	double longitudeOfTheAscendingNode = column.toDouble(&ok);//J2000.0, degrees
+-	if (!ok)
++	double longitudeOfTheAscendingNode = 0.0;
++	if (!parseFiniteMpcNumber(column, longitudeOfTheAscendingNode))//J2000.0, degrees
+ 		return SsoElements();
+ 	result.insert("orbit_AscendingNode", longitudeOfTheAscendingNode);
+ 
+ 	column = oneLineElements.mid(59, 9).trimmed();
+-	double inclination = column.toDouble(&ok);//J2000.0, degrees
+-	if (!ok)
++	double inclination = 0.0;
++	if (!parseFiniteMpcNumber(column, inclination))//J2000.0, degrees
+ 		return SsoElements();
+ 	result.insert("orbit_Inclination", inclination);
+ 
+ 	column = oneLineElements.mid(70, 9).trimmed();
+-	double eccentricity = column.toDouble(&ok);//degrees
+-	if (!ok)
++	double eccentricity = 0.0;
++	if (!parseFiniteMpcNumber(column, eccentricity))//degrees
+ 		return SsoElements();
+ 	result.insert("orbit_Eccentricity", eccentricity);
+ 
+ 	column = oneLineElements.mid(80, 11).trimmed();
+-	double meanDailyMotion = column.toDouble(&ok);//degrees per day
+-	if (!ok)
++	double meanDailyMotion = 0.0;
++	if (!parseFiniteMpcNumber(column, meanDailyMotion))//degrees per day
+ 		return SsoElements();
+ 	result.insert("orbit_MeanMotion", meanDailyMotion);
+ 
+ 	column = oneLineElements.mid(92, 11).trimmed();
+-	double semiMajorAxis = column.toDouble(&ok);
+-	if (!ok)
++	double semiMajorAxis = 0.0;
++	if (!parseFiniteMpcNumber(column, semiMajorAxis))
+ 		return SsoElements();
+ 	result.insert("orbit_SemiMajorAxis", semiMajorAxis);
+ 
+@@ -1232,8 +1241,8 @@ SsoElements SolarSystemEditor::readMpcOneLineMinorPlanetElements(const QString &
+ 	result.insert("orbit_Epoch", epochJDE);
+ 
+ 	column = oneLineElements.mid(26, 9).trimmed();
+-	double meanAnomalyAtEpoch = column.toDouble(&ok);//degrees
+-	if (!ok)
++	double meanAnomalyAtEpoch = 0.0;
++	if (!parseFiniteMpcNumber(column, meanAnomalyAtEpoch))//degrees
+ 		return SsoElements();
+ 	result.insert("orbit_MeanAnomaly", meanAnomalyAtEpoch);
+ 	// We assume from now on that orbit_good is 1/2 orbital duration for elliptical orbits if not given explicitly.
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+index 7482a9f..23a48c8 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -24,6 +24,7 @@
+ #include "MpcQueryRedirect.hpp"
+ #include "MpcQueryCountdown.hpp"
+ #include "MpcOrbitDate.hpp"
++#include "MpcNumberValidation.hpp"
+ 
+ #include <limits>
+ 
+@@ -170,3 +171,17 @@ void TestSolarSystemEditor::testMpcPerihelionDateValidation()
+ 	QVERIFY(!isValidMpcPerihelionDate(2024, 1, 32.0));
+ 	QVERIFY(!isValidMpcPerihelionDate(2024, 1, std::numeric_limits<double>::infinity()));
+ }
++
++void TestSolarSystemEditor::testMpcOrbitalNumbersMustBeFinite()
++{
++	double value = 42.0;
++	QVERIFY(parseFiniteMpcNumber("1.25e-3", value));
++	QCOMPARE(value, 0.00125);
++
++	for (const QString &text : {QStringLiteral("nan"), QStringLiteral("inf"), QStringLiteral("-inf"), QStringLiteral("invalid")})
++	{
++		value = 42.0;
++		QVERIFY(!parseFiniteMpcNumber(text, value));
++		QCOMPARE(value, 42.0);
++	}
++}
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+index 430c692..ed0d66a 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+@@ -39,6 +39,7 @@ private slots:
+ 	void testMpcQueryRedirectLimit();
+ 	void testMpcQueryCountdownResets();
+ 	void testMpcPerihelionDateValidation();
++	void testMpcOrbitalNumbersMustBeFinite();
+ };
+ 
+ #endif // TESTSOLARSYSTEMEDITOR_HPP
