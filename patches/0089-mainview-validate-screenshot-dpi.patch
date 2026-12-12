@@ -1,0 +1,103 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 441b2610c2db57a833fa1b8d4eb74f59eacb52b0..8d78db4f7bbfe0ac29635e6707610340821cd821 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1001,6 +1001,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testCursorTimeout testCursorTimeout)
+      SET_TARGET_PROPERTIES(testCursorTimeout PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testScreenshotDpi tests/testScreenshotDpi.cpp)
++     TARGET_LINK_LIBRARIES(testScreenshotDpi ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testScreenshotDpi)
++     ADD_TEST(testScreenshotDpi testScreenshotDpi)
++     SET_TARGET_PROPERTIES(testScreenshotDpi PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testBinaryOrbitData tests/testBinaryOrbitData.cpp)
+      TARGET_LINK_LIBRARIES(testBinaryOrbitData ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testBinaryOrbitData)
+diff --git a/src/StelMainView.cpp b/src/StelMainView.cpp
+index c24b1bb0f1ec2cade3ddffc91f848bf440573687..11ac512d6b1653ddae75b337fd6dd6d412ec1afa 100644
+--- a/src/StelMainView.cpp
++++ b/src/StelMainView.cpp
+@@ -22,6 +22,7 @@
+ #include "StelMainView.hpp"
+ #include "core/FrameRateSettings.hpp"
+ #include "core/CursorTimeout.hpp"
++#include "core/ScreenshotDpi.hpp"
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+ #include "StelFileMgr.hpp"
+@@ -1042,7 +1043,7 @@ void StelMainView::init()
+ 	flagUseCustomScreenshotSize=configuration->value("main/screenshot_custom_size", false).toBool();
+ 	customScreenshotWidth=configuration->value("main/screenshot_custom_width", 1024).toInt();
+ 	customScreenshotHeight=configuration->value("main/screenshot_custom_height", 768).toInt();
+-	screenshotDpi=configuration->value("main/screenshot_dpi", 72).toInt();
++	setScreenshotDpi(configuration->value("main/screenshot_dpi", 72).toInt());
+ 	setFlagCursorTimeout(configuration->value("gui/flag_mouse_cursor_timeout", false).toBool());
+ 	setCursorTimeout(configuration->value("gui/mouse_cursor_timeout", 10.f).toDouble());
+ 	setMaxFps(configuration->value("video/maximum_fps",10000.f).toFloat());
+@@ -1755,9 +1756,9 @@ void StelMainView::setScreenshotFileMask(const QString filemask)
+ 
+ void StelMainView::setScreenshotDpi(int dpi)
+ {
+-	screenshotDpi=dpi;
+-	StelApp::getInstance().getSettings()->setValue("main/screenshot_dpi", dpi);
+-	emit screenshotDpiChanged(dpi);
++	screenshotDpi = normalizeScreenshotDpi(dpi);
++	StelApp::getInstance().getSettings()->setValue("main/screenshot_dpi", screenshotDpi);
++	emit screenshotDpiChanged(screenshotDpi);
+ }
+ 
+ void StelMainView::saveScreenShot(const QString& filePrefix, const QString& saveDir, const bool overwrite)
+diff --git a/src/core/ScreenshotDpi.hpp b/src/core/ScreenshotDpi.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..c213c265879378736f4e78fe7700ea7f2c5b5e94
+--- /dev/null
++++ b/src/core/ScreenshotDpi.hpp
+@@ -0,0 +1,11 @@
++#ifndef SCREENSHOTDPI_HPP
++#define SCREENSHOTDPI_HPP
++
++#include <algorithm>
++
++inline int normalizeScreenshotDpi(int requestedDpi)
++{
++	return std::clamp(requestedDpi, 50, 6000);
++}
++
++#endif // SCREENSHOTDPI_HPP
+diff --git a/src/tests/testScreenshotDpi.cpp b/src/tests/testScreenshotDpi.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..0bd9eebf5262b163145f17e29764349a30a37ee4
+--- /dev/null
++++ b/src/tests/testScreenshotDpi.cpp
+@@ -0,0 +1,29 @@
++/*
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "core/ScreenshotDpi.hpp"
++#include <QtTest>
++
++#include <limits>
++
++class TestScreenshotDpi : public QObject
++{
++	Q_OBJECT
++private slots:
++	void clampsToSupportedRange()
++	{
++		QCOMPARE(normalizeScreenshotDpi(std::numeric_limits<int>::min()), 50);
++		QCOMPARE(normalizeScreenshotDpi(0), 50);
++		QCOMPARE(normalizeScreenshotDpi(49), 50);
++		QCOMPARE(normalizeScreenshotDpi(50), 50);
++		QCOMPARE(normalizeScreenshotDpi(72), 72);
++		QCOMPARE(normalizeScreenshotDpi(6000), 6000);
++		QCOMPARE(normalizeScreenshotDpi(6001), 6000);
++		QCOMPARE(normalizeScreenshotDpi(std::numeric_limits<int>::max()), 6000);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestScreenshotDpi)
++#include "testScreenshotDpi.moc"

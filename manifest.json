@@ -1038,6 +1038,19 @@
         "src/core/CursorTimeout.hpp",
         "src/tests/testCursorTimeout.cpp"
       ]
+    },
+    {
+      "id": "0089",
+      "title": "Validate screenshot DPI values",
+      "patch": "patches/0089-mainview-validate-screenshot-dpi.patch",
+      "report": "reports/0089-mainview-validate-screenshot-dpi.md",
+      "sha256": "13a3b41e467a8edd65a4b2d74f304fb468ba59f129f37c491ab324048b548d34",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/StelMainView.cpp",
+        "src/core/ScreenshotDpi.hpp",
+        "src/tests/testScreenshotDpi.cpp"
+      ]
     }
   ]
 }

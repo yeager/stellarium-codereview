@@ -86,3 +86,4 @@ patches/0085-core-find-exact-search-match-after-limit.patch
 patches/0086-core-handle-empty-greek-name-input.patch
 patches/0087-mainview-validate-frame-rate-settings.patch
 patches/0088-mainview-validate-cursor-timeout.patch
+patches/0089-mainview-validate-screenshot-dpi.patch
