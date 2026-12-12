@@ -965,6 +965,17 @@
         "src/core/StelObjectMgr.cpp",
         "src/tests/testObjectSearchLimit.cpp"
       ]
+    },
+    {
+      "id": "0083",
+      "title": "Count exact matches within the limit",
+      "patch": "patches/0083-core-count-exact-match-within-limit.patch",
+      "report": "reports/0083-core-count-exact-match-within-limit.md",
+      "sha256": "8768e45a3dca25f80be320998d94d6fac97dda1c3a8c92bd6c408ed05fa3ddc1",
+      "files": [
+        "src/core/StelObjectModule.cpp",
+        "src/tests/testObjectSearchLimit.cpp"
+      ]
     }
   ]
 }

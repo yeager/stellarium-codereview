@@ -1,0 +1,39 @@
+diff --git a/src/core/StelObjectModule.cpp b/src/core/StelObjectModule.cpp
+index a33c8cf765d430e3ecc6b270f25b042222bb9777..21b415f68b9a7cd7e5a58abb25c05eadab877805 100644
+--- a/src/core/StelObjectModule.cpp
++++ b/src/core/StelObjectModule.cpp
+@@ -71,7 +71,11 @@ QVector<QPair<QString,StelObjectP>> StelObjectModule::listMatchingObjects(const
+ 
+ 	std::sort(result.begin(), result.end(), [](auto& a, auto& b){ return a.first < b.first; });
+ 	if (!fullMatchName.isEmpty())
++	{
++		if (result.size() >= maxNbItem)
++			result.resize(maxNbItem-1);
+ 		result.prepend({fullMatchName, fullMatchP});
++	}
+ 	return result;
+ }
+ 
+diff --git a/src/tests/testObjectSearchLimit.cpp b/src/tests/testObjectSearchLimit.cpp
+index 06dd33ecbd335a2daa031754c8745a7a1ff25429..29bd28246cdb0b5fda62f36bfc1d6dac866c354e 100644
+--- a/src/tests/testObjectSearchLimit.cpp
++++ b/src/tests/testObjectSearchLimit.cpp
+@@ -49,6 +49,18 @@ class TestObjectSearchLimit : public QObject
+ {
+ 	Q_OBJECT
+ private slots:
++	void moduleCountsExactMatchWithinLimit()
++	{
++		TestObject object;
++		const StelObjectP objectPtr(&object);
++		TestObjectModule module(QStringLiteral("TestModule"), {
++			{QStringLiteral("Alpha"), objectPtr}, {QStringLiteral("Alpha Centauri"), objectPtr}});
++
++		const auto matches = module.listMatchingObjects(QStringLiteral("Alpha"), 1, true);
++		QCOMPARE(matches.size(), 1);
++		QCOMPARE(matches.first().first, QStringLiteral("Alpha"));
++	}
++
+ 	void appliesLimitAcrossModules()
+ 	{
+ 		TestObject object;

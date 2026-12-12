@@ -80,3 +80,4 @@ patches/0079-search-respect-length-sorting-setting.patch
 patches/0080-core-scale-movement-duration-once.patch
 patches/0081-core-honor-object-selection-removal.patch
 patches/0082-core-enforce-global-object-search-limit.patch
+patches/0083-core-count-exact-match-within-limit.patch
