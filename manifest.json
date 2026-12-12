@@ -928,6 +928,19 @@
         "src/gui/SearchResultSorting.hpp",
         "src/tests/testSearchResultSorting.cpp"
       ]
+    },
+    {
+      "id": "0080",
+      "title": "Scale movement durations once",
+      "patch": "patches/0080-core-scale-movement-duration-once.patch",
+      "report": "reports/0080-core-scale-movement-duration-once.md",
+      "sha256": "b98eae9a4ee19ed429c4864ae59a4a24c6bad3b6701b30508d8745e6d2b9c3c9",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelMovementMgr.cpp",
+        "src/core/MovementDuration.hpp",
+        "src/tests/testMovementDuration.cpp"
+      ]
     }
   ]
 }

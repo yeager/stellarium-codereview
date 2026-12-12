@@ -1,0 +1,128 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index f532522a4f9ce4150a7d1956bb88af2fb9711d3a..7e0adc7527f6e3dcbff21c30b40d13f406f93197 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -887,6 +887,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testSearchResultSorting testSearchResultSorting)
+      SET_TARGET_PROPERTIES(testSearchResultSorting PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testMovementDuration tests/testMovementDuration.cpp)
++     TARGET_LINK_LIBRARIES(testMovementDuration ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testMovementDuration)
++     ADD_TEST(testMovementDuration testMovementDuration)
++     SET_TARGET_PROPERTIES(testMovementDuration PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testLandscapeOldStyle tests/testLandscapeOldStyle.cpp)
+      TARGET_LINK_LIBRARIES(testLandscapeOldStyle ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testLandscapeOldStyle)
+diff --git a/src/core/MovementDuration.hpp b/src/core/MovementDuration.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..cdba0a159170b7d21cbfdd57b9b0a53baded1fa6
+--- /dev/null
++++ b/src/core/MovementDuration.hpp
+@@ -0,0 +1,10 @@
++#ifndef MOVEMENTDURATION_HPP
++#define MOVEMENTDURATION_HPP
++
++//! Convert a requested duration to animation time at the current movement speed.
++inline float scaleMovementDuration(float duration, float movementSpeedFactor)
++{
++	return duration / movementSpeedFactor;
++}
++
++#endif // MOVEMENTDURATION_HPP
+diff --git a/src/core/StelMovementMgr.cpp b/src/core/StelMovementMgr.cpp
+index 4aa3f68aadbcc93d96062b9d53944bc9207167de..a64baaeb81430a21c00afdf1ef56787b0040983a 100644
+--- a/src/core/StelMovementMgr.cpp
++++ b/src/core/StelMovementMgr.cpp
+@@ -36,6 +36,7 @@
+ #include "Planet.hpp"
+ #include "Orbit.hpp"
+ #include "StelActionMgr.hpp"
++#include "MovementDuration.hpp"
+ 
+ #include <cmath>
+ #include <QString>
+@@ -1336,8 +1337,6 @@ void StelMovementMgr::autoZoomIn(float moveDuration, bool allowManualZoom)
+ 	if (!objectMgr->getWasSelected())
+ 		return;
+ 
+-	moveDuration /= movementsSpeedFactor;
+-
+ 	float manualMoveDuration;
+ 	if (!getFlagTracking())
+ 	{
+@@ -1376,8 +1375,6 @@ void StelMovementMgr::autoZoomIn(float moveDuration, bool allowManualZoom)
+ // Unzoom and go to the init position
+ void StelMovementMgr::autoZoomOut(float moveDuration, bool full)
+ {
+-	moveDuration /= movementsSpeedFactor;
+-
+ 	if (objectMgr->getWasSelected() && !full)
+ 	{
+ 		// If the selected object has satellites, unzoom to satellites view
+@@ -1438,7 +1435,7 @@ void StelMovementMgr::setFlagTracking(bool b)
+ // aim and aimUp must be in J2000 frame!
+ void StelMovementMgr::moveToJ2000(const Vec3d& aim, const Vec3d& aimUp, float moveDuration, ZoomingMode zooming)
+ {
+-	moveDuration /= movementsSpeedFactor;
++	moveDuration = scaleMovementDuration(moveDuration, movementsSpeedFactor);
+ 
+ 	zoomingMode = zooming;
+ 	move.aim=aim;
+@@ -1461,7 +1458,7 @@ void StelMovementMgr::moveToJ2000(const Vec3d& aim, const Vec3d& aimUp, float mo
+ 
+ void StelMovementMgr::moveToObject(const StelObjectP& target, float moveDuration, ZoomingMode zooming)
+ {
+-	moveDuration /= movementsSpeedFactor;
++	moveDuration = scaleMovementDuration(moveDuration, movementsSpeedFactor);
+ 
+ 	zoomingMode = zooming;
+ 	move.aim=Vec3d(0.);
+@@ -1489,7 +1486,7 @@ void StelMovementMgr::moveToAltAzi(const Vec3d& aim, const Vec3d &aimUp, float m
+ 		return;
+ 	}
+ 
+-	moveDuration /= movementsSpeedFactor;
++	moveDuration = scaleMovementDuration(moveDuration, movementsSpeedFactor);
+ 
+ 	// Specify start and aim vectors in AltAz system! Then the auto functions can work it out properly.
+ 	zoomingMode = zooming;
+@@ -1767,7 +1764,7 @@ void StelMovementMgr::updateAutoZoom(double deltaTime)
+ // Zoom to the given field of view
+ void StelMovementMgr::zoomTo(double aim_fov, float zoomDuration)
+ {
+-	zoomDuration /= movementsSpeedFactor;
++	zoomDuration = scaleMovementDuration(zoomDuration, movementsSpeedFactor);
+ 	zoomMove.setTarget(currentFov, aim_fov, zoomDuration);
+ 	flagAutoZoom = true;
+ }
+diff --git a/src/tests/testMovementDuration.cpp b/src/tests/testMovementDuration.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..d0e71b45bf139c5cac0857e406e540aca3c0101c
+--- /dev/null
++++ b/src/tests/testMovementDuration.cpp
+@@ -0,0 +1,23 @@
++#include <QtTest>
++
++#include "core/MovementDuration.hpp"
++
++class TestMovementDuration : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void scalesDurationOnce()
++	{
++		QCOMPARE(scaleMovementDuration(4.f, 2.f), 2.f);
++		QCOMPARE(scaleMovementDuration(4.f, 0.5f), 8.f);
++	}
++
++	void leavesDurationUnchangedAtNormalSpeed()
++	{
++		QCOMPARE(scaleMovementDuration(1.5f, 1.f), 1.5f);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestMovementDuration)
++#include "testMovementDuration.moc"
