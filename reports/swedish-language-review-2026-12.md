@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–080, 3 000 rader). Samtliga 3 118 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 637; totalt **679 översättningar korrigerades**. 18 472 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–085, 3 250 rader). Samtliga 3 368 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 650; totalt **692 översättningar korrigerades**. 18 222 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 472 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 222 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -75,7 +75,12 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 078 | 50 | 6 |
 | Planetary Features 079 | 50 | 3 |
 | Planetary Features 080 | 50 | 13 |
-| **Totalt** | **3118** | **679** |
+| Planetary Features 081 | 50 | 3 |
+| Planetary Features 082 | 50 | 1 |
+| Planetary Features 083 | 50 | 2 |
+| Planetary Features 084 | 50 | 4 |
+| Planetary Features 085 | 50 | 3 |
+| **Totalt** | **3368** | **692** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -805,9 +810,27 @@ Följande problem gäller källbeskrivningarna, inte svensk grammatik. Översät
 - Källan har skiljeteckensfelet ”Netherlands. Antilles”; det ska läsas ”Netherlands Antilles”.
 - Tien Mu-texten stavar ”Lightening” där ”Lightning” verkar avses. Reshet-texten stavar ”Caananite” i stället för ”Canaanite”. Qechua bör vara Quechua. Babakin-beskrivningen anger ”builder” och levnadsår 1914–1970; USGS-gazetteern anger sovjetisk rymdforskare Georgii Nikolaevich (1914–1971). Cerullis namn är felstavat ”Vicenzo” i källan; det korrekta namnet är Vincenzo [Treccani](https://www.treccani.it/enciclopedia/vincenzo-cerulli_%28Enciclopedia-Italiana%29/). Källan till Comas Sola och de Vaucouleurs utelämnar accenterna i förnamnen José och Gérard; deras korrekta namnformer framgår av [USGS-gazetteern](https://planetarynames.wr.usgs.gov/Feature/1276) och [National Academy of Sciences](https://www.nationalacademies.org/read/10683/chapter/7). Ursprungsraden om Etiopien innehåller stavfelet ”Ethiopa”. Magalhães skrivs utan tilde som ”Fernao” i källan; korrekt form är Fernão. Flaugergues förnamn saknar accenten i källan ”Honore”; korrekt form är Honoré [Académie des sciences](https://www.academie-sciences.fr/pdf/dossiers/ama/astronomes.pdf).
 
+| Planetary Features 081 | `2ed1acf5724379eaf0b907cb4647c25a` | James J.; American planetary geologist and expert on Martian meteorites (1937-2020). | other: James J.; Amerikansk planetgeologi och expert på marsianska meteoriter (1937–2020). | other: James J.; amerikansk planetarisk geolog och expert på marsmeteoriter (1937–2020). |
+| Planetary Features 081 | `0e2ce2ca28f2c40e843ef5c20ad323da` | Marjorie; American electrical engineer and the first woman to manage a spacecraft launch for NASA (1930-2015). | other: Marjorie; Amerikansk elingenjör och första kvinnan som styrde en raketuppskjutning för NASA (1930–2015). | other: Marjorie; amerikansk elingenjör och den första kvinnan som ansvarade för en uppskjutning av en rymdfarkost åt NASA (1930–2015). |
+| Planetary Features 081 | `2df76751690d578b803d3007484aa97d` | Town in the Northwest Territories, Canada. | other: Stad i Northwest Territories, Kanada. | other: Stad i Northwest Territories i Kanada. |
+| Planetary Features 082 | `0d8a59bbcc95c957ed95c830fe72da2e` | Badwater | other: Badvatten | other: Badwater |
+| Planetary Features 083 | `9027bfe95cc6d825a12b437221c44d73` | Banes | other: Baner | other: Banes |
+| Planetary Features 083 | `0b3c218bbe6c782a31819e1791693706` | Village in Shouning County, Ningde City, Fujian Province, China. | other: By i Shouning County, Ningde City, Fujian-provinsen, Kina. | other: By i Shouning-häradet, Ningde stad, Fujianprovinsen i Kina. |
+| Planetary Features 084 | `1a181f550c57ecd4abaee52b25ecb221` | Village in Donghai County, Lianyungang City, Jiangsu Province, China. | other: By i Donghai County, Lianyungang City, Jiangsu-provinsen, Kina. | other: By i häradet Donghai i staden Lianyungang i provinsen Jiangsu i Kina. |
+| Planetary Features 084 | `95d602fe8f91edea2ab994ac85f7a2c6` | Village in Lufeng City, Guangdong Province, China. | other: By i staden Lufeng, Guangdong-provinsen, Kina. | other: By i staden Lufeng i provinsen Guangdong i Kina. |
+| Planetary Features 084 | `c71778ced3d35d0791965fda85db9301` | Village in Bahrain. | other: Village i Bahrain. | other: By i Bahrain. |
+| Planetary Features 084 | `8eea7b87274e44e661f85e4ff1ab1a16` | Town in Canary Islands. | other: Stad i Kanarieöarna. | other: Stad på Kanarieöarna. |
+| Planetary Features 085 | `d859b9b7a88d3ab3ea35ec3aa1350394` | Piscinas | other: Fiskbassänger | other: Piscinas |
+| Planetary Features 085 | `2850970c4dfb819c85adc29a5525ca9d` | Town in China (Jiangsu Province). | other: Stad i Kina (Jiangsu-provinsen). | other: Stad i provinsen Jiangsu i Kina. |
+| Planetary Features 085 | `fbf73bdd3b85dacaf71a7426b2ad05c7` | Güimar | other: Güimar | other: Güímar |
+
+## Källtext att rätta
+
+Planetary Features batch 085 har strängnyckeln `Güimar` (resource string ID `fbf73bdd3b85dacaf71a7426b2ad05c7`). Den officiella stavningen av orten på Teneriffa är `Güímar`; den svenska översättningen har rättats till den formen. Källnyckeln behöver rättas uppströms. Se [Ayuntamiento de Güímar](https://www.guimar.es/).
+
 ## Kvalitetssäkring
 
-Varje batch kontrollerades med `msgfmt --check --check-format`, l10n-lint, svlang (anglicismer och skrivregler) och Hunspell. Batch 080 har 0 l10n-lint-fel och 0 varningar, 0 svlang-fynd och 50/50 exakt API-avläsning med granskningsflagga. Dess Hunspell-okända ord granskades manuellt som orts- och personnamn, fackförkortning eller namnled; inget vanligt svenskt ord lämnades oklart. Batcharna har noll l10n-lint-fel och noll varningar efter korrigering, noll fynd i svlang-kontrollerna och exakta API-avläsningar av måltext och granskningsflagga. Hunspell-träffar granskades manuellt som namn, etnonymer, facktermer eller möjliga ordboksord; de har inte godkänts automatiskt.
+De tidigare batcharnas QA-resultat dokumenteras per batch i granskningsartefakterna. För batch 085 lästes alla 50 svenska måltexter och granskningsflaggor tillbaka exakt från Transifex; de tre ändrade måltexterna fick inga svlang-anglicism- eller skrivregelsvarningar. Hunspell markerade endast egennamnen Piscinas, Jiangsu och Güímar. Batch 080 har 0 l10n-lint-fel och 0 varningar, 0 svlang-fynd och 50/50 exakt API-avläsning med granskningsflagga. Dess Hunspell-okända ord granskades manuellt som orts- och personnamn, fackförkortning eller namnled; inget vanligt svenskt ord lämnades oklart. Batcharna har noll l10n-lint-fel och noll varningar efter korrigering, noll fynd i svlang-kontrollerna och exakta API-avläsningar av måltext och granskningsflagga. Hunspell-träffar granskades manuellt som namn, etnonymer, facktermer eller möjliga ordboksord; de har inte godkänts automatiskt.
 
 ## Underlag
 
