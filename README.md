@@ -1,10 +1,10 @@
 # Stellarium source-code review
 
-87 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+88 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
-The cumulative series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 58 CTest tests pass. Additional checks and their limits are recorded in the corresponding reports. Selected dialog changes have before-and-after screenshots; rendering has not been audited comprehensively.
+The cumulative series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 59 CTest tests pass. Additional checks and their limits are recorded in the corresponding reports. Selected dialog changes have before-and-after screenshots; rendering has not been audited comprehensively.
 
 Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and reproduction commands. [manifest.json](manifest.json) records patch checksums, affected files and report paths; [series](series) lists the application order. [Evidence](evidence/) contains sanitized test output, not complete application logs.
 
@@ -126,3 +126,4 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0085 | [Find exact search matches after the initial limit](reports/0085-core-find-exact-search-match-after-limit.md) | [diff](patches/0085-core-find-exact-search-match-after-limit.patch) |
 | 0086 | [Handle empty Greek-name input](reports/0086-core-handle-empty-greek-name-input.md) | [diff](patches/0086-core-handle-empty-greek-name-input.patch) |
 | 0087 | [Validate frame-rate settings](reports/0087-mainview-validate-frame-rate-settings.md) | [diff](patches/0087-mainview-validate-frame-rate-settings.patch) |
+| 0088 | [Validate cursor-timeout values](reports/0088-mainview-validate-cursor-timeout.md) | [diff](patches/0088-mainview-validate-cursor-timeout.patch) |

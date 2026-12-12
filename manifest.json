@@ -1024,6 +1024,20 @@
         "src/core/FrameRateSettings.hpp",
         "src/tests/testFrameRateSettings.cpp"
       ]
+    },
+    {
+      "id": "0088",
+      "title": "Validate cursor-timeout values",
+      "patch": "patches/0088-mainview-validate-cursor-timeout.patch",
+      "report": "reports/0088-mainview-validate-cursor-timeout.md",
+      "sha256": "1b78c6f60faa66d7a931d04a3bbef53dd9c37b904af41cc0847d8ad7d8c9eb1e",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/StelMainView.cpp",
+        "src/StelMainView.hpp",
+        "src/core/CursorTimeout.hpp",
+        "src/tests/testCursorTimeout.cpp"
+      ]
     }
   ]
 }

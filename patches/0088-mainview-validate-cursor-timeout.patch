@@ -1,0 +1,118 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 88f851141da4f1ba8bdd583d10f2759b4272775c..441b2610c2db57a833fa1b8d4eb74f59eacb52b0 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -995,6 +995,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testFrameRateSettings testFrameRateSettings)
+      SET_TARGET_PROPERTIES(testFrameRateSettings PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testCursorTimeout tests/testCursorTimeout.cpp)
++     TARGET_LINK_LIBRARIES(testCursorTimeout ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testCursorTimeout)
++     ADD_TEST(testCursorTimeout testCursorTimeout)
++     SET_TARGET_PROPERTIES(testCursorTimeout PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testBinaryOrbitData tests/testBinaryOrbitData.cpp)
+      TARGET_LINK_LIBRARIES(testBinaryOrbitData ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testBinaryOrbitData)
+diff --git a/src/StelMainView.cpp b/src/StelMainView.cpp
+index 78bee7240fd3bb2bdf3eb38fdedc8788beccbfcc..c24b1bb0f1ec2cade3ddffc91f848bf440573687 100644
+--- a/src/StelMainView.cpp
++++ b/src/StelMainView.cpp
+@@ -21,6 +21,7 @@
+ 
+ #include "StelMainView.hpp"
+ #include "core/FrameRateSettings.hpp"
++#include "core/CursorTimeout.hpp"
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+ #include "StelFileMgr.hpp"
+@@ -1535,6 +1536,15 @@ void StelMainView::initTitleI18n()
+ 	setWindowTitle(StelUtils::getApplicationName());
+ }
+ 
++void StelMainView::setCursorTimeout(double requestedSeconds)
++{
++	const double currentSeconds = cursorTimeoutTimer->interval() < 0 ? 10.0 : getCursorTimeout();
++	const double timeoutSeconds = normalizeCursorTimeoutSeconds(requestedSeconds, currentSeconds);
++	cursorTimeoutTimer->setInterval(qRound(timeoutSeconds * 1000.0));
++	StelApp::immediateSave("gui/mouse_cursor_timeout", timeoutSeconds);
++	emit cursorTimeoutChanged(timeoutSeconds);
++}
++
+ void StelMainView::setMinFps(float requestedFps)
+ {
+ 	minfps = constrainMinimumFps(requestedFps, minfps, maxfps);
+diff --git a/src/StelMainView.hpp b/src/StelMainView.hpp
+index 2c87f442a2899dae894994ef9ebf14053ed355bf..3d8f4e449e7bbd5bc1453077b2e761d4a5e774f6 100644
+--- a/src/StelMainView.hpp
++++ b/src/StelMainView.hpp
+@@ -200,7 +200,7 @@ public slots:
+ 	//! Get the mouse cursor timeout in seconds
+ 	double getCursorTimeout() const {return cursorTimeoutTimer->interval() / 1000.0;}
+ 	//! Set the mouse cursor timeout in seconds
+-	void setCursorTimeout(double t) {cursorTimeoutTimer->setInterval(static_cast<int>(t * 1000)); StelApp::immediateSave("gui/mouse_cursor_timeout", t); emit cursorTimeoutChanged(t);}
++	void setCursorTimeout(double t);
+ 
+ 	//! Set the minimum frames per second. Usually this minimum will be switched to after there are no
+ 	//! user events for some seconds to save power. However, if can be useful to set this to a high
+diff --git a/src/core/CursorTimeout.hpp b/src/core/CursorTimeout.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..b7ef0e165a81ee98a838017d52272b5c23f42632
+--- /dev/null
++++ b/src/core/CursorTimeout.hpp
+@@ -0,0 +1,14 @@
++#ifndef CURSORTIMEOUT_HPP
++#define CURSORTIMEOUT_HPP
++
++#include <algorithm>
++#include <cmath>
++
++inline double normalizeCursorTimeoutSeconds(double requestedSeconds, double currentSeconds)
++{
++	if (!std::isfinite(requestedSeconds))
++		return currentSeconds;
++	return std::clamp(requestedSeconds, 0.0, 3600.0);
++}
++
++#endif // CURSORTIMEOUT_HPP
+diff --git a/src/tests/testCursorTimeout.cpp b/src/tests/testCursorTimeout.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..20eba24277f7d122692003a30b31f7d0db3a7fbd
+--- /dev/null
++++ b/src/tests/testCursorTimeout.cpp
+@@ -0,0 +1,34 @@
++/*
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "core/CursorTimeout.hpp"
++#include <QtTest>
++
++#include <limits>
++
++class TestCursorTimeout : public QObject
++{
++	Q_OBJECT
++private slots:
++	void boundsFiniteValues()
++	{
++		QCOMPARE(normalizeCursorTimeoutSeconds(-1.0, 10.0), 0.0);
++		QCOMPARE(normalizeCursorTimeoutSeconds(0.0, 10.0), 0.0);
++		QCOMPARE(normalizeCursorTimeoutSeconds(12.5, 10.0), 12.5);
++		QCOMPARE(normalizeCursorTimeoutSeconds(3600.0, 10.0), 3600.0);
++		QCOMPARE(normalizeCursorTimeoutSeconds(3601.0, 10.0), 3600.0);
++	}
++
++	void preservesCurrentValueForNonFiniteInput()
++	{
++		constexpr double current = 10.0;
++		QCOMPARE(normalizeCursorTimeoutSeconds(std::numeric_limits<double>::quiet_NaN(), current), current);
++		QCOMPARE(normalizeCursorTimeoutSeconds(std::numeric_limits<double>::infinity(), current), current);
++		QCOMPARE(normalizeCursorTimeoutSeconds(-std::numeric_limits<double>::infinity(), current), current);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestCursorTimeout)
++#include "testCursorTimeout.moc"
