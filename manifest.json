@@ -1010,6 +1010,20 @@
         "src/core/StelUtils.cpp",
         "src/tests/testGreekName.cpp"
       ]
+    },
+    {
+      "id": "0087",
+      "title": "Validate frame-rate settings",
+      "patch": "patches/0087-mainview-validate-frame-rate-settings.patch",
+      "report": "reports/0087-mainview-validate-frame-rate-settings.md",
+      "sha256": "568426b9df4bf5face6ce6a9be181c4bc5ba5a36814cfb32c5b53709e8904583",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/StelMainView.cpp",
+        "src/StelMainView.hpp",
+        "src/core/FrameRateSettings.hpp",
+        "src/tests/testFrameRateSettings.cpp"
+      ]
     }
   ]
 }

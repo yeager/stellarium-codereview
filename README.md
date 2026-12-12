@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-86 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+87 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
@@ -125,3 +125,4 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0084 | [Prioritize case-insensitive exact matches](reports/0084-core-prioritize-case-insensitive-exact-matches.md) | [diff](patches/0084-core-prioritize-case-insensitive-exact-matches.patch) |
 | 0085 | [Find exact search matches after the initial limit](reports/0085-core-find-exact-search-match-after-limit.md) | [diff](patches/0085-core-find-exact-search-match-after-limit.patch) |
 | 0086 | [Handle empty Greek-name input](reports/0086-core-handle-empty-greek-name-input.md) | [diff](patches/0086-core-handle-empty-greek-name-input.patch) |
+| 0087 | [Validate frame-rate settings](reports/0087-mainview-validate-frame-rate-settings.md) | [diff](patches/0087-mainview-validate-frame-rate-settings.patch) |

@@ -1,0 +1,142 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 267e0e56f2f39afa6178ae78e487d11d1fd809ae..88f851141da4f1ba8bdd583d10f2759b4272775c 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -989,6 +989,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testGreekName testGreekName)
+      SET_TARGET_PROPERTIES(testGreekName PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testFrameRateSettings tests/testFrameRateSettings.cpp)
++     TARGET_LINK_LIBRARIES(testFrameRateSettings ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testFrameRateSettings)
++     ADD_TEST(testFrameRateSettings testFrameRateSettings)
++     SET_TARGET_PROPERTIES(testFrameRateSettings PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testBinaryOrbitData tests/testBinaryOrbitData.cpp)
+      TARGET_LINK_LIBRARIES(testBinaryOrbitData ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testBinaryOrbitData)
+diff --git a/src/StelMainView.cpp b/src/StelMainView.cpp
+index ab0ca863abdc2b5bb7e9fe090a6efbc4827df254..78bee7240fd3bb2bdf3eb38fdedc8788beccbfcc 100644
+--- a/src/StelMainView.cpp
++++ b/src/StelMainView.cpp
+@@ -20,6 +20,7 @@
+ #define MOUSE_TRACKING
+ 
+ #include "StelMainView.hpp"
++#include "core/FrameRateSettings.hpp"
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+ #include "StelFileMgr.hpp"
+@@ -1534,6 +1535,20 @@ void StelMainView::initTitleI18n()
+ 	setWindowTitle(StelUtils::getApplicationName());
+ }
+ 
++void StelMainView::setMinFps(float requestedFps)
++{
++	minfps = constrainMinimumFps(requestedFps, minfps, maxfps);
++	StelApp::immediateSave("video/minimum_fps", minfps);
++	emit minFpsChanged(minfps);
++}
++
++void StelMainView::setMaxFps(float requestedFps)
++{
++	maxfps = constrainMaximumFps(requestedFps, maxfps, minfps);
++	StelApp::immediateSave("video/maximum_fps", maxfps);
++	emit maxFpsChanged(maxfps);
++}
++
+ void StelMainView::setFullScreen(bool b)
+ {
+ 	if (b)
+diff --git a/src/StelMainView.hpp b/src/StelMainView.hpp
+index 9b43d5c1512cb5386332e2638409ac16436e857f..2c87f442a2899dae894994ef9ebf14053ed355bf 100644
+--- a/src/StelMainView.hpp
++++ b/src/StelMainView.hpp
+@@ -206,12 +206,12 @@ public slots:
+ 	//! user events for some seconds to save power. However, if can be useful to set this to a high
+ 	//! value to improve playing smoothness in scripts.
+ 	//! @param m the new minimum fps setting.
+-	void setMinFps(float m) {minfps=qMin(m, maxfps); StelApp::immediateSave("video/minimum_fps", m); emit minFpsChanged(minfps);}
++	void setMinFps(float m);
+ 	//! Get the current minimum frames per second.
+ 	float getMinFps() const {return minfps;}
+ 	//! Set the maximum frames per second.
+ 	//! @param m the new maximum fps setting.
+-	void setMaxFps(float m) {maxfps = qMax(m, minfps); StelApp::immediateSave("video/maximum_fps", m); emit maxFpsChanged(maxfps);}
++	void setMaxFps(float m);
+ 	//! Get the current maximum frames per second.
+ 	float getMaxFps() const {return maxfps;}
+ 	//! Get the desired frame rate: a number in [minfps, maxfps]
+diff --git a/src/core/FrameRateSettings.hpp b/src/core/FrameRateSettings.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..23f811e905a4f0ae4a134f317249926a5ea403e3
+--- /dev/null
++++ b/src/core/FrameRateSettings.hpp
+@@ -0,0 +1,24 @@
++#ifndef FRAMERATESETTINGS_HPP
++#define FRAMERATESETTINGS_HPP
++
++#include <algorithm>
++#include <cmath>
++
++inline float normalizeFps(float requestedFps, float currentFps)
++{
++	if (!std::isfinite(requestedFps) || requestedFps <= 0.f)
++		return currentFps;
++	return std::max(requestedFps, 1.f);
++}
++
++inline float constrainMinimumFps(float requestedFps, float currentFps, float maximumFps)
++{
++	return std::min(normalizeFps(requestedFps, currentFps), maximumFps);
++}
++
++inline float constrainMaximumFps(float requestedFps, float currentFps, float minimumFps)
++{
++	return std::max(normalizeFps(requestedFps, currentFps), minimumFps);
++}
++
++#endif // FRAMERATESETTINGS_HPP
+diff --git a/src/tests/testFrameRateSettings.cpp b/src/tests/testFrameRateSettings.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..de3045fac7c7f630b12cb4d13e29929880066978
+--- /dev/null
++++ b/src/tests/testFrameRateSettings.cpp
+@@ -0,0 +1,37 @@
++/*
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "core/FrameRateSettings.hpp"
++#include <QtTest>
++
++#include <limits>
++
++class TestFrameRateSettings : public QObject
++{
++	Q_OBJECT
++private slots:
++	void rejectsInvalidRates()
++	{
++		constexpr float current = 18.f;
++		constexpr float maximum = 1000.f;
++		QCOMPARE(constrainMinimumFps(0.f, current, maximum), current);
++		QCOMPARE(constrainMinimumFps(-1.f, current, maximum), current);
++		QCOMPARE(constrainMinimumFps(std::numeric_limits<float>::quiet_NaN(), current, maximum), current);
++		QCOMPARE(constrainMinimumFps(std::numeric_limits<float>::infinity(), current, maximum), current);
++		QCOMPARE(constrainMaximumFps(0.f, maximum, current), maximum);
++		QCOMPARE(constrainMaximumFps(std::numeric_limits<float>::quiet_NaN(), maximum, current), maximum);
++	}
++
++	void keepsRatesOrderedAndTimerSafe()
++	{
++		QCOMPARE(constrainMinimumFps(2000.f, 18.f, 1000.f), 1000.f);
++		QCOMPARE(constrainMinimumFps(0.5f, 18.f, 1000.f), 1.f);
++		QCOMPARE(constrainMaximumFps(0.5f, 1000.f, 18.f), 18.f);
++		QCOMPARE(constrainMaximumFps(20000.f, 1000.f, 18.f), 20000.f);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestFrameRateSettings)
++#include "testFrameRateSettings.moc"
