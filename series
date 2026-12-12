@@ -142,3 +142,4 @@ patches/0141-remote-control-allow-multipart-bodies-at-size-limit.patch
 patches/0142-remote-control-preserve-plus-in-paths.patch
 patches/0143-remote-control-reject-truncated-percent-escapes.patch
 patches/0144-mosaic-camera-reject-invalid-polygon-coordinates.patch
+patches/0145-asterism-skip-legacy-coordinate-lines.patch

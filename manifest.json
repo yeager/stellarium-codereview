@@ -1724,6 +1724,19 @@
         "plugins/MosaicCamera/src/MosaicCameraJson.hpp",
         "plugins/MosaicCamera/src/test/testMosaicCamera.cpp"
       ]
+    },
+    {
+      "id": "0145",
+      "title": "Skip obsolete coordinate-based asterism lines",
+      "patch": "patches/0145-asterism-skip-legacy-coordinate-lines.patch",
+      "report": "reports/0145-asterism-skip-legacy-coordinate-lines.md",
+      "sha256": "44f9164a45fb0ba0c04e89de35beb9381fc04b0962833c613047fe07d59ebb2e",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/AsterismData.hpp",
+        "src/core/modules/Asterism.cpp",
+        "src/tests/testAsterismData.cpp"
+      ]
     }
   ]
 }

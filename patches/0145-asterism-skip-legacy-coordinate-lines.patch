@@ -1,0 +1,103 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1065,6 +1065,13 @@
+      ADD_TEST(testExoplanetChartData testExoplanetChartData)
+      SET_TARGET_PROPERTIES(testExoplanetChartData PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testAsterismData tests/testAsterismData.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testAsterismData PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testAsterismData Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testAsterismData)
++     ADD_TEST(testAsterismData testAsterismData)
++     SET_TARGET_PROPERTIES(testAsterismData PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testPoly5DistortionLimit tests/testPoly5DistortionLimit.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testPoly5DistortionLimit PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
+      TARGET_LINK_LIBRARIES(testPoly5DistortionLimit Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+--- a/src/core/AsterismData.hpp
++++ b/src/core/AsterismData.hpp
+@@ -0,0 +1,20 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef ASTERISMDATA_HPP
++#define ASTERISMDATA_HPP
++
++#include <QJsonArray>
++#include <QJsonValue>
++
++inline bool hasLegacyAsterismCoordinates(const QJsonArray& polylines)
++{
++	return !polylines.isEmpty() &&
++	       !polylines.at(0).toArray().isEmpty() &&
++	       polylines.at(0).toArray().at(0).isArray();
++}
++
++#endif // ASTERISMDATA_HPP
+--- a/src/core/modules/Asterism.cpp
++++ b/src/core/modules/Asterism.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "StelProjector.hpp"
+ #include "Asterism.hpp"
++#include "AsterismData.hpp"
+ #include "StelModuleMgr.hpp"
+ #include "StarMgr.hpp"
+ #include "NebulaMgr.hpp"
+@@ -152,23 +153,10 @@
+ 		return false;
+ 	}
+ 
+-	if (!polylines[0].toArray().isEmpty() && polylines[0].toArray()[0].isArray())
++	if (hasLegacyAsterismCoordinates(polylines))
+ 	{
+ 		qWarning().nospace() << "Coordinate array detected for asterism" << id << ". This is obsolete. Reformulate with Gaia stars. Skipping.";
+-		//if (polylines[0].toArray()[0].toArray().size() != 2)
+-		//{
+-		//	qWarning().nospace() << "Bad asterism point entry for asterism " << id
+-		//			     << " (" << culturalName.native << "): expected size 2, got " << polylines[0].toArray()[0].toArray().size();
+-		//	return false;
+-		//}
+-		//if (typeOfAsterism == Type::RayHelper)
+-		//{
+-		//	qWarning() << "Mismatch between asterism type and line data: got a ray helper, "
+-		//	              "but the line points contain two entries instead of one";
+-		//	return false;
+-		//}
+-		// The entry contains RA and dec instead of HIP catalog number
+-		typeOfAsterism = Type::TelescopicAsterism;
++		return false;
+ 	}
+ 
+ 	StelCore *core = StelApp::getInstance().getCore();
+--- a/src/tests/testAsterismData.cpp
++++ b/src/tests/testAsterismData.cpp
+@@ -0,0 +1,25 @@
++#include <QtTest>
++
++#include "AsterismData.hpp"
++
++class TestAsterismData : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void detectsLegacyCoordinateLines()
++	{
++		QVERIFY(hasLegacyAsterismCoordinates(QJsonArray{
++			QJsonArray{QJsonArray{12.5, -4.0}, QJsonArray{13.0, -5.0}, QJsonArray{14.0, -6.0}}
++		}));
++	}
++
++	void acceptsStarIdentifierLines()
++	{
++		QVERIFY(!hasLegacyAsterismCoordinates(QJsonArray{QJsonArray{123, 456, 789}}));
++		QVERIFY(!hasLegacyAsterismCoordinates(QJsonArray{}));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestAsterismData)
++#include "testAsterismData.moc"
