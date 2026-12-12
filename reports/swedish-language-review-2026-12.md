@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–072, 2 600 rader). Samtliga 2 718 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 594; totalt **636 översättningar korrigerades**. 18 872 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–073, 2 650 rader). Samtliga 2 768 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 599; totalt **641 översättningar korrigerades**. 18 822 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 872 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 822 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -67,7 +67,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 070 | 50 | 2 |
 | Planetary Features 071 | 50 | 5 |
 | Planetary Features 072 | 50 | 6 |
-| **Totalt** | **2718** | **636** |
+| Planetary Features 073 | 50 | 5 |
+| **Totalt** | **2768** | **641** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -728,6 +729,12 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 072 | `675ff39c65cc46069eb4094a61a0016d` | John E.; American amateur astronomer (1886-1970). | other: John E.; Amerikansk amatörastronom (1886–1970). | other: John E.; amerikansk amatörastronom (1886–1970). |
 | Planetary Features 072 | `d78b0d9017cb3a7e4e381a78c7b42685` | Gaston; French astronomer (b. 1866). | other: Gaston; fransk astronom (f. 1866). | other: Gaston; fransk astronom (född 1866). |
 | Planetary Features 072 | `699f9bd6b642359377ce5c7b2ba11e3d` | Town in Greece (Crete). | other: Stad i Grekland (Kreta). | other: Stad på Kreta i Grekland. |
+
+| Planetary Features 073 | `3e695206087b3ed2ba89bbf7d6bde935` | Town in Swaziland. | other: Stad i Swaziland. | other: Stad i Eswatini. |
+| Planetary Features 073 | `1853c16a7a769b36900a9e83b41d7770` | Theophile; French astronomer and meteorologist (1867-1954). | other: Theophile; fransk astronom och meteorolog (1867–1954). | other: Théophile; fransk astronom och meteorolog (1867–1954). |
+| Planetary Features 073 | `67a71e7565f5a0f363de68a4565d0f8f` | Hermann J.; American geneticist (1890-1967), and Carl H.; German astronomer (1851-1925). | other: Hermann J.; amerikansk genetiker (1890–1967), och Carl H.; tysk astronom (1851–1925). | other: Hermann J.; amerikansk genetiker (1890–1967) och Carl H.; tysk astronom (1851–1925). |
+| Planetary Features 073 | `7bf7dadd69e8b2c70132f2cd8ab62ec6` | Never | other: Aldrig | other: Never |
+| Planetary Features 073 | `6d5ee0b87af0dead142f7b152d8f864a` | Town in the Caroline Islands (Yap). | other: Stad i Karolinska öarna (Yap). | other: Stad i Karolinerna (Yap). |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
