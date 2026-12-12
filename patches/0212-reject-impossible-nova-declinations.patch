@@ -1,0 +1,108 @@
+diff --git a/plugins/Novae/src/Nova.cpp b/plugins/Novae/src/Nova.cpp
+index 697f45a..df20f8b 100644
+--- a/plugins/Novae/src/Nova.cpp
++++ b/plugins/Novae/src/Nova.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "Nova.hpp"
++#include "NovaCoordinates.hpp"
+ #include "StelObject.hpp"
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+@@ -72,8 +73,15 @@ Nova::Nova(const QVariantMap& map)
+ 	m3 = map.value("m3", -1).toInt();
+ 	m6 = map.value("m6", -1).toInt();
+ 	m9 = map.value("m9", -1).toInt();
+-	RA = StelUtils::getDecAngle(map.value("RA").toString());
+-	Dec = StelUtils::getDecAngle(map.value("Dec").toString());
++	const double rightAscension = StelUtils::getDecAngle(map.value("RA").toString());
++	const double declination = StelUtils::getDecAngle(map.value("Dec").toString());
++	if (!isValidNovaPosition(rightAscension, declination))
++	{
++		qWarning() << "Nova: INVALID coordinates for" << designation;
++		return;
++	}
++	RA = rightAscension;
++	Dec = declination;
+ 	StelUtils::spheToRect(RA, Dec, XYZ);
+ 	distance = map.value("distance").toDouble();
+ 
+diff --git a/plugins/Novae/src/NovaCoordinates.hpp b/plugins/Novae/src/NovaCoordinates.hpp
+new file mode 100644
+index 0000000..1e47709
+--- /dev/null
++++ b/plugins/Novae/src/NovaCoordinates.hpp
+@@ -0,0 +1,18 @@
++/*
++ * Stellarium Bright Novae plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#ifndef NOVACOORDINATES_HPP
++#define NOVACOORDINATES_HPP
++
++#include <cmath>
++
++constexpr double NOVA_MAX_DECLINATION_RADIANS = 1.57079632679489661923;
++
++inline bool isValidNovaPosition(double rightAscension, double declination)
++{
++	return std::isfinite(rightAscension) && std::isfinite(declination) &&
++	       declination >= -NOVA_MAX_DECLINATION_RADIANS && declination <= NOVA_MAX_DECLINATION_RADIANS;
++}
++
++#endif
+diff --git a/plugins/Novae/src/test/CMakeLists.txt b/plugins/Novae/src/test/CMakeLists.txt
+index 6a9720e..2a46146 100644
+--- a/plugins/Novae/src/test/CMakeLists.txt
++++ b/plugins/Novae/src/test/CMakeLists.txt
+@@ -4,3 +4,8 @@ ADD_EXECUTABLE(testNovaUpdateSchedule testNovaUpdateSchedule.cpp)
+ TARGET_LINK_LIBRARIES(testNovaUpdateSchedule Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+ ADD_TEST(testNovaUpdateSchedule testNovaUpdateSchedule)
+ SET_TARGET_PROPERTIES(testNovaUpdateSchedule PROPERTIES FOLDER "plugins/Novae/test")
++
++ADD_EXECUTABLE(testNovaCoordinates testNovaCoordinates.cpp)
++TARGET_LINK_LIBRARIES(testNovaCoordinates Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testNovaCoordinates testNovaCoordinates)
++SET_TARGET_PROPERTIES(testNovaCoordinates PROPERTIES FOLDER "plugins/Novae/test")
+diff --git a/plugins/Novae/src/test/testNovaCoordinates.cpp b/plugins/Novae/src/test/testNovaCoordinates.cpp
+new file mode 100644
+index 0000000..92f2e1a
+--- /dev/null
++++ b/plugins/Novae/src/test/testNovaCoordinates.cpp
+@@ -0,0 +1,35 @@
++/*
++ * Stellarium Bright Novae plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include <QtTest>
++#include <limits>
++
++#include "../NovaCoordinates.hpp"
++
++class TestNovaCoordinates : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsDeclinationLimits()
++	{
++		QVERIFY(isValidNovaPosition(0., -NOVA_MAX_DECLINATION_RADIANS));
++		QVERIFY(isValidNovaPosition(0., NOVA_MAX_DECLINATION_RADIANS));
++	}
++
++	void rejectsDeclinationOutsideSky()
++	{
++		QVERIFY(!isValidNovaPosition(0., NOVA_MAX_DECLINATION_RADIANS + 1e-6));
++		QVERIFY(!isValidNovaPosition(0., -NOVA_MAX_DECLINATION_RADIANS - 1e-6));
++	}
++
++	void rejectsNonFiniteCoordinates()
++	{
++		QVERIFY(!isValidNovaPosition(std::numeric_limits<double>::infinity(), 0.));
++		QVERIFY(!isValidNovaPosition(0., std::numeric_limits<double>::quiet_NaN()));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestNovaCoordinates)
++#include "testNovaCoordinates.moc"

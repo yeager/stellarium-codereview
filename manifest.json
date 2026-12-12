@@ -2572,6 +2572,19 @@
         "src/CMakeLists.txt",
         "src/tests/testRemoteSyncReconnectInterval.cpp"
       ]
+    },
+    {
+      "id": "0212",
+      "title": "Reject impossible nova declinations",
+      "patch": "patches/0212-reject-impossible-nova-declinations.patch",
+      "report": "reports/0212-reject-impossible-nova-declinations.md",
+      "sha256": "80da6757fb0700d1c2cbeb93d4d46454661b46323d5d17a418d72615cf600ac1",
+      "files": [
+        "plugins/Novae/src/Nova.cpp",
+        "plugins/Novae/src/NovaCoordinates.hpp",
+        "plugins/Novae/src/test/CMakeLists.txt",
+        "plugins/Novae/src/test/testNovaCoordinates.cpp"
+      ]
     }
   ]
 }

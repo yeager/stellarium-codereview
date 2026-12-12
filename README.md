@@ -265,4 +265,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0209 | Medium | [Check all polygons when resolving nebula texture conflicts](reports/0209-check-all-nebula-texture-polygons.md) | [patch](patches/0209-check-all-nebula-texture-polygons.patch) |
 | 0210 | Medium | [Save nebula texture configuration atomically](reports/0210-save-nebula-texture-config-atomically.md) | [patch](patches/0210-save-nebula-texture-config-atomically.patch) |
 | 0211 | Medium | [Default invalid RemoteSync reconnect intervals](reports/0211-default-invalid-remotesync-reconnect-interval.md) | [patch](patches/0211-default-invalid-remotesync-reconnect-interval.patch) |
+| 0212 | Medium | [Reject impossible nova declinations](reports/0212-reject-impossible-nova-declinations.md) | [patch](patches/0212-reject-impossible-nova-declinations.patch) |
 </details>

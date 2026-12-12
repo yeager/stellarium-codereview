@@ -278,3 +278,10 @@ For invalid RemoteSync reconnect interval settings, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target RemoteSync-static testRemoteSyncReconnectInterval
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testRemoteSyncReconnectInterval"
 ```
+
+For nova catalog declination validation, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target Novae-static testNovaCoordinates
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/Novae/src/test/testNovaCoordinates"
+```
