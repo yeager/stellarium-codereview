@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–051, 1 550 rader). Samtliga 1 668 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 501; totalt **543 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–052, 1 600 rader). Samtliga 1 718 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 502; totalt **544 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 922 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 872 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -46,7 +46,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 049 | 50 | 4 |
 | Planetary Features 050 | 50 | 3 |
 | Planetary Features 051 | 50 | 9 |
-| **Totalt** | **1668** | **543** |
+| Planetary Features 052 | 50 | 1 |
+| **Totalt** | **1718** | **544** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -601,6 +602,8 @@ Följande tabell innehåller varje granskad rad där den svenska måltexten änd
 | Planetary Features 051 | `b11e9dfdb5a2cab4348f3ec92a5fe8cb` | Portuguese port. | other: Portugisisk hamn. | other: Hamn i Portugal. |
 | Planetary Features 051 | `c1de375a8dbe461f4361005d92a08f0f` | James S., Jr.; American engineer (1920-2002). | other: James S., Jr; amerikansk ingenjör (1920–2002). | other: James S., Jr.; amerikansk ingenjör (1920–2002). |
 | Planetary Features 051 | `475b0f571b6e2b51f7472cbdb3e48e4b` | Pebas | other: ByggLead | other: Pebas |
+
+| Planetary Features 052 | `7c2e588dff6a111ff391615e87babb26` | Charles F., Jr; American astronomer (1926-1986). | other: Charles F., Jr; amerikansk astronom (1926–1986). | other: Charles F., Jr.; amerikansk astronom (1926–1986). |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
