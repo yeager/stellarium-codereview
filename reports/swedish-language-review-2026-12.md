@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–053, 1 650 rader). Samtliga 1 768 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 504; totalt **546 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–054, 1 700 rader). Samtliga 1 818 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 505; totalt **547 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 822 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 772 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -48,7 +48,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 051 | 50 | 9 |
 | Planetary Features 052 | 50 | 1 |
 | Planetary Features 053 | 50 | 2 |
-| **Totalt** | **1768** | **546** |
+| Planetary Features 054 | 50 | 1 |
+| **Totalt** | **1818** | **547** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -608,6 +609,8 @@ Följande tabell innehåller varje granskad rad där den svenska måltexten änd
 
 | Planetary Features 053 | `234bbc08d54075e66b0e204941636203` | Town in the Republic of Vanuatu. | other: Stad i republiken Vanuatu. | other: Stad i Republiken Vanuatu. |
 | Planetary Features 053 | `7159e435ec54d6b3e6433cdf7a8b3d2d` | American colonial town (Virginia). | other: Amerikansk kolonialstad (Virginia). | other: Amerikansk stad från kolonialtiden (Virginia). |
+
+| Planetary Features 054 | `3feaa6bf73a5bba7af6fa76c403cb6b5` | Ada | other: Ida | other: Ada |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
