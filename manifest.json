@@ -3326,6 +3326,17 @@
         "plugins/LensDistortionEstimator/src/LensImageSize.hpp",
         "src/tests/testLensImageSize.cpp"
       ]
+    },
+    {
+      "id": "0274",
+      "title": "Handle the equal-area antipode singularity",
+      "patch": "patches/0274-handle-equal-area-antipode-singularity.patch",
+      "report": "reports/0274-handle-equal-area-antipode-singularity.md",
+      "sha256": "0ec0c2efbd62ea5755e616db6745a528fb252678afe6258d8ea0df7b32a94d4a",
+      "files": [
+        "src/core/StelProjectorClasses.cpp",
+        "src/tests/testStelProjector.cpp"
+      ]
     }
   ]
 }

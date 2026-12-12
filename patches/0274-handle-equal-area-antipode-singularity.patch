@@ -1,0 +1,96 @@
+diff --git a/src/core/StelProjectorClasses.cpp b/src/core/StelProjectorClasses.cpp
+--- a/src/core/StelProjectorClasses.cpp
++++ b/src/core/StelProjectorClasses.cpp
+@@ -22,6 +22,7 @@
+ 
+ #include <limits>
+ #include <algorithm>
++#include <cmath>
+ 
+ #include <QOpenGLShaderProgram>
+ 
+@@ -154,7 +155,29 @@
+ bool StelProjectorEqualArea::forward(Vec3f &v) const
+ {
+ 	const float r = std::sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
+-	const float f = std::sqrt(2.f/(r*(r-v[2])));
++	if (!(r > 0.f) || !std::isfinite(r))
++	{
++		v[0] = 0.f;
++		v[1] = 0.f;
++		v[2] = -std::numeric_limits<float>::max();
++		return false;
++	}
++
++	float f;
++	if (v[2] <= 0.f)
++		f = std::sqrt(2.f/(r*(r-v[2])));
++	else
++	{
++		const float xySquared = v[0]*v[0] + v[1]*v[1];
++		if (!(xySquared > 0.f))
++		{
++			v[0] = 0.f;
++			v[1] = 0.f;
++			v[2] = -std::numeric_limits<float>::max();
++			return false;
++		}
++		f = std::sqrt(2.f*(r+v[2])/(r*xySquared));
++	}
+ 	v[0] *= f*static_cast<float>(widthStretch);
+ 	v[1] *= f;
+ 	v[2] = r;
+@@ -204,7 +227,24 @@
+ 	highp float widthStretch = PROJECTOR_FWD_widthStretch;
+ 
+ 	highp float r = length(v);
+-	highp float f = sqrt(2./(r*(r-v[2])));
++	if (r == 0.)
++	{
++		v = vec3(0., 0., -3.4028235e38);
++		return v;
++	}
++	highp float f;
++	if (v[2] <= 0.)
++		f = sqrt(2./(r*(r-v[2])));
++	else
++	{
++		highp float xySquared = dot(v.xy, v.xy);
++		if (xySquared == 0.)
++		{
++			v = vec3(0., 0., -3.4028235e38);
++			return v;
++		}
++		f = sqrt(2.*(r+v[2])/(r*xySquared));
++	}
+ 	v[0] *= f*widthStretch;
+ 	v[1] *= f;
+ 	v[2] = r;
+diff --git a/src/tests/testStelProjector.cpp b/src/tests/testStelProjector.cpp
+--- a/src/tests/testStelProjector.cpp
++++ b/src/tests/testStelProjector.cpp
+@@ -144,6 +144,24 @@
+ 						.toUtf8());
+ 
+ 	Vec3f a = Vec3f(0.f,0.f,0.f);
++	QVERIFY(!projection->forward(a));
++	QVERIFY(std::isfinite(a[0]));
++	QVERIFY(std::isfinite(a[1]));
++	QVERIFY(std::isfinite(a[2]));
++	QVERIFY(a[2] < 0.f);
++	a.set(0.f, 0.f, 1.f);
++	QVERIFY(!projection->forward(a));
++	QVERIFY(std::isfinite(a[0]));
++	QVERIFY(std::isfinite(a[1]));
++	QVERIFY(std::isfinite(a[2]));
++	QVERIFY(a[2] < 0.f);
++	a.set(0.0001f, 0.f, 1.f);
++	QVERIFY(projection->forward(a));
++	QVERIFY(std::isfinite(a[0]));
++	QVERIFY(std::isfinite(a[1]));
++	QVERIFY(std::isfinite(a[2]));
++	QVERIFY(qAbs(std::hypot(a[0], a[1]) - 2.f) < 0.001f);
++	a.set(0.f,0.f,-1.f);
+ 	QVERIFY(projection->forward(a));
+ 	a.set(1.f,1.f,1.f);
+ 	QVERIFY(projection->forward(a));

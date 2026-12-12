@@ -271,3 +271,4 @@ patches/0270-complete-partial-json-device-writes.patch
 patches/0271-write-script-output-as-utf8.patch
 patches/0272-reject-partial-satellite-download-writes.patch
 patches/0273-reject-too-small-lens-images.patch
+patches/0274-handle-equal-area-antipode-singularity.patch

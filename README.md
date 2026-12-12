@@ -257,7 +257,7 @@ Each report describes the defect, the fix, and the available validation. Severit
 </details>
 
 <details>
-<summary>0201–0273</summary>
+<summary>0201–0274</summary>
 
 | ID | Severity | Report | Patch |
 | --- | --- | --- | --- |
@@ -334,4 +334,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0271 | Medium | [Write script output as UTF-8](reports/0271-write-script-output-as-utf8.md) | [patch](patches/0271-write-script-output-as-utf8.patch) |
 | 0272 | Medium | [Reject partial satellite downloads](reports/0272-reject-partial-satellite-download-writes.md) | [patch](patches/0272-reject-partial-satellite-download-writes.patch) |
 | 0273 | Medium | [Reject undersized lens-calibration images](reports/0273-reject-too-small-lens-images.md) | [patch](patches/0273-reject-too-small-lens-images.patch) |
+| 0274 | Medium | [Handle the equal-area antipode singularity](reports/0274-handle-equal-area-antipode-singularity.md) | [patch](patches/0274-handle-equal-area-antipode-singularity.patch) |
 </details>

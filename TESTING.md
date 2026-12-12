@@ -503,3 +503,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target LensDistortionEstimator-static te
 "$STELLARIUM_BUILD_DIR/src/testLensImageSize"
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testLensImageSize$' --output-on-failure
 ```
+
+For equal-area projection singularity handling, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelProjector
+"$STELLARIUM_BUILD_DIR/src/testStelProjector" testStelProjectorEqualArea
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testStelProjector$' --output-on-failure
+```
