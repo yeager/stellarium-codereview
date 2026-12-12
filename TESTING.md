@@ -173,3 +173,10 @@ For convex polygon JSON round trips, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain testStelSphereGeometry
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry"
 ```
+
+For spherical point JSON round trips, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain testStelSphereGeometry
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry"
+```

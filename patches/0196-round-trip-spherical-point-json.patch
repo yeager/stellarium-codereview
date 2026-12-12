@@ -1,0 +1,65 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index 8120ac4..e61140d 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -662,7 +662,7 @@ QVariantList SphericalPoint::toQVariant() const
+ 	StelUtils::rectToSphe(&ra, &dec, n);
+ 	QVariantList l;
+ 	l << ra*M_180_PI << dec*M_180_PI;
+-	res << l;
++	res << QVariant::fromValue(l);
+ 	return res;
+ }
+ 
+@@ -1411,7 +1411,15 @@ SphericalRegionP SphericalRegionP::loadFromQVariant(const QVariantList& l)
+ 	if (!hasStringCode)
+ 		throw std::runtime_error("invalid region definition: expected an operator name");
+ 	const QString& code=l.at(0).toString();
+-	if (code=="CAP")
++	if (code=="POINT")
++	{
++		if (l.size() != 2)
++			throw std::runtime_error("invalid POINT description: one coordinate pair is required");
++		Vec3d point;
++		parseRaDec(l.at(1), point);
++		return SphericalRegionP(new SphericalPoint(point));
++	}
++	else if (code=="CAP")
+ 		return capFromQVariantList(l);
+ 	else if (code=="INTERSECTION")
+ 	{
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 59db599..9b7c22e 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -70,6 +70,18 @@ void TestStelSphericalGeometry::testConvexPolygonVariantRoundTrip()
+ 	}
+ }
+ 
++void TestStelSphericalGeometry::testSphericalPointVariantRoundTrip()
++{
++	Vec3d direction;
++	StelUtils::spheToRect(1.2, -0.4, direction);
++	const SphericalPoint point(direction);
++	const QVariant decoded = QJsonDocument::fromJson(point.toJSON()).toVariant();
++	QVERIFY(decoded.canConvert<QVariantList>());
++	const SphericalRegionP restored = SphericalRegionP::loadFromQVariant(decoded.toList());
++	QCOMPARE(restored->getType(), SphericalRegion::Point);
++	QVERIFY(restored->getPointInside().angle(direction) < 1e-10);
++}
++
+ void TestStelSphericalGeometry::initTestCase()
+ {
+ 	// Testing code for new polygon code
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index 4cf648e..3791333 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -67,6 +67,7 @@ private slots:
+ 	void testSerialize();
+ 	void testOctahedronPolygonJsonIsValid();
+ 	void testConvexPolygonVariantRoundTrip();
++	void testSphericalPointVariantRoundTrip();
+ 	void benchmarkCreatePolygon();
+ private:
+ 	// define a few polygonal shapes on the unit sphere. These should be Counterclockwise as seen from the inside.

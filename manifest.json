@@ -2379,6 +2379,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0196",
+      "title": "Round-trip spherical point JSON",
+      "patch": "patches/0196-round-trip-spherical-point-json.patch",
+      "report": "reports/0196-round-trip-spherical-point-json.md",
+      "sha256": "88417463157c176af9210bd05c01a4edf59182ebc660c8d540ebbd94b0c6ab1e",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }
