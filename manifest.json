@@ -1963,6 +1963,27 @@
         "plugins/Novae/src/test/CMakeLists.txt",
         "plugins/Novae/src/test/testNovaUpdateSchedule.cpp"
       ]
+    },
+    {
+      "id": "0164",
+      "title": "Fix satellite and meteor shower update schedules",
+      "patch": "patches/0164-fix-satellite-and-meteor-shower-schedules.patch",
+      "report": "reports/0164-fix-satellite-and-meteor-shower-schedules.md",
+      "sha256": "9ec3e7e4d44233ce7e0d75d5fcf40206d54e8c5b8049a7935d97a28110400dea",
+      "files": [
+        "plugins/Satellites/src/CMakeLists.txt",
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/Satellites.hpp",
+        "plugins/Satellites/src/SatelliteUpdateSchedule.hpp",
+        "plugins/Satellites/src/test/CMakeLists.txt",
+        "plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp",
+        "plugins/MeteorShowers/src/CMakeLists.txt",
+        "plugins/MeteorShowers/src/MeteorShowersMgr.cpp",
+        "plugins/MeteorShowers/src/MeteorShowersMgr.hpp",
+        "plugins/MeteorShowers/src/MeteorShowerUpdateSchedule.hpp",
+        "plugins/MeteorShowers/src/test/CMakeLists.txt",
+        "plugins/MeteorShowers/src/test/testMeteorShowerUpdateSchedule.cpp"
+      ]
     }
   ]
 }

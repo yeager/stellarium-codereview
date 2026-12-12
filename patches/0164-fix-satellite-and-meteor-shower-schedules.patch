@@ -1,0 +1,280 @@
+diff --git a/plugins/MeteorShowers/src/CMakeLists.txt b/plugins/MeteorShowers/src/CMakeLists.txt
+index bee4aa46c839227b361d2b94d7c2351878ce9a2f..2aee0437388bc0bae652b6cd1b694f9edb492003 100644
+--- a/plugins/MeteorShowers/src/CMakeLists.txt
++++ b/plugins/MeteorShowers/src/CMakeLists.txt
+@@ -13,6 +13,7 @@ SET(MeteorShowers_SRCS
+      MeteorShowers.hpp
+      MeteorShowers.cpp
+      MeteorShowersMgr.hpp
++     MeteorShowerUpdateSchedule.hpp
+      MeteorShowersMgr.cpp
+      MeteorObj.hpp
+      MeteorObj.cpp
+diff --git a/plugins/MeteorShowers/src/MeteorShowerUpdateSchedule.hpp b/plugins/MeteorShowers/src/MeteorShowerUpdateSchedule.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..04856a23c361f83bc31dc8e86ed71de1ff2f8bb3
+--- /dev/null
++++ b/plugins/MeteorShowers/src/MeteorShowerUpdateSchedule.hpp
+@@ -0,0 +1,24 @@
++/*
++ * Stellarium Meteor Showers plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef METEORSHOWERUPDATESCHEDULE_HPP
++#define METEORSHOWERUPDATESCHEDULE_HPP
++
++#include <QtGlobal>
++
++constexpr int MeteorShowerMinimumUpdateFrequencyHours = 1;
++constexpr int MeteorShowerMaximumUpdateFrequencyHours = 9999;
++
++inline int validMeteorShowerUpdateFrequencyHours(int hours)
++{
++	return qBound(MeteorShowerMinimumUpdateFrequencyHours, hours, MeteorShowerMaximumUpdateFrequencyHours);
++}
++
++inline qint64 meteorShowerUpdateIntervalSeconds(int hours)
++{
++	return static_cast<qint64>(validMeteorShowerUpdateFrequencyHours(hours)) * 3600;
++}
++
++#endif // METEORSHOWERUPDATESCHEDULE_HPP
+diff --git a/plugins/MeteorShowers/src/MeteorShowersMgr.cpp b/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
+index e556b5042c592eed3546f894b3ee98deeec9821d..7d2c18676e279792bbf6b76957d1deb55973d5f4 100644
+--- a/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
++++ b/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
+@@ -339,9 +339,9 @@ void MeteorShowersMgr::draw(StelCore* core)
+ void MeteorShowersMgr::checkForUpdates()
+ {
+ #if (QT_VERSION>=QT_VERSION_CHECK(6,0,0))
+-	if (m_enableAutoUpdates && m_lastUpdate.addSecs(static_cast<qint64>(m_updateFrequencyHours) * 3600) <= QDateTime::currentDateTime())
++	if (m_enableAutoUpdates && m_lastUpdate.addSecs(meteorShowerUpdateIntervalSeconds(m_updateFrequencyHours)) <= QDateTime::currentDateTime())
+ #else
+-	if (m_enableAutoUpdates && m_lastUpdate.addSecs(static_cast<qint64>(m_updateFrequencyHours) * 3600) <= QDateTime::currentDateTime() && m_networkManager->networkAccessible()==QNetworkAccessManager::Accessible)
++	if (m_enableAutoUpdates && m_lastUpdate.addSecs(meteorShowerUpdateIntervalSeconds(m_updateFrequencyHours)) <= QDateTime::currentDateTime() && m_networkManager->networkAccessible()==QNetworkAccessManager::Accessible)
+ #endif
+ 	{
+ 		updateCatalog();
+@@ -621,8 +621,8 @@ void MeteorShowersMgr::setEnableMarker(const bool& b)
+ 
+ void MeteorShowersMgr::setUpdateFrequencyHours(const int& hours)
+ {
+-	m_updateFrequencyHours = hours;
+-	m_conf->setValue(MS_CONFIG_PREFIX + "/update_frequency_hours", hours);
++	m_updateFrequencyHours = validMeteorShowerUpdateFrequencyHours(hours);
++	m_conf->setValue(MS_CONFIG_PREFIX + "/update_frequency_hours", m_updateFrequencyHours);
+ }
+ 
+ void MeteorShowersMgr::setEnableAutoUpdates(const bool& b)
+@@ -645,7 +645,7 @@ void MeteorShowersMgr::setLastUpdate(const QDateTime &datetime)
+ 
+ QDateTime MeteorShowersMgr::getNextUpdate()
+ {
+-	return m_lastUpdate.addSecs(m_updateFrequencyHours * 3600);
++	return m_lastUpdate.addSecs(meteorShowerUpdateIntervalSeconds(m_updateFrequencyHours));
+ }
+ 
+ void MeteorShowersMgr::displayMessage(const QString& message, const QString &hexColor)
+diff --git a/plugins/MeteorShowers/src/MeteorShowersMgr.hpp b/plugins/MeteorShowers/src/MeteorShowersMgr.hpp
+index 8921c94fca5878e7163d2e33d7d8f32362f038c4..c1d8c1436ecb5c000a670d4c078a2d73b7e95f1d 100644
+--- a/plugins/MeteorShowers/src/MeteorShowersMgr.hpp
++++ b/plugins/MeteorShowers/src/MeteorShowersMgr.hpp
+@@ -24,6 +24,7 @@
+ #include <QNetworkReply>
+ #include <QNetworkAccessManager>
+ 
++#include "MeteorShowerUpdateSchedule.hpp"
+ #include "StelGuiItems.hpp"
+ #include "StelModule.hpp"
+ #include "StelLocation.hpp"
+diff --git a/plugins/MeteorShowers/src/test/CMakeLists.txt b/plugins/MeteorShowers/src/test/CMakeLists.txt
+index 65aa82480169deefc5977fe610d3e72a2df3b9cc..1911f514d4ee6634017ebc12708465117aa77749 100644
+--- a/plugins/MeteorShowers/src/test/CMakeLists.txt
++++ b/plugins/MeteorShowers/src/test/CMakeLists.txt
+@@ -7,3 +7,8 @@ ADD_EXECUTABLE(testMeteorShowers testMeteorShowers.cpp testMeteorShowers.hpp)
+ TARGET_LINK_LIBRARIES(testMeteorShowers Qt${QT_VERSION_MAJOR}::Test MeteorShowers-static stelMain)
+ ADD_TEST(testMeteorShowers testMeteorShowers)
+ SET_TARGET_PROPERTIES(testMeteorShowers PROPERTIES FOLDER "plugins/MeteorShowers/test")
++
++ADD_EXECUTABLE(testMeteorShowerUpdateSchedule testMeteorShowerUpdateSchedule.cpp)
++TARGET_LINK_LIBRARIES(testMeteorShowerUpdateSchedule Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testMeteorShowerUpdateSchedule testMeteorShowerUpdateSchedule)
++SET_TARGET_PROPERTIES(testMeteorShowerUpdateSchedule PROPERTIES FOLDER "plugins/MeteorShowers/test")
+diff --git a/plugins/MeteorShowers/src/test/testMeteorShowerUpdateSchedule.cpp b/plugins/MeteorShowers/src/test/testMeteorShowerUpdateSchedule.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..2afcc66a65f2011bd12b18d724b9329bbff388ec
+--- /dev/null
++++ b/plugins/MeteorShowers/src/test/testMeteorShowerUpdateSchedule.cpp
+@@ -0,0 +1,29 @@
++/*
++ * Stellarium Meteor Showers plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++#include "../MeteorShowerUpdateSchedule.hpp"
++#include <limits>
++
++class TestMeteorShowerUpdateSchedule : public QObject
++{
++	Q_OBJECT
++private slots:
++	void clampsFrequencyToTheDialogRange()
++	{
++		QCOMPARE(validMeteorShowerUpdateFrequencyHours(std::numeric_limits<int>::min()), 1);
++		QCOMPARE(validMeteorShowerUpdateFrequencyHours(0), 1);
++		QCOMPARE(validMeteorShowerUpdateFrequencyHours(720), 720);
++		QCOMPARE(validMeteorShowerUpdateFrequencyHours(9999), 9999);
++		QCOMPARE(validMeteorShowerUpdateFrequencyHours(std::numeric_limits<int>::max()), 9999);
++	}
++	void calculatesIntervalsWithoutIntegerOverflow()
++	{
++		QCOMPARE(meteorShowerUpdateIntervalSeconds(720), qint64(2592000));
++		QCOMPARE(meteorShowerUpdateIntervalSeconds(std::numeric_limits<int>::max()), qint64(9999) * 3600);
++	}
++};
++QTEST_GUILESS_MAIN(TestMeteorShowerUpdateSchedule)
++#include "testMeteorShowerUpdateSchedule.moc"
+diff --git a/plugins/Satellites/src/CMakeLists.txt b/plugins/Satellites/src/CMakeLists.txt
+index 48e9bb600f5dcc80f2cdd34e2dc048a6e5e5c97f..bba5bcc53eac2ba44df1e7338c5d9f04602c8b5c 100644
+--- a/plugins/Satellites/src/CMakeLists.txt
++++ b/plugins/Satellites/src/CMakeLists.txt
+@@ -27,6 +27,7 @@ SET(Satellites_SRCS
+      gSatWrapper.hpp
+      gSatWrapper.cpp
+      Satellite.hpp
++     SatelliteUpdateSchedule.hpp
+      Satellite.cpp
+      Satellites.hpp
+      Satellites.cpp
+diff --git a/plugins/Satellites/src/SatelliteUpdateSchedule.hpp b/plugins/Satellites/src/SatelliteUpdateSchedule.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..de651e902d17bf1e8ec91225b25ef34399c7b21a
+--- /dev/null
++++ b/plugins/Satellites/src/SatelliteUpdateSchedule.hpp
+@@ -0,0 +1,24 @@
++/*
++ * Stellarium Satellites plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SATELLITEUPDATESCHEDULE_HPP
++#define SATELLITEUPDATESCHEDULE_HPP
++
++#include <QtGlobal>
++
++constexpr int SatelliteMinimumUpdateFrequencyHours = 2;
++constexpr int SatelliteMaximumUpdateFrequencyHours = 9999;
++
++inline int validSatelliteUpdateFrequencyHours(int hours)
++{
++	return qBound(SatelliteMinimumUpdateFrequencyHours, hours, SatelliteMaximumUpdateFrequencyHours);
++}
++
++inline qint64 satelliteUpdateIntervalSeconds(int hours)
++{
++	return static_cast<qint64>(validSatelliteUpdateFrequencyHours(hours)) * 3600;
++}
++
++#endif // SATELLITEUPDATESCHEDULE_HPP
+diff --git a/plugins/Satellites/src/Satellites.cpp b/plugins/Satellites/src/Satellites.cpp
+index 9dde3eab92091e55286a06cc13956dbc90e4b518..cbb326b700de17637b803b2aff8b86884b3319fe 100644
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -1215,7 +1215,7 @@ void Satellites::loadSettings()
+ 	// NOTE: Providing default values AND using restoreDefaultSettings() to create the section seems redundant. --BM 
+ 	
+ 	// updater related settings...
+-	updateFrequencyHours = qMax(2, conf->value("update_frequency_hours", 72).toInt());
++	updateFrequencyHours = validSatelliteUpdateFrequencyHours(conf->value("update_frequency_hours", 72).toInt());
+ 	// last update default is the first Towel Day.  <3 DA
+ 	setLastUpdate(QDateTime::fromString(conf->value("last_update", "2001-05-25T12:00:00").toString(), Qt::ISODate));
+ 	setFlagHintsVisible(conf->value("show_satellite_hints", true).toBool());
+@@ -2228,7 +2228,7 @@ int Satellites::removeWithoutModelReset(const QStringList& idList)
+ 
+ int Satellites::getSecondsToUpdate(void)
+ {
+-	QDateTime nextUpdate = lastUpdate.first.addSecs(updateFrequencyHours * 3600);
++	QDateTime nextUpdate = lastUpdate.first.addSecs(satelliteUpdateIntervalSeconds(updateFrequencyHours));
+ 	return QDateTime::currentDateTime().secsTo(nextUpdate);
+ }
+ 
+@@ -2681,7 +2681,7 @@ void Satellites::setTleEpochAgeDays(int age)
+ 
+ void Satellites::setUpdateFrequencyHours(int hours)
+ {
+-	hours = qMax(2, hours); // Since 2026, Celestrak requires 2-hour minimum!
++	hours = validSatelliteUpdateFrequencyHours(hours); // Since 2026, Celestrak requires 2-hour minimum!
+ 
+ 	if (updateFrequencyHours != hours)
+ 	{
+@@ -2694,7 +2694,7 @@ void Satellites::setUpdateFrequencyHours(int hours)
+ void Satellites::checkForUpdate(void)
+ {
+ 	if (updatesEnabled && (updateState != Updating)
+-	    && (lastUpdate.first.addSecs(updateFrequencyHours * 3600) <= QDateTime::currentDateTime()))
++	    && (lastUpdate.first.addSecs(satelliteUpdateIntervalSeconds(updateFrequencyHours)) <= QDateTime::currentDateTime()))
+ 	{
+ 		updateFromOnlineSources();
+ 	}
+diff --git a/plugins/Satellites/src/Satellites.hpp b/plugins/Satellites/src/Satellites.hpp
+index 77fd2323d8052d75430e20d94ad0d5250ad2a892..5468379badc77c7af2f4aabe48a7c907d68bba0f 100644
+--- a/plugins/Satellites/src/Satellites.hpp
++++ b/plugins/Satellites/src/Satellites.hpp
+@@ -22,6 +22,7 @@
+ 
+ #include "StelObjectModule.hpp"
+ #include "Satellite.hpp"
++#include "SatelliteUpdateSchedule.hpp"
+ #include "StelFader.hpp"
+ #include "StelLocation.hpp"
+ 
+diff --git a/plugins/Satellites/src/test/CMakeLists.txt b/plugins/Satellites/src/test/CMakeLists.txt
+index 035139dd720d3667dfaba730ba3894811b2e70a8..05cc7467ef29e2da4b63731b3bb89afe513c7179 100644
+--- a/plugins/Satellites/src/test/CMakeLists.txt
++++ b/plugins/Satellites/src/test/CMakeLists.txt
+@@ -8,3 +8,8 @@ TARGET_LINK_LIBRARIES(testSatellites Qt${QT_VERSION_MAJOR}::Test Satellites-stat
+ ADD_TEST(testSatellites testSatellites)
+ SET_TARGET_PROPERTIES(testSatellites PROPERTIES FOLDER "plugins/Satellites/test")
+ 
++
++ADD_EXECUTABLE(testSatelliteUpdateSchedule testSatelliteUpdateSchedule.cpp)
++TARGET_LINK_LIBRARIES(testSatelliteUpdateSchedule Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testSatelliteUpdateSchedule testSatelliteUpdateSchedule)
++SET_TARGET_PROPERTIES(testSatelliteUpdateSchedule PROPERTIES FOLDER "plugins/Satellites/test")
+diff --git a/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp b/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..3ec8f550355b6040da788fdf1e24d9a03dd3401d
+--- /dev/null
++++ b/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp
+@@ -0,0 +1,29 @@
++/*
++ * Stellarium Satellites plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++#include "../SatelliteUpdateSchedule.hpp"
++#include <limits>
++
++class TestSatelliteUpdateSchedule : public QObject
++{
++	Q_OBJECT
++private slots:
++	void clampsFrequencyToTheDialogRange()
++	{
++		QCOMPARE(validSatelliteUpdateFrequencyHours(std::numeric_limits<int>::min()), 2);
++		QCOMPARE(validSatelliteUpdateFrequencyHours(0), 2);
++		QCOMPARE(validSatelliteUpdateFrequencyHours(72), 72);
++		QCOMPARE(validSatelliteUpdateFrequencyHours(9999), 9999);
++		QCOMPARE(validSatelliteUpdateFrequencyHours(std::numeric_limits<int>::max()), 9999);
++	}
++	void calculatesIntervalsWithoutIntegerOverflow()
++	{
++		QCOMPARE(satelliteUpdateIntervalSeconds(72), qint64(259200));
++		QCOMPARE(satelliteUpdateIntervalSeconds(std::numeric_limits<int>::max()), qint64(9999) * 3600);
++	}
++};
++QTEST_GUILESS_MAIN(TestSatelliteUpdateSchedule)
++#include "testSatelliteUpdateSchedule.moc"
