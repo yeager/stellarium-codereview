@@ -1711,6 +1711,19 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0144",
+      "title": "Reject invalid Mosaic Camera polygon coordinates",
+      "patch": "patches/0144-mosaic-camera-reject-invalid-polygon-coordinates.patch",
+      "report": "reports/0144-mosaic-camera-reject-invalid-polygon-coordinates.md",
+      "sha256": "1f0e2105f3643728a2b13218f435047b436518cc00fc77553a2fc19226914f11",
+      "files": [
+        "plugins/MosaicCamera/src/CMakeLists.txt",
+        "plugins/MosaicCamera/src/MosaicCamera.cpp",
+        "plugins/MosaicCamera/src/MosaicCameraJson.hpp",
+        "plugins/MosaicCamera/src/test/testMosaicCamera.cpp"
+      ]
     }
   ]
 }

@@ -1,0 +1,120 @@
+--- a/plugins/MosaicCamera/src/CMakeLists.txt
++++ b/plugins/MosaicCamera/src/CMakeLists.txt
+@@ -10,6 +10,7 @@
+ SET(MosaicCamera_SRCS
+     MosaicCamera.hpp
+     MosaicCamera.cpp
++    MosaicCameraJson.hpp
+ )
+ IF (STELLARIUM_GUI_MODE STREQUAL "Standard")
+ LIST(APPEND MosaicCamera_SRCS
+--- a/plugins/MosaicCamera/src/MosaicCamera.cpp
++++ b/plugins/MosaicCamera/src/MosaicCamera.cpp
+@@ -28,6 +28,7 @@
+ #include "StelObject.hpp"
+ #include "StelObjectMgr.hpp"
+ #include "MosaicCamera.hpp"
++#include "MosaicCameraJson.hpp"
+ #include "MosaicCameraDialog.hpp"
+ #include "StelUtils.hpp"
+ #include "StelVersion.hpp"
+@@ -352,17 +353,12 @@
+ 		for (int j = 0; j < cornersArray.size(); ++j)
+ 		{
+ 			QVector<QPointF> polygon;
+-			QJsonArray polygonArray = cornersArray[j].toArray();
+-			for (int k = 0; k < polygonArray.size(); ++k)
++			if (parseMosaicCameraPolygon(cornersArray.at(j), polygon))
+ 			{
+-				QJsonArray pointArray = polygonArray[k].toArray();
+-				if (pointArray.size() == 2)
+-				{
+-					QPointF point(pointArray[0].toDouble(), pointArray[1].toDouble());
+-					polygon.append(point);
+-				}
++				set.corners.append(polygon);
+ 			}
+-			set.corners.append(polygon);
++			else
++				qWarning() << "Invalid polygon coordinates in" << filename << "set" << set.name << "polygon" << j;
+ 		}
+ 
+ 		// Read color
+--- a/plugins/MosaicCamera/src/MosaicCameraJson.hpp
++++ b/plugins/MosaicCamera/src/MosaicCameraJson.hpp
+@@ -0,0 +1,45 @@
++/*
++ * Stellarium Mosaic Camera plugin
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef MOSAICCAMERAJSON_HPP
++#define MOSAICCAMERAJSON_HPP
++
++#include <QJsonArray>
++#include <QJsonValue>
++#include <QPointF>
++#include <QVector>
++
++#include <cmath>
++#include <utility>
++
++inline bool parseMosaicCameraPolygon(const QJsonValue& value, QVector<QPointF>& result)
++{
++	if (!value.isArray())
++		return false;
++
++	QVector<QPointF> polygon;
++	const QJsonArray points = value.toArray();
++	polygon.reserve(points.size());
++	for (const QJsonValue& pointValue : points)
++	{
++		if (!pointValue.isArray())
++			return false;
++		const QJsonArray point = pointValue.toArray();
++		if (point.size() != 2 || !point.at(0).isDouble() || !point.at(1).isDouble())
++			return false;
++
++		const double x = point.at(0).toDouble();
++		const double y = point.at(1).toDouble();
++		if (!std::isfinite(x) || !std::isfinite(y))
++			return false;
++		polygon.append(QPointF(x, y));
++	}
++
++	result = std::move(polygon);
++	return true;
++}
++
++#endif // MOSAICCAMERAJSON_HPP
+--- a/plugins/MosaicCamera/src/test/testMosaicCamera.cpp
++++ b/plugins/MosaicCamera/src/test/testMosaicCamera.cpp
+@@ -1,4 +1,5 @@
+ #include "MosaicCamera.hpp"
++#include "MosaicCameraJson.hpp"
+ #include <QtTest>
+ 
+ class TestMosaicCamera : public QObject
+@@ -11,6 +12,21 @@
+ 		QVERIFY(!MosaicCamera::hasPolygonSetMetadata(QJsonArray{QJsonValue(1)}));
+ 		QVERIFY(MosaicCamera::hasPolygonSetMetadata(QJsonArray{QJsonObject{{"camera_name", "Test"}}}));
+ 	}
++
++	void polygonCoordinatesMustBeNumericAndFinite()
++	{
++		QVector<QPointF> polygon;
++		QVERIFY(parseMosaicCameraPolygon(QJsonArray{QJsonArray{1.5, -2.0}, QJsonArray{3.0, 4.5}}, polygon));
++		QCOMPARE(polygon, QVector<QPointF>({QPointF(1.5, -2.0), QPointF(3.0, 4.5)}));
++
++		const QVector<QPointF> original = polygon;
++		QVERIFY(!parseMosaicCameraPolygon(QJsonArray{QJsonArray{QStringLiteral("bad"), 2.0}}, polygon));
++		QCOMPARE(polygon, original);
++		QVERIFY(!parseMosaicCameraPolygon(QJsonArray{QJsonArray{QJsonValue::Null, 2.0}}, polygon));
++		QCOMPARE(polygon, original);
++		QVERIFY(!parseMosaicCameraPolygon(QJsonArray{QJsonArray{1.0}}, polygon));
++		QCOMPARE(polygon, original);
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestMosaicCamera)
