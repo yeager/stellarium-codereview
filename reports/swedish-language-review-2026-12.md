@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–068, 2 400 rader). Samtliga 2 518 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 579; totalt **621 översättningar korrigerades**. 19 072 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–069, 2 450 rader). Samtliga 2 568 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 581; totalt **623 översättningar korrigerades**. 19 022 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 072 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 022 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -63,7 +63,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 066 | 50 | 10 |
 | Planetary Features 067 | 50 | 5 |
 | Planetary Features 068 | 50 | 6 |
-| **Totalt** | **2518** | **621** |
+| Planetary Features 069 | 50 | 2 |
+| **Totalt** | **2568** | **623** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -705,6 +706,9 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 068 | `671fe7747d940cf7d6ae0e33fcc7012f` | James H.; British physicist, astronomer (1877-1946). | other: James H.; brittisk fysiker, astronom (1877–1946). | other: James H.; brittisk fysiker och astronom (1877–1946). |
 | Planetary Features 068 | `19116168e429bb538bf9fd8efcf049ee` | Frederick; Dutch astronomer (1808-1872). | other: Frederick; holländsk astronom (1808–1872). | other: Frederik; nederländsk astronom (1808–1872). |
 | Planetary Features 068 | `aa63453bbdfe4daa8512ad0c769a6b96` | Town in Zimbabwe. | other: Town i Zimbabwe. | other: Stad i Zimbabwe. |
+
+| Planetary Features 069 | `3059e7f0a05bd35f0e24473807524925` | Kinda | other: Ungefär | other: Kinda |
+| Planetary Features 069 | `9332d73c7af7ff97e229672b3a71bdd0` | French Guianan launch site. | other: Uppskjutningsplats i Franska Guianan. | other: Uppskjutningsplats i Franska Guyana. |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
