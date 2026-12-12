@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–057, 1 850 rader). Samtliga 1 968 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 511; totalt **553 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–058, 1 900 rader). Samtliga 2 018 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 517; totalt **559 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 622 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 572 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -52,7 +52,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 055 | 50 | 0 |
 | Planetary Features 056 | 50 | 3 |
 | Planetary Features 057 | 50 | 3 |
-| **Totalt** | **1968** | **553** |
+| Planetary Features 058 | 50 | 6 |
+| **Totalt** | **2018** | **559** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -624,6 +625,12 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 057 | `0a6f71b406b2e4ea1d3351af26f6c2c1` | Leon P.; French meteorologist (1855-1913). | other: Leon P.; fransk meteorolog (1855–1913). | other: Léon P.; fransk meteorolog (1855–1913). |
 | Planetary Features 057 | `617db3dc19a55126d5b3df663dbba655` | Francois J.; Belgian astronomer (1846-1911). | other: Francois J.; belgisk astronom (1846–1911). | other: François J.; belgisk astronom (1846–1911). |
 | Planetary Features 057 | `ef42ec2acc4dbe99be2ca197f4a411f0` | Tile | other: Sida vid sida | other: Tile |
+| Planetary Features 058 | `19b508763f5cb51304d846d8761ca56f` | Troika | other: Trojka | other: Troika |
+| Planetary Features 058 | `566b2f3131e12c032b84235fc8a77c86` | Troy | other: Troja | other: Troy |
+| Planetary Features 058 | `7604bd5f37a71e6c11f4d8a738083ba3` | Town in Botswana. | other: Town i Botswana. | other: Stad i Botswana. |
+| Planetary Features 058 | `63f4e3ee62fa932285741ee1e4e892f4` | Japanese mission control site. | other: Japansk kontrollplats för uppdraget. | other: Japansk plats för uppdragskontroll. |
+| Planetary Features 058 | `1bdb2a34b9d0320bc74387e85dbe03e6` | Walter S.; American astronomer (1876-1956). | other: Walter S.; Amerikansk astronom (1876–1956). | other: Walter S.; amerikansk astronom (1876–1956). |
+| Planetary Features 058 | `2320780c2299fef4662497e1f3ea2178` | Jean L.; American naturalist (1807-1873). | other: Jean L.; Amerikansk naturforskare (1807–1873). | other: Jean L.; amerikansk naturforskare (1807–1873). |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
