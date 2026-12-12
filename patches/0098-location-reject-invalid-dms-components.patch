@@ -1,0 +1,28 @@
+diff --git a/src/core/LocationCoordinateParser.hpp b/src/core/LocationCoordinateParser.hpp
+index 6cf23f0..701a837 100644
+--- a/src/core/LocationCoordinateParser.hpp
++++ b/src/core/LocationCoordinateParser.hpp
+@@ -32,7 +32,7 @@ inline float parseAngle(const QString& text, bool* ok)
+ 	const float degrees = match.captured(1).toFloat(&degreesOK);
+ 	const float minutes = match.captured(2).isEmpty() ? 0.f : match.captured(2).toFloat(&minutesOK);
+ 	const float seconds = match.captured(3).isEmpty() ? 0.f : match.captured(3).toFloat(&secondsOK);
+-	*ok = degreesOK && minutesOK && secondsOK;
++	*ok = degreesOK && minutesOK && secondsOK && minutes < 60.f && seconds < 60.f;
+ 	if (!*ok)
+ 		return 0.f;
+ 
+diff --git a/src/tests/testLocationDistance.cpp b/src/tests/testLocationDistance.cpp
+index edb61a9..47dbf52 100644
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -49,6 +49,10 @@ private slots:
+ 		QVERIFY(ok);
+ 		StelLocationCoordinates::parseAngle("12°junk", &ok);
+ 		QVERIFY(!ok);
++		StelLocationCoordinates::parseAngle("12°60'", &ok);
++		QVERIFY(!ok);
++		StelLocationCoordinates::parseAngle("12°30'60\"", &ok);
++		QVERIFY(!ok);
+ 	}
+ 
+ 	void isValidRejectsOutOfRangeCoordinates()

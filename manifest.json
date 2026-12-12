@@ -1145,6 +1145,17 @@
         "src/core/StelLocationMgr.cpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0098",
+      "title": "Reject out-of-range DMS components",
+      "patch": "patches/0098-location-reject-invalid-dms-components.patch",
+      "report": "reports/0098-location-reject-invalid-dms-components.md",
+      "sha256": "461a48d486c25421897eef5b97472fe21155aadb59bc44322010f631c60f606e",
+      "files": [
+        "src/core/LocationCoordinateParser.hpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }

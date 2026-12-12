@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-97 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+98 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
@@ -143,3 +143,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0097 | [Reject malformed DMS location input](reports/0097-location-reject-malformed-dms-input.md) | [diff](patches/0097-location-reject-malformed-dms-input.patch) |
 
 | 0097 | [Reject malformed DMS location input](reports/0097-location-reject-malformed-dms-input.md) | [diff](patches/0097-location-reject-malformed-dms-input.patch) |
+
+| 0098 | [Reject out-of-range DMS components](reports/0098-location-reject-invalid-dms-components.md) | [diff](patches/0098-location-reject-invalid-dms-components.patch) |
