@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–062, 2 100 rader). Samtliga 2 218 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 536; totalt **578 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–063, 2 150 rader). Samtliga 2 268 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 545; totalt **587 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 372 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 322 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -57,7 +57,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 060 | 50 | 5 |
 | Planetary Features 061 | 50 | 4 |
 | Planetary Features 062 | 50 | 7 |
-| **Totalt** | **2218** | **578** |
+| Planetary Features 063 | 50 | 9 |
+| **Totalt** | **2268** | **587** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -654,6 +655,15 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 062 | `fe1d69fe309d243a7b9b6874c47a51ef` | Town in the Republic of Korea. | other: Stad i Republiken Korea. | other: Stad i Sydkorea. |
 | Planetary Features 062 | `a0de6037a5c2ea5dad75246ed438557b` | Circle | other: Cirkel | other: Circle |
 | Planetary Features 062 | `cd687da4a689fc58aab399ef23a2e007` | Cobalt | other: Kobolt | other: Cobalt |
+| Planetary Features 063 | `cbaf7d4eee635874ff2d3ebabf6bab64` | Jose; Spanish astronomer (1868-1937). | other: Jose; spansk astronom (1868–1937). | other: José; spansk astronom (1868–1937). |
+| Planetary Features 063 | `9624ad6cda460c091341c7146b5a811a` | Copernicus | other: Kopernikus | other: Copernicus |
+| Planetary Features 063 | `d178198d64f8d1d0becd060973ff1ccc` | Cost | other: Kostnad | other: Cost |
+| Planetary Features 063 | `59348370218a17bcd459c30b9c830535` | Cue | other: Ledtråd | other: Cue |
+| Planetary Features 063 | `5370185b0f7e11044efda470197f7f82` | Town in Western Australia. | other: Stad i västra Australien. | other: Stad i Västaustralien. |
+| Planetary Features 063 | `db41988060493890f3e8aa87a9499895` | Spanish port. | other: Spansk hamn. | other: Hamn i Spanien. |
+| Planetary Features 063 | `c64123dec5a7dc659b946b4f5e5bade4` | Dank | other: Tack | other: Dank |
+| Planetary Features 063 | `0cccf8a33a436588f56896315ad7dedb` | Gerard Henri; American astronomer (1918-1995). | other: Gerard Henri; amerikansk astronom (1918–1995). | other: Gérard Henri; amerikansk astronom (1918–1995). |
+| Planetary Features 063 | `4b67a9325f4eae42e94c73b0a230eeef` | Dein | other: Din | other: Dein |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
@@ -669,7 +679,7 @@ Följande problem gäller källbeskrivningarna, inte svensk grammatik. Översät
 - Källtexterna använder breda eller daterade etiketter som ”Bushman”, ”Pygmy”, ”Tupi-Guarani Indians”, ”Sioux”, ”Chibcha” och ”Mordvinian”; specifik grupp eller språk bör anges där källan medger det.
 - Namarrkun kallas endast ”Australian lightning man” trots specifik koppling till Kunwinjku/Kuninjku. Päive kallas ”Saami-Lapp”.
 - Hatchawa har den misstänkta kombinationen ”Yaroro (Slavic)”; namnet/traditionen behöver kontrolleras.
-- Tien Mu-texten stavar ”Lightening” där ”Lightning” verkar avses. Reshet-texten stavar ”Caananite” i stället för ”Canaanite”. Qechua bör vara Quechua. Babakin-beskrivningen anger ”builder” och levnadsår 1914–1970; USGS-gazetteern anger sovjetisk rymdforskare Georgii Nikolaevich (1914–1971). Cerullis namn är felstavat ”Vicenzo” i källan; det korrekta namnet är Vincenzo [Treccani](https://www.treccani.it/enciclopedia/vincenzo-cerulli_%28Enciclopedia-Italiana%29/).
+- Tien Mu-texten stavar ”Lightening” där ”Lightning” verkar avses. Reshet-texten stavar ”Caananite” i stället för ”Canaanite”. Qechua bör vara Quechua. Babakin-beskrivningen anger ”builder” och levnadsår 1914–1970; USGS-gazetteern anger sovjetisk rymdforskare Georgii Nikolaevich (1914–1971). Cerullis namn är felstavat ”Vicenzo” i källan; det korrekta namnet är Vincenzo [Treccani](https://www.treccani.it/enciclopedia/vincenzo-cerulli_%28Enciclopedia-Italiana%29/). Källan till Comas Sola och de Vaucouleurs utelämnar accenterna i förnamnen José och Gérard; deras korrekta namnformer framgår av [USGS-gazetteern](https://planetarynames.wr.usgs.gov/Feature/1276) och [National Academy of Sciences](https://www.nationalacademies.org/read/10683/chapter/7).
 
 ## Kvalitetssäkring
 
