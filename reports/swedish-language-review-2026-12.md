@@ -6,7 +6,7 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–066, 2 300 rader). Samtliga 2 418 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 568; totalt **610 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–067, 2 350 rader). Samtliga 2 468 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 573; totalt **615 översättningar korrigerades**. 19 122 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
 Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 172 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
@@ -61,7 +61,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 064 | 50 | 4 |
 | Planetary Features 065 | 50 | 9 |
 | Planetary Features 066 | 50 | 10 |
-| **Totalt** | **2418** | **610** |
+| Planetary Features 067 | 50 | 5 |
+| **Totalt** | **2468** | **615** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -690,6 +691,12 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 066 | `76aef3fcf581fade6f704ed978f7cb9a` | John B.; British physiologist-geneticist (1892-1964). | other: John B.; brittisk fysiolog-genetiker (1892–1964). | other: John B.; brittisk fysiolog och genetiker (1892–1964). |
 | Planetary Features 066 | `9d5940e5930a8118ae82b294cabef6b2` | Ham | other: Skinka | other: Ham |
 | Planetary Features 066 | `a0c7d8db6a8c76cdf504d149ad367b4d` | Hamelin | other: Hameln | other: Hamelin |
+
+| Planetary Features 067 | `5c35ec528508ddf3428f387e337e5859` | Hope | other: Hopp | other: Hope |
+| Planetary Features 067 | `13be4198ac16cc117baece3a158deb89` | Robert A.; American author (1907-1988). | other: Robert A.; Amerikansk författare (1907–1988). | other: Robert A.; amerikansk författare (1907–1988). |
+| Planetary Features 067 | `50b029cb1a5963fd53e8c708fd39fe2a` | Greek astronomer (c. 160-125 B.C.). | other: Grekisk astronom (ca 160–125 f.Kr.). | other: Grekisk astronom (cirka 160–125 f.Kr.). |
+| Planetary Features 067 | `98a1ecbe033addfb66f14eab2d6d45a6` | American mission control site. | other: Amerikansk kontrollplats för uppdraget. | other: Amerikansk uppdragskontrollcentral. |
+| Planetary Features 067 | `1f3f0b19f2f79deda814cfb90b9c6f24` | Christiaan; Dutch physicist-astronomer (1629-1695). | other: Christiaan; holländsk fysiker och astronom (1629–1695). | other: Christiaan; nederländsk fysiker och astronom (1629–1695). |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
