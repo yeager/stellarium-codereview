@@ -254,6 +254,13 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0198 | Medium | [Preserve HiPS release time in cache versions](reports/0198-keep-minute-hiPS-release-cache-version.md) | [patch](patches/0198-keep-minute-hiPS-release-cache-version.patch) |
 | 0199 | Medium | [Fall back to standard UTM zones outside special bands](reports/0199-fallback-to-standard-utm-zones-outside-special-bands.md) | [patch](patches/0199-fallback-to-standard-utm-zones-outside-special-bands.patch) |
 | 0200 | Low | [Validate Remote Control window dimensions](reports/0200-reject-invalid-remote-window-dimensions.md) | [patch](patches/0200-reject-invalid-remote-window-dimensions.patch) |
+</details>
+
+<details>
+<summary>0201–0260</summary>
+
+| ID | Severity | Report | Patch |
+| --- | --- | --- | --- |
 | 0201 | Medium | [Reject non-finite Remote Control movement values](reports/0201-reject-nonfinite-remote-movement-values.md) | [patch](patches/0201-reject-nonfinite-remote-movement-values.patch) |
 | 0202 | Low | [Reject non-finite satellite extra data](reports/0202-reject-nonfinite-satellite-extra-data.md) | [patch](patches/0202-reject-nonfinite-satellite-extra-data.patch) |
 | 0203 | Medium | [Include nearby Time Navigator events](reports/0203-include-nearby-time-navigator-events.md) | [patch](patches/0203-include-nearby-time-navigator-events.patch) |
@@ -310,8 +317,8 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0254 | Medium | [Validate SIMBAD result coordinates](reports/0254-validate-simbad-result-coordinates.md) | [patch](patches/0254-validate-simbad-result-coordinates.patch) |
 | 0255 | Medium | [Reject non-finite imported pixel coordinates](reports/0255-reject-nonfinite-imported-pixel-coordinates.md) | [patch](patches/0255-reject-nonfinite-imported-pixel-coordinates.patch) |
 | 0256 | Low | [Skip non-finite Exoplanet chart points](reports/0256-skip-nonfinite-exoplanet-chart-points.md) | [patch](patches/0256-skip-nonfinite-exoplanet-chart-points.patch) |
-</details>
 | 0257 | Low | [Reject non-finite SIMBAD search positions](reports/0257-reject-nonfinite-simbad-recent-coordinates.md) | [patch](patches/0257-reject-nonfinite-simbad-recent-coordinates.patch) |
 | 0258 | Low | [Fix leading-decimal CSS pixel scaling](reports/0258-fix-leading-decimal-css-pixel-scaling.md) | [patch](patches/0258-fix-leading-decimal-css-pixel-scaling.patch) |
 | 0259 | Low | [Reject invalid exoplanet coordinates](reports/0259-reject-invalid-exoplanet-coordinates.md) | [patch](patches/0259-reject-invalid-exoplanet-coordinates.patch) |
 | 0260 | Medium | [Guard short Creative Commons license strings](reports/0260-guard-short-creative-commons-license.md) | [patch](patches/0260-guard-short-creative-commons-license.patch) |
+</details>
