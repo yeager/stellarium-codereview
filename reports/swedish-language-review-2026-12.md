@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–050, 1 500 rader). Samtliga 1 618 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 492; totalt **534 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–051, 1 550 rader). Samtliga 1 668 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 501; totalt **543 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 972 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 922 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -45,7 +45,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 048 | 50 | 7 |
 | Planetary Features 049 | 50 | 4 |
 | Planetary Features 050 | 50 | 3 |
-| **Totalt** | **1618** | **534** |
+| Planetary Features 051 | 50 | 9 |
+| **Totalt** | **1668** | **543** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -590,6 +591,16 @@ Följande tabell innehåller varje granskad rad där den svenska måltexten änd
 | Planetary Features 050 | `1cda37cc663b71f2b70c9bc4c04896f7` | American colonial town (Maryland). | other: Amerikansk kolonialstad (Maryland). | other: Amerikansk stad från kolonialtiden (Maryland). |
 | Planetary Features 050 | `d9c5db3ce9af448c53f5e26ccf92c886` | Soviet tracking site (Soviet spelling used). | other: Sovjetisk spårningssajt (sovjetisk stavning används). | other: Sovjetisk spårningsstation (namn enligt sovjetisk stavning). |
 | Planetary Features 050 | `c228bd1a2f1d368ad16250c1bd4401e4` | Goldstone | other: Guldsten | other: Goldstone |
+
+| Planetary Features 051 | `46f767544a929bef75bbfc57540613a7` | American tracking site. | other: Amerikansk spårningssida. | other: Amerikansk spårningsstation. |
+| Planetary Features 051 | `942c8ac710971a51ead1cff201c06896` | Town in the Commonwealth of the Bahamas. | other: Stad i samväldet Bahamas. | other: Stad på Bahamas. |
+| Planetary Features 051 | `347339d412536fc06a598ddf70c00d24` | Republic of South Africa tracking site. | other: Republiken Sydafrikas spårningswebbplats. | other: Spårningsstation i Republiken Sydafrika. |
+| Planetary Features 051 | `af3c27344bfe5b791b00490e847617d2` | Soviet mission control site. | other: Sovjetisk kontrollplats för uppdraget. | other: Sovjetisk markstation för uppdragskontroll. |
+| Planetary Features 051 | `dfdef8ab2302a8c5a0d35da48d017297` | Jamaican port. | other: Jamaicansk hamn. | other: Hamn på Jamaica. |
+| Planetary Features 051 | `dbeb955cdc92c4fdf60c25d4069cab69` | Mexican port. | other: Mexikansk hamn. | other: Hamn i Mexiko. |
+| Planetary Features 051 | `b11e9dfdb5a2cab4348f3ec92a5fe8cb` | Portuguese port. | other: Portugisisk hamn. | other: Hamn i Portugal. |
+| Planetary Features 051 | `c1de375a8dbe461f4361005d92a08f0f` | James S., Jr.; American engineer (1920-2002). | other: James S., Jr; amerikansk ingenjör (1920–2002). | other: James S., Jr.; amerikansk ingenjör (1920–2002). |
+| Planetary Features 051 | `475b0f571b6e2b51f7472cbdb3e48e4b` | Pebas | other: ByggLead | other: Pebas |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
