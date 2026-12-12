@@ -1191,6 +1191,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0102",
+      "title": "Reject non-finite spherical-region angles",
+      "patch": "patches/0102-core-reject-nonfinite-region-angles.patch",
+      "report": "reports/0102-core-reject-nonfinite-region-angles.md",
+      "sha256": "23c8f224769601fd81ea2e81a3d69a245af3747f679c12ae0cd5704335f26d53",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

@@ -1,0 +1,55 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index ba36a4c..6872f5d 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -1263,8 +1263,8 @@ SphericalRegionP capFromQVariantList(const QVariantList& l)
+ 	parseRaDec(l.at(1), v);
+ 	bool ok;
+ 	double d = l.at(2).toDouble(&ok)*M_PI/180.;
+-	if (!ok)
+-		throw std::runtime_error(qPrintable(QString("invalid aperture angle: \"%1\" (expect a double value in degree)").arg(l.at(2).toString())));
++	if (!ok || !std::isfinite(d))
++		throw std::runtime_error(qPrintable(QString("invalid aperture angle: \"%1\" (expect a finite double value in degree)").arg(l.at(2).toString())));
+ 	return SphericalRegionP(new SphericalCap(v,std::cos(d)));
+ }
+ 
+@@ -1301,7 +1301,7 @@ QVector<Vec3d> pathFromQVariantList(const QVariantList& l)
+ 			parseRaDec(elemList.at(1), axis);
+ 			bool ok;
+ 			double angle = elemList.at(2).toDouble(&ok)*M_PI/180.;
+-			if (!ok || std::fabs(angle)>2.*M_PI)
++			if (!ok || !std::isfinite(angle) || std::fabs(angle)>2.*M_PI)
+ 				throw std::runtime_error(qPrintable(QString("invalid small circle rotation angle: \"%1\" (expect a double value in degree between -2pi and 2pi)").arg(elemList.at(2).toString())));
+ 			int nbStep = 1+static_cast<int>(std::fabs(angle)/(2.*M_PI)*75);
+ 			Q_ASSERT(nbStep>0);
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 40f3edd..a3e59bc 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -376,6 +376,14 @@ void TestStelSphericalGeometry::testLoadingRejectsOutOfRangeDeclination()
+ 	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(south), std::runtime_error);
+ }
+ 
++void TestStelSphericalGeometry::testRejectsNonFiniteRegionAngles()
++{
++	const QByteArray cap = "{\"worldCoords\":[[\"CAP\",[0,0],\"nan\"]]}";
++	const QByteArray path = "{\"worldCoords\":[[\"PATH\",[0,0],[\"smallCircle\",[10,10],\"nan\"]]]}";
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(cap), std::runtime_error);
++	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(path), std::runtime_error);
++}
++
+ void TestStelSphericalGeometry::testLoadingRejectsInvalidTextureCoordinateComponents()
+ {
+ 	const QByteArray invalidX = "{\"worldCoords\":[[[0,0],[10,0],[10,10]]],\"textureCoords\":[[[\"bad\",0],[1,0],[1,1]]]}";
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index 276c4e0..54dffca 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -51,6 +51,7 @@ private slots:
+ 	void testLoadingRejectsInvalidRaComponent();
+ 	void testLoadingRejectsNonFiniteRaDecComponents();
+ 	void testLoadingRejectsOutOfRangeDeclination();
++	void testRejectsNonFiniteRegionAngles();
+ 	void testLoadingRejectsInvalidTextureCoordinateComponents();
+ 	void testRegionOperatorsRejectMissingArguments();
+ 	void testEnlarge();

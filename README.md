@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-101 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+102 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
@@ -151,3 +151,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0100 | [Reject non-finite spherical-region coordinates](reports/0100-core-reject-nonfinite-region-coordinates.md) | [diff](patches/0100-core-reject-nonfinite-region-coordinates.patch) |
 
 | 0101 | [Reject out-of-range declination](reports/0101-core-reject-out-of-range-declination.md) | [diff](patches/0101-core-reject-out-of-range-declination.patch) |
+
+| 0102 | [Reject non-finite spherical-region angles](reports/0102-core-reject-nonfinite-region-angles.md) | [diff](patches/0102-core-reject-nonfinite-region-angles.patch) |
