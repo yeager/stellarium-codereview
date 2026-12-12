@@ -2642,6 +2642,19 @@
       "files": [
         "src/scripting/StelMainScriptAPI.cpp"
       ]
+    },
+    {
+      "id": "0218",
+      "title": "Reject invalid TLE orbital elements",
+      "patch": "patches/0218-reject-invalid-tle-orbital-elements.patch",
+      "report": "reports/0218-reject-invalid-tle-orbital-elements.md",
+      "sha256": "bc9a3d5a525bd6038e9074a4504a04a46bf7fe040a8f44b66bf5e4aacdd369d3",
+      "files": [
+        "plugins/Satellites/src/Satellite.cpp",
+        "plugins/Satellites/src/TleOrbitalElements.hpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }

@@ -272,3 +272,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0215 | Medium | [Reject invalid scripted sky coordinates](reports/0215-reject-invalid-scripted-sky-coordinates.md) | [patch](patches/0215-reject-invalid-scripted-sky-coordinates.patch) |
 | 0216 | Low | [Reject invalid screen-coordinate input](reports/0216-reject-invalid-screen-coordinate-input.md) | [patch](patches/0216-reject-invalid-screen-coordinate-input.patch) |
 | 0217 | Medium | [Reject invalid sky image coordinate strings](reports/0217-reject-invalid-sky-image-coordinate-strings.md) | [patch](patches/0217-reject-invalid-sky-image-coordinate-strings.patch) |
+| 0218 | Medium | [Reject invalid TLE orbital elements](reports/0218-reject-invalid-tle-orbital-elements.md) | [patch](patches/0218-reject-invalid-tle-orbital-elements.patch) |

@@ -1,0 +1,128 @@
+diff --git a/plugins/Satellites/src/Satellite.cpp b/plugins/Satellites/src/Satellite.cpp
+index 8223e76..5db4bc9 100644
+--- a/plugins/Satellites/src/Satellite.cpp
++++ b/plugins/Satellites/src/Satellite.cpp
+@@ -20,6 +20,7 @@
+ #include "Satellite.hpp"
+ #include "SatelliteDesignator.hpp"
+ #include "TleEpoch.hpp"
++#include "TleOrbitalElements.hpp"
+ #include "SatelliteIdentity.hpp"
+ 
+ #include "StelApp.hpp"
+@@ -200,9 +201,14 @@ Satellite::Satellite(const QString& identifier, const QVariantMap& map)
+ 			groups.insert(group.toString());
+ 	}
+ 
+-	// TODO: Somewhere here - some kind of TLE validation.
++	// Validate orbital fields before constructing the propagator.
+ 	QString line1 = map.value("tle1").toString();
+ 	QString line2 = map.value("tle2").toString();
++	if (!isValidTleOrbitalElements(line2))
++	{
++		qWarning() << "Ignoring satellite with invalid TLE orbital elements:" << identifier;
++		return;
++	}
+ 	setNewTleElements(line1, line2);
+ 	// This also sets the international designator and launch year.
+ 
+@@ -791,6 +797,12 @@ double Satellite::getAngularRadius(const StelCore*) const
+ 
+ void Satellite::setNewTleElements(const QString& tle1, const QString& tle2)
+ {
++	if (!isValidTleOrbitalElements(tle2))
++	{
++		qWarning() << "Ignoring invalid TLE orbital elements for satellite:" << id;
++		return;
++	}
++
+ 	if (pSatWrapper)
+ 	{
+ 		gSatWrapper *old = pSatWrapper;
+diff --git a/plugins/Satellites/src/TleOrbitalElements.hpp b/plugins/Satellites/src/TleOrbitalElements.hpp
+new file mode 100644
+index 0000000..a4a049e
+--- /dev/null
++++ b/plugins/Satellites/src/TleOrbitalElements.hpp
+@@ -0,0 +1,30 @@
++/*
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef TLE_ORBITAL_ELEMENTS_HPP
++#define TLE_ORBITAL_ELEMENTS_HPP
++
++#include <QString>
++
++#include <cmath>
++
++inline bool isValidTleOrbitalElements(const QString& line)
++{
++	if (line.size() < 63 || !line.startsWith(QLatin1Char('2')))
++		return false;
++
++	bool inclinationOK = false;
++	bool eccentricityOK = false;
++	bool meanMotionOK = false;
++	const double inclination = line.mid(8, 8).toDouble(&inclinationOK);
++	const double eccentricity = (QStringLiteral("0.") + line.mid(26, 7)).toDouble(&eccentricityOK);
++	const double meanMotion = line.mid(52, 11).toDouble(&meanMotionOK);
++	return inclinationOK && eccentricityOK && meanMotionOK &&
++	       std::isfinite(inclination) && inclination >= 0.0 && inclination <= 180.0 &&
++	       std::isfinite(eccentricity) && eccentricity >= 0.0 && eccentricity < 1.0 &&
++	       std::isfinite(meanMotion) && meanMotion > 0.0;
++}
++
++#endif // TLE_ORBITAL_ELEMENTS_HPP
+diff --git a/plugins/Satellites/src/test/testSatellites.cpp b/plugins/Satellites/src/test/testSatellites.cpp
+index 263a60d..26fa4c0 100644
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -23,6 +23,7 @@
+ #include "SatelliteDesignator.hpp"
+ #include "TleLineBuffer.hpp"
+ #include "TleEpoch.hpp"
++#include "TleOrbitalElements.hpp"
+ #include "SatelliteTleEpoch.hpp"
+ #include "SatelliteShadow.hpp"
+ #include "SatelliteFileWrite.hpp"
+@@ -77,6 +78,26 @@ void TestSatellites::testTleEpochPrecisionAndValidation()
+ 	QVERIFY(!parseTleEpoch(QStringLiteral("xx"), QStringLiteral("001.00000000"), date, julianDay));
+ }
+ 
++void TestSatellites::testTleOrbitalElementValidation()
++{
++	const QString valid = QStringLiteral("2 07530 101.7770 337.7317 0012122 318.4445 104.4962 12.53641440 65623");
++	QVERIFY(isValidTleOrbitalElements(valid));
++
++	QString zeroMeanMotion = valid;
++	zeroMeanMotion.replace(52, 11, QStringLiteral(" 0.00000000"));
++	QVERIFY(!isValidTleOrbitalElements(zeroMeanMotion));
++
++	QString malformedEccentricity = valid;
++	malformedEccentricity.replace(26, 7, QStringLiteral("ABC0000"));
++	QVERIFY(!isValidTleOrbitalElements(malformedEccentricity));
++
++	QString impossibleInclination = valid;
++	impossibleInclination.replace(8, 8, QStringLiteral("181.0000"));
++	QVERIFY(!isValidTleOrbitalElements(impossibleInclination));
++
++	QVERIFY(!isValidTleOrbitalElements(QStringLiteral("2 short")));
++}
++
+ void TestSatellites::testEarthSunAngleAtSatellite()
+ {
+ 	const Vec3d sunPosition(149597870.7, 0.0, 0.0);
+diff --git a/plugins/Satellites/src/test/testSatellites.hpp b/plugins/Satellites/src/test/testSatellites.hpp
+index bb883ba..be5b619 100644
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -41,6 +41,7 @@ private slots:
+     void testMalformedTleDesignatorToken();
+     void testTleLineBufferLength();
+     void testTleEpochPrecisionAndValidation();
++    void testTleOrbitalElementValidation();
+     void testEarthSunAngleAtSatellite();
+     void testCompleteSatelliteFileWrite();
+     void testTleEpochOrdering();
