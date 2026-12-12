@@ -1,0 +1,73 @@
+diff --git a/src/core/StelIniParser.cpp b/src/core/StelIniParser.cpp
+index 6d6c7e6..b29bae7 100644
+--- a/src/core/StelIniParser.cpp
++++ b/src/core/StelIniParser.cpp
+@@ -107,6 +107,11 @@ bool writeStelIniFile(QIODevice &device, const QSettings::SettingsMap &map)
+ 	}
+ 
+ 	// OK, this time actually write to the file - first non-section values
++	auto writeLine = [&device](const QString& line) {
++		const QByteArray data = line.toUtf8();
++		return device.write(data) == data.size();
++	};
++
+ 	QString outputLine;
+ 	it=map.constBegin();
+ 	while (it != map.constEnd())
+@@ -116,7 +121,8 @@ bool writeStelIniFile(QIODevice &device, const QSettings::SettingsMap &map)
+ 		{
+ 			// this is for those keys without a section
+ 			outputLine = QString("%1 = %2").arg(it.key(),0-maxKeyWidth).arg(it.value().toString()) + stelEndl;
+-			device.write(outputLine.toUtf8());
++			if (!writeLine(outputLine))
++				return false;
+ 		}
+ 		++it;
+ 	}
+@@ -137,10 +143,12 @@ bool writeStelIniFile(QIODevice &device, const QSettings::SettingsMap &map)
+ 				currentSection = section;
+ 
+ 				outputLine = stelEndl + "[" + currentSection + "]" + stelEndl;
+-				device.write(outputLine.toUtf8());
++				if (!writeLine(outputLine))
++					return false;
+ 			}
+ 			outputLine = QString("%1 = %2").arg(sectionKey,0-maxKeyWidth).arg(it.value().toString()) + stelEndl;
+-			device.write(outputLine.toUtf8());
++			if (!writeLine(outputLine))
++				return false;
+ 		}
+ 		++it;
+ 	}
+diff --git a/src/tests/testStelIniParser.cpp b/src/tests/testStelIniParser.cpp
+index bac987b..c92c490 100644
+--- a/src/tests/testStelIniParser.cpp
++++ b/src/tests/testStelIniParser.cpp
+@@ -61,6 +61,15 @@ void TestStelIniParser::testHashInValue()
+ 	QCOMPARE(map.value("with_comment").toString(), QString("value"));
+ }
+ 
++void TestStelIniParser::testWriteFailure()
++{
++	QBuffer buffer;
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++	QSettings::SettingsMap map;
++	map.insert("key", "value");
++	QVERIFY(!writeStelIniFile(buffer, map));
++}
++
+ void TestStelIniParser::testBase()
+ {
+ 	if (!QFile::exists(tempIniFile))
+diff --git a/src/tests/testStelIniParser.hpp b/src/tests/testStelIniParser.hpp
+index 80cff6b..f7f150a 100644
+--- a/src/tests/testStelIniParser.hpp
++++ b/src/tests/testStelIniParser.hpp
+@@ -31,6 +31,7 @@ private slots:
+ 	void initTestCase();
+ 	void testBase();
+ 	void testHashInValue();
++	void testWriteFailure();
+ 
+ private:
+ 	QTemporaryDir tempDir;

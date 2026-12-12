@@ -2931,6 +2931,18 @@
         "src/tests/testStelIniParser.cpp",
         "src/tests/testStelIniParser.hpp"
       ]
+    },
+    {
+      "id": "0242",
+      "title": "Report INI write failures",
+      "patch": "patches/0242-report-ini-write-failures.patch",
+      "report": "reports/0242-report-ini-write-failures.md",
+      "sha256": "e1b61e4f97edfe79784a69e346588cd7972604a43a1c80ec1b122c368d1128ec",
+      "files": [
+        "src/core/StelIniParser.cpp",
+        "src/tests/testStelIniParser.cpp",
+        "src/tests/testStelIniParser.hpp"
+      ]
     }
   ]
 }
