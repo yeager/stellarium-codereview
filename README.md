@@ -187,3 +187,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0118 | [Handle zero-constant quadratic roots](reports/0118-lens-distortion-handle-zero-constant-roots.md) | [diff](patches/0118-lens-distortion-handle-zero-constant-roots.patch) |
 
 | 0119 | [Center the image rotation anchor on a pixel](reports/0119-lens-distortion-center-pixel-anchor.md) | [diff](patches/0119-lens-distortion-center-pixel-anchor.patch) |
+
+| 0120 | [Handle the optical center in radial undistortion](reports/0120-lens-distortion-handle-optical-center.md) | [diff](patches/0120-lens-distortion-handle-optical-center.patch) |

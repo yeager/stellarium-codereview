@@ -1418,6 +1418,19 @@
         "src/CMakeLists.txt",
         "src/tests/testImagePixelCoordinates.cpp"
       ]
+    },
+    {
+      "id": "0120",
+      "title": "Handle the optical center in radial undistortion",
+      "patch": "patches/0120-lens-distortion-handle-optical-center.patch",
+      "report": "reports/0120-lens-distortion-handle-optical-center.md",
+      "sha256": "d406088b7cf29d175ecab3b46353e0841c4bd96ba8f5a62e4d68d4cbb08891c8",
+      "files": [
+        "plugins/LensDistortionEstimator/src/RadialPosition.hpp",
+        "plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testRadialPosition.cpp"
+      ]
     }
   ]
 }

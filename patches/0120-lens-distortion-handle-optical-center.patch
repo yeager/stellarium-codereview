@@ -1,0 +1,94 @@
+diff --git a/plugins/LensDistortionEstimator/src/RadialPosition.hpp b/plugins/LensDistortionEstimator/src/RadialPosition.hpp
+new file mode 100644
+index 0000000..89621b2
+--- /dev/null
++++ b/plugins/LensDistortionEstimator/src/RadialPosition.hpp
+@@ -0,0 +1,14 @@
++#ifndef RADIALPOSITION_HPP
++#define RADIALPOSITION_HPP
++
++#include "VecMath.hpp"
++
++inline Vec2d scaleRadialPositionToRadius(const Vec2d &position, const double radius)
++{
++	const double currentRadius = position.norm();
++	if (currentRadius == 0.)
++		return Vec2d(0., 0.);
++	return position * (radius / currentRadius);
++}
++
++#endif // RADIALPOSITION_HPP
+diff --git a/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp b/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
+index 5ba245c..4d326e2 100644
+--- a/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
++++ b/plugins/LensDistortionEstimator/src/gui/LensDistortionEstimatorDialog.cpp
+@@ -21,6 +21,7 @@
+ #include "LensDistortionEstimator.hpp"
+ #include "Poly5DistortionLimit.hpp"
+ #include "PolynomialRoots.hpp"
++#include "RadialPosition.hpp"
+ #include "StarMgr.hpp"
+ #include "StelApp.hpp"
+ #include "StelGui.hpp"
+@@ -786,7 +787,7 @@ Vec2d LensDistortionEstimatorDialog::imagePointToNormalizedCoords(const Vec2d& i
+ 	}
+ 	const auto ru = (ruMin + ruMax) / 2;
+ 
+-	return distortedPos / rd * ru;
++	return scaleRadialPositionToRadius(distortedPos, ru);
+ }
+ 
+ Vec3d LensDistortionEstimatorDialog::computeImagePointDir(const Vec2d& imagePoint) const
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index aafbbc0..9205dc0 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1066,6 +1066,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testImagePixelCoordinates testImagePixelCoordinates)
+      SET_TARGET_PROPERTIES(testImagePixelCoordinates PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testRadialPosition tests/testRadialPosition.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testRadialPosition PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testRadialPosition Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Gui Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testRadialPosition)
++     ADD_TEST(testRadialPosition testRadialPosition)
++     SET_TARGET_PROPERTIES(testRadialPosition PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testComparisons_SRCS
+           tests/testComparisons.hpp
+           tests/testComparisons.cpp
+diff --git a/src/tests/testRadialPosition.cpp b/src/tests/testRadialPosition.cpp
+new file mode 100644
+index 0000000..7a2b768
+--- /dev/null
++++ b/src/tests/testRadialPosition.cpp
+@@ -0,0 +1,29 @@
++#include <QtTest>
++
++#include "RadialPosition.hpp"
++
++class TestRadialPosition : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void zeroRadiusStaysAtCenter();
++	void nonzeroPositionKeepsItsDirection();
++};
++
++void TestRadialPosition::zeroRadiusStaysAtCenter()
++{
++	const auto result = scaleRadialPositionToRadius(Vec2d(0., 0.), 0.);
++	QCOMPARE(result[0], 0.);
++	QCOMPARE(result[1], 0.);
++}
++
++void TestRadialPosition::nonzeroPositionKeepsItsDirection()
++{
++	const auto result = scaleRadialPositionToRadius(Vec2d(3., 4.), 10.);
++	QCOMPARE(result[0], 6.);
++	QCOMPARE(result[1], 8.);
++}
++
++QTEST_APPLESS_MAIN(TestRadialPosition)
++#include "testRadialPosition.moc"
