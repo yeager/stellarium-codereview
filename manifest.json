@@ -2143,6 +2143,19 @@
         "src/core/StelMovementMgr.hpp",
         "src/tests/testMovementDuration.cpp"
       ]
+    },
+    {
+      "id": "0177",
+      "title": "Reject invalid projection enum values",
+      "patch": "patches/0177-reject-invalid-projection-enums.patch",
+      "report": "reports/0177-reject-invalid-projection-enums.md",
+      "sha256": "715fca7de2afd4a626e947ee8b8839652c5deb3c86944e3ac01477fe1a8dc498",
+      "files": [
+        "src/core/StelCore.cpp",
+        "src/core/StelCore.hpp",
+        "src/tests/testStelProjector.cpp",
+        "src/tests/testStelProjector.hpp"
+      ]
     }
   ]
 }

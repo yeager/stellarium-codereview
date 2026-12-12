@@ -1,0 +1,75 @@
+--- a/src/core/StelCore.cpp
++++ b/src/core/StelCore.cpp
+@@ -611,6 +611,11 @@
+ 
+ void StelCore::setCurrentProjectionType(ProjectionType type)
+ {
++	if (!isValidProjectionType(type))
++	{
++		qWarning() << "StelCore: ignoring invalid projection type" << static_cast<int>(type);
++		return;
++	}
+ 	if(type!=currentProjectionType)
+ 	{
+ 		QSettings* conf = StelApp::getInstance().getSettings();
+--- a/src/core/StelCore.hpp
++++ b/src/core/StelCore.hpp
+@@ -110,6 +110,26 @@
+ 		ProjectionCylinderFill		//!< Cylinder projection, no zoom or movement allowed
+ 	};
+ 	Q_ENUM(ProjectionType)
++	static constexpr bool isValidProjectionType(ProjectionType type)
++	{
++		switch (type)
++		{
++			case ProjectionPerspective:
++			case ProjectionStereographic:
++			case ProjectionFisheye:
++			case ProjectionOrthographic:
++			case ProjectionEqualArea:
++			case ProjectionHammer:
++			case ProjectionMollweide:
++			case ProjectionSinusoidal:
++			case ProjectionMercator:
++			case ProjectionMiller:
++			case ProjectionCylinder:
++			case ProjectionCylinderFill:
++				return true;
++		}
++		return false;
++	}
+ 
+ 	//! @enum RefractionMode
+ 	//! Available refraction mode.
+--- a/src/tests/testStelProjector.cpp
++++ b/src/tests/testStelProjector.cpp
+@@ -25,10 +25,19 @@
+ #include "StelProjectorClasses.hpp"
+ #include "StelProjectorType.hpp"
+ #include "StelProjector.hpp"
++#include "StelCore.hpp"
+ 
+ QTEST_GUILESS_MAIN(TestStelProjector)
+ 
+ #define ERROR_LIMIT 1e-4
++
++void TestStelProjector::rejectsInvalidProjectionTypes()
++{
++	for (int value = StelCore::ProjectionPerspective; value <= StelCore::ProjectionCylinderFill; ++value)
++		QVERIFY(StelCore::isValidProjectionType(static_cast<StelCore::ProjectionType>(value)));
++	QVERIFY(!StelCore::isValidProjectionType(static_cast<StelCore::ProjectionType>(-1)));
++	QVERIFY(!StelCore::isValidProjectionType(static_cast<StelCore::ProjectionType>(StelCore::ProjectionCylinderFill + 1)));
++}
+ 
+ void TestStelProjector::testStelProjectorPerspective()
+ {
+--- a/src/tests/testStelProjector.hpp
++++ b/src/tests/testStelProjector.hpp
+@@ -27,6 +27,7 @@
+ {
+ 	Q_OBJECT
+ private slots:
++	void rejectsInvalidProjectionTypes();
+ 	void testStelProjectorPerspective();
+ 	void testStelProjectorEqualArea();
+ 	void testStelProjectorStereographic();
