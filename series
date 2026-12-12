@@ -82,3 +82,4 @@ patches/0081-core-honor-object-selection-removal.patch
 patches/0082-core-enforce-global-object-search-limit.patch
 patches/0083-core-count-exact-match-within-limit.patch
 patches/0084-core-prioritize-case-insensitive-exact-matches.patch
+patches/0085-core-find-exact-search-match-after-limit.patch

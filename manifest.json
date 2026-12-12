@@ -987,6 +987,17 @@
         "src/core/StelObjectModule.cpp",
         "src/tests/testObjectSearchLimit.cpp"
       ]
+    },
+    {
+      "id": "0085",
+      "title": "Find exact search matches after the initial limit",
+      "patch": "patches/0085-core-find-exact-search-match-after-limit.patch",
+      "report": "reports/0085-core-find-exact-search-match-after-limit.md",
+      "sha256": "89e133832cd1172cdf4c4386b337f2bf00b0baa4f825b35b5f785a5fa1bdf84f",
+      "files": [
+        "src/core/StelObjectModule.cpp",
+        "src/tests/testObjectSearchLimit.cpp"
+      ]
     }
   ]
 }

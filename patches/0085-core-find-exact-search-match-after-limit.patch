@@ -1,0 +1,49 @@
+diff --git a/src/core/StelObjectModule.cpp b/src/core/StelObjectModule.cpp
+index de4ec55b6e7b2d7407a03594c6fce961d284941e..687595c969dbc9dcb9db465a4a8d04b80700d5c0 100644
+--- a/src/core/StelObjectModule.cpp
++++ b/src/core/StelObjectModule.cpp
+@@ -69,6 +69,20 @@ QVector<QPair<QString,StelObjectP>> StelObjectModule::listMatchingObjects(const
+ 			break;
+ 	}
+ 
++	// The early limit may stop before the exact match in the module's object list.
++	if (fullMatchName.isEmpty())
++	{
++		for (const auto& [name, obj] : std::as_const(objs))
++		{
++			if (name.compare(objPrefix, Qt::CaseInsensitive)==0)
++			{
++				fullMatchName = name;
++				fullMatchP = obj;
++				break;
++			}
++		}
++	}
++
+ 	std::sort(result.begin(), result.end(), [](auto& a, auto& b){ return a.first < b.first; });
+ 	if (!fullMatchName.isEmpty())
+ 	{
+diff --git a/src/tests/testObjectSearchLimit.cpp b/src/tests/testObjectSearchLimit.cpp
+index 2175e5c52d5f97c190e3b831ad24168e9118d2eb..6433a0c2ab9064a41bf457b6fe331cbabdc21ab0 100644
+--- a/src/tests/testObjectSearchLimit.cpp
++++ b/src/tests/testObjectSearchLimit.cpp
+@@ -49,6 +49,19 @@ class TestObjectSearchLimit : public QObject
+ {
+ 	Q_OBJECT
+ private slots:
++	void exactMatchBeyondInitialLimitIsPrioritized()
++	{
++		TestObject object;
++		const StelObjectP objectPtr(&object);
++		TestObjectModule module(QStringLiteral("TestModule"), {
++			{QStringLiteral("Alpha Zeta"), objectPtr}, {QStringLiteral("Beta Zeta"), objectPtr},
++			{QStringLiteral("Zeta"), objectPtr}});
++
++		const auto matches = module.listMatchingObjects(QStringLiteral("zeta"), 2, false);
++		QCOMPARE(matches.size(), 2);
++		QCOMPARE(matches.first().first, QStringLiteral("Zeta"));
++	}
++
+ 	void exactMatchPriorityIgnoresCase()
+ 	{
+ 		TestObject object;
