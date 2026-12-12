@@ -2559,6 +2559,19 @@
         "src/CMakeLists.txt",
         "src/tests/testTextureConfigManager.cpp"
       ]
+    },
+    {
+      "id": "0211",
+      "title": "Default invalid RemoteSync reconnect intervals",
+      "patch": "patches/0211-default-invalid-remotesync-reconnect-interval.patch",
+      "report": "reports/0211-default-invalid-remotesync-reconnect-interval.md",
+      "sha256": "c38a879b56d8795ce8dce53da688ee91e7eb41489972d20f614abcd13ef73e12",
+      "files": [
+        "plugins/RemoteSync/src/ReconnectInterval.hpp",
+        "plugins/RemoteSync/src/RemoteSync.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testRemoteSyncReconnectInterval.cpp"
+      ]
     }
   ]
 }

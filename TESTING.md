@@ -271,3 +271,10 @@ For NebulaTextures configuration persistence and write failures, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target NebulaTextures-static testTextureConfigManager
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testTextureConfigManager"
 ```
+
+For invalid RemoteSync reconnect interval settings, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target RemoteSync-static testRemoteSyncReconnectInterval
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testRemoteSyncReconnectInterval"
+```

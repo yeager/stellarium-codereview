@@ -1,0 +1,93 @@
+diff --git a/plugins/RemoteSync/src/ReconnectInterval.hpp b/plugins/RemoteSync/src/ReconnectInterval.hpp
+new file mode 100644
+index 0000000..b4e924b
+--- /dev/null
++++ b/plugins/RemoteSync/src/ReconnectInterval.hpp
+@@ -0,0 +1,15 @@
++/*
++ * Stellarium Remote Sync plugin
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#ifndef REMOTESYNC_RECONNECTINTERVAL_HPP
++#define REMOTESYNC_RECONNECTINTERVAL_HPP
++
++constexpr int REMOTESYNC_DEFAULT_RECONNECT_INTERVAL_MS = 5000;
++
++inline int validatedReconnectInterval(int intervalMs)
++{
++	return intervalMs > 0 ? intervalMs : REMOTESYNC_DEFAULT_RECONNECT_INTERVAL_MS;
++}
++
++#endif
+diff --git a/plugins/RemoteSync/src/RemoteSync.cpp b/plugins/RemoteSync/src/RemoteSync.cpp
+index 4b5ab01..2790500 100644
+--- a/plugins/RemoteSync/src/RemoteSync.cpp
++++ b/plugins/RemoteSync/src/RemoteSync.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "RemoteSync.hpp"
++#include "ReconnectInterval.hpp"
+ #ifndef NO_GUI
+   #include "RemoteSyncDialog.hpp"
+ #endif
+@@ -402,7 +403,7 @@ void RemoteSync::loadSettings()
+ 	setStelPropFilter(unpackStringList(conf->value("stelPropFilter").toString()));
+ 	setConnectionLostBehavior(static_cast<ClientBehavior>(conf->value("connectionLostBehavior",1).toInt()));
+ 	setQuitBehavior(static_cast<ClientBehavior>(conf->value("quitBehavior").toInt()));
+-	reconnectTimer.setInterval(conf->value("clientReconnectInterval", 5000).toInt());
++	reconnectTimer.setInterval(validatedReconnectInterval(conf->value("clientReconnectInterval", REMOTESYNC_DEFAULT_RECONNECT_INTERVAL_MS).toInt()));
+ 	allowVersionMismatch=conf->value("allowVersionMismatch", false).toBool();
+ 	conf->endGroup();
+ }
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 3a270e3..27a34d6 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1132,6 +1132,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testTextureConfigManager testTextureConfigManager)
+      SET_TARGET_PROPERTIES(testTextureConfigManager PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testRemoteSyncReconnectInterval tests/testRemoteSyncReconnectInterval.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testRemoteSyncReconnectInterval PRIVATE ${CMAKE_SOURCE_DIR}/plugins/RemoteSync/src)
++     TARGET_LINK_LIBRARIES(testRemoteSyncReconnectInterval Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testRemoteSyncReconnectInterval)
++     ADD_TEST(testRemoteSyncReconnectInterval testRemoteSyncReconnectInterval)
++     SET_TARGET_PROPERTIES(testRemoteSyncReconnectInterval PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testNebulaTexturePolygonOverlap tests/testNebulaTexturePolygonOverlap.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testNebulaTexturePolygonOverlap PRIVATE ${CMAKE_SOURCE_DIR}/plugins/NebulaTextures/src ${CMAKE_SOURCE_DIR}/src/core)
+      TARGET_LINK_LIBRARIES(testNebulaTexturePolygonOverlap ${TESTS_LIBRARIES})
+diff --git a/src/tests/testRemoteSyncReconnectInterval.cpp b/src/tests/testRemoteSyncReconnectInterval.cpp
+new file mode 100644
+index 0000000..9bb93f3
+--- /dev/null
++++ b/src/tests/testRemoteSyncReconnectInterval.cpp
+@@ -0,0 +1,27 @@
++#include <QtTest>
++#include <limits>
++
++#include "ReconnectInterval.hpp"
++
++class TestRemoteSyncReconnectInterval : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void usesDefaultForZeroOrNegativeValues()
++	{
++		QCOMPARE(validatedReconnectInterval(0), REMOTESYNC_DEFAULT_RECONNECT_INTERVAL_MS);
++		QCOMPARE(validatedReconnectInterval(-1), REMOTESYNC_DEFAULT_RECONNECT_INTERVAL_MS);
++		QCOMPARE(validatedReconnectInterval(-5000), REMOTESYNC_DEFAULT_RECONNECT_INTERVAL_MS);
++	}
++
++	void preservesPositiveIntervals()
++	{
++		QCOMPARE(validatedReconnectInterval(1), 1);
++		QCOMPARE(validatedReconnectInterval(5000), 5000);
++		QCOMPARE(validatedReconnectInterval(std::numeric_limits<int>::max()), std::numeric_limits<int>::max());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestRemoteSyncReconnectInterval)
++#include "testRemoteSyncReconnectInterval.moc"
