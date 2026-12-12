@@ -103,3 +103,10 @@ For the packed permanent minor-planet number regression, run `QT_QPA_PLATFORM=of
 For the comet cross-reference discoverer regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/SolarSystemEditor/src/test/testSolarSystemEditor" testCometDiscoveryRecordWithEmptyField`.
 
 For the invalid packed comet designation regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/SolarSystemEditor/src/test/testSolarSystemEditor" testUnpackingComets`.
+
+For the AngleMeasure invalid-endpoint regression, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testAngleMeasureGeometry
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/AngleMeasure/src/test/testAngleMeasureGeometry"
+```

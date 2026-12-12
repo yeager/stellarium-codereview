@@ -2255,6 +2255,20 @@
         "src/tests/testComputations.cpp",
         "src/tests/testComputations.hpp"
       ]
+    },
+    {
+      "id": "0186",
+      "title": "Skip AngleMeasure endpoints without a valid projection",
+      "patch": "patches/0186-angle-measure-ignore-invalid-endpoints.patch",
+      "report": "reports/0186-angle-measure-ignore-invalid-endpoints.md",
+      "sha256": "274c34f0172c8ed58552278edc32449f4df9becc9af6bc38f5c1b112f73542e7",
+      "files": [
+        "plugins/AngleMeasure/src/AngleMeasure.cpp",
+        "plugins/AngleMeasure/src/AngleMeasureGeometry.hpp",
+        "plugins/AngleMeasure/src/CMakeLists.txt",
+        "plugins/AngleMeasure/src/test/CMakeLists.txt",
+        "plugins/AngleMeasure/src/test/testAngleMeasureGeometry.cpp"
+      ]
     }
   ]
 }
