@@ -1,0 +1,64 @@
+diff --git a/plugins/Satellites/src/Satellite.cpp b/plugins/Satellites/src/Satellite.cpp
+index 5db4bc9..d7fd918 100644
+--- a/plugins/Satellites/src/Satellite.cpp
++++ b/plugins/Satellites/src/Satellite.cpp
+@@ -204,6 +204,11 @@ Satellite::Satellite(const QString& identifier, const QVariantMap& map)
+ 	// Validate orbital fields before constructing the propagator.
+ 	QString line1 = map.value("tle1").toString();
+ 	QString line2 = map.value("tle2").toString();
++	if (!isValidTleEpochLine(line1))
++	{
++		qWarning() << "Ignoring satellite with invalid TLE epoch:" << identifier;
++		return;
++	}
+ 	if (!isValidTleOrbitalElements(line2))
+ 	{
+ 		qWarning() << "Ignoring satellite with invalid TLE orbital elements:" << identifier;
+@@ -797,6 +802,11 @@ double Satellite::getAngularRadius(const StelCore*) const
+ 
+ void Satellite::setNewTleElements(const QString& tle1, const QString& tle2)
+ {
++	if (!isValidTleEpochLine(tle1))
++	{
++		qWarning() << "Ignoring invalid TLE epoch for satellite:" << id;
++		return;
++	}
+ 	if (!isValidTleOrbitalElements(tle2))
+ 	{
+ 		qWarning() << "Ignoring invalid TLE orbital elements for satellite:" << id;
+diff --git a/plugins/Satellites/src/TleEpoch.hpp b/plugins/Satellites/src/TleEpoch.hpp
+index e33fd13..4bb2ae1 100644
+--- a/plugins/Satellites/src/TleEpoch.hpp
++++ b/plugins/Satellites/src/TleEpoch.hpp
+@@ -26,4 +26,14 @@ inline bool parseTleEpoch(const QString& yearField, const QString& dayField, QDa
+ 	return epochDate.isValid();
+ }
+ 
++inline bool isValidTleEpochLine(const QString& line)
++{
++	if (line.size() < 32 || !line.startsWith(QLatin1Char('1')))
++		return false;
++
++	QDate epochDate;
++	double epochJulianDay = 0.0;
++	return parseTleEpoch(line.mid(18, 2), line.mid(20, 12), epochDate, epochJulianDay);
++}
++
+ #endif // TLEEPOCH_HPP
+diff --git a/plugins/Satellites/src/test/testSatellites.cpp b/plugins/Satellites/src/test/testSatellites.cpp
+index 26fa4c0..3d62701 100644
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -60,6 +60,12 @@ void TestSatellites::testTleLineBufferLength()
+ 
+ void TestSatellites::testTleEpochPrecisionAndValidation()
+ {
++	const QString validLine = QStringLiteral("1 25544U 98067A   24060.25000000  .00000000  00000-0  00000-0 0  9990");
++	const QString invalidLine = QStringLiteral("1 25544U 98067A   24367.00000000  .00000000  00000-0  00000-0 0  9990");
++	QVERIFY(isValidTleEpochLine(validLine));
++	QVERIFY(!isValidTleEpochLine(invalidLine));
++	QVERIFY(!isValidTleEpochLine(QStringLiteral("1 short")));
++
+ 	QDate date;
+ 	double julianDay = 0.0;
+ 	QVERIFY(parseTleEpoch(QStringLiteral("24"), QStringLiteral("060.25000000"), date, julianDay));

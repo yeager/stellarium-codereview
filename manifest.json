@@ -2655,6 +2655,18 @@
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
       ]
+    },
+    {
+      "id": "0219",
+      "title": "Reject invalid TLE epochs",
+      "patch": "patches/0219-reject-invalid-tle-epochs.patch",
+      "report": "reports/0219-reject-invalid-tle-epochs.md",
+      "sha256": "35dbe41465195cf6b870aa44efee83bd5e77180640a8dcfaba95644b32c8337f",
+      "files": [
+        "plugins/Satellites/src/Satellite.cpp",
+        "plugins/Satellites/src/TleEpoch.hpp",
+        "plugins/Satellites/src/test/testSatellites.cpp"
+      ]
     }
   ]
 }

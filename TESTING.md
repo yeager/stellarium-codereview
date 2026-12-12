@@ -318,7 +318,7 @@ For malformed string coordinates passed to `loadSkyImage()`, run:
 python3 tests/runtime/script-invalid-sky-image-coordinates.py
 ```
 
-For satellite TLE orbital field validation, run:
+For satellite TLE field validation, run:
 
 ```bash
 cmake --build "$STELLARIUM_BUILD_DIR" --target testSatellites

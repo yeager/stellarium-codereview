@@ -216,3 +216,4 @@ patches/0215-reject-invalid-scripted-sky-coordinates.patch
 patches/0216-reject-invalid-screen-coordinate-input.patch
 patches/0217-reject-invalid-sky-image-coordinate-strings.patch
 patches/0218-reject-invalid-tle-orbital-elements.patch
+patches/0219-reject-invalid-tle-epochs.patch
