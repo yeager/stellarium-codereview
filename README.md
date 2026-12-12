@@ -1,30 +1,35 @@
 # Stellarium source review
 
-Local source fixes and a report for each patch. The patches are maintained in this repository; no pull requests or issues have been opened against Stellarium.
+Local source fixes for [Stellarium](https://github.com/Stellarium/stellarium), with an English report for every patch. Changes are kept in this repository; no pull requests or issues are opened against the upstream project.
 
 ## Scope
 
-- Source code and related regression tests.
-- Constellation text changes are excluded.
-- Reports and patches are written in English.
+- C++ source code and related regression tests.
+- Constellation text changes are out of scope.
+- Patch files and reports are written in English.
 
-## Base revision
+## Review base
 
-[`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058)
+Patches apply to Stellarium commit [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Apply them in the order listed in [`series`](series). [`manifest.json`](manifest.json) records each patch checksum, changed paths, and report.
 
 ## Validation
 
-The review build uses Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. In the latest full CTest run, 82 tests passed. Eight tests could not run because their executables were not built in this configuration; the affected targets are listed in the latest reports. Run `cmake --build <build-dir> --target buildTests` before CTest to build available test targets.
+The recorded review environment is Ubuntu 26.10, Qt 6.11.2, GCC 15.3.0, with GPSD and Exiv2 support. The latest full CTest run recorded 82 passing tests; eight other tests could not run because their executables were not built in that configuration. See [TESTING.md](TESTING.md) for setup, commands, and the limits of the recorded checks. Sanitized command output is available in [`evidence/`](evidence/).
 
-The patch-series verifier checks patch checksums, reports, and ordered application. See [TESTING.md](TESTING.md) for setup and commands. Sanitized command output is in [evidence](evidence/).
+The patch-series verifier checks checksums, reports, and ordered application. Run it with:
 
-Swedish localization findings are documented separately in the [language review](reports/swedish-language-review-2026-12.md).
+```sh
+python3 tests/verify_series.py
+```
 
-## Applying patches
+Swedish localization findings are listed separately in the [language review](reports/swedish-language-review-2026-12.md).
 
-Apply patches in the order listed below. [series](series) contains the patch paths, and [manifest.json](manifest.json) records checksums, affected files, and report paths.
+## Patch reports
 
-## Patch index
+Each report describes the observed defect, the fix, and the available validation. Expand a range to browse its reports and patches.
+
+<details>
+<summary>0001–0050</summary>
 
 | ID | Report | Patch |
 | --- | --- | --- |
@@ -78,6 +83,13 @@ Apply patches in the order listed below. [series](series) contains the patch pat
 | 0048 | [Preserve discoverer names in comet cross-reference records](reports/0048-solar-system-editor-preserve-comet-discoverer-field.md) | [patch](patches/0048-solar-system-editor-preserve-comet-discoverer-field.patch) |
 | 0049 | [Reject invalid packed comet designations](reports/0049-solar-system-editor-reject-invalid-comet-designation.md) | [patch](patches/0049-solar-system-editor-reject-invalid-comet-designation.patch) |
 | 0050 | [Handle incomplete Iridium TLE names](reports/0050-satellites-handle-incomplete-iridium-name.md) | [patch](patches/0050-satellites-handle-incomplete-iridium-name.patch) |
+</details>
+
+<details>
+<summary>0051–0100</summary>
+
+| ID | Report | Patch |
+| --- | --- | --- |
 | 0051 | [Reject meteor-shower records with no activity periods](reports/0051-meteor-showers-reject-empty-activity-list.md) | [patch](patches/0051-meteor-showers-reject-empty-activity-list.patch) |
 | 0052 | [Validate DSO catalog records before conversion](reports/0052-nebula-catalog-validate-record-shape.md) | [patch](patches/0052-nebula-catalog-validate-record-shape.patch) |
 | 0053 | [Reject incomplete spherical PATH contours](reports/0053-core-reject-incomplete-spherical-paths.md) | [patch](patches/0053-core-reject-incomplete-spherical-paths.patch) |
@@ -128,6 +140,13 @@ Apply patches in the order listed below. [series](series) contains the patch pat
 | 0098 | [Reject out-of-range DMS components](reports/0098-location-reject-invalid-dms-components.md) | [patch](patches/0098-location-reject-invalid-dms-components.patch) |
 | 0099 | [Reject trailing text in DMS conversion](reports/0099-core-reject-trailing-dms-text.md) | [patch](patches/0099-core-reject-trailing-dms-text.patch) |
 | 0100 | [Reject non-finite spherical-region coordinates](reports/0100-core-reject-nonfinite-region-coordinates.md) | [patch](patches/0100-core-reject-nonfinite-region-coordinates.patch) |
+</details>
+
+<details>
+<summary>0101–0150</summary>
+
+| ID | Report | Patch |
+| --- | --- | --- |
 | 0101 | [Reject out-of-range declination](reports/0101-core-reject-out-of-range-declination.md) | [patch](patches/0101-core-reject-out-of-range-declination.patch) |
 | 0102 | [Reject non-finite spherical-region angles](reports/0102-core-reject-nonfinite-region-angles.md) | [patch](patches/0102-core-reject-nonfinite-region-angles.patch) |
 | 0103 | [Reject non-finite sky-image tile data](reports/0103-core-reject-nonfinite-sky-tile-data.md) | [patch](patches/0103-core-reject-nonfinite-sky-tile-data.patch) |
@@ -178,6 +197,13 @@ Apply patches in the order listed below. [series](series) contains the patch pat
 | 0148 | [Reject OBJ files without faces](reports/0148-reject-obj-files-without-faces.md) | [patch](patches/0148-reject-obj-files-without-faces.patch) |
 | 0149 | [Parse Scenery3D transform matrices atomically](reports/0149-parse-scenery3d-transform-matrices-atomically.md) | [patch](patches/0149-parse-scenery3d-transform-matrices-atomically.patch) |
 | 0150 | [Validate Scenery3D camera clip planes](reports/0150-validate-scenery3d-camera-clip-planes.md) | [patch](patches/0150-validate-scenery3d-camera-clip-planes.patch) |
+</details>
+
+<details>
+<summary>0151–0185</summary>
+
+| ID | Report | Patch |
+| --- | --- | --- |
 | 0151 | [Guard short TLE designator lines](reports/0151-guard-short-tle-designator-lines.md) | [patch](patches/0151-guard-short-tle-designator-lines.patch) |
 | 0152 | [Reject non-finite satellite colors](reports/0152-reject-nonfinite-satellite-colors.md) | [patch](patches/0152-reject-nonfinite-satellite-colors.patch) |
 | 0153 | [Pad short TLE buffers](reports/0153-pad-short-tle-buffers.md) | [patch](patches/0153-pad-short-tle-buffers.patch) |
@@ -213,3 +239,4 @@ Apply patches in the order listed below. [series](series) contains the patch pat
 | 0183 | [Keep TUI dates within supported range](reports/0183-keep-tui-date-within-supported-range.md) | [patch](patches/0183-keep-tui-date-within-supported-range.patch) |
 | 0184 | [Use negative limits for unbounded orbit dates](reports/0184-use-negative-limits-for-unbounded-orbits.md) | [patch](patches/0184-use-negative-limits-for-unbounded-orbits.patch) |
 | 0185 | [Correct negative chart extrema](reports/0185-correct-negative-chart-extrema.md) | [patch](patches/0185-correct-negative-chart-extrema.patch) |
+</details>
