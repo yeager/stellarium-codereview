@@ -194,3 +194,4 @@ patches/0193-separate-octahedron-json-values.patch
 patches/0194-serialize-sky-image-tile-polygons.patch
 patches/0195-round-trip-convex-polygon-json.patch
 patches/0196-round-trip-spherical-point-json.patch
+patches/0197-load-spherical-region-json-arrays.patch

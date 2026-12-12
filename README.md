@@ -250,4 +250,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0194 | Medium | [Serialize sky image tile polygons](reports/0194-serialize-sky-image-tile-polygons.md) | [patch](patches/0194-serialize-sky-image-tile-polygons.patch) |
 | 0195 | Medium | [Round-trip convex polygon JSON](reports/0195-round-trip-convex-polygon-json.md) | [patch](patches/0195-round-trip-convex-polygon-json.patch) |
 | 0196 | Medium | [Round-trip spherical point JSON](reports/0196-round-trip-spherical-point-json.md) | [patch](patches/0196-round-trip-spherical-point-json.patch) |
+| 0197 | Medium | [Load spherical region JSON arrays](reports/0197-load-spherical-region-json-arrays.md) | [patch](patches/0197-load-spherical-region-json-arrays.patch) |
 </details>

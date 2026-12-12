@@ -2391,6 +2391,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0197",
+      "title": "Load spherical region JSON arrays",
+      "patch": "patches/0197-load-spherical-region-json-arrays.patch",
+      "report": "reports/0197-load-spherical-region-json-arrays.md",
+      "sha256": "27c8107e58121761d373935b616b04b36b77c39efabebab412913ecd2e0c7a17",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }
