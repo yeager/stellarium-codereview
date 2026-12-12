@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–061, 2 050 rader). Samtliga 2 168 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 529; totalt **571 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–062, 2 100 rader). Samtliga 2 218 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 536; totalt **578 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 422 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 372 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -56,7 +56,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 059 | 50 | 3 |
 | Planetary Features 060 | 50 | 5 |
 | Planetary Features 061 | 50 | 4 |
-| **Totalt** | **2168** | **571** |
+| Planetary Features 062 | 50 | 7 |
+| **Totalt** | **2218** | **578** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -646,6 +647,13 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 061 | `30b2f69f88d8dd872786a5422373c6d8` | Broach | other: Brosch | other: Broach |
 | Planetary Features 061 | `259a9ee3009c0763b5d6dee03c93c416` | German port. | other: Tysk hamn. | other: Hamn i Tyskland. |
 | Planetary Features 061 | `55ea277c831a6698ae4067f8f5966658` | Brush | other: Pensel | other: Brush |
+| Planetary Features 062 | `f544ef99ea0465adb615dc30826a154b` | Cave | other: Grotta | other: Cave |
+| Planetary Features 062 | `6a156a55bf874833513d0cbedfbac76a` | Vicenzo; Italian astronomer (1859-1927). | other: Vicenzo; italiensk astronom (1859–1927). | other: Vincenzo; italiensk astronom (1859–1927). |
+| Planetary Features 062 | `7384897a734df0cd0a51fa5ef0657c0d` | Town in the Democratic People's Republic of Korea. | other: Stad i Demokratiska Folkrepubliken Korea. | other: Stad i Nordkorea. |
+| Planetary Features 062 | `f8579bf93e72a4bbe6e39d706ceb29ea` | Town in Burma. | other: Stad i Burma. | other: Stad i Myanmar. |
+| Planetary Features 062 | `fe1d69fe309d243a7b9b6874c47a51ef` | Town in the Republic of Korea. | other: Stad i Republiken Korea. | other: Stad i Sydkorea. |
+| Planetary Features 062 | `a0de6037a5c2ea5dad75246ed438557b` | Circle | other: Cirkel | other: Circle |
+| Planetary Features 062 | `cd687da4a689fc58aab399ef23a2e007` | Cobalt | other: Kobolt | other: Cobalt |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
@@ -661,7 +669,7 @@ Följande problem gäller källbeskrivningarna, inte svensk grammatik. Översät
 - Källtexterna använder breda eller daterade etiketter som ”Bushman”, ”Pygmy”, ”Tupi-Guarani Indians”, ”Sioux”, ”Chibcha” och ”Mordvinian”; specifik grupp eller språk bör anges där källan medger det.
 - Namarrkun kallas endast ”Australian lightning man” trots specifik koppling till Kunwinjku/Kuninjku. Päive kallas ”Saami-Lapp”.
 - Hatchawa har den misstänkta kombinationen ”Yaroro (Slavic)”; namnet/traditionen behöver kontrolleras.
-- Tien Mu-texten stavar ”Lightening” där ”Lightning” verkar avses. Reshet-texten stavar ”Caananite” i stället för ”Canaanite”. Qechua bör vara Quechua. Babakin-beskrivningen anger ”builder” och levnadsår 1914–1970; USGS-gazetteern anger sovjetisk rymdforskare Georgii Nikolaevich (1914–1971).
+- Tien Mu-texten stavar ”Lightening” där ”Lightning” verkar avses. Reshet-texten stavar ”Caananite” i stället för ”Canaanite”. Qechua bör vara Quechua. Babakin-beskrivningen anger ”builder” och levnadsår 1914–1970; USGS-gazetteern anger sovjetisk rymdforskare Georgii Nikolaevich (1914–1971). Cerullis namn är felstavat ”Vicenzo” i källan; det korrekta namnet är Vincenzo [Treccani](https://www.treccani.it/enciclopedia/vincenzo-cerulli_%28Enciclopedia-Italiana%29/).
 
 ## Kvalitetssäkring
 
