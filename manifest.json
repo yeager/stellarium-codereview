@@ -2838,6 +2838,19 @@
         "src/core/CLIAltitude.hpp",
         "src/tests/testCLIAltitude.cpp"
       ]
+    },
+    {
+      "id": "0234",
+      "title": "Reject invalid command-line sky times",
+      "patch": "patches/0234-reject-invalid-cli-sky-time.patch",
+      "report": "reports/0234-reject-invalid-cli-sky-time.md",
+      "sha256": "a8880eca93e43c21e8ad14ee06925723f0768bad3f748c738d134a41c2264264",
+      "files": [
+        "src/CLIProcessor.cpp",
+        "src/CMakeLists.txt",
+        "src/core/CLITime.hpp",
+        "src/tests/testCLITime.cpp"
+      ]
     }
   ]
 }

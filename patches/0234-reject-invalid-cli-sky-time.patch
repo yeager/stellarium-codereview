@@ -1,0 +1,42 @@
+diff --git a/src/CLIProcessor.cpp b/src/CLIProcessor.cpp
+index ee39ca9..6b1fdd7 100644
+--- a/src/CLIProcessor.cpp
++++ b/src/CLIProcessor.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "CLIProcessor.hpp"
+ #include "core/CLIAltitude.hpp"
++#include "core/CLITime.hpp"
+ #include "StelFileMgr.hpp"
+ #include "StelUtils.hpp"
+ 
+@@ -294,9 +295,9 @@ void CLIProcessor::parseCLIArgsPostConfig(const QStringList& argList, QSettings*
+ 
+ 		if (!skyTime.isEmpty())
+ 		{
+-			static const QRegularExpression timeRx("\\d{1,2}:\\d{2}:\\d{2}");
+-			if (timeRx.match(skyTime).hasMatch())
+-				skyTimePart = StelUtils::qTimeToJDFraction(QTime::fromString(skyTime, "hh:mm:ss"));
++			const auto parsedTime = CLITime::parse(skyTime);
++			if (parsedTime)
++				skyTimePart = StelUtils::qTimeToJDFraction(*parsedTime);
+ 			else
+ 				qWarning() << "--sky-time argument has unrecognised format (I want hh:mm:ss)";
+ 		}
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 6d3c87b..e4155a7 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1021,6 +1021,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testCLIAltitude testCLIAltitude)
+      SET_TARGET_PROPERTIES(testCLIAltitude PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testCLITime tests/testCLITime.cpp)
++     TARGET_LINK_LIBRARIES(testCLITime Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testCLITime)
++     ADD_TEST(testCLITime testCLITime)
++     SET_TARGET_PROPERTIES(testCLITime PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testIpGeolocationCoordinates tests/testIpGeolocationCoordinates.cpp)
+      TARGET_LINK_LIBRARIES(testIpGeolocationCoordinates ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testIpGeolocationCoordinates)
