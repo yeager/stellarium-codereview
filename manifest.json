@@ -1772,6 +1772,19 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0149",
+      "title": "Parse Scenery3D transform matrices atomically",
+      "patch": "patches/0149-parse-scenery3d-transform-matrices-atomically.patch",
+      "report": "reports/0149-parse-scenery3d-transform-matrices-atomically.md",
+      "sha256": "dfd0637f75f6df38866da140d9fb7a3550fd0bf604fb62c958a89499393fb31f",
+      "files": [
+        "plugins/Scenery3d/src/SceneInfo.cpp",
+        "plugins/Scenery3d/src/SceneTransform.hpp",
+        "src/CMakeLists.txt",
+        "src/tests/testSceneTransform.cpp"
+      ]
     }
   ]
 }

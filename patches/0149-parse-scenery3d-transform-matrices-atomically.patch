@@ -1,0 +1,155 @@
+--- a/plugins/Scenery3d/src/SceneInfo.cpp
++++ b/plugins/Scenery3d/src/SceneInfo.cpp
+@@ -29,6 +29,7 @@
+ #include "StelLocationMgr.hpp"
+ #include "VecMath.hpp"
+ #include "StelUtils.hpp"
++#include "SceneTransform.hpp"
+ 
+ #include <QDebug>
+ #include <QDir>
+@@ -99,34 +100,15 @@
+ 	// In case we don't have an axis-aligned OBJ model, this is the chance to correct it.
+ 	if (ini.contains("obj2grid_trafo"))
+ 	{
+-		QString str=ini.value("obj2grid_trafo").toString();
+-		QStringList strList=str.split(",");
+-		bool conversionOK[16];
+-		if (strList.length()==16)
+-		{
+-			info.obj2gridMatrix.set(strList.at(0).toDouble(&conversionOK[0]),
+-					strList.at(1).toDouble(&conversionOK[1]),
+-					strList.at(2).toDouble(&conversionOK[2]),
+-					strList.at(3).toDouble(&conversionOK[3]),
+-					strList.at(4).toDouble(&conversionOK[4]),
+-					strList.at(5).toDouble(&conversionOK[5]),
+-					strList.at(6).toDouble(&conversionOK[6]),
+-					strList.at(7).toDouble(&conversionOK[7]),
+-					strList.at(8).toDouble(&conversionOK[8]),
+-					strList.at(9).toDouble(&conversionOK[9]),
+-					strList.at(10).toDouble(&conversionOK[10]),
+-					strList.at(11).toDouble(&conversionOK[11]),
+-					strList.at(12).toDouble(&conversionOK[12]),
+-					strList.at(13).toDouble(&conversionOK[13]),
+-					strList.at(14).toDouble(&conversionOK[14]),
+-					strList.at(15).toDouble(&conversionOK[15])
+-					);
+-			for (int i=0; i<16; ++i)
+-			{
+-				if (!conversionOK[i]) qCWarning(sceneInfo) << "scenery3d.ini: element " << i+1 << " of obj2grid_trafo invalid, set zo zero.";
+-			}
+-		}
+-		else qCWarning(sceneInfo) << "obj2grid_trafo invalid: not 16 comma-separated elements";
++		std::array<double, 16> transform;
++		if (parseSceneTransform(ini.value("obj2grid_trafo").toString(), transform))
++		{
++			info.obj2gridMatrix.set(transform[0], transform[1], transform[2], transform[3],
++					transform[4], transform[5], transform[6], transform[7],
++					transform[8], transform[9], transform[10], transform[11],
++					transform[12], transform[13], transform[14], transform[15]);
++		}
++		else qCWarning(sceneInfo) << "obj2grid_trafo invalid: expected 16 finite numeric elements; using identity transform";
+ 	}
+ 	ini.endGroup();
+ 
+--- a/plugins/Scenery3d/src/SceneTransform.hpp
++++ b/plugins/Scenery3d/src/SceneTransform.hpp
+@@ -0,0 +1,34 @@
++/*
++ * Stellarium Scenery3d Plug-in
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SCENETRANSFORM_HPP
++#define SCENETRANSFORM_HPP
++
++#include <array>
++#include <cmath>
++
++#include <QStringList>
++
++inline bool parseSceneTransform(const QString& text, std::array<double, 16>& values)
++{
++	const QStringList fields = text.split(',');
++	if (fields.size() != static_cast<qsizetype>(values.size()))
++		return false;
++
++	std::array<double, 16> parsed{};
++	for (qsizetype i = 0; i < fields.size(); ++i)
++	{
++		bool ok = false;
++		parsed[static_cast<std::size_t>(i)] = fields.at(i).toDouble(&ok);
++		if (!ok || !std::isfinite(parsed[static_cast<std::size_t>(i)]))
++			return false;
++	}
++
++	values = parsed;
++	return true;
++}
++
++#endif // SCENETRANSFORM_HPP
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1086,6 +1086,13 @@
+      ADD_TEST(testHeightmap testHeightmap)
+      SET_TARGET_PROPERTIES(testHeightmap PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testSceneTransform tests/testSceneTransform.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testSceneTransform PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Scenery3d/src)
++     TARGET_LINK_LIBRARIES(testSceneTransform Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testSceneTransform)
++     ADD_TEST(testSceneTransform testSceneTransform)
++     SET_TARGET_PROPERTIES(testSceneTransform PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testPoly5DistortionLimit tests/testPoly5DistortionLimit.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testPoly5DistortionLimit PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
+      TARGET_LINK_LIBRARIES(testPoly5DistortionLimit Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+--- a/src/tests/testSceneTransform.cpp
++++ b/src/tests/testSceneTransform.cpp
+@@ -0,0 +1,45 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <array>
++
++#include <QtTest>
++
++#include "SceneTransform.hpp"
++
++class TestSceneTransform : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void parsesFiniteTransform()
++	{
++		std::array<double, 16> values{};
++		QVERIFY(parseSceneTransform(QStringLiteral("1,0,0,2,0,1,0,3,0,0,1,4,0,0,0,1"), values));
++		QCOMPARE(values[3], 2.0);
++		QCOMPARE(values[7], 3.0);
++		QCOMPARE(values[11], 4.0);
++	}
++
++	void rejectsInvalidFieldWithoutChangingOutput()
++	{
++		std::array<double, 16> values;
++		values.fill(7.0);
++		QVERIFY(!parseSceneTransform(QStringLiteral("1,0,0,2,0,broken,0,3,0,0,1,4,0,0,0,1"), values));
++		for (double value : values)
++			QCOMPARE(value, 7.0);
++	}
++
++	void rejectsNonFiniteAndWrongLength()
++	{
++		std::array<double, 16> values{};
++		QVERIFY(!parseSceneTransform(QStringLiteral("1,0,0,2,0,nan,0,3,0,0,1,4,0,0,0,1"), values));
++		QVERIFY(!parseSceneTransform(QStringLiteral("1,0,0,2"), values));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestSceneTransform)
++#include "testSceneTransform.moc"
