@@ -1,0 +1,193 @@
+diff --git a/plugins/TelescopeControl/src/Alpaca/AlpacaCoordinates.hpp b/plugins/TelescopeControl/src/Alpaca/AlpacaCoordinates.hpp
+new file mode 100644
+index 0000000..7ea6d4c
+--- /dev/null
++++ b/plugins/TelescopeControl/src/Alpaca/AlpacaCoordinates.hpp
+@@ -0,0 +1,33 @@
++/*
++ * Stellarium Telescope Control plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef ALPACACOORDINATES_HPP
++#define ALPACACOORDINATES_HPP
++
++#include <QJsonValue>
++
++#include <cmath>
++
++namespace Alpaca
++{
++inline bool parseCoordinates(const QJsonValue& rightAscension, const QJsonValue& declination,
++			     double& raHours, double& decDegrees)
++{
++	if (!rightAscension.isDouble() || !declination.isDouble())
++		return false;
++
++	const double parsedRa = rightAscension.toDouble();
++	const double parsedDec = declination.toDouble();
++	if (!std::isfinite(parsedRa) || !std::isfinite(parsedDec) ||
++	    parsedRa < 0. || parsedRa >= 24. || parsedDec < -90. || parsedDec > 90.)
++		return false;
++
++	raHours = parsedRa;
++	decDegrees = parsedDec;
++	return true;
++}
++}
++
++#endif // ALPACACOORDINATES_HPP
+diff --git a/plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp b/plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp
+index 9d96edd..860c28f 100644
+--- a/plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp
++++ b/plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp
+@@ -20,6 +20,7 @@
+  */
+ 
+ #include "AlpacaDevice.hpp"
++#include "AlpacaCoordinates.hpp"
+ #include "common/TelescopeLogging.hpp"
+ 
+ #include <QJsonArray>
+@@ -262,23 +263,25 @@ void AlpacaDevice::poll()
+ 		get(QStringLiteral("devicestate"), [this](const QJsonValue& v) {
+ 			bool haveRa = false, haveDec = false;
+ 			State s = mState;
++			QJsonValue raValue, decValue;
+ 			for (const QJsonValue& item : v.toArray())
+ 			{
+ 				const QJsonObject o = item.toObject();
+ 				const QString name = o.value(QStringLiteral("Name")).toString().toLower();
+ 				const QJsonValue value = o.value(QStringLiteral("Value"));
+-				if (name == QLatin1String("rightascension")) { s.ra = value.toDouble(); haveRa = true; }
+-				else if (name == QLatin1String("declination")) { s.dec = value.toDouble(); haveDec = true; }
++				if (name == QLatin1String("rightascension")) { raValue = value; haveRa = true; }
++				else if (name == QLatin1String("declination")) { decValue = value; haveDec = true; }
+ 				else if (name == QLatin1String("slewing")) s.slewing = value.toBool();
+ 				else if (name == QLatin1String("tracking")) s.tracking = value.toBool();
+ 				else if (name == QLatin1String("atpark")) s.atPark = value.toBool();
+ 			}
+-			if (haveRa && haveDec)
++			const bool validPosition = haveRa && haveDec && Alpaca::parseCoordinates(raValue, decValue, s.ra, s.dec);
++			if (validPosition)
+ 			{
+ 				mState = s;
+ 				mHasState = true;
+ 			}
+-			pollFinished(haveRa && haveDec);
++			pollFinished(validPosition);
+ 		}, [this](const QString& msg) {
+ 			qCDebug(Telescopes) << "Alpaca poll failed:" << msg;
+ 			pollFinished(false);
+@@ -287,26 +290,28 @@ void AlpacaDevice::poll()
+ 	}
+ 
+ 	// Fallback for ITelescopeV3 and older: three reads, finished when all have answered.
+-	struct Pending { int count = 3; bool failed = false; State s; };
++	struct Pending { int count = 3; bool failed = false; State s; QJsonValue ra; QJsonValue dec; };
+ 	auto pending = QSharedPointer<Pending>::create();
+ 	pending->s = mState;
+ 	auto finish = [this, pending]() {
+ 		if (--pending->count > 0)
+ 			return;
+-		if (!pending->failed)
++		const bool validPosition = !pending->failed &&
++			Alpaca::parseCoordinates(pending->ra, pending->dec, pending->s.ra, pending->s.dec);
++		if (validPosition)
+ 		{
+ 			mState = pending->s;
+ 			mHasState = true;
+ 		}
+-		pollFinished(!pending->failed);
++		pollFinished(validPosition);
+ 	};
+ 	auto fail = [pending, finish](const QString& msg) {
+ 		qCDebug(Telescopes) << "Alpaca poll failed:" << msg;
+ 		pending->failed = true;
+ 		finish();
+ 	};
+-	get(QStringLiteral("rightascension"), [pending, finish](const QJsonValue& v) { pending->s.ra = v.toDouble(); finish(); }, fail);
+-	get(QStringLiteral("declination"), [pending, finish](const QJsonValue& v) { pending->s.dec = v.toDouble(); finish(); }, fail);
++	get(QStringLiteral("rightascension"), [pending, finish](const QJsonValue& v) { pending->ra = v; finish(); }, fail);
++	get(QStringLiteral("declination"), [pending, finish](const QJsonValue& v) { pending->dec = v; finish(); }, fail);
+ 	get(QStringLiteral("atpark"), [pending, finish](const QJsonValue& v) { pending->s.atPark = v.toBool(); finish(); },
+ 	    [finish](const QString&) { finish(); }); // AtPark is optional
+ }
+diff --git a/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp b/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp
+index b768194..d86792d 100644
+--- a/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp
++++ b/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp
+@@ -23,6 +23,7 @@
+ #include <QtTest>
+ 
+ #include "AlpacaDevice.hpp"
++#include "AlpacaCoordinates.hpp"
+ #include "FakeAlpacaServer.hpp"
+ #include "StelUtils.hpp"
+ #include "TelescopeClientAlpaca.hpp"
+@@ -101,6 +102,52 @@ void TestTelescopeControl_Alpaca::fallsBackToPropertiesWithoutDeviceState()
+ 	QCOMPARE(dev->state().ra, 5.5);
+ }
+ 
++void TestTelescopeControl_Alpaca::rejectsOutOfRangeDeviceCoordinates()
++{
++	for (const bool useDeviceState : {true, false})
++	{
++		for (const auto& invalid : {qMakePair(QStringLiteral("rightascension"), 24.0),
++		                            qMakePair(QStringLiteral("declination"), 91.0)})
++		{
++			FakeAlpacaServer server;
++			server.deviceState = useDeviceState;
++			if (!useDeviceState)
++				server.props["interfaceversion"] = 3;
++			QScopedPointer<AlpacaDevice> dev(makeDevice(server));
++			QSignalSpy updated(dev.data(), &AlpacaDevice::stateUpdated);
++			QSignalSpy onlineChanged(dev.data(), &AlpacaDevice::onlineChanged);
++			dev->start(50);
++			QVERIFY(updated.wait(WAIT_MS));
++			QTRY_VERIFY_WITH_TIMEOUT(dev->isOnline(), WAIT_MS);
++			QCOMPARE(dev->state().ra, 5.5);
++			QCOMPARE(dev->state().dec, -5.25);
++
++			server.props[invalid.first] = invalid.second;
++			QTRY_COMPARE_WITH_TIMEOUT(onlineChanged.count(), 2, 3000);
++			QVERIFY(!dev->isOnline());
++			QCOMPARE(dev->state().ra, 5.5);
++			QCOMPARE(dev->state().dec, -5.25);
++		}
++	}
++}
++
++void TestTelescopeControl_Alpaca::parsesAlpacaCoordinates()
++{
++	double ra = 12.0;
++	double dec = -10.0;
++	QVERIFY(Alpaca::parseCoordinates(QJsonValue(0.0), QJsonValue(90.0), ra, dec));
++	QCOMPARE(ra, 0.0);
++	QCOMPARE(dec, 90.0);
++
++	ra = 12.0;
++	dec = -10.0;
++	QVERIFY(!Alpaca::parseCoordinates(QJsonValue(QStringLiteral("5.5")), QJsonValue(-5.25), ra, dec));
++	QCOMPARE(ra, 12.0);
++	QCOMPARE(dec, -10.0);
++	QVERIFY(!Alpaca::parseCoordinates(QJsonValue(24.0), QJsonValue(0.0), ra, dec));
++	QVERIFY(!Alpaca::parseCoordinates(QJsonValue(5.5), QJsonValue(-91.0), ra, dec));
++}
++
+ void TestTelescopeControl_Alpaca::neverOverlapsPollsOnASlowLink()
+ {
+ 	FakeAlpacaServer server;
+diff --git a/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp b/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp
+index 1c6cd55..5c9a728 100644
+--- a/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp
++++ b/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp
+@@ -39,6 +39,8 @@ private slots:
+ 	void doesNotSpamConnectedAndNeverDisconnects();
+ 	void connectsDisconnectedDeviceOnce();
+ 	void fallsBackToPropertiesWithoutDeviceState();
++	void parsesAlpacaCoordinates();
++	void rejectsOutOfRangeDeviceCoordinates();
+ 	void neverOverlapsPollsOnASlowLink();
+ 
+ 	// Commands

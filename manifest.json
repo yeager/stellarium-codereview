@@ -1906,6 +1906,19 @@
         "plugins/NebulaTextures/src/PlateSolver.cpp",
         "plugins/NebulaTextures/src/testPlateSolver.cpp"
       ]
+    },
+    {
+      "id": "0160",
+      "title": "Reject invalid Alpaca telescope coordinates",
+      "patch": "patches/0160-reject-invalid-alpaca-coordinates.patch",
+      "report": "reports/0160-reject-invalid-alpaca-coordinates.md",
+      "sha256": "6153aca2f51ae38f729b8c9085fa05ded58926da32a50c692fd3ed01ebecf534",
+      "files": [
+        "plugins/TelescopeControl/src/Alpaca/AlpacaCoordinates.hpp",
+        "plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp",
+        "plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp",
+        "plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp"
+      ]
     }
   ]
 }
