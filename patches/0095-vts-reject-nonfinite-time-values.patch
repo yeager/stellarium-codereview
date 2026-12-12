@@ -1,0 +1,66 @@
+diff --git a/plugins/Vts/src/Vts.cpp b/plugins/Vts/src/Vts.cpp
+index f2f6374..d9edcc8 100644
+--- a/plugins/Vts/src/Vts.cpp
++++ b/plugins/Vts/src/Vts.cpp
+@@ -112,14 +112,11 @@ void Vts::processMessage(QByteArray msg)
+ 			return;
+ 		const double JD1950 = 2433282.5;
+ 		double time, ratio;
+-		bool ok;
+-		time = token[1].toDouble(&ok);
+-		if (!ok) goto error;
++		if (!parseVtsFiniteNumber(token[1], time)) goto error;
+ 		core->setJD(time + JD1950);
+ 		if (token.size() > 2)
+ 		{
+-			ratio = token[2].toDouble(&ok);
+-			if (!ok) goto error;
++			if (!parseVtsFiniteNumber(token[2], ratio)) goto error;
+ 			core->setTimeRate(StelCore::JD_SECOND * ratio);
+ 		}
+ 		return;
+diff --git a/plugins/Vts/src/VtsProtocol.hpp b/plugins/Vts/src/VtsProtocol.hpp
+index 7ab13fe..9676c7c 100644
+--- a/plugins/Vts/src/VtsProtocol.hpp
++++ b/plugins/Vts/src/VtsProtocol.hpp
+@@ -6,6 +6,8 @@
+ #ifndef VTSPROTOCOL_HPP
+ #define VTSPROTOCOL_HPP
+ 
++#include <cmath>
++
+ #include <QByteArray>
+ #include <QList>
+ 
+@@ -14,4 +16,11 @@ inline bool vtsTimeCommandHasArgument(const QList<QByteArray>& tokens)
+ 	return tokens.size() >= 2;
+ }
+ 
++inline bool parseVtsFiniteNumber(const QByteArray& token, double& value)
++{
++	bool ok = false;
++	value = token.toDouble(&ok);
++	return ok && std::isfinite(value);
++}
++
+ #endif // VTSPROTOCOL_HPP
+diff --git a/src/tests/testVtsProtocol.cpp b/src/tests/testVtsProtocol.cpp
+index e91f6fc..6d8587a 100644
+--- a/src/tests/testVtsProtocol.cpp
++++ b/src/tests/testVtsProtocol.cpp
+@@ -12,6 +12,15 @@ private slots:
+ 		QVERIFY(vtsTimeCommandHasArgument({"TIME", "2451545.0"}));
+ 		QVERIFY(vtsTimeCommandHasArgument({"TIME", "TimeModeChanged"}));
+ 	}
++
++	void rejectsNonFiniteTimeValues()
++	{
++		double value = 0.0;
++		QVERIFY(parseVtsFiniteNumber("2451545.0", value));
++		QCOMPARE(value, 2451545.0);
++		for (const QByteArray token : {QByteArray("nan"), QByteArray("inf"), QByteArray("-inf"), QByteArray("invalid")})
++			QVERIFY(!parseVtsFiniteNumber(token, value));
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestVtsProtocol)

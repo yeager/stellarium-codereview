@@ -92,3 +92,4 @@ patches/0091-nebula-validate-catalog-numeric-fields.patch
 patches/0092-starmgr-reject-nonfinite-orbital-data.patch
 patches/0093-starmgr-reject-nonfinite-wds-values.patch
 patches/0094-vts-check-time-command-arguments.patch
+patches/0095-vts-reject-nonfinite-time-values.patch

@@ -1110,6 +1110,18 @@
         "src/CMakeLists.txt",
         "src/tests/testVtsProtocol.cpp"
       ]
+    },
+    {
+      "id": "0095",
+      "title": "Reject non-finite VTS time values",
+      "patch": "patches/0095-vts-reject-nonfinite-time-values.patch",
+      "report": "reports/0095-vts-reject-nonfinite-time-values.md",
+      "sha256": "80f38abdc02e1a41bbefef4d242af55d46eab8811b867f3ff501d41f9093d701",
+      "files": [
+        "plugins/Vts/src/Vts.cpp",
+        "plugins/Vts/src/VtsProtocol.hpp",
+        "src/tests/testVtsProtocol.cpp"
+      ]
     }
   ]
 }
