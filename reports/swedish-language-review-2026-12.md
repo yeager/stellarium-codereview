@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–071, 2 550 rader). Samtliga 2 668 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 588; totalt **630 översättningar korrigerades**. 18 922 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–072, 2 600 rader). Samtliga 2 718 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 594; totalt **636 översättningar korrigerades**. 18 872 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 922 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 872 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -66,7 +66,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 069 | 50 | 2 |
 | Planetary Features 070 | 50 | 2 |
 | Planetary Features 071 | 50 | 5 |
-| **Totalt** | **2668** | **630** |
+| Planetary Features 072 | 50 | 6 |
+| **Totalt** | **2718** | **636** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -720,6 +721,13 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 071 | `be3207eee78a950c8dc4d11e68aa4563` | Spanish tracking site. | other: Spansk spårningswebbplats. | other: Spansk spårningsstation. |
 | Planetary Features 071 | `3e7690fddc87e357e16df4642e899722` | Fernao de; Portuguese navigator (1480-1521). | other: Fernao de; portugisisk sjöfarare (1480–1521). | other: Fernão de; portugisisk sjöfarare (1480–1521). |
 | Planetary Features 071 | `eb24203ef087c893e10a60b6bc65403d` | Main | other: Huvud | other: Main |
+
+| Planetary Features 072 | `d77ca5d9a25905e9750c0aff6578651f` | Ruined city in Syria. | other: Ruinerad stad i Syrien. | other: Ruinstad i Syrien. |
+| Planetary Features 072 | `ee868107ad158e0d0f45357ec9c468c8` | Mariner | other: Sjöfarare | other: Mariner |
+| Planetary Features 072 | `d529329a08b5b2e348c0942dbc6918e0` | Dean B.; American astronomer (1901-1965). | other: Dean B.; Amerikansk astronom (1901–1965). | other: Dean B.; amerikansk astronom (1901–1965). |
+| Planetary Features 072 | `675ff39c65cc46069eb4094a61a0016d` | John E.; American amateur astronomer (1886-1970). | other: John E.; Amerikansk amatörastronom (1886–1970). | other: John E.; amerikansk amatörastronom (1886–1970). |
+| Planetary Features 072 | `d78b0d9017cb3a7e4e381a78c7b42685` | Gaston; French astronomer (b. 1866). | other: Gaston; fransk astronom (f. 1866). | other: Gaston; fransk astronom (född 1866). |
+| Planetary Features 072 | `699f9bd6b642359377ce5c7b2ba11e3d` | Town in Greece (Crete). | other: Stad i Grekland (Kreta). | other: Stad på Kreta i Grekland. |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
