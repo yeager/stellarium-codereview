@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–060, 2 000 rader). Samtliga 2 118 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 525; totalt **567 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–061, 2 050 rader). Samtliga 2 168 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 529; totalt **571 översättningar korrigerades**. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 472 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 19 422 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -55,7 +55,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 058 | 50 | 6 |
 | Planetary Features 059 | 50 | 3 |
 | Planetary Features 060 | 50 | 5 |
-| **Totalt** | **2118** | **567** |
+| Planetary Features 061 | 50 | 4 |
+| **Totalt** | **2168** | **571** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -641,6 +642,10 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 060 | `48b040be67b71cb1375c513c12602232` | Bend | other: Böj | other: Bend |
 | Planetary Features 060 | `57a44ec023e2ae25b4afedb936c0e465` | Town in Namibia. | other: Town i Namibia. | other: Stad i Namibia. |
 | Planetary Features 060 | `6170b663d43686de1ea2bc1742c6b9dd` | Town in New S. Wales, Australia. | other: Stad i New S. Wales, Australien. | other: Stad i New South Wales, Australien. |
+| Planetary Features 061 | `3c86d8568c4b10a8152251c60aa9d557` | English port. | other: Engelsk port. | other: Hamn i England. |
+| Planetary Features 061 | `30b2f69f88d8dd872786a5422373c6d8` | Broach | other: Brosch | other: Broach |
+| Planetary Features 061 | `259a9ee3009c0763b5d6dee03c93c416` | German port. | other: Tysk hamn. | other: Hamn i Tyskland. |
+| Planetary Features 061 | `55ea277c831a6698ae4067f8f5966658` | Brush | other: Pensel | other: Brush |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
