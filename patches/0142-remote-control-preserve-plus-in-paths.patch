@@ -1,0 +1,89 @@
+--- a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
++++ b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+@@ -7,6 +7,16 @@
+ #include <QList>
+ #include <QDir>
+ #include "httpcookie.h"
++
++namespace
++{
++QByteArray decodeFormComponent(const QByteArray& source)
++{
++	QByteArray normalized = source;
++	normalized.replace('+', ' ');
++	return HttpRequest::urlDecode(normalized);
++}
++}
+ 
+ HttpRequest::HttpRequest(const int maxRequestSize, const int maxMultiPartSize)
+ {
+@@ -248,12 +258,12 @@
+ 		{
+ 			QByteArray name=part.left(equalsChar).trimmed();
+ 			QByteArray value=part.mid(equalsChar+1).trimmed();
+-			parameters.insert(urlDecode(name),urlDecode(value));
++			parameters.insert(decodeFormComponent(name),decodeFormComponent(value));
+ 		}
+ 		else if (!part.isEmpty())
+ 		{
+ 			// Name without value
+-			parameters.insert(urlDecode(part),"");
++			parameters.insert(decodeFormComponent(part),"");
+ 		}
+ 	}
+ }
+@@ -388,7 +398,6 @@
+ QByteArray HttpRequest::urlDecode(const QByteArray source)
+ {
+ 	QByteArray buffer(source);
+-	buffer.replace('+',' ');
+ 	int percentChar=buffer.indexOf('%');
+ 	while (percentChar>=0)
+ 	{
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -254,6 +254,34 @@
+     QCOMPARE(request.getBody(), body);
+     QCOMPARE(request.getParameter("value"), QByteArray("parsed"));
+     QCOMPARE(request.getHeader("CONTENT-LENGTH"), QByteArray::number(body.size()));
++}
++
++void TestRemoteControl::testPlusInPathAndQuery()
++{
++    const QByteArray rawRequest = "GET /file+name?query=a+b HTTP/1.1\r\nHost: localhost\r\n\r\n";
++
++    QTcpServer server;
++    QVERIFY(server.listen(QHostAddress::LocalHost));
++    QTcpSocket client;
++    client.connectToHost(QHostAddress::LocalHost, server.serverPort());
++    QVERIFY(client.waitForConnected());
++    QVERIFY(server.waitForNewConnection(2000));
++    QScopedPointer<QTcpSocket> peer(server.nextPendingConnection());
++    QVERIFY(peer);
++
++    QCOMPARE(client.write(rawRequest), qint64(rawRequest.size()));
++    QVERIFY(client.waitForBytesWritten());
++
++    HttpRequest request(4096, 4096);
++    while (request.getStatus() != HttpRequest::complete && request.getStatus() != HttpRequest::abort)
++    {
++        if (!peer->bytesAvailable())
++            QVERIFY(peer->waitForReadyRead());
++        request.readFromSocket(peer.data());
++    }
++    QCOMPARE(request.getStatus(), HttpRequest::complete);
++    QCOMPARE(request.getPath(), QByteArray("/file+name"));
++    QCOMPARE(request.getParameter("query"), QByteArray("a b"));
+ }
+ 
+ void TestRemoteControl::testLocationCoordinate_data()
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -38,6 +38,7 @@
+     void testInvalidContentLength();
+     void testCaseInsensitiveHeaders_data();
+     void testCaseInsensitiveHeaders();
++    void testPlusInPathAndQuery();
+     void testLocationCoordinate_data();
+     void testLocationCoordinate();
+     void testFiniteDouble_data();

@@ -1687,6 +1687,18 @@
         "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.cpp"
       ]
+    },
+    {
+      "id": "0142",
+      "title": "Preserve plus signs in request paths",
+      "patch": "patches/0142-remote-control-preserve-plus-in-paths.patch",
+      "report": "reports/0142-remote-control-preserve-plus-in-paths.md",
+      "sha256": "a14f5b584dd4f71f066b5648edf19843159646023e4114dbe8d18029996ac3bd",
+      "files": [
+        "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }

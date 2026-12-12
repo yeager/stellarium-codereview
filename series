@@ -139,3 +139,4 @@ patches/0138-remote-control-reject-nonfinite-timerate.patch
 patches/0139-remote-control-reject-invalid-content-length.patch
 patches/0140-remote-control-handle-http-header-names-case-insensitively.patch
 patches/0141-remote-control-allow-multipart-bodies-at-size-limit.patch
+patches/0142-remote-control-preserve-plus-in-paths.patch
