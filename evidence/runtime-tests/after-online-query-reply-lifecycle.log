@@ -1,0 +1,5 @@
+Standard Success response: terminal=yes, retained pointer=no, live network replies=0
+Standard Error response: terminal=yes, retained pointer=no, live network replies=0
+AAVSO Success response: terminal=yes, retained pointer=no, live network replies=0
+AAVSO Error response: terminal=yes, retained pointer=no, live network replies=0
+PASS: terminal query replies are released

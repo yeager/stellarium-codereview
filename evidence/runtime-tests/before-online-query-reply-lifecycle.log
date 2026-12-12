@@ -1,0 +1,8 @@
+Standard Success response: terminal=yes, retained pointer=yes, live network replies=1
+Standard Error response: terminal=yes, retained pointer=yes, live network replies=2
+AAVSO Success response: terminal=yes, retained pointer=yes, live network replies=3
+AAVSO Error response: terminal=yes, retained pointer=yes, live network replies=4
+PASS: terminal query replies are retained
+HipOnlineReply::httpQueryFinished() has errors: "Error transferring http://127.0.0.1:37935/test?hip=1 - server replied: Error"
+XML error in AAVSO's answer: "Start tag expected."
+HipOnlineReply::httpQueryFinished() has errors: "Error transferring http://127.0.0.1:37935/test?hip=1 - server replied: Error"

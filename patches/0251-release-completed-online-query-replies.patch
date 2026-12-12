@@ -1,0 +1,91 @@
+diff --git a/plugins/OnlineQueries/src/OnlineQueries.cpp b/plugins/OnlineQueries/src/OnlineQueries.cpp
+index 5b170e6..77395ba 100644
+--- a/plugins/OnlineQueries/src/OnlineQueries.cpp
++++ b/plugins/OnlineQueries/src/OnlineQueries.cpp
+@@ -382,37 +382,36 @@ void OnlineQueries::onHipQueryStatusChanged()
+ {
+ 	setEnabled(true); // show dialog
+ 	Q_ASSERT(hipOnlineReply);
+-	if (hipOnlineReply->getCurrentStatus()==HipOnlineReply::HipQueryErrorOccured)
++	const auto status = hipOnlineReply->getCurrentStatus();
++	if (status==HipOnlineReply::HipQueryErrorOccured)
+ 	{
+ 		setOutputHtml(QString("<p>Lookup error: %1</p>").arg(hipOnlineReply->getErrorString()));
+ 	}
+-
+-	else if (hipOnlineReply->getCurrentStatus()==HipOnlineReply::HipQueryFinished)
++	else if (status==HipOnlineReply::HipQueryFinished)
+ 	{
+ 		setOutputHtml(hipOnlineReply->getResult());
+ 	}
+ 
+-	else if (hipOnlineReply->getCurrentStatus()!=HipOnlineReply::HipQueryQuerying)
++	if (status!=HipOnlineReply::HipQueryQuerying)
+ 	{
+-		disconnect(hipOnlineReply, &HipOnlineReply::statusChanged, this, &OnlineQueries::onHipQueryStatusChanged);
+-		delete hipOnlineReply;
+-		hipOnlineReply=nullptr;
++		HipOnlineReply* completedReply = hipOnlineReply;
++		disconnect(completedReply, &HipOnlineReply::statusChanged, this, &OnlineQueries::onHipQueryStatusChanged);
++		hipOnlineReply = nullptr;
++		completedReply->deleteLater();
+ 	}
+ }
+ 
+-// Called when the current HIP query status changes. This displays simple HTML answers.
+ void OnlineQueries::onAavsoHipQueryStatusChanged()
+ {
+ 	setEnabled(true); // show dialog
+ 	Q_ASSERT(hipOnlineReply);
+-	if (hipOnlineReply->getCurrentStatus()==HipOnlineReply::HipQueryErrorOccured)
++	const auto status = hipOnlineReply->getCurrentStatus();
++	if (status==HipOnlineReply::HipQueryErrorOccured)
+ 	{
+ 		setOutputHtml(QString("<p>Lookup error: %1</p>").arg(hipOnlineReply->getErrorString()));
+ 	}
+-
+-	else if (hipOnlineReply->getCurrentStatus()==HipOnlineReply::HipQueryFinished)
++	else if (status==HipOnlineReply::HipQueryFinished)
+ 	{
+-		//setOutputHtml(hipOnlineReply->getResult());
+ 		// Parse XML, extract OID, lookup again.
+ 		QXmlStreamReader xml(hipOnlineReply->getResult());
+ 		int oid=0;
+@@ -422,29 +421,23 @@ void OnlineQueries::onAavsoHipQueryStatusChanged()
+ 			{
+ 				oid=xml.readElementText().toInt();
+ 			}
+-		  }
+-		  if (xml.hasError()) {
++		}
++		if (xml.hasError()) {
+ 			qDebug() << "XML error in AAVSO's answer:" << xml.errorString();
+-		  }
+-		//qDebug() << "We have found OID=" << oid;
+-
+-		//disconnect(hipOnlineReply, &HipOnlineReply::statusChanged, this, &OnlineQueries::onAavsoHipQueryStatusChanged);
+-		//delete hipOnlineReply;
++		}
+ 
+-		// Trigger second AAVSO query. Note that we mangle the name a bit.
+ 		if (oid>0)
+-		{
+ 			setOutputUrl(QUrl(aavsoOidUrl.arg(oid)));
+-		}
+ 		else
+ 			setOutputHtml(QString("<h1>AAVSO</h1><p>AAVSO has no entry for this star.</p>"));
+ 	}
+ 
+-	else if (hipOnlineReply->getCurrentStatus()!=HipOnlineReply::HipQueryQuerying)
++	if (status!=HipOnlineReply::HipQueryQuerying)
+ 	{
+-		disconnect(hipOnlineReply, &HipOnlineReply::statusChanged, this, &OnlineQueries::onAavsoHipQueryStatusChanged);
+-		delete hipOnlineReply;
+-		hipOnlineReply=nullptr;
++		HipOnlineReply* completedReply = hipOnlineReply;
++		disconnect(completedReply, &HipOnlineReply::statusChanged, this, &OnlineQueries::onAavsoHipQueryStatusChanged);
++		hipOnlineReply = nullptr;
++		completedReply->deleteLater();
+ 	}
+ }
+ 

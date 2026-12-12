@@ -3028,13 +3028,23 @@
       "title": "Use robust geodesics for location distances",
       "patch": "patches/0250-use-robust-geodesics-for-location-distances.patch",
       "report": "reports/0250-use-robust-geodesics-for-location-distances.md",
-      "sha256": "2f46d15cf499d3318300fa2fd5da243a0fa0d8e2d4c3511542d4565f7c52cb5c",
+      "sha256": "543ad6cae61481a352e38fbe6f030c7d6e9e4d9ece217a72f2d6733ba2476f23",
       "files": [
         "src/CMakeLists.txt",
         "src/core/StelLocation.cpp",
         "src/core/geodesic-LICENSE.txt",
         "src/core/geodesic.c",
         "src/core/geodesic.h"
+      ]
+    },
+    {
+      "id": "0251",
+      "title": "Release completed online query replies",
+      "patch": "patches/0251-release-completed-online-query-replies.patch",
+      "report": "reports/0251-release-completed-online-query-replies.md",
+      "sha256": "0ff997828b64e50d354cb6acbebafc327e5c845cc60e1ef0f5ca21b14cdaef59",
+      "files": [
+        "plugins/OnlineQueries/src/OnlineQueries.cpp"
       ]
     }
   ]

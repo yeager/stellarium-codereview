@@ -304,4 +304,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0248 | Low | [Default empty sky culture metadata](reports/0248-default-empty-sky-culture-metadata.md) | [patch](patches/0248-default-empty-sky-culture-metadata.patch) |
 | 0249 | Medium | [Fix antipodal location distances](reports/0249-fix-antipodal-location-distances.md) | [patch](patches/0249-fix-antipodal-location-distances.patch) |
 | 0250 | Medium | [Use robust geodesics for location distances](reports/0250-use-robust-geodesics-for-location-distances.md) | [patch](patches/0250-use-robust-geodesics-for-location-distances.patch) |
+| 0251 | Medium | [Release completed online query replies](reports/0251-release-completed-online-query-replies.md) | [patch](patches/0251-release-completed-online-query-replies.patch) |
 </details>
