@@ -136,3 +136,4 @@ patches/0135-scenery3d-reject-invalid-move-coordinates.patch
 patches/0136-core-return-zero-area-for-empty-convex-polygon.patch
 patches/0137-exoplanets-map-chart-axes-to-correct-data.patch
 patches/0138-remote-control-reject-nonfinite-timerate.patch
+patches/0139-remote-control-reject-invalid-content-length.patch

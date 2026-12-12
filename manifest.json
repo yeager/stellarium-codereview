@@ -1652,6 +1652,18 @@
         "plugins/RemoteControl/src/MainService.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.cpp"
       ]
+    },
+    {
+      "id": "0139",
+      "title": "Reject invalid HTTP content lengths",
+      "patch": "patches/0139-remote-control-reject-invalid-content-length.patch",
+      "report": "reports/0139-remote-control-reject-invalid-content-length.md",
+      "sha256": "c0ce498c69e103cb6dd97e27730cd1c696da6b1e62de2a385493d346af4585be",
+      "files": [
+        "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }

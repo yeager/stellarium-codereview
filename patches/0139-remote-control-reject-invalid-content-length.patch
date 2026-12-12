@@ -1,0 +1,83 @@
+--- a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
++++ b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+@@ -112,9 +112,17 @@
+ 			}
+ 		}
+ 		QByteArray contentLength=getHeader("Content-Length");
+-		if (!contentLength.isEmpty())
+-		{
+-			expectedBodySize=contentLength.toInt();
++		if (headers.contains("Content-Length"))
++		{
++			bool ok = false;
++			const int bodySize = contentLength.toInt(&ok);
++			if (!ok || bodySize < 0)
++			{
++				qWarning("HttpRequest: invalid Content-Length header");
++				status=abort;
++				return;
++			}
++			expectedBodySize=bodySize;
+ 		}
+ 		if (expectedBodySize==0)
+ 		{
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -161,6 +161,46 @@
+     QVERIFY(uploadedFile->isOpen());
+     QCOMPARE(request.getParameter("file"), QByteArray("upload.txt"));
+     QCOMPARE(uploadedFile->readAll(), expectedContents);
++}
++
++void TestRemoteControl::testInvalidContentLength_data()
++{
++    QTest::addColumn<QByteArray>("contentLength");
++
++    QTest::newRow("negative") << QByteArray("-1");
++    QTest::newRow("non-numeric") << QByteArray("invalid");
++    QTest::newRow("overflow") << QByteArray("999999999999999999999999");
++    QTest::newRow("empty") << QByteArray();
++}
++
++void TestRemoteControl::testInvalidContentLength()
++{
++    QFETCH(QByteArray, contentLength);
++
++    const QByteArray rawRequest = "POST /upload HTTP/1.1\r\n"
++                                  "Host: localhost\r\n"
++                                  "Content-Length: " + contentLength + "\r\n\r\n";
++
++    QTcpServer server;
++    QVERIFY(server.listen(QHostAddress::LocalHost));
++    QTcpSocket client;
++    client.connectToHost(QHostAddress::LocalHost, server.serverPort());
++    QVERIFY(client.waitForConnected());
++    QVERIFY(server.waitForNewConnection(2000));
++    QScopedPointer<QTcpSocket> peer(server.nextPendingConnection());
++    QVERIFY(peer);
++
++    QCOMPARE(client.write(rawRequest), qint64(rawRequest.size()));
++    QVERIFY(client.waitForBytesWritten());
++
++    HttpRequest request(4096, 4096);
++    while (request.getStatus() != HttpRequest::complete && request.getStatus() != HttpRequest::abort)
++    {
++        if (!peer->bytesAvailable())
++            QVERIFY(peer->waitForReadyRead());
++        request.readFromSocket(peer.data());
++    }
++    QCOMPARE(request.getStatus(), HttpRequest::abort);
+ }
+ 
+ void TestRemoteControl::testLocationCoordinate_data()
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -34,6 +34,8 @@
+     void testPaths();
+     void testMultipartFile_data();
+     void testMultipartFile();
++    void testInvalidContentLength_data();
++    void testInvalidContentLength();
+     void testLocationCoordinate_data();
+     void testLocationCoordinate();
+     void testFiniteDouble_data();
