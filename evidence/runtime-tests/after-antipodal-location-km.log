@@ -1,0 +1,7 @@
+nearby distance=5.747501 km
+latitude=0 distance=20003.931459 km
+latitude=30 distance=20003.931459 km
+latitude=90 distance=20003.931459 km
+latitude=-30 distance=20003.931459 km
+PASS: antipodal kilometer distances
+Exit status: 0

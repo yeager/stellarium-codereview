@@ -302,4 +302,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0246 | Low | [Parse empty INI values](reports/0246-parse-empty-ini-values.md) | [patch](patches/0246-parse-empty-ini-values.patch) |
 | 0247 | Medium | [Separate comet discovery fields in INI output](reports/0247-separate-comet-discovery-fields.md) | [patch](patches/0247-separate-comet-discovery-fields.patch) |
 | 0248 | Low | [Default empty sky culture metadata](reports/0248-default-empty-sky-culture-metadata.md) | [patch](patches/0248-default-empty-sky-culture-metadata.patch) |
+| 0249 | Medium | [Fix antipodal location distances](reports/0249-fix-antipodal-location-distances.md) | [patch](patches/0249-fix-antipodal-location-distances.patch) |
 </details>

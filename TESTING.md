@@ -48,6 +48,8 @@ Application helpers use temporary user directories, Xvfb/X11, software rendering
 
 The settings, selection and initialization harnesses extract production code and compile it with limited stubs. The reports distinguish these tests from full-application runs. The Mosaic Camera initialization harness uses UBSan; it is not a full-application sanitizer build.
 
+For antipodal ellipsoid distances, run `python3 tests/runtime/location-km-antipodal.py`. The `--before` mode removes the fix branch from the production method and is expected to fail. The helper compiles the extracted method against a WGS84 fixture; it does not initialize the full planet model.
+
 For the indexed vertex-array regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelVertexArray" testIndexedTriangleCounts`.
 
 For the empty text UI enum regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/testTuiNodeEnum"`.

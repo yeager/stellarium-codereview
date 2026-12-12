@@ -1,0 +1,27 @@
+diff --git a/src/core/StelLocation.cpp b/src/core/StelLocation.cpp
+--- a/src/core/StelLocation.cpp
++++ b/src/core/StelLocation.cpp
+@@ -302,6 +302,23 @@
+ 	const double f = 1.0 - planet.getOneMinusOblateness(); // flattening
+ 	const double a = planet.getEquatorialRadius()*AU;
+ 
++	const double longitudeDifference = std::remainder(long1 - long2, 360.0);
++	if (std::abs(lat1 + lat2) <= 1e-10 && std::abs(std::abs(longitudeDifference) - 180.0) <= 1e-10)
++	{
++		// The general formula is singular for antipodal coordinates. Use the half-meridian distance.
++		const double eccentricitySquared = f * (2.0 - f);
++		double coefficient = 1.0;
++		double eccentricityPower = 1.0;
++		double series = 1.0;
++		for (int n = 1; n <= 20; ++n)
++		{
++			coefficient *= ((2.0 * n) * (2.0 * n - 1.0) / (4.0 * n * n)) * ((n + 0.5) / n);
++			eccentricityPower *= eccentricitySquared;
++			series += coefficient * eccentricityPower;
++		}
++		return a * (1.0 - eccentricitySquared) * M_PI * series;
++	}
++
+ 	const double F = (lat1+lat2)*0.5*DEGREES;
+ 	const double G = (lat1-lat2)*0.5*DEGREES;
+ 	const double L = (long1-long2)*0.5*DEGREES;

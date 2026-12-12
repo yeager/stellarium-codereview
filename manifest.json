@@ -3012,6 +3012,16 @@
         "plugins/SkyCultureMaker/src/test/CMakeLists.txt",
         "plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp"
       ]
+    },
+    {
+      "id": "0249",
+      "title": "Fix antipodal location distances",
+      "patch": "patches/0249-fix-antipodal-location-distances.patch",
+      "report": "reports/0249-fix-antipodal-location-distances.md",
+      "sha256": "5b26ef5ded14fd0c43174997723006ab73e5694398a984669378d89c4539121b",
+      "files": [
+        "src/core/StelLocation.cpp"
+      ]
     }
   ]
 }

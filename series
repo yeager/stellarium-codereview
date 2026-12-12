@@ -246,3 +246,4 @@ patches/0245-save-recent-searches-atomically.patch
 patches/0246-parse-empty-ini-values.patch
 patches/0247-separate-comet-discovery-fields.patch
 patches/0248-default-empty-sky-culture-metadata.patch
+patches/0249-fix-antipodal-location-distances.patch
