@@ -211,3 +211,4 @@ Apply patches in the order listed below. [series](series) contains the patch pat
 | 0181 | [Bound Julian Day setters](reports/0181-bound-julian-day-setters.md) | [patch](patches/0181-bound-julian-day-setters.patch) |
 | 0182 | [Fix decimal-first double entry](reports/0182-fix-decimal-first-double-entry.md) | [patch](patches/0182-fix-decimal-first-double-entry.patch) |
 | 0183 | [Keep TUI dates within supported range](reports/0183-keep-tui-date-within-supported-range.md) | [patch](patches/0183-keep-tui-date-within-supported-range.patch) |
+| 0184 | [Use negative limits for unbounded orbit dates](reports/0184-use-negative-limits-for-unbounded-orbits.md) | [patch](patches/0184-use-negative-limits-for-unbounded-orbits.patch) |

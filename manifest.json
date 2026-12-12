@@ -2228,6 +2228,20 @@
         "plugins/TextUserInterface/src/CMakeLists.txt",
         "plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp"
       ]
+    },
+    {
+      "id": "0184",
+      "title": "Use negative limits for unbounded orbit dates",
+      "patch": "patches/0184-use-negative-limits-for-unbounded-orbits.patch",
+      "report": "reports/0184-use-negative-limits-for-unbounded-orbits.md",
+      "sha256": "aac735c31c1abcf6630b9d9cce16e82f31dfcbccdc77b7102773a6a65cb759da",
+      "files": [
+        "src/core/modules/Orbit.cpp",
+        "src/core/modules/Planet.cpp",
+        "src/core/modules/Planet.hpp",
+        "src/tests/testSiderealTime.cpp",
+        "src/tests/testSiderealTime.hpp"
+      ]
     }
   ]
 }

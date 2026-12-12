@@ -1,0 +1,63 @@
+diff --git a/src/core/modules/Orbit.cpp b/src/core/modules/Orbit.cpp
+--- a/src/core/modules/Orbit.cpp
++++ b/src/core/modules/Orbit.cpp
+@@ -367,7 +367,7 @@
+ 
+ Vec2d KeplerOrbit::objectDateValidRange(const bool strict) const
+ {
+-	double min=std::numeric_limits<double>::min();
++	double min=std::numeric_limits<double>::lowest();
+ 	double max=std::numeric_limits<double>::max();
+ 	if (orbitGood>0)
+ 	{
+diff --git a/src/core/modules/Planet.cpp b/src/core/modules/Planet.cpp
+--- a/src/core/modules/Planet.cpp
++++ b/src/core/modules/Planet.cpp
+@@ -6198,7 +6198,7 @@
+ 
+ Vec2d Planet::getValidPositionalDataRange(const PositionQuality purpose) const
+ {
+-	static const double min=std::numeric_limits<double>::min();
++	static const double min=std::numeric_limits<double>::lowest();
+ 	static const double max=std::numeric_limits<double>::max();
+ 
+ 	if (orbitPtr && pType>=isArtificial)
+diff --git a/src/core/modules/Planet.hpp b/src/core/modules/Planet.hpp
+--- a/src/core/modules/Planet.hpp
++++ b/src/core/modules/Planet.hpp
+@@ -301,7 +301,7 @@
+ 	//! @note for major planets and moons this method will always return true
+ 	bool hasValidPositionalData(const double JDE, const PositionQuality purpose) const;
+ 	//! Returns JDE dates of presumably valid data for positional calculation or acceptable range for graphics.
+-	//! For the major planets and moons, this is always (std::numeric_limits<double>::min(), std::numeric_limits<double>::max())
++	//! For the major planets and moons, this is always (std::numeric_limits<double>::lowest(), std::numeric_limits<double>::max())
+ 	//! For planets with Keplerian orbits, this is [epoch-orbit_good, epoch+orbit_good] or,
+ 	//! if purpose=Position, [epoch-min(orbit_good, 365), epoch+min(orbit_good, 365)].
+ 	//! This should help to detect and avoid using outdated orbital elements.
+diff --git a/src/tests/testSiderealTime.cpp b/src/tests/testSiderealTime.cpp
+--- a/src/tests/testSiderealTime.cpp
++++ b/src/tests/testSiderealTime.cpp
+@@ -153,3 +153,12 @@
+ 									.arg(QString::number(exPeriod, 'f', 6))));
+ 	}
+ }
++
++void TestSiderealTime::testUnboundedOrbitValidityIncludesNegativeDates()
++{
++	constexpr double epoch = 2451545.0;
++	KeplerOrbit orbit(epoch, 1.0, 0.1, 0.0, 0.0, 0.0, epoch, 0.0, 0.017, 0.0, 0.0, 0.0);
++	const Vec2d range = orbit.objectDateValidRange(false);
++	QVERIFY(range[0] < -70000000.0);
++	QVERIFY(range[1] > 70000000.0);
++}
+diff --git a/src/tests/testSiderealTime.hpp b/src/tests/testSiderealTime.hpp
+--- a/src/tests/testSiderealTime.hpp
++++ b/src/tests/testSiderealTime.hpp
+@@ -33,6 +33,7 @@
+ 	void testGreenwichMeanSiderealTime();
+ 	void testGreenwichApparentSiderealTime();
+ 	void testSiderealPeriodComputations();
++	void testUnboundedOrbitValidityIncludesNegativeDates();
+ };
+ 
+ #endif // TESTSIDEREALTIME_HPP
