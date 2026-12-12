@@ -1275,6 +1275,21 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0109",
+      "title": "Report catalogue download errors",
+      "patch": "patches/0109-report-catalog-download-errors.patch",
+      "report": "reports/0109-report-catalog-download-errors.md",
+      "sha256": "28201e6439007373b0bb448116df9886adac06dc35fdfa6af25ea839ad660b99",
+      "files": [
+        "plugins/Exoplanets/src/Exoplanets.cpp",
+        "plugins/MeteorShowers/src/MeteorShowersMgr.cpp",
+        "plugins/Novae/src/Novae.cpp",
+        "plugins/Pulsars/src/Pulsars.cpp",
+        "plugins/Quasars/src/Quasars.cpp",
+        "plugins/Supernovae/src/Supernovae.cpp"
+      ]
     }
   ]
 }

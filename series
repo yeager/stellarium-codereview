@@ -106,3 +106,4 @@ patches/0105-core-reject-invalid-spherical-cap-apertures.patch
 patches/0106-core-reject-unknown-spherical-region-operators.patch
 patches/0107-core-reject-nonfinite-region-texture-coordinates.patch
 patches/0108-core-reject-unsupported-region-operators-on-qt6.patch
+patches/0109-report-catalog-download-errors.patch

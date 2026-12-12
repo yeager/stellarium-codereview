@@ -1,0 +1,78 @@
+diff --git a/plugins/Exoplanets/src/Exoplanets.cpp b/plugins/Exoplanets/src/Exoplanets.cpp
+index 8816301..fc0868c 100644
+--- a/plugins/Exoplanets/src/Exoplanets.cpp
++++ b/plugins/Exoplanets/src/Exoplanets.cpp
+@@ -1036,6 +1036,8 @@ void Exoplanets::downloadComplete(QNetworkReply *reply)
+ 
+ 		reply->deleteLater();
+ 		downloadReply = Q_NULLPTR;
++		updateState = Exoplanets::DownloadError;
++		emit updateStateChanged(updateState);
+ 		return;
+ 	}
+ 
+diff --git a/plugins/MeteorShowers/src/MeteorShowersMgr.cpp b/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
+index bc06a67..52a3492 100644
+--- a/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
++++ b/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
+@@ -434,6 +434,8 @@ void MeteorShowersMgr::downloadComplete(QNetworkReply *reply)
+ 
+ 		reply->deleteLater();
+ 		m_downloadReply = Q_NULLPTR;
++		m_updateState = MeteorShowersMgr::DownloadError;
++		emit updateStateChanged(m_updateState);
+ 		return;
+ 	}
+ 
+diff --git a/plugins/Novae/src/Novae.cpp b/plugins/Novae/src/Novae.cpp
+index 44b0dec..667ee49 100644
+--- a/plugins/Novae/src/Novae.cpp
++++ b/plugins/Novae/src/Novae.cpp
+@@ -692,6 +692,8 @@ void Novae::downloadComplete(QNetworkReply *reply)
+ 
+ 		reply->deleteLater();
+ 		downloadReply = Q_NULLPTR;
++		updateState = Novae::DownloadError;
++		emit updateStateChanged(updateState);
+ 		return;
+ 	}
+ 
+diff --git a/plugins/Pulsars/src/Pulsars.cpp b/plugins/Pulsars/src/Pulsars.cpp
+index bddd098..23c1103 100644
+--- a/plugins/Pulsars/src/Pulsars.cpp
++++ b/plugins/Pulsars/src/Pulsars.cpp
+@@ -771,6 +771,8 @@ void Pulsars::downloadComplete(QNetworkReply *reply)
+ 
+ 		reply->deleteLater();
+ 		downloadReply = Q_NULLPTR;
++		updateState = Pulsars::DownloadError;
++		emit updateStateChanged(updateState);
+ 		return;
+ 	}
+ 
+diff --git a/plugins/Quasars/src/Quasars.cpp b/plugins/Quasars/src/Quasars.cpp
+index 12dba99..fe7915e 100644
+--- a/plugins/Quasars/src/Quasars.cpp
++++ b/plugins/Quasars/src/Quasars.cpp
+@@ -727,6 +727,8 @@ void Quasars::downloadComplete(QNetworkReply *reply)
+ 
+ 		reply->deleteLater();
+ 		downloadReply = Q_NULLPTR;
++		updateState = Quasars::DownloadError;
++		emit updateStateChanged(updateState);
+ 		return;
+ 	}
+ 
+diff --git a/plugins/Supernovae/src/Supernovae.cpp b/plugins/Supernovae/src/Supernovae.cpp
+index f482614..b26bef4 100644
+--- a/plugins/Supernovae/src/Supernovae.cpp
++++ b/plugins/Supernovae/src/Supernovae.cpp
+@@ -685,6 +685,8 @@ void Supernovae::downloadComplete(QNetworkReply *reply)
+ 
+ 		reply->deleteLater();
+ 		downloadReply = Q_NULLPTR;
++		updateState = Supernovae::DownloadError;
++		emit updateStateChanged(updateState);
+ 		return;
+ 	}
+ 
