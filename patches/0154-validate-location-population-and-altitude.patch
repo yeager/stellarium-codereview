@@ -1,0 +1,68 @@
+--- a/src/core/StelLocation.cpp
++++ b/src/core/StelLocation.cpp
+@@ -27,6 +27,7 @@
+ #include <QTimeZone>
+ #include <QStringList>
+ #include <cmath>
++#include <limits>
+ 
+ const float StelLocation::DEFAULT_LIGHT_POLLUTION_LUMINANCE = StelCore::bortleScaleIndexToLuminance(2);
+ 
+@@ -203,17 +204,30 @@
+ 	if (longitudeDirection == 'W')
+ 		longitude = -longitude;
+ 
++	bool populationOK = false;
++	const double population = splitline.at(4).toDouble(&populationOK) * 1000.0;
++	bool altitudeOK = false;
++	const double altitude = splitline.at(7).toDouble(&altitudeOK);
++	if (!populationOK || !std::isfinite(population) ||
++	    population < std::numeric_limits<int>::min() || population > std::numeric_limits<int>::max() ||
++	    !altitudeOK || !std::isfinite(altitude) ||
++	    altitude < std::numeric_limits<int>::min() || altitude > std::numeric_limits<int>::max())
++	{
++		qWarning() << "Invalid location line: invalid population or altitude";
++		return loc;
++	}
++
+ 	loc.name    = splitline.at(0).trimmed();
+ 	loc.state   = splitline.at(1).trimmed();
+ 	loc.region = getRegionFromCode(splitline.at(2).trimmed());
+ 	const QString role = splitline.at(3).trimmed();
+ 	loc.role = role.isEmpty() ? QChar('X') : role.at(0).toUpper();
+-	loc.population = static_cast<int> (splitline.at(4).toFloat()*1000);
++	loc.population = static_cast<int>(population);
+ 
+ 	loc.latitude = latitude;
+ 	loc.longitude = longitude;
+ 
+-	loc.altitude = static_cast<int>(splitline.at(7).toFloat());
++	loc.altitude = static_cast<int>(altitude);
+ 
+ 	if (splitline.size()>8)
+ 	{
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -40,6 +40,22 @@
+ 	{
+ 		const StelLocation location = StelLocation::createFromLine("Test\t\tEarth\t\t0\t0N\t0E");
+ 		QVERIFY(!location.isValid());
++	}
++
++	void createFromLineRejectsUnrepresentablePopulationAndAltitude()
++	{
++		const QString prefix = "Test\t\tEarth\tX\t";
++		const QString suffix = "\t0N\t0E\t";
++		for (const QString& values : {QString("nan") + suffix + "0",
++		                              QString("1e100") + suffix + "0",
++		                              QString("1") + suffix + "nan",
++		                              QString("1") + suffix + "1e100"})
++			QVERIFY(!StelLocation::createFromLine(prefix + values).isValid());
++
++		const StelLocation sentinel = StelLocation::createFromLine(prefix + "-9999\t0N\t0E\t-430");
++		QVERIFY(sentinel.isValid());
++		QCOMPARE(sentinel.population, -9999000);
++		QCOMPARE(sentinel.altitude, -430);
+ 	}
+ 
+ 	void parsesCompleteAngleTokens()

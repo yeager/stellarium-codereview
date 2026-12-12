@@ -151,3 +151,4 @@ patches/0150-validate-scenery3d-camera-clip-planes.patch
 patches/0151-guard-short-tle-designator-lines.patch
 patches/0152-reject-nonfinite-satellite-colors.patch
 patches/0153-pad-short-tle-buffers.patch
+patches/0154-validate-location-population-and-altitude.patch

@@ -1835,6 +1835,17 @@
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
       ]
+    },
+    {
+      "id": "0154",
+      "title": "Validate location population and altitude fields",
+      "patch": "patches/0154-validate-location-population-and-altitude.patch",
+      "report": "reports/0154-validate-location-population-and-altitude.md",
+      "sha256": "be8a9cbffc1489f1dc44a9350b1802c77494a6ef170d2bdfd356e1c02b7c5dd4",
+      "files": [
+        "src/core/StelLocation.cpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }
