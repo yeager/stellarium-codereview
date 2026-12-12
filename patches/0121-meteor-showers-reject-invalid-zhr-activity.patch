@@ -1,0 +1,98 @@
+diff --git a/plugins/MeteorShowers/src/MeteorShower.cpp b/plugins/MeteorShowers/src/MeteorShower.cpp
+index e7a0bab..b0af808 100644
+--- a/plugins/MeteorShowers/src/MeteorShower.cpp
++++ b/plugins/MeteorShowers/src/MeteorShower.cpp
+@@ -23,6 +23,7 @@
+ #include "LandscapeMgr.hpp"
+ #include "StelLocaleMgr.hpp"
+ #include "MeteorShower.hpp"
++#include "MeteorShowerActivity.hpp"
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+ #include "StelModuleMgr.hpp"
+@@ -168,6 +169,11 @@ MeteorShower::MeteorShower(MeteorShowersMgr* mgr, const QVariantMap& map)
+ 		}
+ 
+ 		m_activities.replace(i, a);
++		if (!hasValidMeteorShowerRate(a.zhr, a.variable))
++		{
++			qWarning() << "[MeteorShower] INVALID ZHR data for" << m_showerID;
++			return;
++		}
+ 	}
+ 
+ 	if(map.contains("colors"))
+diff --git a/plugins/MeteorShowers/src/MeteorShowerActivity.hpp b/plugins/MeteorShowers/src/MeteorShowerActivity.hpp
+new file mode 100644
+index 0000000..9556184
+--- /dev/null
++++ b/plugins/MeteorShowers/src/MeteorShowerActivity.hpp
+@@ -0,0 +1,15 @@
++#ifndef METEORSHOWERACTIVITY_HPP
++#define METEORSHOWERACTIVITY_HPP
++
++#include <QList>
++
++inline bool hasValidMeteorShowerRate(const int zhr, const QList<int> &variable)
++{
++	if (zhr > 0)
++		return true;
++	if (zhr != -1 || variable.size() != 2)
++		return false;
++	return variable.at(0) >= 0 && variable.at(1) >= 0;
++}
++
++#endif // METEORSHOWERACTIVITY_HPP
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 9205dc0..c589258 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1073,6 +1073,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testRadialPosition testRadialPosition)
+      SET_TARGET_PROPERTIES(testRadialPosition PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testMeteorShowerActivity tests/testMeteorShowerActivity.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testMeteorShowerActivity PRIVATE ${CMAKE_SOURCE_DIR}/plugins/MeteorShowers/src)
++     TARGET_LINK_LIBRARIES(testMeteorShowerActivity Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testMeteorShowerActivity)
++     ADD_TEST(testMeteorShowerActivity testMeteorShowerActivity)
++     SET_TARGET_PROPERTIES(testMeteorShowerActivity PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testComparisons_SRCS
+           tests/testComparisons.hpp
+           tests/testComparisons.cpp
+diff --git a/src/tests/testMeteorShowerActivity.cpp b/src/tests/testMeteorShowerActivity.cpp
+new file mode 100644
+index 0000000..240e98e
+--- /dev/null
++++ b/src/tests/testMeteorShowerActivity.cpp
+@@ -0,0 +1,29 @@
++#include <QtTest>
++
++#include "MeteorShowerActivity.hpp"
++
++class TestMeteorShowerActivity : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsFixedAndVariableRates();
++	void rejectsRatesThatWouldHaveNoZhrValue();
++};
++
++void TestMeteorShowerActivity::acceptsFixedAndVariableRates()
++{
++	QVERIFY(hasValidMeteorShowerRate(12, {}));
++	QVERIFY(hasValidMeteorShowerRate(-1, {0, 20}));
++}
++
++void TestMeteorShowerActivity::rejectsRatesThatWouldHaveNoZhrValue()
++{
++	QVERIFY(!hasValidMeteorShowerRate(0, {}));
++	QVERIFY(!hasValidMeteorShowerRate(-2, {1, 2}));
++	QVERIFY(!hasValidMeteorShowerRate(-1, {1}));
++	QVERIFY(!hasValidMeteorShowerRate(-1, {-1, 2}));
++}
++
++QTEST_APPLESS_MAIN(TestMeteorShowerActivity)
++#include "testMeteorShowerActivity.moc"

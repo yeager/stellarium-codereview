@@ -189,3 +189,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0119 | [Center the image rotation anchor on a pixel](reports/0119-lens-distortion-center-pixel-anchor.md) | [diff](patches/0119-lens-distortion-center-pixel-anchor.patch) |
 
 | 0120 | [Handle the optical center in radial undistortion](reports/0120-lens-distortion-handle-optical-center.md) | [diff](patches/0120-lens-distortion-handle-optical-center.patch) |
+
+| 0121 | [Reject invalid meteor shower ZHR activity](reports/0121-meteor-showers-reject-invalid-zhr-activity.md) | [diff](patches/0121-meteor-showers-reject-invalid-zhr-activity.patch) |

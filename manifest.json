@@ -1431,6 +1431,19 @@
         "src/CMakeLists.txt",
         "src/tests/testRadialPosition.cpp"
       ]
+    },
+    {
+      "id": "0121",
+      "title": "Reject invalid meteor shower ZHR activity",
+      "patch": "patches/0121-meteor-showers-reject-invalid-zhr-activity.patch",
+      "report": "reports/0121-meteor-showers-reject-invalid-zhr-activity.md",
+      "sha256": "3c5250b2a9ca552f7011cc964dca9ec55f0b91cd7887f280ea2da51c5af01a4b",
+      "files": [
+        "plugins/MeteorShowers/src/MeteorShower.cpp",
+        "plugins/MeteorShowers/src/MeteorShowerActivity.hpp",
+        "src/CMakeLists.txt",
+        "src/tests/testMeteorShowerActivity.cpp"
+      ]
     }
   ]
 }
