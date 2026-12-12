@@ -1,0 +1,35 @@
+diff --git a/src/core/StelObjectModule.cpp b/src/core/StelObjectModule.cpp
+index 21b415f68b9a7cd7e5a58abb25c05eadab877805..de4ec55b6e7b2d7407a03594c6fce961d284941e 100644
+--- a/src/core/StelObjectModule.cpp
++++ b/src/core/StelObjectModule.cpp
+@@ -58,7 +58,7 @@ QVector<QPair<QString,StelObjectP>> StelObjectModule::listMatchingObjects(const
+ 		if (!matchObjectName(name, objPrefix, useStartOfWords))
+ 			continue;
+ 
+-		if (name==objPrefix)
++		if (name.compare(objPrefix, Qt::CaseInsensitive)==0)
+ 		{
+ 			fullMatchName = name;
+ 			fullMatchP = obj;
+diff --git a/src/tests/testObjectSearchLimit.cpp b/src/tests/testObjectSearchLimit.cpp
+index 29bd28246cdb0b5fda62f36bfc1d6dac866c354e..2175e5c52d5f97c190e3b831ad24168e9118d2eb 100644
+--- a/src/tests/testObjectSearchLimit.cpp
++++ b/src/tests/testObjectSearchLimit.cpp
+@@ -49,6 +49,17 @@ class TestObjectSearchLimit : public QObject
+ {
+ 	Q_OBJECT
+ private slots:
++	void exactMatchPriorityIgnoresCase()
++	{
++		TestObject object;
++		const StelObjectP objectPtr(&object);
++		TestObjectModule module(QStringLiteral("TestModule"), {
++			{QStringLiteral("Zeta"), objectPtr}, {QStringLiteral("Alpha Zeta"), objectPtr}});
++
++		const auto matches = module.listMatchingObjects(QStringLiteral("zeta"), 2, false);
++		QCOMPARE(matches.first().first, QStringLiteral("Zeta"));
++	}
++
+ 	void moduleCountsExactMatchWithinLimit()
+ 	{
+ 		TestObject object;

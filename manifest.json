@@ -976,6 +976,17 @@
         "src/core/StelObjectModule.cpp",
         "src/tests/testObjectSearchLimit.cpp"
       ]
+    },
+    {
+      "id": "0084",
+      "title": "Prioritize case-insensitive exact matches",
+      "patch": "patches/0084-core-prioritize-case-insensitive-exact-matches.patch",
+      "report": "reports/0084-core-prioritize-case-insensitive-exact-matches.md",
+      "sha256": "9d0db5838c2b6b5556368226ce42de83a5b863174eaba3796758e3d5fbae45b1",
+      "files": [
+        "src/core/StelObjectModule.cpp",
+        "src/tests/testObjectSearchLimit.cpp"
+      ]
     }
   ]
 }
