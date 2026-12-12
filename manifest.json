@@ -1933,6 +1933,21 @@
         "plugins/TelescopeControl/src/gui/test/CMakeLists.txt",
         "plugins/TelescopeControl/src/gui/test/testStoredPointCoordinates.cpp"
       ]
+    },
+    {
+      "id": "0162",
+      "title": "Prevent Exoplanet update interval overflow",
+      "patch": "patches/0162-prevent-exoplanet-update-interval-overflow.patch",
+      "report": "reports/0162-prevent-exoplanet-update-interval-overflow.md",
+      "sha256": "a71de5818a682e16d0fd453811de5c74d094e3bc3b64e998f36c0a390baa4db5",
+      "files": [
+        "plugins/Exoplanets/src/CMakeLists.txt",
+        "plugins/Exoplanets/src/ExoplanetUpdateSchedule.hpp",
+        "plugins/Exoplanets/src/Exoplanets.cpp",
+        "plugins/Exoplanets/src/Exoplanets.hpp",
+        "plugins/Exoplanets/src/test/CMakeLists.txt",
+        "plugins/Exoplanets/src/test/testExoplanetUpdateSchedule.cpp"
+      ]
     }
   ]
 }

@@ -1,0 +1,148 @@
+diff --git a/plugins/Exoplanets/src/CMakeLists.txt b/plugins/Exoplanets/src/CMakeLists.txt
+index 9cb76f8af640e9b6e7cfc900f66c1db4fa4b3bfc..7719b52acb13cdbe5d5caf307429abd5f9db821b 100644
+--- a/plugins/Exoplanets/src/CMakeLists.txt
++++ b/plugins/Exoplanets/src/CMakeLists.txt
+@@ -46,3 +46,7 @@ ADD_DEPENDENCIES(AllStaticPlugins Exoplanets-static)
+ 
+ SET_TARGET_PROPERTIES(Exoplanets-static PROPERTIES FOLDER "plugins/Exoplanets")
+ 
++IF(ENABLE_TESTING)
++     ADD_SUBDIRECTORY(test)
++ENDIF(ENABLE_TESTING)
++
+diff --git a/plugins/Exoplanets/src/ExoplanetUpdateSchedule.hpp b/plugins/Exoplanets/src/ExoplanetUpdateSchedule.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..d77701f32e1974061301a543b414d222283c2fe7
+--- /dev/null
++++ b/plugins/Exoplanets/src/ExoplanetUpdateSchedule.hpp
+@@ -0,0 +1,24 @@
++/*
++ * Stellarium Exoplanets plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef EXOPLANETUPDATESCHEDULE_HPP
++#define EXOPLANETUPDATESCHEDULE_HPP
++
++#include <QtGlobal>
++
++constexpr int ExoplanetMinimumUpdateFrequencyHours = 1;
++constexpr int ExoplanetMaximumUpdateFrequencyHours = 9999;
++
++inline int validExoplanetUpdateFrequencyHours(int hours)
++{
++	return qBound(ExoplanetMinimumUpdateFrequencyHours, hours, ExoplanetMaximumUpdateFrequencyHours);
++}
++
++inline qint64 exoplanetUpdateIntervalSeconds(int hours)
++{
++	return static_cast<qint64>(validExoplanetUpdateFrequencyHours(hours)) * 3600;
++}
++
++#endif // EXOPLANETUPDATESCHEDULE_HPP
+diff --git a/plugins/Exoplanets/src/Exoplanets.cpp b/plugins/Exoplanets/src/Exoplanets.cpp
+index bf5fe807fb261f3a9d85295b0b438ce91ca60e06..4b0f301443fb7d5ab8955ec58607d4eebb3be865 100644
+--- a/plugins/Exoplanets/src/Exoplanets.cpp
++++ b/plugins/Exoplanets/src/Exoplanets.cpp
+@@ -741,7 +741,7 @@ void Exoplanets::loadConfiguration(void)
+ 	conf->beginGroup("Exoplanets");
+ 
+ 	updateUrl = conf->value("url", "https://www.stellarium.org/json/exoplanets.json").toString();
+-	updateFrequencyHours = conf->value("update_frequency_hours", 72).toInt();
++	updateFrequencyHours = validExoplanetUpdateFrequencyHours(conf->value("update_frequency_hours", 72).toInt());
+ 	lastUpdate = QDateTime::fromString(conf->value("last_update", "2012-05-24T12:00:00").toString(), Qt::ISODate);
+ 	updatesEnabled = conf->value("updates_enabled", true).toBool();
+ 	setDisplayMode(conf->value("distribution_enabled", false).toBool());
+@@ -780,16 +780,16 @@ void Exoplanets::saveConfiguration(void)
+ 
+ int Exoplanets::getSecondsToUpdate(void)
+ {
+-	QDateTime nextUpdate = lastUpdate.addSecs(updateFrequencyHours * 3600);
++	QDateTime nextUpdate = lastUpdate.addSecs(exoplanetUpdateIntervalSeconds(updateFrequencyHours));
+ 	return static_cast<int>(QDateTime::currentDateTime().secsTo(nextUpdate));
+ }
+ 
+ void Exoplanets::checkForUpdate(void)
+ {
+ #if (QT_VERSION>=QT_VERSION_CHECK(6,0,0))
+-	if (updatesEnabled && lastUpdate.addSecs(updateFrequencyHours * 3600) <= QDateTime::currentDateTime())
++	if (updatesEnabled && lastUpdate.addSecs(exoplanetUpdateIntervalSeconds(updateFrequencyHours)) <= QDateTime::currentDateTime())
+ #else
+-	if (updatesEnabled && lastUpdate.addSecs(updateFrequencyHours * 3600) <= QDateTime::currentDateTime() && networkManager->networkAccessible()==QNetworkAccessManager::Accessible)
++	if (updatesEnabled && lastUpdate.addSecs(exoplanetUpdateIntervalSeconds(updateFrequencyHours)) <= QDateTime::currentDateTime() && networkManager->networkAccessible()==QNetworkAccessManager::Accessible)
+ #endif
+ 		updateJSON();
+ }
+diff --git a/plugins/Exoplanets/src/Exoplanets.hpp b/plugins/Exoplanets/src/Exoplanets.hpp
+index a6a2ae18f4db6f79ed653f001c92433289ea2a53..0ea0da0a3e520ab0f08a874e2a04c43648a7a17f 100644
+--- a/plugins/Exoplanets/src/Exoplanets.hpp
++++ b/plugins/Exoplanets/src/Exoplanets.hpp
+@@ -24,6 +24,7 @@
+ #include "StelTextureTypes.hpp"
+ #include "Exoplanet.hpp"
+ #include "ExoplanetChartData.hpp"
++#include "ExoplanetUpdateSchedule.hpp"
+ #include <QVariantMap>
+ #include <QDateTime>
+ #include <QList>
+@@ -179,7 +180,7 @@ public:
+ 
+ 	//! get the update frequency in hours
+ 	int getUpdateFrequencyHours(void) const {return updateFrequencyHours;}
+-	void setUpdateFrequencyHours(int hours) {updateFrequencyHours = hours;}
++	void setUpdateFrequencyHours(int hours) {updateFrequencyHours = validExoplanetUpdateFrequencyHours(hours);}
+ 
+ 	//! get the number of seconds till the next update
+ 	int getSecondsToUpdate(void);
+diff --git a/plugins/Exoplanets/src/test/CMakeLists.txt b/plugins/Exoplanets/src/test/CMakeLists.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..53ee5d0f447db0cdd3bdb4942f9e2109545ebb3e
+--- /dev/null
++++ b/plugins/Exoplanets/src/test/CMakeLists.txt
+@@ -0,0 +1,6 @@
++FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++
++ADD_EXECUTABLE(testExoplanetUpdateSchedule testExoplanetUpdateSchedule.cpp)
++TARGET_LINK_LIBRARIES(testExoplanetUpdateSchedule Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testExoplanetUpdateSchedule testExoplanetUpdateSchedule)
++SET_TARGET_PROPERTIES(testExoplanetUpdateSchedule PROPERTIES FOLDER "plugins/Exoplanets/test")
+diff --git a/plugins/Exoplanets/src/test/testExoplanetUpdateSchedule.cpp b/plugins/Exoplanets/src/test/testExoplanetUpdateSchedule.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..eee56ab99d625f129cfb4a69a33b9e841c5cd1e3
+--- /dev/null
++++ b/plugins/Exoplanets/src/test/testExoplanetUpdateSchedule.cpp
+@@ -0,0 +1,34 @@
++/*
++ * Stellarium Exoplanets plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "../ExoplanetUpdateSchedule.hpp"
++
++#include <limits>
++
++class TestExoplanetUpdateSchedule : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void clampsSettingsToTheDialogRange()
++	{
++		QCOMPARE(validExoplanetUpdateFrequencyHours(std::numeric_limits<int>::min()), 1);
++		QCOMPARE(validExoplanetUpdateFrequencyHours(0), 1);
++		QCOMPARE(validExoplanetUpdateFrequencyHours(72), 72);
++		QCOMPARE(validExoplanetUpdateFrequencyHours(9999), 9999);
++		QCOMPARE(validExoplanetUpdateFrequencyHours(std::numeric_limits<int>::max()), 9999);
++	}
++
++	void calculatesIntervalsWithoutIntegerOverflow()
++	{
++		QCOMPARE(exoplanetUpdateIntervalSeconds(72), qint64(259200));
++		QCOMPARE(exoplanetUpdateIntervalSeconds(std::numeric_limits<int>::max()), qint64(9999) * 3600);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestExoplanetUpdateSchedule)
++#include "testExoplanetUpdateSchedule.moc"

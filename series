@@ -159,3 +159,4 @@ patches/0158-validate-script-observer-location.patch
 patches/0159-validate-plate-solver-wcs.patch
 patches/0160-reject-invalid-alpaca-coordinates.patch
 patches/0161-reject-invalid-stored-telescope-points.patch
+patches/0162-prevent-exoplanet-update-interval-overflow.patch
