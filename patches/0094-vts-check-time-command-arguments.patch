@@ -1,0 +1,88 @@
+diff --git a/plugins/Vts/src/Vts.cpp b/plugins/Vts/src/Vts.cpp
+index ff693dc9d98416fa0782130544078bf58bf9e19e..f2f637482d44b058aee5fd24d390c12716f2f546 100644
+--- a/plugins/Vts/src/Vts.cpp
++++ b/plugins/Vts/src/Vts.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "Vts.hpp"
++#include "VtsProtocol.hpp"
+ 
+ #include "CLIProcessor.hpp"
+ #include "StelApp.hpp"
+@@ -106,9 +107,9 @@ void Vts::processMessage(QByteArray msg)
+ 
+ 	if (cmd == "TIME")
+ 	{
++		if (!vtsTimeCommandHasArgument(token)) goto error;
+ 		if (token[1] == "TimeModeChanged")
+ 			return;
+-		if (token.size() < 2) goto error;
+ 		const double JD1950 = 2433282.5;
+ 		double time, ratio;
+ 		bool ok;
+diff --git a/plugins/Vts/src/VtsProtocol.hpp b/plugins/Vts/src/VtsProtocol.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..7ab13feda8942cfdb6c817f364ab816cb71b168d
+--- /dev/null
++++ b/plugins/Vts/src/VtsProtocol.hpp
+@@ -0,0 +1,17 @@
++/*
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef VTSPROTOCOL_HPP
++#define VTSPROTOCOL_HPP
++
++#include <QByteArray>
++#include <QList>
++
++inline bool vtsTimeCommandHasArgument(const QList<QByteArray>& tokens)
++{
++	return tokens.size() >= 2;
++}
++
++#endif // VTSPROTOCOL_HPP
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 8d78db4f7bbfe0ac29635e6707610340821cd821..499a6db1aeb6753016cb18a0ca56c5a6231e7c23 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1019,6 +1019,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStarCatalogRecords testStarCatalogRecords)
+      SET_TARGET_PROPERTIES(testStarCatalogRecords PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testVtsProtocol tests/testVtsProtocol.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testVtsProtocol PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Vts/src)
++     TARGET_LINK_LIBRARIES(testVtsProtocol ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testVtsProtocol)
++     ADD_TEST(testVtsProtocol testVtsProtocol)
++     SET_TARGET_PROPERTIES(testVtsProtocol PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testNebulaCatalogRecords tests/testNebulaCatalogRecords.cpp)
+      TARGET_LINK_LIBRARIES(testNebulaCatalogRecords ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testNebulaCatalogRecords)
+diff --git a/src/tests/testVtsProtocol.cpp b/src/tests/testVtsProtocol.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..e91f6fcc3667e4c29585c9901b10785c7caf4347
+--- /dev/null
++++ b/src/tests/testVtsProtocol.cpp
+@@ -0,0 +1,18 @@
++#include <QtTest>
++
++#include "VtsProtocol.hpp"
++
++class TestVtsProtocol : public QObject
++{
++	Q_OBJECT
++private slots:
++	void checksTimeCommandArgumentCount()
++	{
++		QVERIFY(!vtsTimeCommandHasArgument({"TIME"}));
++		QVERIFY(vtsTimeCommandHasArgument({"TIME", "2451545.0"}));
++		QVERIFY(vtsTimeCommandHasArgument({"TIME", "TimeModeChanged"}));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestVtsProtocol)
++#include "testVtsProtocol.moc"

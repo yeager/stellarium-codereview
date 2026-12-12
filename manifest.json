@@ -1097,6 +1097,19 @@
         "src/core/modules/StarMgr.cpp",
         "src/tests/testStarCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0094",
+      "title": "Check VTS time-command arguments before access",
+      "patch": "patches/0094-vts-check-time-command-arguments.patch",
+      "report": "reports/0094-vts-check-time-command-arguments.md",
+      "sha256": "3a2efcefe222fa2f61bfd3e3967da52c499eb99f3db79648321d9d0031fdda57",
+      "files": [
+        "plugins/Vts/src/Vts.cpp",
+        "plugins/Vts/src/VtsProtocol.hpp",
+        "src/CMakeLists.txt",
+        "src/tests/testVtsProtocol.cpp"
+      ]
     }
   ]
 }
