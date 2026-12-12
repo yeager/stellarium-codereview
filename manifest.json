@@ -1064,6 +1064,17 @@
         "src/core/modules/NebulaMgr.cpp",
         "src/tests/testNebulaCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0091",
+      "title": "Validate DSO catalog numeric fields",
+      "patch": "patches/0091-nebula-validate-catalog-numeric-fields.patch",
+      "report": "reports/0091-nebula-validate-catalog-numeric-fields.md",
+      "sha256": "e029ea4aebae22b0ddc51fa8bbdff72c062e3eb2acfcd8535c75515a06a38d6f",
+      "files": [
+        "src/core/modules/NebulaMgr.cpp",
+        "src/tests/testNebulaCatalogRecords.cpp"
+      ]
     }
   ]
 }

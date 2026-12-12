@@ -1,0 +1,162 @@
+diff --git a/src/core/modules/NebulaMgr.cpp b/src/core/modules/NebulaMgr.cpp
+index 15784560d9c98c371afdd437cb3fe51dd87d9584..7cec1d6de4e7243f2cb0216c4522706163c6576d 100644
+--- a/src/core/modules/NebulaMgr.cpp
++++ b/src/core/modules/NebulaMgr.cpp
+@@ -1846,16 +1846,77 @@ bool NebulaMgr::isValidDSOCatalogRecord(const QStringList& fields, bool decimalC
+ 	if (fields.size() != 45)
+ 		return false;
+ 
++	const int integerColumns[] = {0, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 31, 32, 40, 41, 42, 43, 44};
++	for (const int column : integerColumns)
++	{
++		const QString value = fields.at(column).trimmed();
++		if (column == 0 && value.isEmpty())
++			return false;
++		if (!value.isEmpty())
++		{
++			bool ok = false;
++			value.toInt(&ok);
++			if (!ok)
++				return false;
++		}
++	}
++
++	const int floatColumns[] = {1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15};
++	for (const int column : floatColumns)
++	{
++		if (!decimalCoordinates && (column == 1 || column == 2))
++			continue;
++		const QString value = fields.at(column).trimmed();
++		const bool required = column == 1 || column == 2;
++		if (required && value.isEmpty())
++			return false;
++		if (!value.isEmpty())
++		{
++			bool ok = false;
++			const float number = value.toFloat(&ok);
++			if (!ok || !std::isfinite(number))
++				return false;
++		}
++	}
++
+ 	if (decimalCoordinates)
++	{
++		const float dec = fields.at(2).toFloat();
++		return dec >= -90.f && dec <= 90.f;
++	}
++
++	auto parseSexagesimal = [](QString value, bool rightAscension, double& result)
++	{
++		const QStringList parts = value.contains(':') ? value.split(':') : value.simplified().split(' ');
++		if (parts.size() != 3)
++			return false;
++		double first = 0.0, minutes = 0.0, seconds = 0.0;
++		bool okFirst = false, okMinutes = false, okSeconds = false;
++		first = parts.at(0).toDouble(&okFirst);
++		minutes = parts.at(1).toDouble(&okMinutes);
++		seconds = parts.at(2).toDouble(&okSeconds);
++		if (!okFirst || !okMinutes || !okSeconds || !std::isfinite(first) || !std::isfinite(minutes) || !std::isfinite(seconds))
++			return false;
++		if (minutes < 0.0 || minutes >= 60.0 || seconds < 0.0 || seconds >= 60.0)
++			return false;
++		if (rightAscension)
++		{
++			if (first < 0.0 || first >= 24.0)
++				return false;
++			result = first + minutes / 60.0 + seconds / 3600.0;
++		}
++		else
++		{
++			if (first < -90.0 || first > 90.0 || (std::abs(first) == 90.0 && (minutes != 0.0 || seconds != 0.0)))
++				return false;
++			const double sign = parts.at(0).trimmed().startsWith('-') ? -1.0 : 1.0;
++			result = sign * (std::abs(first) + minutes / 60.0 + seconds / 3600.0);
++		}
+ 		return true;
+-
+-	const QStringList ra = fields.at(1).contains(':')
+-		? fields.at(1).split(':')
+-		: fields.at(1).simplified().split(' ');
+-	const QStringList dec = fields.at(2).contains(':')
+-		? fields.at(2).split(':')
+-		: fields.at(2).simplified().split(' ');
+-	return ra.size() == 3 && dec.size() == 3;
++	};
++	double ra = 0.0, dec = 0.0;
++	return parseSexagesimal(fields.at(1).trimmed(), true, ra) &&
++		parseSexagesimal(fields.at(2).trimmed(), false, dec);
+ }
+ 
+ bool NebulaMgr::loadDSODiscoveryData(const QString &filename)
+diff --git a/src/tests/testNebulaCatalogRecords.cpp b/src/tests/testNebulaCatalogRecords.cpp
+index 660830adfdf53e4ce3eb6e29663816c2c73595a2..d95d0768f2e56e1d05ef0f4b8510fc5c5b7f1ae1 100644
+--- a/src/tests/testNebulaCatalogRecords.cpp
++++ b/src/tests/testNebulaCatalogRecords.cpp
+@@ -16,6 +16,8 @@ private slots:
+ 	void rejectsExtraFields();
+ 	void acceptsThreeFieldsIncludingEmptyValues();
+ 	void validatesDsoSizeRange();
++	void rejectsMalformedCatalogNumbers();
++	void validatesSexagesimalCatalogCoordinates();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestNebulaCatalogRecords)
+@@ -40,9 +42,12 @@ void TestNebulaCatalogRecords::rejectsIncompleteSexagesimalCoordinates()
+ void TestNebulaCatalogRecords::acceptsCompleteCatalogRecords()
+ {
+ 	QStringList fields(45, QString());
++	fields[0] = "1";
+ 	fields[1] = "12:30:00";
+ 	fields[2] = "-20:30:00";
+ 	QVERIFY(NebulaMgr::isValidDSOCatalogRecord(fields, false));
++	fields[1] = "180";
++	fields[2] = "-20.5";
+ 	QVERIFY(NebulaMgr::isValidDSOCatalogRecord(fields, true));
+ }
+ 
+@@ -75,3 +80,45 @@ void TestNebulaCatalogRecords::validatesDsoSizeRange()
+ 	QVERIFY(!Nebula::isValidSizeRange(std::numeric_limits<double>::quiet_NaN(), 600.0));
+ 	QVERIFY(!Nebula::isValidSizeRange(1.0, std::numeric_limits<double>::infinity()));
+ }
++
++void TestNebulaCatalogRecords::rejectsMalformedCatalogNumbers()
++{
++	QStringList fields(45, QString());
++	fields[0] = "1";
++	fields[1] = "180";
++	fields[2] = "-45";
++	QVERIFY(NebulaMgr::isValidDSOCatalogRecord(fields, true));
++
++	fields[3] = "not-a-magnitude";
++	QVERIFY(!NebulaMgr::isValidDSOCatalogRecord(fields, true));
++	fields[3].clear();
++	fields[16] = "3.5";
++	QVERIFY(!NebulaMgr::isValidDSOCatalogRecord(fields, true));
++	fields[16] = "";
++	fields[1] = "nan";
++	QVERIFY(!NebulaMgr::isValidDSOCatalogRecord(fields, true));
++	fields[1] = "361";
++	QVERIFY(NebulaMgr::isValidDSOCatalogRecord(fields, true));
++	fields[1] = "180";
++	fields[2] = "-91";
++	QVERIFY(!NebulaMgr::isValidDSOCatalogRecord(fields, true));
++}
++
++void TestNebulaCatalogRecords::validatesSexagesimalCatalogCoordinates()
++{
++	QStringList fields(45, QString());
++	fields[0] = "1";
++	fields[1] = "12:30:00";
++	fields[2] = "-45:30:00";
++	QVERIFY(NebulaMgr::isValidDSOCatalogRecord(fields, false));
++
++	fields[1] = "24:00:00";
++	QVERIFY(!NebulaMgr::isValidDSOCatalogRecord(fields, false));
++	fields[1] = "12:60:00";
++	QVERIFY(!NebulaMgr::isValidDSOCatalogRecord(fields, false));
++	fields[1] = "12:30:00";
++	fields[2] = "-90:00:01";
++	QVERIFY(!NebulaMgr::isValidDSOCatalogRecord(fields, false));
++	fields[2] = "south:30:00";
++	QVERIFY(!NebulaMgr::isValidDSOCatalogRecord(fields, false));
++}
