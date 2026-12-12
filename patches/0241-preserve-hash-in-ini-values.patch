@@ -1,0 +1,47 @@
+diff --git a/src/core/StelIniParser.cpp b/src/core/StelIniParser.cpp
+index 4c54ee9..6d6c7e6 100644
+--- a/src/core/StelIniParser.cpp
++++ b/src/core/StelIniParser.cpp
+@@ -45,7 +45,7 @@ bool readStelIniFile(QIODevice &device, QSettings::SettingsMap &map)
+ 	static const QRegularExpression keyRe("^([^=]+)\\s*=\\s*(.+)$");
+ 	// Remove char ";" from list of chars for comments within config data
+ 	// Details: https://github.com/Stellarium/stellarium/issues/2571
+-	static const QRegularExpression cleanComment("[#].*$");
++	static const QRegularExpression cleanComment("\\s+#.*$");
+ 	static const QRegularExpression initialWhiteSpace("^\\s+");
+ 	static const QRegularExpression appendedWhitespace("\\s+$");
+ 
+diff --git a/src/tests/testStelIniParser.cpp b/src/tests/testStelIniParser.cpp
+index 182227c..bac987b 100644
+--- a/src/tests/testStelIniParser.cpp
++++ b/src/tests/testStelIniParser.cpp
+@@ -50,6 +50,17 @@ void TestStelIniParser::initTestCase()
+ 	f.close();
+ }
+ 
++void TestStelIniParser::testHashInValue()
++{
++	QByteArray data("plain = value#suffix\nwith_comment = value # comment\n");
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++	QSettings::SettingsMap map;
++	QVERIFY(readStelIniFile(buffer, map));
++	QCOMPARE(map.value("plain").toString(), QString("value#suffix"));
++	QCOMPARE(map.value("with_comment").toString(), QString("value"));
++}
++
+ void TestStelIniParser::testBase()
+ {
+ 	if (!QFile::exists(tempIniFile))
+diff --git a/src/tests/testStelIniParser.hpp b/src/tests/testStelIniParser.hpp
+index e6e8a79..80cff6b 100644
+--- a/src/tests/testStelIniParser.hpp
++++ b/src/tests/testStelIniParser.hpp
+@@ -30,6 +30,7 @@ Q_OBJECT
+ private slots:
+ 	void initTestCase();
+ 	void testBase();
++	void testHashInValue();
+ 
+ private:
+ 	QTemporaryDir tempDir;

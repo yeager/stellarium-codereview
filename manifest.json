@@ -2919,6 +2919,18 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0241",
+      "title": "Preserve hash characters in INI values",
+      "patch": "patches/0241-preserve-hash-in-ini-values.patch",
+      "report": "reports/0241-preserve-hash-in-ini-values.md",
+      "sha256": "f22939bf78e0da9104634a4c91e2d176c960e8925ef04e70bc5e6551a0e914df",
+      "files": [
+        "src/core/StelIniParser.cpp",
+        "src/tests/testStelIniParser.cpp",
+        "src/tests/testStelIniParser.hpp"
+      ]
     }
   ]
 }
