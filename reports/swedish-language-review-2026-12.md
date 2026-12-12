@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–070, 2 500 rader). Samtliga 2 618 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 583; totalt **625 översättningar korrigerades**. 18 972 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–071, 2 550 rader). Samtliga 2 668 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 588; totalt **630 översättningar korrigerades**. 18 922 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 972 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 922 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -65,7 +65,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 068 | 50 | 6 |
 | Planetary Features 069 | 50 | 2 |
 | Planetary Features 070 | 50 | 2 |
-| **Totalt** | **2618** | **625** |
+| Planetary Features 071 | 50 | 5 |
+| **Totalt** | **2668** | **630** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -714,6 +715,12 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 070 | `7c32811c699e606c289a81da20713f96` | Chinese astronomer (c. A.D. 85). | other: Kinesisk astronom (ca 85 e.Kr.). | other: Kinesisk astronom (cirka 85 e.Kr.). |
 | Planetary Features 070 | `b1313153d82396f62557b68ea37d768d` | Town in China (Chekiang). | other: Stad i Kina (Chekiang). | other: Stad i Kina (Zhejiang). |
 
+| Planetary Features 071 | `eb0604236b0aa89344a3e818488229eb` | Named for a town in New Zealand, probably Lowburn incorrectly recorded as Lowbury. | other: Uppkallad efter en stad i Nya Zeeland, troligen Lowburn, felaktigt registrerad som Lowbury. | other: Uppkallad efter en ort på Nya Zeeland, troligen Lowburn som felaktigt registrerats som Lowbury. |
+| Planetary Features 071 | `1e3724f812ffac14d7bb4936cd6dee75` | Luck | other: Lycka | other: Luck |
+| Planetary Features 071 | `be3207eee78a950c8dc4d11e68aa4563` | Spanish tracking site. | other: Spansk spårningswebbplats. | other: Spansk spårningsstation. |
+| Planetary Features 071 | `3e7690fddc87e357e16df4642e899722` | Fernao de; Portuguese navigator (1480-1521). | other: Fernao de; portugisisk sjöfarare (1480–1521). | other: Fernão de; portugisisk sjöfarare (1480–1521). |
+| Planetary Features 071 | `eb24203ef087c893e10a60b6bc65403d` | Main | other: Huvud | other: Main |
+
 ## Källtext som behöver faktakorrigering eller precisering
 
 Följande problem gäller källbeskrivningarna, inte svensk grammatik. Översättningen har hållits trogen där källan behöver rättas eller där underlaget inte räcker för en säker omskrivning. Några rader använder en aktuell svensk term trots att den engelska källan är inaktuell. Inga nya issue, PR eller kommentarer har skapats för Stellarium GitHub efter användarens instruktion.
@@ -728,7 +735,7 @@ Följande problem gäller källbeskrivningarna, inte svensk grammatik. Översät
 - Källtexterna använder breda eller daterade etiketter som ”Bushman”, ”Pygmy”, ”Tupi-Guarani Indians”, ”Sioux”, ”Chibcha” och ”Mordvinian”; specifik grupp eller språk bör anges där källan medger det.
 - Namarrkun kallas endast ”Australian lightning man” trots specifik koppling till Kunwinjku/Kuninjku. Päive kallas ”Saami-Lapp”.
 - Hatchawa har den misstänkta kombinationen ”Yaroro (Slavic)”; namnet/traditionen behöver kontrolleras.
-- Tien Mu-texten stavar ”Lightening” där ”Lightning” verkar avses. Reshet-texten stavar ”Caananite” i stället för ”Canaanite”. Qechua bör vara Quechua. Babakin-beskrivningen anger ”builder” och levnadsår 1914–1970; USGS-gazetteern anger sovjetisk rymdforskare Georgii Nikolaevich (1914–1971). Cerullis namn är felstavat ”Vicenzo” i källan; det korrekta namnet är Vincenzo [Treccani](https://www.treccani.it/enciclopedia/vincenzo-cerulli_%28Enciclopedia-Italiana%29/). Källan till Comas Sola och de Vaucouleurs utelämnar accenterna i förnamnen José och Gérard; deras korrekta namnformer framgår av [USGS-gazetteern](https://planetarynames.wr.usgs.gov/Feature/1276) och [National Academy of Sciences](https://www.nationalacademies.org/read/10683/chapter/7). Ursprungsraden om Etiopien innehåller stavfelet ”Ethiopa”. Flaugergues förnamn saknar accenten i källan ”Honore”; korrekt form är Honoré [Académie des sciences](https://www.academie-sciences.fr/pdf/dossiers/ama/astronomes.pdf).
+- Tien Mu-texten stavar ”Lightening” där ”Lightning” verkar avses. Reshet-texten stavar ”Caananite” i stället för ”Canaanite”. Qechua bör vara Quechua. Babakin-beskrivningen anger ”builder” och levnadsår 1914–1970; USGS-gazetteern anger sovjetisk rymdforskare Georgii Nikolaevich (1914–1971). Cerullis namn är felstavat ”Vicenzo” i källan; det korrekta namnet är Vincenzo [Treccani](https://www.treccani.it/enciclopedia/vincenzo-cerulli_%28Enciclopedia-Italiana%29/). Källan till Comas Sola och de Vaucouleurs utelämnar accenterna i förnamnen José och Gérard; deras korrekta namnformer framgår av [USGS-gazetteern](https://planetarynames.wr.usgs.gov/Feature/1276) och [National Academy of Sciences](https://www.nationalacademies.org/read/10683/chapter/7). Ursprungsraden om Etiopien innehåller stavfelet ”Ethiopa”. Magalhães skrivs utan tilde som ”Fernao” i källan; korrekt form är Fernão. Flaugergues förnamn saknar accenten i källan ”Honore”; korrekt form är Honoré [Académie des sciences](https://www.academie-sciences.fr/pdf/dossiers/ama/astronomes.pdf).
 
 ## Kvalitetssäkring
 
