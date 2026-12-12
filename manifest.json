@@ -2205,6 +2205,17 @@
         "src/core/JulianDayValidation.hpp",
         "src/tests/testJulianDayValidation.cpp"
       ]
+    },
+    {
+      "id": "0182",
+      "title": "Fix decimal-first double entry",
+      "patch": "patches/0182-fix-decimal-first-double-entry.patch",
+      "report": "reports/0182-fix-decimal-first-double-entry.md",
+      "sha256": "2e97c7b251193b9d7001fbca57600d99fa71b3fed35ec0d6b8520528696d90cf",
+      "files": [
+        "plugins/TextUserInterface/src/TuiNodeDouble.cpp",
+        "plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp"
+      ]
     }
   ]
 }

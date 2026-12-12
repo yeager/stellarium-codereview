@@ -1,0 +1,33 @@
+diff --git a/plugins/TextUserInterface/src/TuiNodeDouble.cpp b/plugins/TextUserInterface/src/TuiNodeDouble.cpp
+--- a/plugins/TextUserInterface/src/TuiNodeDouble.cpp
++++ b/plugins/TextUserInterface/src/TuiNodeDouble.cpp
+@@ -82,7 +82,8 @@
+ 	{
+ 		if (!typing)
+ 			typing = true;
+-		
++		if (typedDecimal && stringValue.isEmpty())
++			stringValue = QStringLiteral("0.");
+ 		stringValue.append(QString::number(key - Qt::Key_0));
+ 		
+ 		bool ok;
+diff --git a/plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp b/plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp
+--- a/plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp
++++ b/plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp
+@@ -25,6 +25,16 @@
+ 		QCOMPARE(valueSpy.takeFirst().at(0).toFloat(), 1.5f);
+ 	}
+ 
++	void doubleCanEnterFractionStartingWithDecimalPoint()
++	{
++		QObject receiver;
++		TuiNodeDouble node("double", &receiver, [](double) {}, 1.5, 0., 5., 0.1);
++		QSignalSpy valueSpy(&node, &TuiNodeDouble::setValue);
++		QVERIFY(node.handleEditingKey(Qt::Key_Period).accepted);
++		QVERIFY(node.handleEditingKey(Qt::Key_5).accepted);
++		QCOMPARE(valueSpy.takeLast().at(0).toDouble(), 0.5);
++	}
++
+ 	void doubleMinusPreservesFractionalValue()
+ 	{
+ 		QObject receiver;
