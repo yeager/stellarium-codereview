@@ -117,3 +117,10 @@ For tone-mapping parameter validation, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testPositiveFiniteValue
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testPositiveFiniteValue"
 ```
+
+For dynamic Moon scale FOV limit validation, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testMoonScaleFovRange
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testMoonScaleFovRange"
+```

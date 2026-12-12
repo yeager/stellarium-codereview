@@ -2283,6 +2283,19 @@
         "src/gui/tonemappingDialog.ui",
         "src/tests/testPositiveFiniteValue.cpp"
       ]
+    },
+    {
+      "id": "0188",
+      "title": "Validate dynamic Moon scale FOV limits",
+      "patch": "patches/0188-validate-dynamic-moon-fov-range.patch",
+      "report": "reports/0188-validate-dynamic-moon-fov-range.md",
+      "sha256": "f1b24bf0050db948d29c0f4c053d09346b848a9978ae58fdbaa6bdaf4e3c48bb",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/MoonScaleFovRange.hpp",
+        "src/core/modules/SolarSystem.cpp",
+        "src/tests/testMoonScaleFovRange.cpp"
+      ]
     }
   ]
 }

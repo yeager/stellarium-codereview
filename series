@@ -185,3 +185,4 @@ patches/0184-use-negative-limits-for-unbounded-orbits.patch
 patches/0185-correct-negative-chart-extrema.patch
 patches/0186-angle-measure-ignore-invalid-endpoints.patch
 patches/0187-reject-invalid-tonemapping-parameters.patch
+patches/0188-validate-dynamic-moon-fov-range.patch

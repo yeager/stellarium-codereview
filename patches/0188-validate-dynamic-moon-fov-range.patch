@@ -1,0 +1,121 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 9cbea5e..11618fe 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -250,6 +250,7 @@ SET(stellarium_lib_SRCS
+      core/modules/Skylight.hpp
+      core/modules/SolarSystem.cpp
+      core/modules/SolarSystem.hpp
++     core/MoonScaleFovRange.hpp
+      core/modules/NomenclatureItem.cpp
+      core/modules/NomenclatureItem.hpp
+      core/modules/NomenclatureMgr.cpp
+@@ -1036,6 +1037,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testPositiveFiniteValue testPositiveFiniteValue)
+      SET_TARGET_PROPERTIES(testPositiveFiniteValue PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testMoonScaleFovRange tests/testMoonScaleFovRange.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testMoonScaleFovRange PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testMoonScaleFovRange Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testMoonScaleFovRange)
++     ADD_TEST(testMoonScaleFovRange testMoonScaleFovRange)
++     SET_TARGET_PROPERTIES(testMoonScaleFovRange PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testToastMaxLevel tests/testToastMaxLevel.cpp)
+      TARGET_LINK_LIBRARIES(testToastMaxLevel ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testToastMaxLevel)
+diff --git a/src/core/MoonScaleFovRange.hpp b/src/core/MoonScaleFovRange.hpp
+new file mode 100644
+index 0000000..59bbb3c
+--- /dev/null
++++ b/src/core/MoonScaleFovRange.hpp
+@@ -0,0 +1,19 @@
++/*
++ * Stellarium source-code review
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef MOONSCALEFOVRANGE_HPP
++#define MOONSCALEFOVRANGE_HPP
++
++#include <cmath>
++
++inline bool isValidMoonScaleFovRange(double minFov, double maxFov)
++{
++	return std::isfinite(minFov) && std::isfinite(maxFov)
++		&& minFov >= 0.5 && minFov <= 89.0
++		&& maxFov >= 1.0 && maxFov <= 180.0
++		&& maxFov - minFov >= 1.0;
++}
++
++#endif // MOONSCALEFOVRANGE_HPP
+diff --git a/src/core/modules/SolarSystem.cpp b/src/core/modules/SolarSystem.cpp
+index 3427419..2c2ab01 100644
+--- a/src/core/modules/SolarSystem.cpp
++++ b/src/core/modules/SolarSystem.cpp
+@@ -24,6 +24,7 @@
+ #endif
+ 
+ #include "SolarSystem.hpp"
++#include "MoonScaleFovRange.hpp"
+ #include "StelTexture.hpp"
+ #include "EphemWrapper.hpp"
+ #include "Orbit.hpp"
+@@ -4104,7 +4105,7 @@ void SolarSystem::setFlagDynamicMoonScale(bool b)
+ 
+ void SolarSystem::setMoonScaleMinFov(double deg)
+ {
+-	if (!fuzzyEquals(moonScaleMinFov, deg))
++	if (isValidMoonScaleFovRange(deg, moonScaleMaxFov) && !fuzzyEquals(moonScaleMinFov, deg))
+ 	{
+ 		moonScaleMinFov = deg;
+ 		StelApp::immediateSave("viewing/moon_scale_min_fov", deg);
+@@ -4114,7 +4115,7 @@ void SolarSystem::setMoonScaleMinFov(double deg)
+ 
+ void SolarSystem::setMoonScaleMaxFov(double deg)
+ {
+-	if (!fuzzyEquals(moonScaleMaxFov, deg))
++	if (isValidMoonScaleFovRange(moonScaleMinFov, deg) && !fuzzyEquals(moonScaleMaxFov, deg))
+ 	{
+ 		moonScaleMaxFov = deg;
+ 		StelApp::immediateSave("viewing/moon_scale_max_fov", deg);
+diff --git a/src/tests/testMoonScaleFovRange.cpp b/src/tests/testMoonScaleFovRange.cpp
+new file mode 100644
+index 0000000..8ece2e4
+--- /dev/null
++++ b/src/tests/testMoonScaleFovRange.cpp
+@@ -0,0 +1,34 @@
++#include "MoonScaleFovRange.hpp"
++
++#include <QtTest>
++#include <limits>
++
++class TestMoonScaleFovRange : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsValidRange();
++	void rejectsInvalidRange();
++};
++
++void TestMoonScaleFovRange::acceptsValidRange()
++{
++	QVERIFY(isValidMoonScaleFovRange(10.0, 90.0));
++	QVERIFY(isValidMoonScaleFovRange(89.0, 90.0));
++	QVERIFY(isValidMoonScaleFovRange(0.5, 180.0));
++}
++
++void TestMoonScaleFovRange::rejectsInvalidRange()
++{
++	QVERIFY(!isValidMoonScaleFovRange(10.0, 10.0));
++	QVERIFY(!isValidMoonScaleFovRange(10.0, 10.5));
++	QVERIFY(!isValidMoonScaleFovRange(20.0, 10.0));
++	QVERIFY(!isValidMoonScaleFovRange(0.0, 90.0));
++	QVERIFY(!isValidMoonScaleFovRange(10.0, 181.0));
++	QVERIFY(!isValidMoonScaleFovRange(std::numeric_limits<double>::quiet_NaN(), 90.0));
++	QVERIFY(!isValidMoonScaleFovRange(10.0, std::numeric_limits<double>::infinity()));
++}
++
++QTEST_GUILESS_MAIN(TestMoonScaleFovRange)
++#include "testMoonScaleFovRange.moc"
