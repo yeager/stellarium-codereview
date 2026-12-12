@@ -4,6 +4,8 @@
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
+Swedish localization findings are documented in the [language review report](reports/swedish-language-review-2026-12.md), including every corrected string in the reviewed set.
+
 The cumulative series builds with Qt 6.11.2 and GCC 15.3.0 on Ubuntu 26.10. All 60 CTest tests pass. Additional checks and their limits are recorded in the corresponding reports. Selected dialog changes have before-and-after screenshots; rendering has not been audited comprehensively.
 
 Apply patches in numeric order. [TESTING.md](TESTING.md) contains setup and reproduction commands. [manifest.json](manifest.json) records patch checksums, affected files and report paths; [series](series) lists the application order. [Evidence](evidence/) contains sanitized test output, not complete application logs.
