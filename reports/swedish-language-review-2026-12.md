@@ -6,9 +6,9 @@
 
 ## Omfattning
 
-Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–074, 2 700 rader). Samtliga 2 818 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 602; totalt **644 översättningar korrigerades**. 18 772 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
+Rapporten sammanställer språkfel och översättningar som korrigerades i de granskade svenska strängarna på Transifex: Stellarium Core (118 granskningsbara rader) och Planetary Features (batch 021–075, 2 750 rader). Samtliga 2 868 poster lästes rad för rad, markerades som granskade och verifierades genom API-avläsning. Core fick 42 ändringar och Planetary Features 609; totalt **651 översättningar korrigerades**. 18 722 Planetary Features-rader återstår. Ändringarna har sparats i Transifex, backupen och svensk TMX.
 
-Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 772 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
+Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i Stellarium. Vid rapporttillfället återstår 18 722 ogranskade Planetary Features-strängar. Ytterligare 88 Core-strängar är stjärnbildsnamn som skjutits upp enligt tidigare instruktion.
 
 ## Översikt per resurs
 
@@ -69,7 +69,8 @@ Rapporten omfattar de granskade raderna, inte alla språk eller alla strängar i
 | Planetary Features 072 | 50 | 6 |
 | Planetary Features 073 | 50 | 5 |
 | Planetary Features 074 | 50 | 3 |
-| **Totalt** | **2818** | **644** |
+| Planetary Features 075 | 50 | 7 |
+| **Totalt** | **2868** | **651** |
 
 ## Korrigerade språkfel, rad för rad
 
@@ -740,6 +741,14 @@ Batch 055 innehöll inga ytterligare ändringar; alla 50 befintliga översättni
 | Planetary Features 074 | `e283048edc3a91bb4458de4f569b6319` | Russian port. | other: Rysk hamn. | other: Hamn i Ryssland. |
 | Planetary Features 074 | `17f26bcbc51933e928697228844a17c1` | Ore | other: Malm | other: Ore |
 | Planetary Features 074 | `50ab2a226a58cb4d1715e83b2c1f672e` | Jean A.; Dutch astronomer (1827-1906). | other: Jean A.; holländsk astronom (1827–1906). | other: Jean A.; nederländsk astronom (1827–1906). |
+
+| Planetary Features 075 | `df57be8a75a0351828660cebd737d340` | Town in China (Ningsia). | other: Stad i Kina (Ningsia). | other: Stad i Kina (Ningxia). |
+| Planetary Features 075 | `d3d3cb7a3b40949e3f4bba327f36fa5e` | Plum | other: Plommon | other: Plum |
+| Planetary Features 075 | `acd1f746fa8069e063b4425a00de6f13` | Town in Belarus. | other: Stad i Vitryssland. | other: Stad i Belarus. |
+| Planetary Features 075 | `2ba753c9a53e32ccd63839223c68d502` | Pompeii | other: Pompeji | other: Pompeii |
+| Planetary Features 075 | `9d80af93622603ab415001bdf3c5106d` | Town in Georgia. | other: Stad i Georgia. | other: Stad i Georgien. |
+| Planetary Features 075 | `d91f67c206a2172b958e6218c1b8467a` | Claudius; Greco-Egyptian astronomer (c. A.D. 90-160). | other: Claudius; grekisk-egyptisk astronom (ca 90–160 e.Kr.). | other: Claudius; grekisk-egyptisk astronom (cirka 90–160 e.Kr.). |
+| Planetary Features 075 | `e28da27682e93a59821f43edab43cdf1` | Quick | other: Snabbt | other: Quick |
 
 ## Källtext som behöver faktakorrigering eller precisering
 
