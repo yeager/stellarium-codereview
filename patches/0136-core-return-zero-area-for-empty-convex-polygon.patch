@@ -1,0 +1,38 @@
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -907,6 +907,9 @@
+ //! Return the area of the region in steradians.
+ double SphericalConvexPolygon::getArea() const
+ {
++	if (contour.isEmpty())
++		return 0.;
++
+ 	double area = 0.;
+ 	Vec3d ar[3];
+ 	Vec3d v1, v2, v3;
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -188,6 +188,13 @@
+ 	#endif
+ }
+ 
++void TestStelSphericalGeometry::testEmptyConvexPolygonArea()
++{
++	const SphericalConvexPolygon polygon;
++	QVERIFY(polygon.isEmpty());
++	QCOMPARE(polygon.getArea(), 0.0);
++}
++
+ void TestStelSphericalGeometry::benchmarkSphericalCap()
+ {
+ 	Vec3d p0(1,0,0);
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -38,6 +38,7 @@
+ 	void initTestCase();
+ 	void testOctahedronPolygon();
+ 	void testSphericalCap();
++	void testEmptyConvexPolygonArea();
+ 	void testZeroRadiusOverlap();
+ 	void testSphericalCapIntersectsConvexPolygon();
+ 	void testContains();

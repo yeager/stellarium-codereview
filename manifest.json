@@ -1615,6 +1615,18 @@
         "src/CMakeLists.txt",
         "src/tests/testScenery3dMove.cpp"
       ]
+    },
+    {
+      "id": "0136",
+      "title": "Return zero area for an empty convex polygon",
+      "patch": "patches/0136-core-return-zero-area-for-empty-convex-polygon.patch",
+      "report": "reports/0136-core-return-zero-area-for-empty-convex-polygon.md",
+      "sha256": "fc7f7956214bcfcba6db6790036876dddfbf5d78ccccddbe6c210210b14cc771",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }
