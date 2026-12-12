@@ -2887,6 +2887,16 @@
         "src/core/StelFader.hpp",
         "src/tests/testStelFader.cpp"
       ]
+    },
+    {
+      "id": "0238",
+      "title": "Wait for tile JSON loading threads before destruction",
+      "patch": "patches/0238-wait-for-json-tile-load-thread.patch",
+      "report": "reports/0238-wait-for-json-tile-load-thread.md",
+      "sha256": "a1f2390176727f7c7d559990c562b712e8c0eeb9ba8e8708e27f3fb7cfb1a816",
+      "files": [
+        "src/core/MultiLevelJsonBase.cpp"
+      ]
     }
   ]
 }
