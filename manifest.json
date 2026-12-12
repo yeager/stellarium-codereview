@@ -2473,6 +2473,19 @@
         "plugins/TimeNavigator/src/PlanetaryEventsMgr.cpp",
         "plugins/TimeNavigator/src/test/testTimeNavigatorExtremum.cpp"
       ]
+    },
+    {
+      "id": "0204",
+      "title": "Handle meteor shower activity across solar longitude zero",
+      "patch": "patches/0204-handle-meteor-shower-longitude-wrap.patch",
+      "report": "reports/0204-handle-meteor-shower-longitude-wrap.md",
+      "sha256": "52ac858660244810760f46060ea8c0517ed6838c86e4ae4820022c4175aaf524",
+      "files": [
+        "plugins/MeteorShowers/src/MeteorShower.cpp",
+        "plugins/MeteorShowers/src/MeteorShowerActivity.hpp",
+        "plugins/MeteorShowers/src/test/testMeteorShowers.cpp",
+        "plugins/MeteorShowers/src/test/testMeteorShowers.hpp"
+      ]
     }
   ]
 }

@@ -229,3 +229,10 @@ For Time Navigator searches near the current time, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target TimeNavigator-static testTimeNavigatorExtremum
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TimeNavigator/src/test/testTimeNavigatorExtremum"
 ```
+
+For meteor shower activity across solar longitude zero, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target MeteorShowers-static testMeteorShowers
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/MeteorShowers/src/test/testMeteorShowers"
+```

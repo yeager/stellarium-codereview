@@ -257,4 +257,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0201 | Medium | [Reject non-finite Remote Control movement values](reports/0201-reject-nonfinite-remote-movement-values.md) | [patch](patches/0201-reject-nonfinite-remote-movement-values.patch) |
 | 0202 | Low | [Reject non-finite satellite extra data](reports/0202-reject-nonfinite-satellite-extra-data.md) | [patch](patches/0202-reject-nonfinite-satellite-extra-data.patch) |
 | 0203 | Medium | [Include nearby Time Navigator events](reports/0203-include-nearby-time-navigator-events.md) | [patch](patches/0203-include-nearby-time-navigator-events.patch) |
+| 0204 | Medium | [Handle meteor shower activity across solar longitude zero](reports/0204-handle-meteor-shower-longitude-wrap.md) | [patch](patches/0204-handle-meteor-shower-longitude-wrap.patch) |
 </details>

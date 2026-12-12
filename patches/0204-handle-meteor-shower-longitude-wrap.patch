@@ -1,0 +1,118 @@
+diff --git a/plugins/MeteorShowers/src/MeteorShower.cpp b/plugins/MeteorShowers/src/MeteorShower.cpp
+index b0af808..60f3489 100644
+--- a/plugins/MeteorShowers/src/MeteorShower.cpp
++++ b/plugins/MeteorShowers/src/MeteorShower.cpp
+@@ -272,8 +272,7 @@ void MeteorShower::update(StelCore* core, double deltaTime)
+ 	m_radiantDelta = static_cast<double>(m_rDeltaPeak);
+ 	if (m_status != INACTIVE)
+ 	{
+-		double dLong = currentSolLong - m_activity.peak;
+-		if (dLong<-180.) dLong += 360.;
++		double dLong = meteorShowerSolarLongitudeDifference(currentSolLong, m_activity.peak);
+ 		m_radiantAlpha += static_cast<double>(m_driftAlpha) * dLong;
+ 		m_radiantDelta += static_cast<double>(m_driftDelta) * dLong;
+ 	}
+@@ -426,9 +425,7 @@ MeteorShower::Activity MeteorShower::hasGenericShower(double currentSolLong, boo
+ {
+ 	Activity g = m_activities.at(0);
+ 
+-	double finishLong = g.finish;
+-	if (g.start > finishLong) finishLong += 360.;
+-	if (currentSolLong>=(g.start) && currentSolLong<=(finishLong))
++	if (meteorShowerActivityContainsLongitude(currentSolLong, g.start, g.finish))
+ 	{
+ 		found = true;
+ 	}
+@@ -446,9 +443,7 @@ MeteorShower::Activity MeteorShower::hasConfirmedShower(double currentSolLong, b
+ 	for (int i = 1; i < activitiesSize; ++i)
+ 	{
+ 		const Activity& a = m_activities.at(i);
+-		double finishLong = a.finish;
+-		if (a.start > finishLong) finishLong += 360.;
+-		if (currentSolLong>=(a.start) && currentSolLong<=(finishLong))
++		if (meteorShowerActivityContainsLongitude(currentSolLong, a.start, a.finish))
+ 		{
+ 			int beginMonth, endMonth, beginYear, endYear;
+ 			double JD = MeteorShower::JDfromSolarLongitude(a.start, Year);
+@@ -493,7 +488,7 @@ int MeteorShower::calculateZHR(StelCore *core)
+ 	// B is the slope coefficient related to the full width at half maximum by FWHM = 2 log2/B
+ 	// Jenniskens P. (1994), "Meteor stream activity I. The annual streams", Astron. Astrophys., 287, 990-1013.
+ 
+-	double diffLong = (currentlambda / M_PI_180) - m_activity.peak;
++	double diffLong = meteorShowerSolarLongitudeDifference(currentlambda / M_PI_180, m_activity.peak);
+ 	double b = 0.19; // mean slope for some showers that we don't have this value
+ 
+ 	if (m_activity.disttype == 0) // Gaussian distribution
+@@ -683,7 +678,7 @@ QString MeteorShower::getInfoString(const StelCore* core, const InfoStringGroup&
+ 		// B is the slope coefficient related to the full width at half maximum by FWHM = 2 log2/B
+ 		// Jenniskens P. (1994), "Meteor stream activity I. The annual streams", Astron. Astrophys., 287, 990-1013.
+ 
+-		double diffLong = (currentLambda / M_PI_180) - m_activity.peak;
++		double diffLong = meteorShowerSolarLongitudeDifference(currentLambda / M_PI_180, m_activity.peak);
+ 		double b;
+ 		if (m_activity.disttype == 0) // Gaussian distribution
+ 		{
+diff --git a/plugins/MeteorShowers/src/MeteorShowerActivity.hpp b/plugins/MeteorShowers/src/MeteorShowerActivity.hpp
+index 9556184..4f975a0 100644
+--- a/plugins/MeteorShowers/src/MeteorShowerActivity.hpp
++++ b/plugins/MeteorShowers/src/MeteorShowerActivity.hpp
+@@ -2,6 +2,19 @@
+ #define METEORSHOWERACTIVITY_HPP
+ 
+ #include <QList>
++#include <cmath>
++
++inline double meteorShowerSolarLongitudeDifference(const double currentLongitude, const double peakLongitude)
++{
++	return std::remainder(currentLongitude - peakLongitude, 360.0);
++}
++
++inline bool meteorShowerActivityContainsLongitude(const double currentLongitude, const double startLongitude, const double finishLongitude)
++{
++	if (startLongitude <= finishLongitude)
++		return currentLongitude >= startLongitude && currentLongitude <= finishLongitude;
++	return currentLongitude >= startLongitude || currentLongitude <= finishLongitude;
++}
+ 
+ inline bool hasValidMeteorShowerRate(const int zhr, const QList<int> &variable)
+ {
+diff --git a/plugins/MeteorShowers/src/test/testMeteorShowers.cpp b/plugins/MeteorShowers/src/test/testMeteorShowers.cpp
+index 6e429e5..96c6fc2 100644
+--- a/plugins/MeteorShowers/src/test/testMeteorShowers.cpp
++++ b/plugins/MeteorShowers/src/test/testMeteorShowers.cpp
+@@ -9,6 +9,7 @@
+  */
+ 
+ #include "testMeteorShowers.hpp"
++#include "MeteorShowerActivity.hpp"
+ 
+ QTEST_GUILESS_MAIN(TestMeteorShowers)
+ 
+@@ -23,3 +24,15 @@ void TestMeteorShowers::testRejectsEmptyActivityList()
+ 	MeteorShower shower(nullptr, data);
+ 	QCOMPARE(shower.getStatus(), MeteorShower::INVALID);
+ }
++
++void TestMeteorShowers::testSolarLongitudeActivityAcrossZero()
++{
++	QCOMPARE(meteorShowerSolarLongitudeDifference(359.0, 1.0), -2.0);
++	QCOMPARE(meteorShowerSolarLongitudeDifference(1.0, 359.0), 2.0);
++	QCOMPARE(meteorShowerSolarLongitudeDifference(40.0, 42.0), -2.0);
++	QVERIFY(meteorShowerActivityContainsLongitude(350.0, 335.0, 8.0));
++	QVERIFY(meteorShowerActivityContainsLongitude(2.0, 335.0, 8.0));
++	QVERIFY(!meteorShowerActivityContainsLongitude(180.0, 335.0, 8.0));
++	QVERIFY(meteorShowerActivityContainsLongitude(15.0, 10.0, 20.0));
++	QVERIFY(!meteorShowerActivityContainsLongitude(25.0, 10.0, 20.0));
++}
+diff --git a/plugins/MeteorShowers/src/test/testMeteorShowers.hpp b/plugins/MeteorShowers/src/test/testMeteorShowers.hpp
+index 02faddc..3c12d6f 100644
+--- a/plugins/MeteorShowers/src/test/testMeteorShowers.hpp
++++ b/plugins/MeteorShowers/src/test/testMeteorShowers.hpp
+@@ -20,6 +20,7 @@ class TestMeteorShowers : public QObject
+ Q_OBJECT
+ private slots:
+ 	void testRejectsEmptyActivityList();
++	void testSolarLongitudeActivityAcrossZero();
+ };
+ 
+ #endif // TESTMETEORSHOWERS_HPP
