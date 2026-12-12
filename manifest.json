@@ -1,7 +1,7 @@
 {
   "upstream": "https://github.com/Stellarium/stellarium",
   "base_revision": "fbc3442a02e3bf33df6fccb0284cd010814b2058",
-  "review_date": "2026-12-11",
+  "review_date": "2026-12-12",
   "patches": [
     {
       "id": "0001",
