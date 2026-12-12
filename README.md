@@ -206,3 +206,4 @@ Apply patches in the order listed below. [series](series) contains the patch pat
 | 0176 | [Reject invalid mount modes](reports/0176-reject-invalid-mount-modes.md) | [patch](patches/0176-reject-invalid-mount-modes.patch) |
 | 0177 | [Reject invalid projection enum values](reports/0177-reject-invalid-projection-enums.md) | [patch](patches/0177-reject-invalid-projection-enums.patch) |
 | 0178 | [Reject invalid DeltaT algorithm values](reports/0178-reject-invalid-delta-t-algorithms.md) | [patch](patches/0178-reject-invalid-delta-t-algorithms.patch) |
+| 0179 | [Emit bounded astronomy factors](reports/0179-emit-bounded-astro-factors.md) | [patch](patches/0179-emit-bounded-astro-factors.patch) |

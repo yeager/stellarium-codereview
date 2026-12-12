@@ -1,0 +1,34 @@
+--- a/src/core/StelCore.cpp
++++ b/src/core/StelCore.cpp
+@@ -1324,11 +1324,12 @@
+ // Set aberration factor. Values are clamped to 0...5. (Values above 5 cause graphical problems.)
+ void StelCore::setAberrationFactor(double factor)
+ {
+-	if (!fuzzyEquals(aberrationFactor, factor))
++	const double boundedFactor = qBound(0., factor, 5.);
++	if (!fuzzyEquals(aberrationFactor, boundedFactor))
+ 	{
+-		aberrationFactor=qBound(0.,factor, 5.);
++		aberrationFactor = boundedFactor;
+ 		StelApp::immediateSave("astro/aberration_factor", aberrationFactor);
+-		emit aberrationFactorChanged(factor);
++		emit aberrationFactorChanged(aberrationFactor);
+ 	}
+ }
+ 
+@@ -1353,11 +1354,12 @@
+ // Set aberration factor. Values are clamped to 0...5. (Values above 5 cause graphical problems.)
+ void StelCore::setParallaxFactor(double factor)
+ {
+-	if (!fuzzyEquals(parallaxFactor, factor))
++	const double boundedFactor = qBound(0., factor, 100000.);
++	if (!fuzzyEquals(parallaxFactor, boundedFactor))
+ 	{
+-		parallaxFactor=qBound(0.,factor, 100000.);
++		parallaxFactor = boundedFactor;
+ 		StelApp::immediateSave("astro/parallax_factor", parallaxFactor);
+-		emit parallaxFactorChanged(factor);
++		emit parallaxFactorChanged(parallaxFactor);
+ 	}
+ }
+ 

@@ -2169,6 +2169,16 @@
         "src/tests/testDeltaT.cpp",
         "src/tests/testDeltaT.hpp"
       ]
+    },
+    {
+      "id": "0179",
+      "title": "Emit bounded astronomy factors",
+      "patch": "patches/0179-emit-bounded-astro-factors.patch",
+      "report": "reports/0179-emit-bounded-astro-factors.md",
+      "sha256": "480e862f7affc565bdc9a6d5113608846b092450be2769bba1358166ccd68ebe",
+      "files": [
+        "src/core/StelCore.cpp"
+      ]
     }
   ]
 }
