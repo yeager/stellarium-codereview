@@ -292,4 +292,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0236 | Medium | [Avoid quadratic sky-culture partition construction](reports/0236-avoid-quadratic-sky-culture-partitions.md) | [patch](patches/0236-avoid-quadratic-sky-culture-partitions.patch) |
 | 0237 | Low | [Finish linear fader transitions when duration changes](reports/0237-finish-linear-fader-duration-changes.md) | [patch](patches/0237-finish-linear-fader-duration-changes.patch) |
 | 0238 | High | [Wait for tile JSON loading threads before destruction](reports/0238-wait-for-json-tile-load-thread.md) | [patch](patches/0238-wait-for-json-tile-load-thread.patch) |
+| 0239 | Low | [Preserve OBJ coordinate parse failures](reports/0239-preserve-obj-coordinate-parse-errors.md) | [patch](patches/0239-preserve-obj-coordinate-parse-errors.patch) |
 </details>

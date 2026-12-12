@@ -2897,6 +2897,17 @@
       "files": [
         "src/core/MultiLevelJsonBase.cpp"
       ]
+    },
+    {
+      "id": "0239",
+      "title": "Preserve OBJ coordinate parse failures",
+      "patch": "patches/0239-preserve-obj-coordinate-parse-errors.patch",
+      "report": "reports/0239-preserve-obj-coordinate-parse-errors.md",
+      "sha256": "fca5810dad9597e3e396d5e0432ea6d8cbeda5f290350bc8bc5cdbad922a6f60",
+      "files": [
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }

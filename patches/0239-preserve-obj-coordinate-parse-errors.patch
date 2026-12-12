@@ -1,0 +1,35 @@
+diff --git a/src/core/StelOBJ.cpp b/src/core/StelOBJ.cpp
+index d881a6f..0d8267f 100644
+--- a/src/core/StelOBJ.cpp
++++ b/src/core/StelOBJ.cpp
+@@ -993,7 +993,7 @@ bool StelOBJ::load(QIODevice& device, const QString &basePath, const VertexOrder
+ 				if(splits.size()>4)
+ 				{
+ 					float w = 1.f;
+-					ok = parseFloat(splits,w,4);
++					ok = ok && parseFloat(splits,w,4);
+ 					if(ok && (!qFuzzyCompare(w,1.0f)) && (!vertexWWarned))
+ 					{
+ 						qWarning(stelOBJ)<<"Vertex w coordinates different from 1.0 are not supported, changed to 1.0, starting on line"<<lineNr;
+@@ -1033,7 +1033,7 @@ bool StelOBJ::load(QIODevice& device, const QString &basePath, const VertexOrder
+ 				if(splits.size()>3)
+ 				{
+ 					float w = 0.f;
+-					ok = parseFloat(splits,w,3);
++					ok = ok && parseFloat(splits,w,3);
+ 					if(ok && (!qFuzzyIsNull(w)) && (!textureWWarned))
+ 					{
+ 						qWarning(stelOBJ)<<"Texture w coordinates are not supported, starting on line"<<lineNr;
+diff --git a/src/tests/testStelOBJ.cpp b/src/tests/testStelOBJ.cpp
+index 3f7ff37..dde9266 100644
+--- a/src/tests/testStelOBJ.cpp
++++ b/src/tests/testStelOBJ.cpp
+@@ -68,6 +68,8 @@ void TestStelOBJ::rejectsMalformedNumbers_data()
+ 	QTest::newRow("non-finite vertex") << QByteArray("v nan 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n");
+ 	QTest::newRow("malformed vertex w") << QByteArray("v 0 0 0 1junk\nv 1 0 0\nv 0 1 0\nf 1 2 3\n");
+ 	QTest::newRow("malformed texture w") << QByteArray("v 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0 1junk\nvt 1 0\nvt 0 1\nf 1/1 2/2 3/3\n");
++	QTest::newRow("malformed vertex with valid w") << QByteArray("v invalid 0 0 1\nv 1 0 0\nv 0 1 0\nf 1 2 3\n");
++	QTest::newRow("malformed texture coordinate with valid w") << QByteArray("v 0 0 0\nv 1 0 0\nv 0 1 0\nvt invalid 0 1\nvt 1 0\nvt 0 1\nf 1/1 2/2 3/3\n");
+ }
+ 
+ void TestStelOBJ::rejectsMalformedNumbers()

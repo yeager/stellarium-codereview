@@ -236,3 +236,4 @@ patches/0235-reject-malformed-cli-sky-date.patch
 patches/0236-avoid-quadratic-sky-culture-partitions.patch
 patches/0237-finish-linear-fader-duration-changes.patch
 patches/0238-wait-for-json-tile-load-thread.patch
+patches/0239-preserve-obj-coordinate-parse-errors.patch
