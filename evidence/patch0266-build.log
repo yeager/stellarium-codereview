@@ -1,0 +1,2 @@
+$ TMPDIR="$PWD/.build-tmp" cmake --build . --target testDates -j2
+[100%] Built target testDates

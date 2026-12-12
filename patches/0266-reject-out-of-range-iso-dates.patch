@@ -1,0 +1,66 @@
+diff --git a/src/core/StelUtils.cpp b/src/core/StelUtils.cpp
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -21,6 +21,7 @@
+ #include "VecMath.hpp"
+ #include "StelLocaleMgr.hpp"
+ #include "StelVersion.hpp"
++#include "JulianDayValidation.hpp"
+ #include <QBuffer>
+ #include <QString>
+ #include <QStringList>
+@@ -1549,8 +1550,15 @@
+ 	*ok = getDateTimeFromISO8601String(iso8601Date, &y, &m, &d, &h, &min, &s);	
+ 	if (*ok)
+ 	{
++		// Keep the integer date conversion below within safe arithmetic bounds.
++		// These years already fall outside Stellarium's supported Julian-day range.
++		if (y < -210000 || y > 210000)
++		{
++			*ok = false;
++			return 0.0;
++		}
+ 		double jd;
+-		if (!StelUtils::getJDFromDate(&jd, y, m, d, h, min, s))
++		if (!StelUtils::getJDFromDate(&jd, y, m, d, h, min, s) || !isValidJulianDay(jd))
+ 		{
+ 			*ok = false;
+ 			return 0.0;
+diff --git a/src/tests/testDates.cpp b/src/tests/testDates.cpp
+--- a/src/tests/testDates.cpp
++++ b/src/tests/testDates.cpp
+@@ -127,6 +127,23 @@
+ 		bool ok = false;
+ 		StelUtils::getJulianDayFromISO8601String(date, &ok);
+ 		QVERIFY2(ok, qPrintable(date));
++	}
++}
++
++void TestDates::testRejectsISO8601DatesOutsideSupportedJulianRange()
++{
++	const QStringList invalidDates = {
++		"-2147483648-01-01T00:00:00",
++		"2147483647-01-01T00:00:00",
++		"-200001-01-01T00:00:00",
++		"200001-01-01T00:00:00"
++	};
++	for (const QString& date : invalidDates)
++	{
++		bool ok = true;
++		const double jd = StelUtils::getJulianDayFromISO8601String(date, &ok);
++		QVERIFY2(!ok, qPrintable(date));
++		QCOMPARE(jd, 0.0);
+ 	}
+ }
+ 
+diff --git a/src/tests/testDates.hpp b/src/tests/testDates.hpp
+--- a/src/tests/testDates.hpp
++++ b/src/tests/testDates.hpp
+@@ -32,6 +32,7 @@
+ 	void testMonthRollover();
+ 	void dateRoundTrip();
+ 	void testInvalidISO8601Fields();
++	void testRejectsISO8601DatesOutsideSupportedJulianRange();
+ 	void formatting();
+ 	void testRolloverAndValidity();
+ 	void testJulianDays();

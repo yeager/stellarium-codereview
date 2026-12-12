@@ -440,3 +440,10 @@ For the sporadic meteor-rate upper bound, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testSporadicMeteorRate
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testSporadicMeteorRate$' --output-on-failure
 ```
+
+For ISO date year and Julian-day bounds, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testDates
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testDates$' --output-on-failure
+```

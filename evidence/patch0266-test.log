@@ -1,0 +1,5 @@
+$ ./src/testDates testRejectsISO8601DatesOutsideSupportedJulianRange
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted
+
+$ ctest --output-on-failure -R '^testDates$'
+100% tests passed, 0 tests failed

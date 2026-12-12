@@ -3221,6 +3221,18 @@
         "src/core/modules/SporadicMeteorRate.hpp",
         "src/tests/testSporadicMeteorRate.cpp"
       ]
+    },
+    {
+      "id": "0266",
+      "title": "Reject ISO dates outside the supported range",
+      "patch": "patches/0266-reject-out-of-range-iso-dates.patch",
+      "report": "reports/0266-reject-out-of-range-iso-dates.md",
+      "sha256": "d40905ee00cf542b6e0a7c04fd86e6a5fe10c1012f12592cf06a3ee559d01f6b",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testDates.cpp",
+        "src/tests/testDates.hpp"
+      ]
     }
   ]
 }
