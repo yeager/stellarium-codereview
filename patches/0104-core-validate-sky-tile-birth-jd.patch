@@ -1,0 +1,50 @@
+diff --git a/src/core/StelSkyImageTile.cpp b/src/core/StelSkyImageTile.cpp
+index 9ee44e2..87c1deb 100644
+--- a/src/core/StelSkyImageTile.cpp
++++ b/src/core/StelSkyImageTile.cpp
+@@ -583,7 +583,12 @@ void StelSkyImageTile::loadFromQVariantMap(const QVariantMap& map)
+ 	else
+ 		noTexture = true;
+ 
+-	birthJD = map.value("birthJD", -1e10).toDouble();
++	if (map.contains("birthJD"))
++	{
++		birthJD = map.value("birthJD").toDouble(&ok);
++		if (!ok || !std::isfinite(birthJD))
++			throw std::runtime_error("birthJD expects a finite Julian date");
++	}
+ 
+ 	// This is a list of URLs to the child tiles or a list of already loaded map containing child information
+ 	// (in this later case, the StelSkyImageTile objects will be created later)
+diff --git a/src/tests/testStelSkyImageTile.cpp b/src/tests/testStelSkyImageTile.cpp
+index 37e58a5..e7c656e 100644
+--- a/src/tests/testStelSkyImageTile.cpp
++++ b/src/tests/testStelSkyImageTile.cpp
+@@ -197,6 +197,15 @@ void TestStelSkyImageTile::nonFiniteMinResolutionIsRejected()
+ 	}
+ }
+ 
++void TestStelSkyImageTile::invalidBirthJulianDateIsRejected()
++{
++	for (const QVariant& value : {QVariant("nan"), QVariant("inf"), QVariant("not a date")})
++	{
++		StelSkyImageTile tile;
++		QVERIFY_EXCEPTION_THROWN(tile.loadFromQVariantMap({{"minResolution", 1.0}, {"birthJD", value}}), std::runtime_error);
++	}
++}
++
+ void TestStelSkyImageTile::malformedTextureCoordinatesAreRejected()
+ {
+ 	const QVariantList worldPolygon{
+diff --git a/src/tests/testStelSkyImageTile.hpp b/src/tests/testStelSkyImageTile.hpp
+index b3f04af..f166f52 100644
+--- a/src/tests/testStelSkyImageTile.hpp
++++ b/src/tests/testStelSkyImageTile.hpp
+@@ -38,6 +38,7 @@ private slots:
+ 	void centerTileSurvivesWideFisheye();
+ 	void malformedWorldCoordinatesAreRejected();
+ 	void nonFiniteMinResolutionIsRejected();
++	void invalidBirthJulianDateIsRejected();
+ 	void malformedTextureCoordinatesAreRejected();
+ 
+ private:

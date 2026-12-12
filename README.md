@@ -1,6 +1,6 @@
 # Stellarium source-code review
 
-103 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
+104 proposed fixes for Stellarium, each supplied as a patch and a separate report. No pull requests or issues have been opened upstream.
 
 Base: [`fbc3442a02e3bf33df6fccb0284cd010814b2058`](https://github.com/Stellarium/stellarium/commit/fbc3442a02e3bf33df6fccb0284cd010814b2058). Reviewed through 2026-12-12. Constellation texts are out of scope.
 
@@ -155,3 +155,5 @@ The patches modify Stellarium source code under its upstream license terms. See 
 | 0102 | [Reject non-finite spherical-region angles](reports/0102-core-reject-nonfinite-region-angles.md) | [diff](patches/0102-core-reject-nonfinite-region-angles.patch) |
 
 | 0103 | [Reject non-finite sky-image tile data](reports/0103-core-reject-nonfinite-sky-tile-data.md) | [diff](patches/0103-core-reject-nonfinite-sky-tile-data.patch) |
+
+| 0104 | [Validate sky-image tile birth dates](reports/0104-core-validate-sky-tile-birth-jd.md) | [diff](patches/0104-core-validate-sky-tile-birth-jd.patch) |

@@ -101,3 +101,4 @@ patches/0100-core-reject-nonfinite-region-coordinates.patch
 patches/0101-core-reject-out-of-range-declination.patch
 patches/0102-core-reject-nonfinite-region-angles.patch
 patches/0103-core-reject-nonfinite-sky-tile-data.patch
+patches/0104-core-validate-sky-tile-birth-jd.patch

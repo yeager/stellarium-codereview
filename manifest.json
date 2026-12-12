@@ -1215,6 +1215,18 @@
         "src/tests/testStelSkyImageTile.cpp",
         "src/tests/testStelSkyImageTile.hpp"
       ]
+    },
+    {
+      "id": "0104",
+      "title": "Validate sky-image tile birth dates",
+      "patch": "patches/0104-core-validate-sky-tile-birth-jd.patch",
+      "report": "reports/0104-core-validate-sky-tile-birth-jd.md",
+      "sha256": "a2f04d84f8ebf4e4779e31649b567e35aa62b190c7b88c9bf0b45323191f70f1",
+      "files": [
+        "src/core/StelSkyImageTile.cpp",
+        "src/tests/testStelSkyImageTile.cpp",
+        "src/tests/testStelSkyImageTile.hpp"
+      ]
     }
   ]
 }
