@@ -1,0 +1,140 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 5acc116..48ea836 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -137,6 +137,7 @@ SET(stellarium_lib_SRCS
+      core/StelOpenGLArray.hpp
+      core/StelOpenGLArray.cpp
+      core/StelHips.hpp
++     core/HipsTileFormat.hpp
+      core/HipsPropertyLine.hpp
+      core/StelHips.cpp
+      core/StelHealpix.hpp
+@@ -889,6 +890,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testCatalogDownload testCatalogDownload)
+      SET_TARGET_PROPERTIES(testCatalogDownload PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testHipsTileFormat tests/testHipsTileFormat.cpp)
++     TARGET_LINK_LIBRARIES(testHipsTileFormat ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testHipsTileFormat)
++     ADD_TEST(testHipsTileFormat testHipsTileFormat)
++     SET_TARGET_PROPERTIES(testHipsTileFormat PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testHipsPropertyLine tests/testHipsPropertyLine.cpp)
+      TARGET_LINK_LIBRARIES(testHipsPropertyLine ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testHipsPropertyLine)
+diff --git a/src/core/HipsTileFormat.hpp b/src/core/HipsTileFormat.hpp
+new file mode 100644
+index 0000000..4ebdbf7
+--- /dev/null
++++ b/src/core/HipsTileFormat.hpp
+@@ -0,0 +1,25 @@
++/*
++ * Stellarium source-code review
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef HIPSTILEFORMAT_HPP
++#define HIPSTILEFORMAT_HPP
++
++#include <QString>
++#include <QStringList>
++
++inline QString getHipsImageExtension(const QString& format)
++{
++	for (const QString& extension : format.simplified().split(' ', Qt::SkipEmptyParts))
++	{
++		if (extension == "jpeg") return "jpg";
++		if (extension == "png") return "png";
++		if (extension == "webp") return "webp";
++		if (extension == "tiff") return "tiff";
++		if (extension == "bmp") return "bmp";
++	}
++	return QString();
++}
++
++#endif // HIPSTILEFORMAT_HPP
+diff --git a/src/core/StelHips.cpp b/src/core/StelHips.cpp
+index b2c0722..c8ed014 100644
+--- a/src/core/StelHips.cpp
++++ b/src/core/StelHips.cpp
+@@ -32,6 +32,7 @@
+ #include "StelProgressController.hpp"
+ #include "StelHealpix.hpp"
+ #include "HipsTileWidth.hpp"
++#include "HipsTileFormat.hpp"
+ #include "HipsPropertyLine.hpp"
+ 
+ #include <QNetworkReply>
+@@ -58,19 +59,6 @@ public:
+ 	}
+ };
+ 
+-static QString getExt(const QString& format)
+-{
+-	for (auto &ext : format.split(' '))
+-	{
+-		if (ext == "jpeg") return "jpg";
+-		if (ext == "png") return "png";
+-		if (ext == "webp") return "webp";
+-		if (ext == "tiff") return "tiff";
+-		if (ext == "bmp") return "bmp";
+-	}
+-	return QString();
+-}
+-
+ static int shiftPix180deg(const int order, const int origPix)
+ {
+ 	const int scale = 1 << (2 * order);
+@@ -333,7 +321,7 @@ bool HipsSurvey::getAllsky()
+ 
+ 	if (!networkReply)
+ 	{
+-		QString ext = getExt(properties["hips_tile_format"].toString());
++		QString ext = getHipsImageExtension(properties["hips_tile_format"].toString());
+ 		QUrl path = getUrlFor(QString("Norder%1/Allsky.%2").arg(getPropertyInt("hips_order_min", 3)).arg(ext));
+ 		qDebug() << "Load allsky" << path;
+ 		QNetworkRequest req = QNetworkRequest(path);
+@@ -628,7 +616,7 @@ HipsTile* HipsSurvey::getTile(int order, int pix, bool linearColor)
+ 		tile = new HipsTile();
+ 		tile->order = order;
+ 		tile->pix = pix;
+-		QString ext = getExt(properties["hips_tile_format"].toString());
++		QString ext = getHipsImageExtension(properties["hips_tile_format"].toString());
+ 		const bool isShifted = planetarySurvey && properties["type"].toString().isEmpty();
+ 		const int texturePix = isShifted ? shiftPix180deg(order, pix) : pix;
+ 		QUrl path = getUrlFor(QString("Norder%1/Dir%2/Npix%3.%4").arg(order).arg((texturePix / 10000) * 10000).arg(texturePix).arg(ext));
+diff --git a/src/tests/testHipsTileFormat.cpp b/src/tests/testHipsTileFormat.cpp
+new file mode 100644
+index 0000000..3394b5c
+--- /dev/null
++++ b/src/tests/testHipsTileFormat.cpp
+@@ -0,0 +1,28 @@
++#include "core/HipsTileFormat.hpp"
++
++#include <QtTest/QtTest>
++
++class TestHipsTileFormat : public QObject
++{
++	Q_OBJECT
++private slots:
++	void selectsFirstSupportedFormat()
++	{
++		QCOMPARE(getHipsImageExtension("fits jpeg"), QString("jpg"));
++		QCOMPARE(getHipsImageExtension("png jpeg"), QString("png"));
++	}
++
++	void acceptsTabsAndRepeatedWhitespace()
++	{
++		QCOMPARE(getHipsImageExtension("fits\tjpeg"), QString("jpg"));
++		QCOMPARE(getHipsImageExtension("  png  \t  jpeg  "), QString("png"));
++	}
++
++	void rejectsUnsupportedFormats()
++	{
++		QCOMPARE(getHipsImageExtension("fits tsv"), QString());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestHipsTileFormat)
++#include "testHipsTileFormat.moc"

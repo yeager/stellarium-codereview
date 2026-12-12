@@ -2093,6 +2093,19 @@
         "src/core/StelHips.cpp",
         "src/tests/testHipsPropertyLine.cpp"
       ]
+    },
+    {
+      "id": "0173",
+      "title": "Parse tabs in HiPS format lists",
+      "patch": "patches/0173-parse-tabs-in-hips-formats.patch",
+      "report": "reports/0173-parse-tabs-in-hips-formats.md",
+      "sha256": "1b12d54f0b79228d2fc7e0b7e62f80ff5d1f64a94cc633a2a0badf404addd413",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/HipsTileFormat.hpp",
+        "src/core/StelHips.cpp",
+        "src/tests/testHipsTileFormat.cpp"
+      ]
     }
   ]
 }
