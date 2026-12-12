@@ -2156,6 +2156,19 @@
         "src/tests/testStelProjector.cpp",
         "src/tests/testStelProjector.hpp"
       ]
+    },
+    {
+      "id": "0178",
+      "title": "Reject invalid DeltaT algorithm values",
+      "patch": "patches/0178-reject-invalid-delta-t-algorithms.patch",
+      "report": "reports/0178-reject-invalid-delta-t-algorithms.md",
+      "sha256": "819914ad1271dcc6aeadfecc8189019567144509b182b5c38cd0387cf48a1c6f",
+      "files": [
+        "src/core/StelCore.cpp",
+        "src/core/DeltaTAlgorithmValidation.hpp",
+        "src/tests/testDeltaT.cpp",
+        "src/tests/testDeltaT.hpp"
+      ]
     }
   ]
 }

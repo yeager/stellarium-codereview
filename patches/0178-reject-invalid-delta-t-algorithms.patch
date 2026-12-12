@@ -1,0 +1,69 @@
+--- a/src/core/StelCore.cpp
++++ b/src/core/StelCore.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "StelCore.hpp"
++#include "DeltaTAlgorithmValidation.hpp"
+ 
+ #include "StelProjector.hpp"
+ #include "StelProjectorClasses.hpp"
+@@ -2458,6 +2459,12 @@
+ // set a function pointer here. This should make the actual computation simpler by just calling the function.
+ void StelCore::setCurrentDeltaTAlgorithm(DeltaTAlgorithm algorithm)
+ {
++	if (!isValidDeltaTAlgorithmValue(static_cast<int>(algorithm),
++			static_cast<int>(WithoutCorrection), static_cast<int>(Custom)))
++	{
++		qWarning() << "StelCore: ignoring invalid DeltaT algorithm" << static_cast<int>(algorithm);
++		return;
++	}
+ 	currentDeltaTAlgorithm=algorithm;
+ 	deltaTdontUseMoon = false; // most algorithms will use it!
+ 	switch (currentDeltaTAlgorithm)
+--- /dev/null
++++ b/src/core/DeltaTAlgorithmValidation.hpp
+@@ -0,0 +1,9 @@
++#ifndef DELTA_T_ALGORITHM_VALIDATION_HPP
++#define DELTA_T_ALGORITHM_VALIDATION_HPP
++
++constexpr bool isValidDeltaTAlgorithmValue(int value, int firstAlgorithm, int lastAlgorithm) noexcept
++{
++	return value >= firstAlgorithm && value <= lastAlgorithm;
++}
++
++#endif // DELTA_T_ALGORITHM_VALIDATION_HPP
+--- a/src/tests/testDeltaT.cpp
++++ b/src/tests/testDeltaT.cpp
+@@ -26,8 +26,21 @@
+ #include <QtGlobal>
+ 
+ #include "StelUtils.hpp"
++#include "StelCore.hpp"
++#include "DeltaTAlgorithmValidation.hpp"
+ 
+ QTEST_GUILESS_MAIN(TestDeltaT)
++
++void TestDeltaT::testDeltaTAlgorithmValueValidation()
++{
++	const int first = static_cast<int>(StelCore::WithoutCorrection);
++	const int last = static_cast<int>(StelCore::Custom);
++	QVERIFY(isValidDeltaTAlgorithmValue(first, first, last));
++	QVERIFY(isValidDeltaTAlgorithmValue(static_cast<int>(StelCore::EspenakMeeus), first, last));
++	QVERIFY(isValidDeltaTAlgorithmValue(last, first, last));
++	QVERIFY(!isValidDeltaTAlgorithmValue(first - 1, first, last));
++	QVERIFY(!isValidDeltaTAlgorithmValue(last + 1, first, last));
++}
+ 
+ void TestDeltaT::initTestCase()
+ {
+--- a/src/tests/testDeltaT.hpp
++++ b/src/tests/testDeltaT.hpp
+@@ -31,6 +31,7 @@
+ 
+ private slots:
+ 	void initTestCase();
++	void testDeltaTAlgorithmValueValidation();
+ 	void testDeltaTByEspenakMeeus();
+ 	void testDeltaTByChaprontMeeus();
+ 	void testDeltaTByChaprontMeeusWideDates();
