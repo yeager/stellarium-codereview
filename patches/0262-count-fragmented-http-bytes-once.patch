@@ -1,0 +1,76 @@
+diff --git a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+--- a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
++++ b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+@@ -33,8 +33,9 @@
+ 	qDebug("HttpRequest: read request");
+ #endif
+ 	int toRead=maxSize-currentSize+1; // allow one byte more to be able to detect overflow
+-	lineBuffer.append(socket->readLine(toRead));
+-	currentSize+=lineBuffer.size();
++	const QByteArray incomingData = socket->readLine(toRead);
++	currentSize += incomingData.size();
++	lineBuffer.append(incomingData);
+ 	if (!lineBuffer.contains('\r') && !lineBuffer.contains('\n'))
+ 	{
+ #ifdef SUPERVERBOSE
+@@ -68,8 +69,9 @@
+ 	qDebug("HttpRequest: read header");
+ #endif
+ 	int toRead=maxSize-currentSize+1; // allow one byte more to be able to detect overflow
+-	lineBuffer.append(socket->readLine(toRead));
+-	currentSize+=lineBuffer.size();
++	const QByteArray incomingData = socket->readLine(toRead);
++	currentSize += incomingData.size();
++	lineBuffer.append(incomingData);
+ 	if (!lineBuffer.contains('\r') && !lineBuffer.contains('\n'))
+ 	{
+ #ifdef SUPERVERBOSE
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -237,6 +237,34 @@
+         request.readFromSocket(peer.data());
+     }
+     QCOMPARE(request.getStatus(), HttpRequest::abort);
++}
++
++void TestRemoteControl::testFragmentedRequestFitsRequestLimit()
++{
++    QTcpServer server;
++    QVERIFY(server.listen(QHostAddress::LocalHost));
++    QTcpSocket client;
++    client.connectToHost(QHostAddress::LocalHost, server.serverPort());
++    QVERIFY(client.waitForConnected());
++    QVERIFY(server.waitForNewConnection(2000));
++    QScopedPointer<QTcpSocket> peer(server.nextPendingConnection());
++    QVERIFY(peer);
++
++    HttpRequest request(64, 64);
++    const QList<QByteArray> fragments = {"GET ", "/ ", "HTTP/1.1\r\n", "Host", ": ", "localhost", "\r\n", "\r\n"};
++    for (const QByteArray& fragment : fragments)
++    {
++        QCOMPARE(client.write(fragment), qint64(fragment.size()));
++        QVERIFY(client.waitForBytesWritten());
++        QVERIFY(peer->waitForReadyRead());
++        request.readFromSocket(peer.data());
++        if (request.getStatus() == HttpRequest::abort)
++            break;
++    }
++
++    QCOMPARE(request.getStatus(), HttpRequest::complete);
++    QCOMPARE(request.getMethod(), QByteArray("GET"));
++    QCOMPARE(request.getHeader("Host"), QByteArray("localhost"));
+ }
+ 
+ void TestRemoteControl::testCaseInsensitiveHeaders_data()
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.hpp b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -37,6 +37,7 @@
+     void testInvalidContentLength_data();
+     void testInvalidContentLength();
+     void testContentLengthIntegerLimitRejected();
++    void testFragmentedRequestFitsRequestLimit();
+     void testCaseInsensitiveHeaders_data();
+     void testCaseInsensitiveHeaders();
+     void testPlusInPathAndQuery();

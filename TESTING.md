@@ -406,3 +406,11 @@ For the HTTP request body size overflow regression, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testRemoteControl RemoteControl-static
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testRemoteControl$' --output-on-failure
 ```
+
+
+For fragmented HTTP request accounting, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testRemoteControl RemoteControl-static
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testRemoteControl$' --output-on-failure
+```

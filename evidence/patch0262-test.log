@@ -1,0 +1,98 @@
+********* Start testing of TestRemoteControl *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestRemoteControl::initTestCase()
+QDEBUG : TestRemoteControl::testPaths(normal file) StaticFileController: docroot=/home/yeager/Dokument/ChatGPT/Github/stellarium-validation-source/.build-tmp/testRemoteControl-hzNJwy/webroot, encoding=UTF-8, maxAge=60
+QDEBUG : TestRemoteControl::testPaths(normal file) StaticFileController: cache timeout=60000, size=1048576
+PASS   : TestRemoteControl::testPaths(normal file)
+QDEBUG : TestRemoteControl::testPaths(dot-dot filename) StaticFileController: docroot=/home/yeager/Dokument/ChatGPT/Github/stellarium-validation-source/.build-tmp/testRemoteControl-hzNJwy/webroot, encoding=UTF-8, maxAge=60
+QDEBUG : TestRemoteControl::testPaths(dot-dot filename) StaticFileController: cache timeout=60000, size=1048576
+PASS   : TestRemoteControl::testPaths(dot-dot filename)
+QDEBUG : TestRemoteControl::testPaths(non-immediate slash traversal) StaticFileController: docroot=/home/yeager/Dokument/ChatGPT/Github/stellarium-validation-source/.build-tmp/testRemoteControl-hzNJwy/webroot, encoding=UTF-8, maxAge=60
+QDEBUG : TestRemoteControl::testPaths(non-immediate slash traversal) StaticFileController: cache timeout=60000, size=1048576
+QWARN  : TestRemoteControl::testPaths(non-immediate slash traversal) StaticFileController: detected forbidden characters in path /sub/../../secret.txt
+PASS   : TestRemoteControl::testPaths(non-immediate slash traversal)
+QDEBUG : TestRemoteControl::testPaths(slash traversal) StaticFileController: docroot=/home/yeager/Dokument/ChatGPT/Github/stellarium-validation-source/.build-tmp/testRemoteControl-hzNJwy/webroot, encoding=UTF-8, maxAge=60
+QDEBUG : TestRemoteControl::testPaths(slash traversal) StaticFileController: cache timeout=60000, size=1048576
+QWARN  : TestRemoteControl::testPaths(slash traversal) StaticFileController: detected forbidden characters in path /../secret.txt
+PASS   : TestRemoteControl::testPaths(slash traversal)
+QDEBUG : TestRemoteControl::testPaths(bare dot-dot) StaticFileController: docroot=/home/yeager/Dokument/ChatGPT/Github/stellarium-validation-source/.build-tmp/testRemoteControl-hzNJwy/webroot, encoding=UTF-8, maxAge=60
+QDEBUG : TestRemoteControl::testPaths(bare dot-dot) StaticFileController: cache timeout=60000, size=1048576
+QWARN  : TestRemoteControl::testPaths(bare dot-dot) StaticFileController: detected forbidden characters in path ..
+PASS   : TestRemoteControl::testPaths(bare dot-dot)
+QDEBUG : TestRemoteControl::testPaths(relative sibling path) StaticFileController: docroot=/home/yeager/Dokument/ChatGPT/Github/stellarium-validation-source/.build-tmp/testRemoteControl-hzNJwy/webroot, encoding=UTF-8, maxAge=60
+QDEBUG : TestRemoteControl::testPaths(relative sibling path) StaticFileController: cache timeout=60000, size=1048576
+QWARN  : TestRemoteControl::testPaths(relative sibling path) StaticFileController: detected forbidden characters in path secret.txt
+PASS   : TestRemoteControl::testPaths(relative sibling path)
+QDEBUG : TestRemoteControl::testMultipartFile(nonempty file) HttpRequest: parsing multipart temp file
+QDEBUG : TestRemoteControl::testMultipartFile(nonempty file) HttpRequest: set parameter file=upload.txt
+QDEBUG : TestRemoteControl::testMultipartFile(nonempty file) HttpRequest: uploaded file size is 8
+PASS   : TestRemoteControl::testMultipartFile(nonempty file)
+QDEBUG : TestRemoteControl::testMultipartFile(CRLF file contents) HttpRequest: parsing multipart temp file
+QDEBUG : TestRemoteControl::testMultipartFile(CRLF file contents) HttpRequest: set parameter file=upload.txt
+QDEBUG : TestRemoteControl::testMultipartFile(CRLF file contents) HttpRequest: uploaded file size is 2
+PASS   : TestRemoteControl::testMultipartFile(CRLF file contents)
+QDEBUG : TestRemoteControl::testMultipartFile(empty with body separator) HttpRequest: parsing multipart temp file
+QDEBUG : TestRemoteControl::testMultipartFile(empty with body separator) HttpRequest: set parameter file=upload.txt
+QDEBUG : TestRemoteControl::testMultipartFile(empty with body separator) HttpRequest: uploaded file size is 0
+PASS   : TestRemoteControl::testMultipartFile(empty with body separator)
+QDEBUG : TestRemoteControl::testMultipartFile(empty without body separator) HttpRequest: parsing multipart temp file
+QDEBUG : TestRemoteControl::testMultipartFile(empty without body separator) HttpRequest: set parameter file=upload.txt
+QDEBUG : TestRemoteControl::testMultipartFile(empty without body separator) HttpRequest: uploaded file size is 0
+PASS   : TestRemoteControl::testMultipartFile(empty without body separator)
+QDEBUG : TestRemoteControl::testMultipartFile(body exactly at multipart limit) HttpRequest: parsing multipart temp file
+QDEBUG : TestRemoteControl::testMultipartFile(body exactly at multipart limit) HttpRequest: set parameter file=upload.txt
+QDEBUG : TestRemoteControl::testMultipartFile(body exactly at multipart limit) HttpRequest: uploaded file size is 1024
+PASS   : TestRemoteControl::testMultipartFile(body exactly at multipart limit)
+QWARN  : TestRemoteControl::testInvalidContentLength(negative) HttpRequest: invalid Content-Length header
+PASS   : TestRemoteControl::testInvalidContentLength(negative)
+QWARN  : TestRemoteControl::testInvalidContentLength(non-numeric) HttpRequest: invalid Content-Length header
+PASS   : TestRemoteControl::testInvalidContentLength(non-numeric)
+QWARN  : TestRemoteControl::testInvalidContentLength(overflow) HttpRequest: invalid Content-Length header
+PASS   : TestRemoteControl::testInvalidContentLength(overflow)
+QWARN  : TestRemoteControl::testInvalidContentLength(empty) HttpRequest: invalid Content-Length header
+PASS   : TestRemoteControl::testInvalidContentLength(empty)
+QWARN  : TestRemoteControl::testContentLengthIntegerLimitRejected() HttpRequest: expected body is too large
+PASS   : TestRemoteControl::testContentLengthIntegerLimitRejected()
+PASS   : TestRemoteControl::testFragmentedRequestFitsRequestLimit()
+PASS   : TestRemoteControl::testCaseInsensitiveHeaders(lowercase)
+PASS   : TestRemoteControl::testCaseInsensitiveHeaders(mixed case)
+PASS   : TestRemoteControl::testPlusInPathAndQuery()
+PASS   : TestRemoteControl::testUrlDecodeMalformedEscapes()
+PASS   : TestRemoteControl::testLocationCoordinate(minimum latitude)
+PASS   : TestRemoteControl::testLocationCoordinate(maximum latitude)
+PASS   : TestRemoteControl::testLocationCoordinate(comma decimal)
+PASS   : TestRemoteControl::testLocationCoordinate(latitude too high)
+PASS   : TestRemoteControl::testLocationCoordinate(longitude too low)
+PASS   : TestRemoteControl::testLocationCoordinate(not numeric)
+PASS   : TestRemoteControl::testLocationCoordinate(infinity)
+PASS   : TestRemoteControl::testPositiveIntDimensions()
+PASS   : TestRemoteControl::testSignedIntegerParsing()
+PASS   : TestRemoteControl::testFiniteDouble(ordinary value)
+PASS   : TestRemoteControl::testFiniteDouble(zero)
+PASS   : TestRemoteControl::testFiniteDouble(nan)
+PASS   : TestRemoteControl::testFiniteDouble(positive infinity)
+PASS   : TestRemoteControl::testFiniteDouble(negative infinity)
+PASS   : TestRemoteControl::testFiniteDouble(nan timerate)
+PASS   : TestRemoteControl::testFiniteDouble(infinite timerate)
+PASS   : TestRemoteControl::testFiniteDouble(overflow)
+PASS   : TestRemoteControl::testFiniteDouble(invalid text)
+PASS   : TestRemoteControl::testFiniteJsonVector3(valid vector)
+PASS   : TestRemoteControl::testFiniteJsonVector3(negative components)
+PASS   : TestRemoteControl::testFiniteJsonVector3(wrong length)
+PASS   : TestRemoteControl::testFiniteJsonVector3(string component)
+PASS   : TestRemoteControl::testFiniteJsonVector3(null component)
+PASS   : TestRemoteControl::testFiniteJsonVector3(boolean component)
+PASS   : TestRemoteControl::testFiniteJsonVector3(zero vector)
+PASS   : TestRemoteControl::testFiniteJsonVector3(malformed JSON)
+PASS   : TestRemoteControl::testNearbyLocationParameters(valid range endpoints)
+PASS   : TestRemoteControl::testNearbyLocationParameters(missing planet)
+PASS   : TestRemoteControl::testNearbyLocationParameters(missing latitude)
+PASS   : TestRemoteControl::testNearbyLocationParameters(missing longitude)
+PASS   : TestRemoteControl::testNearbyLocationParameters(missing radius)
+PASS   : TestRemoteControl::testNearbyLocationParameters(out of range latitude)
+PASS   : TestRemoteControl::testNearbyLocationParameters(out of range longitude)
+PASS   : TestRemoteControl::testNearbyLocationParameters(out of range radius)
+PASS   : TestRemoteControl::testNearbyLocationParameters(non finite radius)
+PASS   : TestRemoteControl::cleanupTestCase()
+Totals: 58 passed, 0 failed, 0 skipped, 0 blacklisted, 5ms
+********* Finished testing of TestRemoteControl *********

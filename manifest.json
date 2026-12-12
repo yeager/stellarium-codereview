@@ -3172,6 +3172,18 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0262",
+      "title": "Count fragmented HTTP bytes once",
+      "patch": "patches/0262-count-fragmented-http-bytes-once.patch",
+      "report": "reports/0262-count-fragmented-http-bytes-once.md",
+      "sha256": "bdb7684156194852f692c1655845dcc334627b07df86f6b7282d30ab087b0717",
+      "files": [
+        "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }

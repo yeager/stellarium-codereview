@@ -257,7 +257,7 @@ Each report describes the defect, the fix, and the available validation. Severit
 </details>
 
 <details>
-<summary>0201–0260</summary>
+<summary>0201–0262</summary>
 
 | ID | Severity | Report | Patch |
 | --- | --- | --- | --- |
@@ -321,5 +321,6 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0258 | Low | [Fix leading-decimal CSS pixel scaling](reports/0258-fix-leading-decimal-css-pixel-scaling.md) | [patch](patches/0258-fix-leading-decimal-css-pixel-scaling.patch) |
 | 0259 | Low | [Reject invalid exoplanet coordinates](reports/0259-reject-invalid-exoplanet-coordinates.md) | [patch](patches/0259-reject-invalid-exoplanet-coordinates.patch) |
 | 0260 | Medium | [Guard short Creative Commons license strings](reports/0260-guard-short-creative-commons-license.md) | [patch](patches/0260-guard-short-creative-commons-license.patch) |
-</details>
 | 0261 | High | [Prevent HTTP body size overflow](reports/0261-prevent-http-body-size-overflow.md) | [patch](patches/0261-prevent-http-body-size-overflow.patch) |
+| 0262 | Medium | [Count fragmented HTTP bytes once](reports/0262-count-fragmented-http-bytes-once.md) | [patch](patches/0262-count-fragmented-http-bytes-once.patch) |
+</details>
