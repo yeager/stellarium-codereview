@@ -1086,6 +1086,17 @@
         "src/core/modules/StarMgr.cpp",
         "src/tests/testBinaryOrbitData.cpp"
       ]
+    },
+    {
+      "id": "0093",
+      "title": "Reject non-finite WDS measurements",
+      "patch": "patches/0093-starmgr-reject-nonfinite-wds-values.patch",
+      "report": "reports/0093-starmgr-reject-nonfinite-wds-values.md",
+      "sha256": "00eb64c2ca3cc54025b2b5cfab5719c0975cdbf4b0d395b85f0c0cde1c5bd50c",
+      "files": [
+        "src/core/modules/StarMgr.cpp",
+        "src/tests/testStarCatalogRecords.cpp"
+      ]
     }
   ]
 }
