@@ -1122,6 +1122,17 @@
         "plugins/Vts/src/VtsProtocol.hpp",
         "src/tests/testVtsProtocol.cpp"
       ]
+    },
+    {
+      "id": "0096",
+      "title": "Reject invalid location coordinate ranges",
+      "patch": "patches/0096-location-reject-invalid-coordinate-ranges.patch",
+      "report": "reports/0096-location-reject-invalid-coordinate-ranges.md",
+      "sha256": "2d291a0d36c0aa8fd653e4db3fc15852a2bf4d7d2e605c05a6097bc54e53ff7c",
+      "files": [
+        "src/core/StelLocation.cpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }

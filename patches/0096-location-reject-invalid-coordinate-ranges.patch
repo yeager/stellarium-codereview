@@ -1,0 +1,55 @@
+diff --git a/src/core/StelLocation.cpp b/src/core/StelLocation.cpp
+index d41df44..29fd8d5 100644
+--- a/src/core/StelLocation.cpp
++++ b/src/core/StelLocation.cpp
+@@ -330,7 +330,8 @@ double StelLocation::getAzimuthForLocation(double longTarget, double latTarget)
+ 
+ bool StelLocation::isValid() const
+ {
+-	if (role == '!')
++	if (role == '!' || !std::isfinite(latitude) || !std::isfinite(longitude) ||
++	    latitude < -90.f || latitude > 90.f || longitude < -180.f || longitude > 180.f)
+ 		return false;
+ 
+ 	// Some ill-fated online lookups may have retrieved garbage. Not sure if there is a better heuristic?
+diff --git a/src/tests/testLocationDistance.cpp b/src/tests/testLocationDistance.cpp
+index 8388601..913f648 100644
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -7,6 +7,7 @@
+ #include "StelLocation.hpp"
+ #include <QtTest>
+ #include <cmath>
++#include <limits>
+ 
+ class TestLocationDistance : public QObject
+ {
+@@ -40,6 +41,28 @@ private slots:
+ 		QVERIFY(!location.isValid());
+ 	}
+ 
++	void isValidRejectsOutOfRangeCoordinates()
++	{
++		StelLocation location;
++		location.planetName = "Earth";
++		location.role = 'X';
++		location.setLatitude(91.f);
++		QVERIFY(!location.isValid());
++
++		location.setLatitude(45.f);
++		location.setLongitude(-181.f);
++		QVERIFY(!location.isValid());
++	}
++
++	void isValidRejectsNonFiniteCoordinates()
++	{
++		StelLocation location;
++		location.planetName = "Earth";
++		location.role = 'X';
++		location.setLatitude(std::numeric_limits<float>::quiet_NaN());
++		QVERIFY(!location.isValid());
++	}
++
+ 	void createFromLineRejectsInvalidCoordinates()
+ 	{
+ 		const QString prefix = "Test\t\tEarth\tX\t0\t";
