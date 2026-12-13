@@ -466,3 +466,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0402 | High | [Keep Planet OBJ loads independent of their owner](reports/0402-keep-planet-obj-loads-independent-of-owner.md) | [patch](patches/0402-keep-planet-obj-loads-independent-of-owner.patch) |
 | 0403 | Low | [Parent the TelescopeTCP socket](reports/0403-parent-telescope-tcp-socket.md) | [patch](patches/0403-parent-telescope-tcp-socket.patch) |
 | 0404 | Medium | [Reject overflowing asteroid angle conversions](reports/0404-reject-overflowing-asteroid-angles.md) | [patch](patches/0404-reject-overflowing-asteroid-angles.patch) |
+| 0405 | Low | [Preserve Observability events on January 1](reports/0405-preserve-observability-events-on-january-first.md) | [patch](patches/0405-preserve-observability-events-on-january-first.patch) |

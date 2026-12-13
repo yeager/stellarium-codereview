@@ -1,0 +1,160 @@
+diff --git a/plugins/Observability/src/CMakeLists.txt b/plugins/Observability/src/CMakeLists.txt
+index 977bbb4..07da135 100644
+--- a/plugins/Observability/src/CMakeLists.txt
++++ b/plugins/Observability/src/CMakeLists.txt
+@@ -9,6 +9,7 @@ LINK_DIRECTORIES(${CMAKE_BINARY_DIR}/src)
+ 
+ SET(Observability_SRCS
+      Observability.hpp
++     ObservabilityEventDay.hpp
+      Observability.cpp
+ )
+ IF (STELLARIUM_GUI_MODE STREQUAL "Standard")
+@@ -45,3 +46,7 @@ SET_TARGET_PROPERTIES(Observability-static PROPERTIES COMPILE_FLAGS "-DQT_STATIC
+ ADD_DEPENDENCIES(AllStaticPlugins Observability-static)
+ 
+ SET_TARGET_PROPERTIES(Observability-static PROPERTIES FOLDER "plugins/Observability")
++
++IF(ENABLE_TESTING)
++     ADD_SUBDIRECTORY(test)
++ENDIF()
+diff --git a/plugins/Observability/src/Observability.cpp b/plugins/Observability/src/Observability.cpp
+index b36199e..f77cdb1 100644
+--- a/plugins/Observability/src/Observability.cpp
++++ b/plugins/Observability/src/Observability.cpp
+@@ -25,6 +25,7 @@
+ #include <QTimer>
+ 
+ #include "Observability.hpp"
++#include "ObservabilityEventDay.hpp"
+ #ifndef NO_GUI
+ #include "ObservabilityDialog.hpp"
+ #include "StelGui.hpp"
+@@ -894,9 +895,9 @@ int Observability::calculateHeli(int imethod, int &heliRise, int &heliSet)
+ 		}
+ 	}
+ 
+-	heliRise *= (bestDiffHeliRise > 0.083)?-1:1; // Check that difference is lower than 5 minutes.
+-	heliSet *= (bestDiffHeliSet > 0.083)?-1:1; // Check that difference is lower than 5 minutes.
+-	int result = (heliRise>0 || heliSet>0) ? 1 : 0;
++	heliRise = ObservabilityEventDay::withinTolerance(heliRise, bestDiffHeliRise);
++	heliSet = ObservabilityEventDay::withinTolerance(heliSet, bestDiffHeliSet);
++	int result = ObservabilityEventDay::eventFlag(heliRise, heliSet);
+ 	return (success) ? result : 0;
+ };
+ 
+@@ -957,12 +958,12 @@ int Observability::calculateAcroCos(int &acroRise, int &acroSet,
+ 		}
+ 	}
+ 
+-	acroRise *= (bestDiffAcroRise > 0.083)?-1:1; // Check that difference is lower than 5 minutes.
+-	acroSet *= (bestDiffAcroSet > 0.083)?-1:1; // Check that difference is lower than 5 minutes.
+-	cosRise *= (bestDiffCosRise > 0.083)?-1:1; // Check that difference is lower than 5 minutes.
+-	cosSet *= (bestDiffCosSet > 0.083)?-1:1; // Check that difference is lower than 5 minutes.
+-	int result = (acroRise>0 || acroSet>0) ? 1 : 0;
+-	result += (cosRise>0 || cosSet>0) ? 2 : 0;
++	acroRise = ObservabilityEventDay::withinTolerance(acroRise, bestDiffAcroRise);
++	acroSet = ObservabilityEventDay::withinTolerance(acroSet, bestDiffAcroSet);
++	cosRise = ObservabilityEventDay::withinTolerance(cosRise, bestDiffCosRise);
++	cosSet = ObservabilityEventDay::withinTolerance(cosSet, bestDiffCosSet);
++	int result = ObservabilityEventDay::eventFlag(acroRise, acroSet);
++	result += 2 * ObservabilityEventDay::eventFlag(cosRise, cosSet);
+ 	return (success) ? result : 0;
+ }
+ ///////////////////////////////////////////
+@@ -1735,8 +1736,8 @@ void Observability::getObjectObservability()
+ 					// TODO: Possible error? Day 0 is 1 Jan. ==> IMV: Indeed! Corrected
+ 					acroRiseStr = (acroRise>=0)?formatAsDate(acroRise):msgNone;
+ 					acroSetStr = (acroSet>=0)?formatAsDate(acroSet):msgNone;
+-					cosRiseStr = (cosRise>0)?formatAsDate(cosRise):msgNone;
+-					cosSetStr = (cosSet>0)?formatAsDate(cosSet):msgNone;
++					cosRiseStr = (cosRise>=0)?formatAsDate(cosRise):msgNone;
++					cosSetStr = (cosSet>=0)?formatAsDate(cosSet):msgNone;
+ 					heliRiseStr = (heliRise>=0)?formatAsDate(heliRise):msgNone;
+ 					heliSetStr = (heliSet>=0)?formatAsDate(heliSet):msgNone;
+ 
+diff --git a/plugins/Observability/src/ObservabilityEventDay.hpp b/plugins/Observability/src/ObservabilityEventDay.hpp
+new file mode 100644
+index 0000000..97933d6
+--- /dev/null
++++ b/plugins/Observability/src/ObservabilityEventDay.hpp
+@@ -0,0 +1,24 @@
++/*
++ * Copyright (C) 2026 Stellarium contributors
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef OBSERVABILITYEVENTDAY_HPP
++#define OBSERVABILITYEVENTDAY_HPP
++
++namespace ObservabilityEventDay
++{
++constexpr double maximumDifferenceHours = 0.083;
++
++inline int withinTolerance(int day, double differenceHours)
++{
++	return day >= 0 && differenceHours <= maximumDifferenceHours ? day : -1;
++}
++
++inline int eventFlag(int riseDay, int setDay)
++{
++	return riseDay >= 0 || setDay >= 0 ? 1 : 0;
++}
++}
++
++#endif // OBSERVABILITYEVENTDAY_HPP
+diff --git a/plugins/Observability/src/test/CMakeLists.txt b/plugins/Observability/src/test/CMakeLists.txt
+new file mode 100644
+index 0000000..b0bb806
+--- /dev/null
++++ b/plugins/Observability/src/test/CMakeLists.txt
+@@ -0,0 +1,9 @@
++SET(CMAKE_INCLUDE_CURRENT_DIR ON)
++SET(CMAKE_AUTOMOC ON)
++
++FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++
++ADD_EXECUTABLE(testObservabilityEventDay testObservabilityEventDay.cpp)
++TARGET_LINK_LIBRARIES(testObservabilityEventDay Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testObservabilityEventDay testObservabilityEventDay)
++SET_TARGET_PROPERTIES(testObservabilityEventDay PROPERTIES FOLDER "plugins/Observability/test")
+diff --git a/plugins/Observability/src/test/testObservabilityEventDay.cpp b/plugins/Observability/src/test/testObservabilityEventDay.cpp
+new file mode 100644
+index 0000000..f9b3815
+--- /dev/null
++++ b/plugins/Observability/src/test/testObservabilityEventDay.cpp
+@@ -0,0 +1,34 @@
++#include <QtTest>
++
++#include "ObservabilityEventDay.hpp"
++
++class TestObservabilityEventDay : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsFirstDayWhenWithinTolerance()
++	{
++		const int day = ObservabilityEventDay::withinTolerance(0, 0.083);
++		QCOMPARE(day, 0);
++		QCOMPARE(ObservabilityEventDay::eventFlag(day, -1), 1);
++	}
++
++	void preservesLaterEventDays()
++	{
++		const int day = ObservabilityEventDay::withinTolerance(1, 0.08);
++		QCOMPARE(day, 1);
++		QCOMPARE(ObservabilityEventDay::eventFlag(day, -1), 1);
++	}
++
++	void rejectsEventsOutsideToleranceAndMissingDays()
++	{
++		QCOMPARE(ObservabilityEventDay::withinTolerance(0, 0.084), -1);
++		QCOMPARE(ObservabilityEventDay::withinTolerance(1, 0.084), -1);
++		QCOMPARE(ObservabilityEventDay::withinTolerance(-1, 0.0), -1);
++		QCOMPARE(ObservabilityEventDay::eventFlag(-1, -1), 0);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestObservabilityEventDay)
++#include "testObservabilityEventDay.moc"

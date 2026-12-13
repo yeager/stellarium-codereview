@@ -4914,6 +4914,20 @@
         "src/core/modules/AsteroidElementsParser.hpp",
         "src/tests/testAsteroidElementsParser.cpp"
       ]
+    },
+    {
+      "id": "0405",
+      "title": "Preserve Observability events on January 1",
+      "patch": "patches/0405-preserve-observability-events-on-january-first.patch",
+      "report": "reports/0405-preserve-observability-events-on-january-first.md",
+      "sha256": "311329297e2094f2422e42681b2f19faee231fcbc4d2cebbab4d5112040dbf24",
+      "files": [
+        "plugins/Observability/src/CMakeLists.txt",
+        "plugins/Observability/src/Observability.cpp",
+        "plugins/Observability/src/ObservabilityEventDay.hpp",
+        "plugins/Observability/src/test/CMakeLists.txt",
+        "plugins/Observability/src/test/testObservabilityEventDay.cpp"
+      ]
     }
   ]
 }
