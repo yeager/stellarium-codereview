@@ -1,0 +1,39 @@
+diff --git a/src/core/OctahedronPolygon.cpp b/src/core/OctahedronPolygon.cpp
+index b5d0095..2b1c098 100644
+--- a/src/core/OctahedronPolygon.cpp
++++ b/src/core/OctahedronPolygon.cpp
+@@ -70,6 +70,8 @@ QDataStream& operator>>(QDataStream& in, EdgeVertex& v)
+ 
+ SubContour::SubContour(const QVector<Vec3d>& vertices, bool closed) : QVector<EdgeVertex>(vertices.size(), EdgeVertex(true))
+ {
++	if (vertices.isEmpty())
++		return;
+ 	Q_ASSERT(size() == vertices.count());
+ 	// Create the contour list by adding the matching edge flags
+ 	for (int i=0;i<vertices.size();++i)
+@@ -151,6 +153,8 @@ OctahedronPolygon::OctahedronPolygon(const QList<OctahedronPolygon>& octs) : fil
+ 
+ void OctahedronPolygon::appendSubContour(const SubContour& inContour)
+ {
++	if (inContour.isEmpty())
++		return;
+ 	QVarLengthArray<QVector<SubContour>,8 > resultSides(8);
+ 	QVector<SubContour> splittedContour1[2];
+ 	// Split the contour on the plan Y=0
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index cf93118..9c2910a 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -689,6 +689,12 @@ void TestStelSphericalGeometry::benchmarkCheckValid()
+ void TestStelSphericalGeometry::testOctahedronPolygon()
+ {
+ 	QCOMPARE(SubContour().toJSON(), QStringLiteral("[]"));
++	const SubContour emptyOpenContour(QVector<Vec3d>{}, false);
++	QVERIFY(emptyOpenContour.isEmpty());
++	OctahedronPolygon emptyVectorContour(QVector<Vec3d>{});
++	QVERIFY(emptyVectorContour.isEmpty());
++	OctahedronPolygon emptySubContour{SubContour{}};
++	QVERIFY(emptySubContour.isEmpty());
+ 
+ 	QVERIFY(OctahedronPolygon::triangleContains2D(Vec3d(0,0,0), Vec3d(1,0,0), Vec3d(1,1,0), Vec3d(0.8,0.1,0)));
+ 	QVERIFY(OctahedronPolygon::triangleContains2D(Vec3d(0,0,0), Vec3d(1,0,0), Vec3d(1,1,0), Vec3d(1,0.1,0)));

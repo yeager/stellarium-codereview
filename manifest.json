@@ -3818,6 +3818,17 @@
         "plugins/TelescopeControl/src/TelescopeJsonParser.hpp",
         "plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp"
       ]
+    },
+    {
+      "id": "0314",
+      "title": "Ignore empty octahedron contours",
+      "patch": "patches/0314-ignore-empty-octahedron-contours.patch",
+      "report": "reports/0314-ignore-empty-octahedron-contours.md",
+      "sha256": "fceae890eadc6d51559f2283f97072412bcbff76cfe5928bccd7a974309d0c8f",
+      "files": [
+        "src/core/OctahedronPolygon.cpp",
+        "src/tests/testStelSphereGeometry.cpp"
+      ]
     }
   ]
 }

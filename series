@@ -311,3 +311,4 @@ patches/0310-handle-invalid-custom-object-json.patch
 patches/0311-fallback-from-invalid-star-catalog-config.patch
 patches/0312-handle-invalid-slew-points-json.patch
 patches/0313-handle-invalid-telescope-control-json.patch
+patches/0314-ignore-empty-octahedron-contours.patch

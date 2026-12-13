@@ -826,3 +826,11 @@ For Telescope Control configuration JSON, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testTelescopeConfigurationValidation stellarium
 "$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation"
 ```
+
+
+For empty spherical polygon contours, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelSphereGeometry stellarium
+"$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry" testOctahedronPolygon
+```
