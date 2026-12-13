@@ -1,0 +1,4 @@
+SkyCultureMaker-static: build passed.
+testScmSCLoader: 1/1 CTest passed after rebuilding the test source and linking against the existing stelMain archive.
+Cases: invalid string coordinates skipped; longitude 181 skipped; valid polygon retained.
+The standard CMake target build is blocked earlier by unrelated SearchDialog.cpp: StelJsonParser::writeAtomically is undeclared.

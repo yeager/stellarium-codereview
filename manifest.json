@@ -5241,6 +5241,28 @@
         "plugins/TelescopeControl/src/common/test/CMakeLists.txt",
         "plugins/TelescopeControl/src/common/test/testInterpolatedPosition.cpp"
       ]
+    },
+    {
+      "id": "0430",
+      "title": "Reject invalid Sky Culture Maker territory coordinates",
+      "patch": "patches/0430-reject-invalid-sky-culture-territory-coordinates.patch",
+      "report": "reports/0430-reject-invalid-sky-culture-territory-coordinates.md",
+      "sha256": "0c4e3d0074b45d9323efd2b56870144a6e1276f73220fe9a26a650e154c5b904",
+      "files": [
+        "plugins/SkyCultureMaker/src/ScmSCLoader.cpp",
+        "plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp"
+      ]
+    },
+    {
+      "id": "0431",
+      "title": "Avoid overflow in Sky Culture Maker time-range merges",
+      "patch": "patches/0431-avoid-overflow-in-sky-culture-merge.patch",
+      "report": "reports/0431-avoid-overflow-in-sky-culture-merge.md",
+      "sha256": "48132d9ca6ffb910d18a60bcf1f96f0cdb76c6369eb75338cbbeb48406fa9dd7",
+      "files": [
+        "plugins/SkyCultureMaker/src/ScmSkyCulture.cpp",
+        "plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp"
+      ]
     }
   ]
 }

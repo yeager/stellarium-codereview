@@ -1,0 +1,4 @@
+SkyCultureMaker-static: build passed.
+testScmSCLoader: 1/1 CTest passed after rebuilding the test source and linking against the existing stelMain archive.
+Case: [INT_MIN, INT_MAX] merged over [0, 10] retains [INT_MIN, -1], [0, 10], and [11, INT_MAX].
+The standard CMake target build is blocked earlier by unrelated SearchDialog.cpp: StelJsonParser::writeAtomically is undeclared.

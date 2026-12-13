@@ -1,0 +1,109 @@
+--- a/plugins/SkyCultureMaker/src/ScmSCLoader.cpp
++++ b/plugins/SkyCultureMaker/src/ScmSCLoader.cpp
+@@ -44,6 +44,8 @@
+ #include <QTextStream>
+ #include <QWidget>
+ 
++#include <cmath>
++
+ scm::ScmSkyCulture *ScmSCLoader::loadFromDirectory(const QDir &dir, QString *errorMsg, QStringList *unrecognizedHeadings)
+ {
+ 	if (!dir.exists())
+@@ -301,17 +303,31 @@
+ 
+ 		QPolygonF polygon;
+ 		polygon.reserve(ring.size());
++		bool validRing = true;
+ 		for (const QJsonValue &ptVal : ring)
+ 		{
+ 			const QJsonArray pt = ptVal.toArray();
+-			if (pt.size() < 2) continue;
++			if (pt.size() < 2 || !pt[0].isDouble() || !pt[1].isDouble())
++			{
++				validRing = false;
++				break;
++			}
+ 			// GeoJSON spec requires the ring to be closed (last == first), so we skip the duplicate
+-			const QPointF point(pt[0].toDouble(), pt[1].toDouble());
++			const double longitude = pt[0].toDouble();
++			const double latitude = pt[1].toDouble();
++			if (!std::isfinite(longitude) || !std::isfinite(latitude)
++				|| longitude < -180.0 || longitude > 180.0 || latitude < -90.0 || latitude > 90.0)
++			{
++				validRing = false;
++				break;
++			}
++			const QPointF point(longitude, latitude);
+ 			if (!polygon.isEmpty() && polygon.last() == point) continue;
+ 			polygon.append(point);
+ 		}
+ 
+-		if (polygon.size() >= 3) sc->addLocation(scm::CulturePolygon(id, beginTime, endTime, polygon));
++		if (validRing && polygon.size() >= 3)
++			sc->addLocation(scm::CulturePolygon(id, beginTime, endTime, polygon));
+ 	}
+ 
+ 	return true;
+--- a/plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp
++++ b/plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp
+@@ -10,6 +10,8 @@
+ Q_OBJECT
+ private slots:
+ 	void emptyClassificationAndRegionArraysUseDefaults();
++	void invalidTerritoryCoordinatesAreSkipped();
++	void validTerritoryCoordinatesAreLoaded();
+ };
+ 
+ void TestScmSCLoader::emptyClassificationAndRegionArraysUseDefaults()
+@@ -28,5 +30,51 @@
+ 	QCOMPARE(culture->getDescription().region, scm::RegionType::NONE);
+ }
+ 
++void TestScmSCLoader::invalidTerritoryCoordinatesAreSkipped()
++{
++	QTemporaryDir directory;
++	QVERIFY(directory.isValid());
++	QFile indexFile(directory.filePath("index.json"));
++	QVERIFY(indexFile.open(QIODevice::WriteOnly | QIODevice::Text));
++	const QByteArray indexJson = R"({"id":"invalid-territory"})";
++	QCOMPARE(indexFile.write(indexJson), qint64(indexJson.size()));
++	indexFile.close();
++
++	QFile territoryFile(directory.filePath("territory.geojson"));
++	QVERIFY(territoryFile.open(QIODevice::WriteOnly | QIODevice::Text));
++	const QByteArray territoryJson = R"({"type":"FeatureCollection","features":[
++		{"type":"Feature","properties":{"id":1,"beginTime":0,"endTime":10},"geometry":{"type":"Polygon","coordinates":[[["bad","bad"],[10,0],[10,10],["bad","bad"]]]}},
++		{"type":"Feature","properties":{"id":2,"beginTime":0,"endTime":10},"geometry":{"type":"Polygon","coordinates":[[[181,0],[170,0],[170,10],[181,0]]]}}
++	]})";
++	QCOMPARE(territoryFile.write(territoryJson), qint64(territoryJson.size()));
++	territoryFile.close();
++
++	std::unique_ptr<scm::ScmSkyCulture> culture(ScmSCLoader::loadFromDirectory(QDir(directory.path())));
++	QVERIFY(culture);
++	QVERIFY(culture->getLocations().isEmpty());
++}
++
++void TestScmSCLoader::validTerritoryCoordinatesAreLoaded()
++{
++	QTemporaryDir directory;
++	QVERIFY(directory.isValid());
++	QFile indexFile(directory.filePath("index.json"));
++	QVERIFY(indexFile.open(QIODevice::WriteOnly | QIODevice::Text));
++	const QByteArray indexJson = R"({"id":"valid-territory"})";
++	QCOMPARE(indexFile.write(indexJson), qint64(indexJson.size()));
++	indexFile.close();
++
++	QFile territoryFile(directory.filePath("territory.geojson"));
++	QVERIFY(territoryFile.open(QIODevice::WriteOnly | QIODevice::Text));
++	const QByteArray territoryJson = R"({"type":"FeatureCollection","features":[{"type":"Feature","properties":{"id":1,"beginTime":0,"endTime":10},"geometry":{"type":"Polygon","coordinates":[[[-10,-10],[10,-10],[10,10],[-10,10],[-10,-10]]]}}]})";
++	QCOMPARE(territoryFile.write(territoryJson), qint64(territoryJson.size()));
++	territoryFile.close();
++
++	std::unique_ptr<scm::ScmSkyCulture> culture(ScmSCLoader::loadFromDirectory(QDir(directory.path())));
++	QVERIFY(culture);
++	QCOMPARE(culture->getLocations().size(), 1);
++	QCOMPARE(culture->getLocations().first().polygon.size(), 5);
++}
++
+ QTEST_GUILESS_MAIN(TestScmSCLoader)
+ #include "testScmSCLoader.moc"
