@@ -344,3 +344,4 @@ patches/0343-bound-ephemeris-sample-count.patch
 patches/0344-bound-satellite-orbit-update-slots.patch
 patches/0345-reject-invalid-script-rates-and-bound-movement-duration.patch
 patches/0346-reject-nonnumeric-spherical-region-operators.patch
+patches/0347-reject-unknown-spherical-region-stream-types.patch

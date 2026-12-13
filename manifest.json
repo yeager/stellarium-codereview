@@ -4202,6 +4202,18 @@
       "files": [
         "src/core/StelSphereGeometry.cpp"
       ]
+    },
+    {
+      "id": "0347",
+      "title": "Reject unknown spherical-region stream types",
+      "patch": "patches/0347-reject-unknown-spherical-region-stream-types.patch",
+      "report": "reports/0347-reject-unknown-spherical-region-stream-types.md",
+      "sha256": "884ae05c873e76c6eb22dedb2e5fea978b145d74b2c26be4279690e0c7432556",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

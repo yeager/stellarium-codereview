@@ -1,0 +1,56 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index 568c343..25bc17f 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -70,9 +70,10 @@ QDataStream& operator>>(QDataStream& in, SphericalRegionP& region)
+ 			region = SphericalPoint::deserialize(in);
+ 			return in;
+ 		default:
+-			Q_ASSERT(0);	// Unknown region type
++			region.clear();
++			in.setStatus(QDataStream::ReadCorruptData);
++			return in;
+ 	}
+-	return in;
+ }
+ 
+ 
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 355345c..60f9c2e 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -547,6 +547,22 @@ void TestStelSphericalGeometry::testUnknownRegionOperatorsAreRejected()
+ 	QVERIFY_EXCEPTION_THROWN(SphericalRegionP::loadFromJson(invalidType), std::runtime_error);
+ }
+ 
++void TestStelSphericalGeometry::testUnknownSerializedRegionTypesAreRejected()
++{
++	QByteArray data;
++	QDataStream output(&data, QIODevice::WriteOnly);
++	output << static_cast<quint8>(255);
++
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++	QDataStream input(&buffer);
++	SphericalRegionP region = AllSkySphericalRegion::staticInstance;
++	input >> region;
++
++	QCOMPARE(input.status(), QDataStream::ReadCorruptData);
++	QVERIFY(region.isNull());
++}
++
+ void TestStelSphericalGeometry::testLoadingRejectsInvalidTextureCoordinateComponents()
+ {
+ 	const QByteArray invalidX = "{\"worldCoords\":[[[0,0],[10,0],[10,10]]],\"textureCoords\":[[[\"bad\",0],[1,0],[1,1]]]}";
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index 7f3fbe2..cca6fd4 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -59,6 +59,7 @@ private slots:
+ 	void testRejectsNonFiniteRegionAngles();
+ 	void testCapRejectsInvalidApertures();
+ 	void testUnknownRegionOperatorsAreRejected();
++	void testUnknownSerializedRegionTypesAreRejected();
+ 	void testLoadingRejectsNonFiniteTextureCoordinates();
+ 	void testUnsupportedRegionOperatorsAreRejectedOnQt6();
+ 	void testLoadingRejectsInvalidTextureCoordinateComponents();
