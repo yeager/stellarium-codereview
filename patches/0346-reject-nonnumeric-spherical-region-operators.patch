@@ -1,0 +1,18 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index d04c61a..568c343 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -1425,9 +1425,11 @@ SphericalRegionP SphericalRegionP::loadFromQVariant(const QVariantList& l)
+ 					continue;
+ 				}
+ #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+-				Q_ASSERT(subL.at(0).metaType()==QMetaType(QMetaType::QString) || subL.at(0).metaType()==QMetaType(QMetaType::QByteArray));
++				if (subL.at(0).metaType()!=QMetaType(QMetaType::QString) && subL.at(0).metaType()!=QMetaType(QMetaType::QByteArray))
++					throw std::runtime_error("invalid region definition: expected an operator name");
+ #else
+-				Q_ASSERT(subL.at(0).type()==QVariant::String || subL.at(0).type()==QVariant::ByteArray);
++				if (subL.at(0).type()!=QVariant::String && subL.at(0).type()!=QVariant::ByteArray)
++					throw std::runtime_error("invalid region definition: expected an operator name");
+ #endif
+ 				const SphericalRegionP& reg = loadFromQVariant(subL);
+ 				if (!reg->isEmpty())

@@ -3403,7 +3403,7 @@
       "title": "Fix spherical-cap area overlap results",
       "patch": "patches/0280-fix-spherical-cap-area-overlap.patch",
       "report": "reports/0280-fix-spherical-cap-area-overlap.md",
-      "sha256": "455a1239166b9f73d20c08d0185437f54072568bbe1779c75549898d24972b9e",
+      "sha256": "15014acfae5fba965cb512601b356e470384d011184722f8ccc483630c9f34d3",
       "files": [
         "src/core/StelSphereGeometry.cpp",
         "src/core/StelSphereGeometry.hpp",
@@ -4061,7 +4061,7 @@
       "title": "Load multiple OBJ material libraries",
       "patch": "patches/0335-load-multiple-obj-material-libraries.patch",
       "report": "reports/0335-load-multiple-obj-material-libraries.md",
-      "sha256": "d8c1fa71e4437be6374b10db2647223c80268d249ad28bb7990514913e40382b",
+      "sha256": "031420f37ac1c7c1e9cf9295cc065dfc07cd2a57339a2903d2780199ab8934f6",
       "files": [
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
@@ -4179,6 +4179,28 @@
         "plugins/Satellites/src/SatelliteOrbitSettings.hpp",
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
+    },
+    {
+      "id": "0345",
+      "title": "Reject invalid script rates and bound movement duration",
+      "patch": "patches/0345-reject-invalid-script-rates-and-bound-movement-duration.patch",
+      "report": "reports/0345-reject-invalid-script-rates-and-bound-movement-duration.md",
+      "sha256": "f32f9a46427f84c9e9b3b795c0163178e6b5b244b9f820b3e07d54a1ef2a9621",
+      "files": [
+        "src/core/MovementDuration.hpp",
+        "src/scripting/StelScriptMgr.cpp",
+        "src/tests/testMovementDuration.cpp"
+      ]
+    },
+    {
+      "id": "0346",
+      "title": "Reject non-string spherical-region operators",
+      "patch": "patches/0346-reject-nonnumeric-spherical-region-operators.patch",
+      "report": "reports/0346-reject-nonnumeric-spherical-region-operators.md",
+      "sha256": "b6ca0d37b347a788bce16506e09a7ac132d2bfe61aa80c3b239df2ba033cadad",
+      "files": [
+        "src/core/StelSphereGeometry.cpp"
       ]
     }
   ]

@@ -406,3 +406,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0342 | Medium | [Bound Solar System line thickness settings](reports/0342-bound-solar-system-line-thickness.md) | [patch](patches/0342-bound-solar-system-line-thickness.patch) |
 | 0343 | Medium | [Bound AstroCalc ephemeris sample counts](reports/0343-bound-ephemeris-sample-count.md) | [patch](patches/0343-bound-ephemeris-sample-count.patch) |
 | 0344 | Medium | [Bound satellite orbit update slot conversion](reports/0344-bound-satellite-orbit-update-slots.md) | [patch](patches/0344-bound-satellite-orbit-update-slots.patch) |
+| 0345 | Medium | [Reject invalid script rates and bound movement duration](reports/0345-reject-invalid-script-rates-and-bound-movement-duration.md) | [patch](patches/0345-reject-invalid-script-rates-and-bound-movement-duration.patch) |
+| 0346 | Medium | [Reject non-string spherical-region operators](reports/0346-reject-nonnumeric-spherical-region-operators.md) | [patch](patches/0346-reject-nonnumeric-spherical-region-operators.patch) |

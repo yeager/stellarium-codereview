@@ -1,0 +1,73 @@
+diff --git a/src/core/MovementDuration.hpp b/src/core/MovementDuration.hpp
+index cdba0a1..0ed5523 100644
+--- a/src/core/MovementDuration.hpp
++++ b/src/core/MovementDuration.hpp
+@@ -1,10 +1,14 @@
+ #ifndef MOVEMENTDURATION_HPP
+ #define MOVEMENTDURATION_HPP
+ 
++#include <cmath>
++
+ //! Convert a requested duration to animation time at the current movement speed.
+ inline float scaleMovementDuration(float duration, float movementSpeedFactor)
+ {
+-	return duration / movementSpeedFactor;
++	if (!std::isfinite(movementSpeedFactor) || movementSpeedFactor == 0.f)
++		return duration;
++	return duration / std::abs(movementSpeedFactor);
+ }
+ 
+ #endif // MOVEMENTDURATION_HPP
+diff --git a/src/scripting/StelScriptMgr.cpp b/src/scripting/StelScriptMgr.cpp
+index 2de6bc2..0c03af4 100644
+--- a/src/scripting/StelScriptMgr.cpp
++++ b/src/scripting/StelScriptMgr.cpp
+@@ -913,6 +913,11 @@ void StelScriptMgr::stopScript()
+ void StelScriptMgr::setScriptRate(double r)
+ {
+ 	qCDebug(Scripting) << "StelScriptMgr::setScriptRate(" << r << ")";
++	if (!std::isfinite(r) || r <= 0.)
++	{
++		qCWarning(Scripting) << "Ignoring nonpositive or nonfinite script rate:" << r;
++		return;
++	}
+ #ifdef ENABLE_SCRIPT_QML
+ 	if (mutex.tryLock())
+ 	{
+@@ -928,6 +933,11 @@ void StelScriptMgr::setScriptRate(double r)
+ 	}
+ #endif
+ 	qreal currentScriptRate = engine->globalObject().property("scriptRateReadOnly").toNumber();
++	if (!std::isfinite(currentScriptRate) || currentScriptRate <= 0.)
++	{
++		qCWarning(Scripting) << "Cannot change script rate from an invalid current rate:" << currentScriptRate;
++		return;
++	}
+ 	
+ 	// pre-calculate the new time rate in an effort to prevent there being much latency
+ 	// between setting the script rate and the time rate.
+diff --git a/src/tests/testMovementDuration.cpp b/src/tests/testMovementDuration.cpp
+index c02c3b5..c55f214 100644
+--- a/src/tests/testMovementDuration.cpp
++++ b/src/tests/testMovementDuration.cpp
+@@ -1,4 +1,5 @@
+ #include <QtTest>
++#include <limits>
+ 
+ #include "core/MovementDuration.hpp"
+ #include "core/StelMovementMgr.hpp"
+@@ -19,6 +20,14 @@ private slots:
+ 		QCOMPARE(scaleMovementDuration(1.5f, 1.f), 1.5f);
+ 	}
+ 
++	void handlesInvalidSpeedFactors()
++	{
++		QCOMPARE(scaleMovementDuration(4.f, 0.f), 4.f);
++		QCOMPARE(scaleMovementDuration(4.f, -2.f), 2.f);
++		QCOMPARE(scaleMovementDuration(4.f, std::numeric_limits<float>::infinity()), 4.f);
++		QCOMPARE(scaleMovementDuration(4.f, std::numeric_limits<float>::quiet_NaN()), 4.f);
++	}
++
+ 	void rejectsInvalidMountModes()
+ 	{
+ 		StelMovementMgr movementMgr(nullptr);

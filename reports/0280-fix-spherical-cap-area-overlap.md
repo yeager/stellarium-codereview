@@ -4,7 +4,7 @@
 
 ## Defect
 
-`SphericalCap::relativeAreaOverlap()` is a public geometry helper. For partially overlapping caps, debug builds hit an unconditional `Q_ASSERT(0)`. Release builds continue through a formula explicitly marked as incorrect. A regression test using two hemispheres with perpendicular centers reproduced a result other than the analytic overlap fraction of 0.5.
+`SphericalCap::relativeAreaOverlap()` is a public geometry helper. For partially overlapping caps, debug builds hit an unconditional `Q_ASSERT(0)`. Release builds continue through a formula explicitly marked as incorrect. A regression test using two hemispheres with perpendicular centers reproduced a result other than the analytic overlap fraction of 0.5. A zero-area point cap contained in a positive-area cap also reached a containment ratio with a zero denominator.
 
 ## Fix
 
@@ -12,4 +12,4 @@ Keep the exact containment and disjoint cases, including full-sky and zero-radiu
 
 ## Validation
 
-The analytic perpendicular-hemisphere regression failed before the fix and passed afterward. The regression also covers identical and distinct points, containment, full-sky containment, and opposite hemispheres. The full `testStelSphereGeometry` executable passed all 38 tests, and its CTest target passed.
+The analytic perpendicular-hemisphere regression failed before the fix and passed afterward. The regression also covers identical and distinct points, a point cap in either argument order, containment, full-sky containment, and opposite hemispheres. The full `testStelSphereGeometry` executable and its CTest target passed.
