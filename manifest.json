@@ -5173,6 +5173,20 @@
         "plugins/Oculars/src/test/CMakeLists.txt",
         "plugins/Oculars/src/test/testLensValidation.cpp"
       ]
+    },
+    {
+      "id": "0424",
+      "title": "Bound aircraft angle normalization",
+      "patch": "patches/0424-bound-aircraft-angle-normalization.patch",
+      "report": "reports/0424-bound-aircraft-angle-normalization.md",
+      "sha256": "c23e0f757ea8275e44bb7e89803168b61e212146ee1309fc9ec182b7fae3827a",
+      "files": [
+        "plugins/Planes/src/AircraftAngleNormalization.hpp",
+        "plugins/Planes/src/AircraftObject.cpp",
+        "plugins/Planes/src/CMakeLists.txt",
+        "src/CMakeLists.txt",
+        "src/tests/testAircraftAngleNormalization.cpp"
+      ]
     }
   ]
 }

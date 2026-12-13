@@ -1,0 +1,154 @@
+diff --git a/plugins/Planes/src/AircraftAngleNormalization.hpp b/plugins/Planes/src/AircraftAngleNormalization.hpp
+new file mode 100644
+index 0000000..305f3ff
+--- /dev/null
++++ b/plugins/Planes/src/AircraftAngleNormalization.hpp
+@@ -0,0 +1,31 @@
++/*
++ * Stellarium Planes plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef AIRCRAFT_ANGLE_NORMALIZATION_HPP
++#define AIRCRAFT_ANGLE_NORMALIZATION_HPP
++
++#include <cmath>
++
++inline double normalizeDegrees(double degrees)
++{
++	if (!std::isfinite(degrees))
++		return 0.0;
++
++	double normalized = std::fmod(degrees, 360.0);
++	if (normalized < 0.0)
++		normalized += 360.0;
++	return normalized == 0.0 ? 0.0 : normalized;
++}
++
++inline double normalizeLongitudeRadians(double longitudeRadians)
++{
++	if (!std::isfinite(longitudeRadians))
++		return 0.0;
++
++	static const double twoPi = 6.28318530717958647692;
++	return std::remainder(longitudeRadians, twoPi);
++}
++
++#endif // AIRCRAFT_ANGLE_NORMALIZATION_HPP
+diff --git a/plugins/Planes/src/AircraftObject.cpp b/plugins/Planes/src/AircraftObject.cpp
+index de4ed74..eda58c9 100644
+--- a/plugins/Planes/src/AircraftObject.cpp
++++ b/plugins/Planes/src/AircraftObject.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "AircraftObject.hpp"
++#include "AircraftAngleNormalization.hpp"
+ 
+ #include "StelCore.hpp"
+ #include "StelLocation.hpp"
+@@ -54,24 +55,6 @@ Vec3d toEcef(double latitudeRad, double longitudeRad, double altitudeMeters)
+ 		     (kEarthRadiusMeters * sq + altitudeMeters) * sinLat);
+ }
+ 
+-double normalizeLongitudeRadians(double longitudeRad)
+-{
+-	while (longitudeRad > M_PI)
+-		longitudeRad -= 2.0 * M_PI;
+-	while (longitudeRad < -M_PI)
+-		longitudeRad += 2.0 * M_PI;
+-	return longitudeRad;
+-}
+-
+-double normalizeDegrees(double degrees)
+-{
+-	while (degrees >= 360.0)
+-		degrees -= 360.0;
+-	while (degrees < 0.0)
+-		degrees += 360.0;
+-	return degrees;
+-}
+-
+ QString headingToCompass(double degrees)
+ {
+ 	static const char* labels[] = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+diff --git a/plugins/Planes/src/CMakeLists.txt b/plugins/Planes/src/CMakeLists.txt
+index b36afa4..6af79f5 100644
+--- a/plugins/Planes/src/CMakeLists.txt
++++ b/plugins/Planes/src/CMakeLists.txt
+@@ -12,6 +12,7 @@ LINK_DIRECTORIES(${BUILD_DIR}/src)
+ SET(Planes_SRCS
+      AircraftObject.hpp
+      AircraftObject.cpp
++     AircraftAngleNormalization.hpp
+      AircraftRecord.hpp
+      Planes.hpp
+      Planes.cpp
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 419707c..0a3cab4 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1435,6 +1435,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testAircraftCoordinates testAircraftCoordinates)
+      SET_TARGET_PROPERTIES(testAircraftCoordinates PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testAircraftAngleNormalization tests/testAircraftAngleNormalization.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testAircraftAngleNormalization PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Planes/src)
++     TARGET_LINK_LIBRARIES(testAircraftAngleNormalization Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testAircraftAngleNormalization)
++     ADD_TEST(testAircraftAngleNormalization testAircraftAngleNormalization)
++     SET_TARGET_PROPERTIES(testAircraftAngleNormalization PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testSceneTransform tests/testSceneTransform.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testSceneTransform PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Scenery3d/src)
+      TARGET_LINK_LIBRARIES(testSceneTransform Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+diff --git a/src/tests/testAircraftAngleNormalization.cpp b/src/tests/testAircraftAngleNormalization.cpp
+new file mode 100644
+index 0000000..fe6b783
+--- /dev/null
++++ b/src/tests/testAircraftAngleNormalization.cpp
+@@ -0,0 +1,44 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "AircraftAngleNormalization.hpp"
++
++#include <limits>
++
++class TestAircraftAngleNormalization : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void normalizesDegreesInConstantTimeRange()
++	{
++		QCOMPARE(normalizeDegrees(720.0), 0.0);
++		QCOMPARE(normalizeDegrees(-45.0), 315.0);
++		const double normalized = normalizeDegrees(1.0e308);
++		QVERIFY(std::isfinite(normalized));
++		QVERIFY(normalized >= 0.0);
++		QVERIFY(normalized < 360.0);
++	}
++
++	void normalizesLargeLongitudeRadians()
++	{
++		const double normalized = normalizeLongitudeRadians(1.0e308);
++		QVERIFY(std::isfinite(normalized));
++		QVERIFY(normalized >= -3.14159265358979323846);
++		QVERIFY(normalized <= 3.14159265358979323846);
++	}
++
++	void mapsNonFiniteAnglesToZero()
++	{
++		QCOMPARE(normalizeDegrees(std::numeric_limits<double>::infinity()), 0.0);
++		QCOMPARE(normalizeDegrees(std::numeric_limits<double>::quiet_NaN()), 0.0);
++		QCOMPARE(normalizeLongitudeRadians(-std::numeric_limits<double>::infinity()), 0.0);
++	}
++};
++
++QTEST_APPLESS_MAIN(TestAircraftAngleNormalization)
++#include "testAircraftAngleNormalization.moc"
