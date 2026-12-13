@@ -1,0 +1,110 @@
+diff --git a/src/core/StelUtils.hpp b/src/core/StelUtils.hpp
+index ecf05ee..f5eebeb 100644
+--- a/src/core/StelUtils.hpp
++++ b/src/core/StelUtils.hpp
+@@ -22,6 +22,7 @@
+ 
+ #include <set>
+ #include <cmath>
++#include <algorithm>
+ #include <functional>
+ #include "VecMath.hpp"
+ 
+@@ -107,6 +108,12 @@ namespace StelUtils
+ {
+ 	static inline constexpr double J2000 = 2451545.0;
+ 
++	//! Calculate acos after bounding a rounded cosine value to its valid domain.
++	inline double clampedAcos(const double cosine)
++	{
++		return std::acos(std::clamp(cosine, -1.0, 1.0));
++	}
++
+ 	//! Return the full name of stellarium, i.e. "Stellarium 23.1"
+ 	QString getApplicationName();
+ 
+diff --git a/src/core/modules/AtmosphereLightweight.cpp b/src/core/modules/AtmosphereLightweight.cpp
+index 5032913..f17cac0 100644
+--- a/src/core/modules/AtmosphereLightweight.cpp
++++ b/src/core/modules/AtmosphereLightweight.cpp
+@@ -29,6 +29,7 @@
+ #include "StelProjector.hpp"
+ #include "StelToneReproducer.hpp"
+ #include "TextureAverageComputer.hpp"
++#include "StelUtils.hpp"
+ 
+ #include <limits>
+ #include <cstring>
+@@ -599,7 +600,7 @@ void AtmosphereLightweight::computeDrawParams(const StelCore* core, const Planet
+ 
+ 		const double sunAngularRadius = atan(sun->getEquatorialRadius()/sunPos.norm());
+ 		const double moonAngularRadius = atan(moon->getEquatorialRadius()/moonPos.norm());
+-		const double separationAngle = std::acos(sunDir.dot(moonDir));  // angle between them
++		const double separationAngle = StelUtils::clampedAcos(sunDir.dot(moonDir));  // angle between them
+ 
+ 		const float sunVisibility = StelUtils::sunVisibilityDueToMoon(sunAngularRadius, moonAngularRadius, separationAngle);
+ 		const float min = 0.0025; // the sky still glows during the totality
+diff --git a/src/core/modules/AtmospherePreetham.cpp b/src/core/modules/AtmospherePreetham.cpp
+index b53b947..df318ee 100644
+--- a/src/core/modules/AtmospherePreetham.cpp
++++ b/src/core/modules/AtmospherePreetham.cpp
+@@ -250,7 +250,7 @@ void AtmospherePreetham::computeColor(StelCore* core, const double JD, const Pla
+ 		// determine luminance falloff during solar eclipses
+ 		sunPos.normalize();
+ 		moonPos.normalize();
+-		double separation_angle = std::acos(sunPos.dot(moonPos));  // angle between them
++		double separation_angle = StelUtils::clampedAcos(sunPos.dot(moonPos));  // angle between them
+ 
+ 		if(separation_angle < touch_angle)
+ 		{
+diff --git a/src/core/modules/AtmosphereShowMySky.cpp b/src/core/modules/AtmosphereShowMySky.cpp
+index ff1237b..b1d6e17 100644
+--- a/src/core/modules/AtmosphereShowMySky.cpp
++++ b/src/core/modules/AtmosphereShowMySky.cpp
+@@ -703,7 +703,7 @@ void AtmosphereShowMySky::computeColor(StelCore* core, const double JD, const Pl
+ 			moonDir = moonPos / moonPos.norm();
+ 
+ 			const double moonAngularRadius = atan(moon->getEquatorialRadius()/moonPos.norm());
+-			const double separationAngle = std::acos(sunDir.dot(moonDir));  // angle between them
++			const double separationAngle = StelUtils::clampedAcos(sunDir.dot(moonDir));  // angle between them
+ 
+ 			sunVisibility_ = StelUtils::sunVisibilityDueToMoon(sunAngularRadius, moonAngularRadius, separationAngle);
+ 			const double min = 0.0025; // the sky still glows during the totality
+diff --git a/src/tests/testComputations.cpp b/src/tests/testComputations.cpp
+index 883d260..640031e 100644
+--- a/src/tests/testComputations.cpp
++++ b/src/tests/testComputations.cpp
+@@ -1024,6 +1024,21 @@ void TestComputations::testCircleIntersection()
+ 	QVERIFY(std::abs(StelUtils::circlesIntersectionArea(1.0, 1.0, 1.0) - expected) < 1e-14);
+ }
+ 
++void TestComputations::testClampedAcos()
++{
++	const double aboveOne = std::nextafter(1.0, 2.0);
++	const double belowMinusOne = std::nextafter(-1.0, -2.0);
++	QVERIFY(std::isnan(std::acos(aboveOne)));
++	QCOMPARE(StelUtils::clampedAcos(aboveOne), 0.0);
++	QCOMPARE(StelUtils::clampedAcos(belowMinusOne), M_PI);
++
++	Vec3d direction(-0.8769499061432817, 0.2522078974811848, -0.3484783355595489);
++	direction.normalize();
++	const double cosine = direction.dot(direction);
++	QVERIFY(cosine > 1.0);
++	QCOMPARE(StelUtils::clampedAcos(cosine), 0.0);
++}
++
+ void TestComputations::testTelescopeOcularFovValidation()
+ {
+ 	double fov = 0.0;
+diff --git a/src/tests/testComputations.hpp b/src/tests/testComputations.hpp
+index cac4da6..8217830 100644
+--- a/src/tests/testComputations.hpp
++++ b/src/tests/testComputations.hpp
+@@ -29,6 +29,7 @@ class TestComputations : public QObject
+ 
+ private slots:
+ 	void testCircleIntersection();
++	void testClampedAcos();
+ 	void testTelescopeOcularFovValidation();
+ 	void testChartDataExtremaWithNegativeValues();
+ 	void testJDFromBesselianEpoch();

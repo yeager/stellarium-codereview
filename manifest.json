@@ -1,7 +1,7 @@
 {
   "upstream": "https://github.com/Stellarium/stellarium",
   "base_revision": "fbc3442a02e3bf33df6fccb0284cd010814b2058",
-  "review_date": "2026-12-12",
+  "review_date": "2026-12-13",
   "patches": [
     {
       "id": "0001",
@@ -3336,6 +3336,21 @@
       "files": [
         "src/core/StelProjectorClasses.cpp",
         "src/tests/testStelProjector.cpp"
+      ]
+    },
+    {
+      "id": "0275",
+      "title": "Clamp eclipse angle cosines before acos",
+      "patch": "patches/0275-clamp-eclipse-angle-cosines.patch",
+      "report": "reports/0275-clamp-eclipse-angle-cosines.md",
+      "sha256": "132c5a0ae9341acf5099f59a656d026d1354a1efffd5e06d32d4eee811e4491a",
+      "files": [
+        "src/core/StelUtils.hpp",
+        "src/core/modules/AtmosphereLightweight.cpp",
+        "src/core/modules/AtmospherePreetham.cpp",
+        "src/core/modules/AtmosphereShowMySky.cpp",
+        "src/tests/testComputations.cpp",
+        "src/tests/testComputations.hpp"
       ]
     }
   ]

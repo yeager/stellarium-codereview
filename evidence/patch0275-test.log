@@ -1,0 +1,8 @@
+Command: testComputations testClampedAcos
+Result: PASS; 3 passed, 0 failed, 0 skipped.
+
+Command: ctest --test-dir /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation -R '^testComputations$' --output-on-failure
+Result: 1/1 passed.
+
+Build command: cmake --build /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation --target testComputations -j2
+Result: passed; testComputations, stelMain, and all required static plugin targets built. Existing Qt deprecation and OpenGL function-cast warnings were emitted in unrelated files.
