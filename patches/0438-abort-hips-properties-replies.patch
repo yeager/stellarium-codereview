@@ -1,0 +1,56 @@
+--- a/src/core/StelHips.cpp
++++ b/src/core/StelHips.cpp
+@@ -37,6 +37,7 @@
+ #include "HipsTileFormat.hpp"
+ #include "HipsPropertyLine.hpp"
+ #include "HipsReleaseVersion.hpp"
++#include "NetworkReplyCleanup.hpp"
+ #include "HipsVersion.hpp"
+ 
+ #include <QNetworkReply>
+@@ -105,9 +106,9 @@
+ 	QNetworkRequest req = QNetworkRequest(getUrlFor("properties"));
+ 	req.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::PreferCache);
+ 	req.setRawHeader("User-Agent", StelUtils::getUserAgentString().toLatin1());
+-	QNetworkReply* networkReply = StelApp::getInstance().getNetworkAccessManager()->get(req);
+-	connect(networkReply, &QNetworkReply::finished, this, [&, networkReply] {
+-		QByteArray data = networkReply->readAll();
++	propertiesReply = StelApp::getInstance().getNetworkAccessManager()->get(req);
++	connect(propertiesReply, &QNetworkReply::finished, this, [this, reply = propertiesReply] {
++		QByteArray data = reply->readAll();
+ 		for (const QByteArray &line : data.split('\n'))
+ 		{
+ 			if (line.startsWith("#")) continue;
+@@ -128,14 +129,16 @@
+ 			hipsFrame = properties["hips_frame"].toString().toLower();
+ 
+ 		checkForPlanetarySurvey();
++		propertiesReply = Q_NULLPTR;
+ 		emit propertiesChanged();
+ 		emit statusChanged();
+-		networkReply->deleteLater();
++		reply->deleteLater();
+ 	});
+ }
+ 
+ HipsSurvey::~HipsSurvey()
+ {
++	NetworkReplyCleanup::abortAndDeleteLater(propertiesReply, this);
+ }
+ 
+ QString HipsSurvey::frameToPlanetName(const QString& frame)
+--- a/src/core/StelHips.hpp
++++ b/src/core/StelHips.hpp
+@@ -181,9 +181,10 @@
+ 	//! Non-owning tile registry for inspection without changing #tiles' eviction order.
+ 	QHash<qint64, QPointer<HipsTile>> cachedTiles;
+ 	QSet<qint64> visibleTiles;
+-	// reply to the initial download of the properties file and to the
+-	// allsky texture.
++	// Reply for the optional allsky texture.
+ 	QNetworkReply *networkReply = Q_NULLPTR;
++	// Reply for the initial properties download.
++	QNetworkReply *propertiesReply = Q_NULLPTR;
+ 
+ 	QImage allsky = QImage();
+ 	bool noAllsky = false;

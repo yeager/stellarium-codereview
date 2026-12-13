@@ -435,3 +435,4 @@ patches/0434-reject-physically-invalid-binary-orbits.patch
 patches/0435-timeout-stalled-simbad-requests.patch
 patches/0436-bound-hyperbolic-eccentric-anomaly-iterations.patch
 patches/0437-reload-restored-meteor-shower-catalog.patch
+patches/0438-abort-hips-properties-replies.patch

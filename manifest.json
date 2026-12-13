@@ -5330,6 +5330,17 @@
       "files": [
         "plugins/MeteorShowers/src/MeteorShowersMgr.cpp"
       ]
+    },
+    {
+      "id": "0438",
+      "title": "Abort HiPS properties requests when surveys are destroyed",
+      "patch": "patches/0438-abort-hips-properties-replies.patch",
+      "report": "reports/0438-abort-hips-properties-replies.md",
+      "sha256": "f24e6ca0088d40329edd9af3d94df6b06e2075fe1645d9e65db542a2c3961f16",
+      "files": [
+        "src/core/StelHips.cpp",
+        "src/core/StelHips.hpp"
+      ]
     }
   ]
 }
