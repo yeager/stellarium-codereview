@@ -1,0 +1,59 @@
+From: Stellarium code review
+Subject: [PATCH 0434] Reject physically invalid binary orbits
+
+---
+--- a/src/core/modules/StarMgr.cpp
++++ b/src/core/modules/StarMgr.cpp
+@@ -1348,7 +1348,11 @@
+ 		!std::isfinite(parsed.data_epoch) || !std::isfinite(parsed.bary_ra) ||
+ 		!std::isfinite(parsed.bary_dec) || !std::isfinite(parsed.bary_rv) ||
+ 		!std::isfinite(parsed.bary_pmra) || !std::isfinite(parsed.bary_pmdec) ||
+-		!std::isfinite(parsed.primary_mass) || !std::isfinite(parsed.secondary_mass))
++		!std::isfinite(parsed.primary_mass) || !std::isfinite(parsed.secondary_mass) ||
++		parsed.binary_period <= 0.0 || parsed.eccentricity < 0.f || parsed.eccentricity >= 1.f ||
++		parsed.semi_major <= 0.0 || parsed.bary_distance <= 0.0 ||
++		parsed.primary_mass <= 0.f || parsed.secondary_mass <= 0.f ||
++		primaryHip == 0 || secondaryHip == 0 || primaryHip == secondaryHip)
+ 		return false;
+ 
+ 	parsed.hip = primaryHip;
+--- a/src/tests/testBinaryOrbitData.cpp
++++ b/src/tests/testBinaryOrbitData.cpp
+@@ -10,6 +10,7 @@
+ 	void rejectsMalformedRecords();
+ 	void parsesUnsignedGaiaIds();
+ 	void rejectsNonFiniteOrbitalElements();
++	void rejectsPhysicallyInvalidOrbitalElements();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestBinaryOrbitData)
+@@ -80,3 +81,29 @@
+ 	}
+ 	QVERIFY(records.isEmpty());
+ }
++
++void TestBinaryOrbitData::rejectsPhysicallyInvalidOrbitalElements()
++{
++	QStringList fields = {
++		"71683", "71681", "29133.0705", "0.51947", "1.3830512591578665", "3.5791990569423318",
++		"4.040768830924752", "2435314.751", "17.493", "1.3318948868555294", "2458667.375",
++		"3.8372620814033906", "-1.0617122668888785", "-22.39", "-3639.95", "700.4", "1.0788", "0.9092"
++	};
++	QHash<StarId, binaryorbitstar> records;
++	const QList<QPair<int, QString>> invalidValues{
++		{2, "0"}, {2, "-1"}, {3, "-0.1"}, {3, "1"}, {8, "0"}, {8, "-1"},
++		{9, "0"}, {9, "-1"}, {16, "0"}, {16, "-1"}, {17, "0"}, {17, "-1"}
++	};
++	for (const auto& invalid : invalidValues)
++	{
++		const QString original = fields.at(invalid.first);
++		fields[invalid.first] = invalid.second;
++		QVERIFY(!StarMgr::storeBinaryOrbitRecord(fields, records));
++		QVERIFY(records.isEmpty());
++		fields[invalid.first] = original;
++	}
++
++	fields[1] = fields[0];
++	QVERIFY(!StarMgr::storeBinaryOrbitRecord(fields, records));
++	QVERIFY(records.isEmpty());
++}

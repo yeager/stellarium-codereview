@@ -5284,6 +5284,17 @@
       "files": [
         "src/core/modules/Planet.cpp"
       ]
+    },
+    {
+      "id": "0434",
+      "title": "Reject physically invalid binary orbits",
+      "patch": "patches/0434-reject-physically-invalid-binary-orbits.patch",
+      "report": "reports/0434-reject-physically-invalid-binary-orbits.md",
+      "sha256": "28a9d68b5d9c3dec84454ddd4987383468e71cf6eba74ce782c31779c20b339a",
+      "files": [
+        "src/core/modules/StarMgr.cpp",
+        "src/tests/testBinaryOrbitData.cpp"
+      ]
     }
   ]
 }
