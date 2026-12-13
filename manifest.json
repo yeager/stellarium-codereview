@@ -3501,6 +3501,17 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0289",
+      "title": "Guard malformed MTL illumination values",
+      "patch": "patches/0289-guard-invalid-mtl-illumination.patch",
+      "report": "reports/0289-guard-invalid-mtl-illumination.md",
+      "sha256": "bb452a662e3056bcc525b8d325b7b47fe647733145a42fa8056291d68c827cd2",
+      "files": [
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }

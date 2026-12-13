@@ -623,3 +623,12 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testStelOBJ
 "$STELLARIUM_BUILD_DIR/src/testStelOBJ" failedFileLoadClearsPreviousObject
 "$STELLARIUM_BUILD_DIR/src/testStelOBJ"
 ```
+
+For malformed MTL illumination handling, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelOBJ
+"$STELLARIUM_BUILD_DIR/src/testStelOBJ" rejectsNonNumericMaterialIllumination
+valgrind --track-origins=yes --error-exitcode=99 "$STELLARIUM_BUILD_DIR/src/testStelOBJ" rejectsNonNumericMaterialIllumination
+"$STELLARIUM_BUILD_DIR/src/testStelOBJ"
+```

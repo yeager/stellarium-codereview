@@ -1,0 +1,70 @@
+diff --git a/src/core/StelOBJ.cpp b/src/core/StelOBJ.cpp
+index 67ac751..5667095 100644
+--- a/src/core/StelOBJ.cpp
++++ b/src/core/StelOBJ.cpp
+@@ -845,24 +845,25 @@ StelOBJ::MaterialList StelOBJ::Material::loadFromFile(const QString &filename)
+ 				CHECK_MTL()
+ 				if(ok)
+ 				{
+-					int tmp;
++					int tmp = I_NONE;
+ 					ok = parseInt(splits,tmp);
+-					curMaterial->illum = static_cast<Illum>(tmp);
+-
+-					if(tmp<I_DIFFUSE || tmp > I_TRANSLUCENT)
++					if (ok && (tmp<I_DIFFUSE || tmp > I_TRANSLUCENT))
+ 					{
+ 						ok = false;
+ 						tmp = I_NONE;
+ 						qCCritical(stelOBJ())<<"Invalid illum statement"<<line;
+ 					}
+ 
+-					//if between these 2, set to translucent and warn
+-					if(tmp>I_SPECULAR && tmp < I_TRANSLUCENT)
++					if (ok)
+ 					{
+-						qCWarning(stelOBJ())<<"Treating illum "<<tmp<<"as TRANSLUCENT";
+-						tmp = I_TRANSLUCENT;
++						//if between these 2, set to translucent and warn
++						if(tmp>I_SPECULAR && tmp < I_TRANSLUCENT)
++						{
++							qCWarning(stelOBJ())<<"Treating illum "<<tmp<<"as TRANSLUCENT";
++							tmp = I_TRANSLUCENT;
++						}
++						curMaterial->illum = static_cast<Illum>(tmp);
+ 					}
+-					curMaterial->illum = static_cast<Illum>(tmp);
+ 				}
+ 			}
+ 			else if(!cmd.empty() && cmd[0] !='#')
+diff --git a/src/tests/testStelOBJ.cpp b/src/tests/testStelOBJ.cpp
+index a2385d4..72dc7f1 100644
+--- a/src/tests/testStelOBJ.cpp
++++ b/src/tests/testStelOBJ.cpp
+@@ -29,6 +29,7 @@ private slots:
+ 	void generatesFiniteTangentsWithoutTextureCoordinates();
+ 	void generatesFiniteNormalsForOppositeWinding();
+ 	void failedFileLoadClearsPreviousObject();
++	void rejectsNonNumericMaterialIllumination();
+ 	void rejectsMalformedNumbers_data();
+ 	void rejectsMalformedNumbers();
+ 	void rejectsFilesWithoutFaces_data();
+@@ -141,6 +142,18 @@ void TestStelOBJ::failedFileLoadClearsPreviousObject()
+ 	QCOMPARE(obj.getFaceCount(), 0u);
+ }
+ 
++void TestStelOBJ::rejectsNonNumericMaterialIllumination()
++{
++	QTemporaryDir directory;
++	QVERIFY(directory.isValid());
++	QFile materialFile(directory.filePath("invalid.mtl"));
++	QVERIFY(materialFile.open(QIODevice::WriteOnly));
++	QCOMPARE(materialFile.write("newmtl invalid\nillum not-a-number\n"), qint64(34));
++	materialFile.close();
++
++	QVERIFY(StelOBJ::Material::loadFromFile(materialFile.fileName()).isEmpty());
++}
++
+ void TestStelOBJ::rejectsMalformedNumbers_data()
+ {
+ 	QTest::addColumn<QByteArray>("data");
