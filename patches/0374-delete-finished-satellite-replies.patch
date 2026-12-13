@@ -1,0 +1,12 @@
+diff --git a/plugins/Satellites/src/Satellites.cpp b/plugins/Satellites/src/Satellites.cpp
+index 9ef0ab8..3ebb64f 100644
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -2773,6 +2773,7 @@ void Satellites::updateFromOnlineSources()
+ 
+ void Satellites::saveDownloadedUpdate(QNetworkReply* reply)
+ {
++	reply->deleteLater();
+ 	// check the download worked, and save the data to file if this is the case.
+ 	if (reply->error() == QNetworkReply::NoError && reply->bytesAvailable()>0)
+ 	{
