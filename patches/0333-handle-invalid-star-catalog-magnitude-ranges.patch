@@ -1,0 +1,89 @@
+--- a/src/core/modules/StarCatalogConfigParser.hpp
++++ b/src/core/modules/StarCatalogConfigParser.hpp
+@@ -6,10 +6,29 @@
+ #include <QString>
+ #include <QVariantList>
+ #include <QVariantMap>
++#include <cmath>
+ #include <stdexcept>
+ 
+ namespace StarCatalogConfigParser
+ {
++inline bool parseMagnitudeRange(const QVariantList& values, double& minimum, double& maximum)
++{
++	if (values.size() != 2)
++		return false;
++
++	bool minimumOk = false;
++	bool maximumOk = false;
++	const double parsedMinimum = values.at(0).toDouble(&minimumOk);
++	const double parsedMaximum = values.at(1).toDouble(&maximumOk);
++	if (!minimumOk || !maximumOk || !std::isfinite(parsedMinimum) || !std::isfinite(parsedMaximum) ||
++	    parsedMinimum > parsedMaximum)
++		return false;
++
++	minimum = parsedMinimum;
++	maximum = parsedMaximum;
++	return true;
++}
++
+ inline bool parse(const QByteArray& data, QVariantMap& config, QString& error)
+ {
+ 	try
+--- a/src/gui/ConfigurationDialog.cpp
++++ b/src/gui/ConfigurationDialog.cpp
+@@ -35,6 +35,7 @@
+ #include "StelActionMgr.hpp"
+ #include "StelSkyCultureMgr.hpp"
+ #include "StelProgressController.hpp"
++#include "core/modules/StarCatalogConfigParser.hpp"
+ 
+ #include "StelUtils.hpp"
+ #include "StelCore.hpp"
+@@ -1853,11 +1854,14 @@
+ 		else
+ 		{
+ 			const QVariantList& magRange = nextStarCatalogToDownload.value("magRange").toList();
++			double minimumMagnitude = 0.0;
++			double maximumMagnitude = 0.0;
++			const bool hasMagnitudeRange = StarCatalogConfigParser::parseMagnitudeRange(magRange, minimumMagnitude, maximumMagnitude);
+ 			ui->downloadLabel->setText(q_("Download size: %1MB\nStar count: %2 Million\nMagnitude range: %3 - %4")
+ 				.arg(nextStarCatalogToDownload.value("sizeMb").toString(),
+ 				     QString::number(nextStarCatalogToDownload.value("count").toDouble(), 'f', 1),
+-				     QString::number(magRange.first().toDouble(), 'f', 2),
+-				     QString::number(magRange.last().toDouble(), 'f', 2)));
++				     hasMagnitudeRange ? QString::number(minimumMagnitude, 'f', 2) : QStringLiteral("?"),
++				     hasMagnitudeRange ? QString::number(maximumMagnitude, 'f', 2) : QStringLiteral("?")));
+ 		}
+ 	}
+ }
+--- a/src/tests/testStarCatalogConfigParser.cpp
++++ b/src/tests/testStarCatalogConfigParser.cpp
+@@ -8,6 +8,7 @@
+ 
+ private slots:
+ 	void parsesCatalogConfiguration();
++	void parsesMagnitudeRange();
+ 	void rejectsInvalidConfigurationWithoutChangingResult();
+ };
+ 
+@@ -17,6 +18,19 @@
+ 	QString error;
+ 	QVERIFY(StarCatalogConfigParser::parse(R"({"version":27,"catalogs":[]})", config, error));
+ 	QCOMPARE(config.value(QStringLiteral("version")).toInt(), 27);
++}
++
++void TestStarCatalogConfigParser::parsesMagnitudeRange()
++{
++	double minimum = 0.0;
++	double maximum = 0.0;
++	QVERIFY(StarCatalogConfigParser::parseMagnitudeRange({-2.0, 6.0}, minimum, maximum));
++	QCOMPARE(minimum, -2.0);
++	QCOMPARE(maximum, 6.0);
++
++	const QList<QVariantList> invalid = {{}, {6.0}, {1.0, 2.0, 3.0}, {QStringLiteral("invalid"), 2.0}, {3.0, 2.0}};
++	for (const QVariantList& values : invalid)
++		QVERIFY(!StarCatalogConfigParser::parseMagnitudeRange(values, minimum, maximum));
+ }
+ 
+ void TestStarCatalogConfigParser::rejectsInvalidConfigurationWithoutChangingResult()

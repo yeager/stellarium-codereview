@@ -330,3 +330,4 @@ patches/0329-emit-tui-boolean-changes-once.patch
 patches/0330-fix-descending-calendar-intervals.patch
 patches/0331-preserve-sign-of-zero-in-dms-coordinates.patch
 patches/0332-accept-negative-asteroid-julian-epochs.patch
+patches/0333-handle-invalid-star-catalog-magnitude-ranges.patch

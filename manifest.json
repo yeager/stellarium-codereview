@@ -4032,6 +4032,18 @@
         "src/core/modules/AsteroidElementsParser.hpp",
         "src/tests/testAsteroidElementsParser.cpp"
       ]
+    },
+    {
+      "id": "0333",
+      "title": "Handle invalid star catalog magnitude ranges",
+      "patch": "patches/0333-handle-invalid-star-catalog-magnitude-ranges.patch",
+      "report": "reports/0333-handle-invalid-star-catalog-magnitude-ranges.md",
+      "sha256": "fcf8c57524d5f22de28cb7a6e8bde386db06bd89baaf0c675164a3f08fe029ae",
+      "files": [
+        "src/core/modules/StarCatalogConfigParser.hpp",
+        "src/gui/ConfigurationDialog.cpp",
+        "src/tests/testStarCatalogConfigParser.cpp"
+      ]
     }
   ]
 }
