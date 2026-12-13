@@ -1,0 +1,158 @@
+diff --git a/plugins/Exoplanets/src/ExoplanetChartData.hpp b/plugins/Exoplanets/src/ExoplanetChartData.hpp
+index 56bb6dd..a390c7c 100644
+--- a/plugins/Exoplanets/src/ExoplanetChartData.hpp
++++ b/plugins/Exoplanets/src/ExoplanetChartData.hpp
+@@ -51,4 +51,9 @@ inline QList<double> exoplanetChartData(const ExoplanetChartData& data, int mode
+ 	}
+ }
+ 
++inline void clearExoplanetChartData(ExoplanetChartData& data)
++{
++	data = ExoplanetChartData{};
++}
++
+ #endif
+diff --git a/plugins/Exoplanets/src/Exoplanets.cpp b/plugins/Exoplanets/src/Exoplanets.cpp
+index 7ec90e1..7b20134 100644
+--- a/plugins/Exoplanets/src/Exoplanets.cpp
++++ b/plugins/Exoplanets/src/Exoplanets.cpp
+@@ -572,12 +572,7 @@ void Exoplanets::setEPMap(const QVariantMap& map)
+ 	StelObjectP star;
+ 	ep.clear();
+ 	PSCount = EPCountAll = EPCountPH = 0;
+-	EPEccentricityAll.clear();
+-	EPSemiAxisAll.clear();
+-	EPMassAll.clear();
+-	EPRadiusAll.clear();
+-	EPPeriodAll.clear();
+-	EPAngleDistanceAll.clear();
++	clearExoplanetChartData(chartData);
+ 	QVariantMap epsMap = map.value("stars").toMap();
+ 	for (auto &epsKey : epsMap.keys())
+ 	{
+@@ -619,21 +614,21 @@ void Exoplanets::setEPMap(const QVariantMap& map)
+ 		if (eps->initialized)
+ 		{
+ 			ep.append(eps);
+-			EPEccentricityAll.append(eps->getData(0));
+-			EPSemiAxisAll.append(eps->getData(1));
+-			EPMassAll.append(eps->getData(2));
+-			EPRadiusAll.append(eps->getData(3));
+-			EPPeriodAll.append(eps->getData(4));
+-			EPAngleDistanceAll.append(eps->getData(5));
+-			EPEffectiveTempHostStarAll.append(eps->getData(6));
+-			EPYearDiscoveryAll.append(eps->getData(7));
+-			EPMetallicityHostStarAll.append(eps->getData(8));
+-			EPVMagHostStarAll.append(eps->getData(9));
+-			EPRAHostStarAll.append(eps->getData(10));
+-			EPDecHostStarAll.append(eps->getData(11));
+-			EPDistanceHostStarAll.append(eps->getData(12));
+-			EPMassHostStarAll.append(eps->getData(13));
+-			EPRadiusHostStarAll.append(eps->getData(14));
++			chartData.eccentricity.append(eps->getData(0));
++			chartData.semiAxis.append(eps->getData(1));
++			chartData.mass.append(eps->getData(2));
++			chartData.radius.append(eps->getData(3));
++			chartData.period.append(eps->getData(4));
++			chartData.angleDistance.append(eps->getData(5));
++			chartData.hostTemperature.append(eps->getData(6));
++			chartData.discoveryYear.append(eps->getData(7));
++			chartData.hostMetallicity.append(eps->getData(8));
++			chartData.hostMagnitude.append(eps->getData(9));
++			chartData.hostRightAscension.append(eps->getData(10));
++			chartData.hostDeclination.append(eps->getData(11));
++			chartData.hostDistance.append(eps->getData(12));
++			chartData.hostMass.append(eps->getData(13));
++			chartData.hostRadius.append(eps->getData(14));
+ 			EPCountAll += eps->getCountExoplanets();
+ 			EPCountPH += eps->getCountHabitableExoplanets();
+ 		}
+diff --git a/plugins/Exoplanets/src/Exoplanets.hpp b/plugins/Exoplanets/src/Exoplanets.hpp
+index 0ea0da0..a44cb70 100644
+--- a/plugins/Exoplanets/src/Exoplanets.hpp
++++ b/plugins/Exoplanets/src/Exoplanets.hpp
+@@ -190,10 +190,7 @@ public:
+ 
+ 	QList<double> getExoplanetsData(int mode) const
+ 	{
+-		return exoplanetChartData({EPEccentricityAll, EPSemiAxisAll, EPMassAll, EPRadiusAll, EPPeriodAll,
+-					   EPAngleDistanceAll, EPEffectiveTempHostStarAll, EPYearDiscoveryAll,
+-					   EPMetallicityHostStarAll, EPVMagHostStarAll, EPRAHostStarAll, EPDecHostStarAll,
+-					   EPDistanceHostStarAll, EPMassHostStarAll, EPRadiusHostStarAll}, mode);
++		return exoplanetChartData(chartData, mode);
+ 	}
+ 
+ 	//! Get the list of all exoplanetary systems.
+@@ -380,10 +377,8 @@ private:
+ 	int EPCountAll;	// Count of exoplents
+ 	int EPCountPH;	// Count of exoplanets in habitable zone
+ 
+-	// Lists of various data about exoplanets for quick plot of graphs
+-	QList<double> EPEccentricityAll, EPSemiAxisAll, EPMassAll, EPRadiusAll, EPPeriodAll, EPAngleDistanceAll,
+-		      EPEffectiveTempHostStarAll, EPYearDiscoveryAll, EPMetallicityHostStarAll, EPVMagHostStarAll,
+-		      EPRAHostStarAll, EPDecHostStarAll, EPDistanceHostStarAll, EPMassHostStarAll, EPRadiusHostStarAll;
++	// Lists of catalog values used by the distribution charts.
++	ExoplanetChartData chartData;
+ 
+ 	StelTextureSP texPointer;
+ 	QList<ExoplanetP> ep;
+diff --git a/plugins/Exoplanets/src/test/CMakeLists.txt b/plugins/Exoplanets/src/test/CMakeLists.txt
+index e8f5784..87e7837 100644
+--- a/plugins/Exoplanets/src/test/CMakeLists.txt
++++ b/plugins/Exoplanets/src/test/CMakeLists.txt
+@@ -9,3 +9,8 @@ ADD_EXECUTABLE(testExoplanetCoordinates testExoplanetCoordinates.cpp)
+ TARGET_LINK_LIBRARIES(testExoplanetCoordinates Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+ ADD_TEST(testExoplanetCoordinates testExoplanetCoordinates)
+ SET_TARGET_PROPERTIES(testExoplanetCoordinates PROPERTIES FOLDER "plugins/Exoplanets/test")
++
++ADD_EXECUTABLE(testExoplanetChartDataReset testExoplanetChartData.cpp)
++TARGET_LINK_LIBRARIES(testExoplanetChartDataReset Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testExoplanetChartDataReset testExoplanetChartDataReset)
++SET_TARGET_PROPERTIES(testExoplanetChartDataReset PROPERTIES FOLDER "plugins/Exoplanets/test")
+diff --git a/plugins/Exoplanets/src/test/testExoplanetChartData.cpp b/plugins/Exoplanets/src/test/testExoplanetChartData.cpp
+new file mode 100644
+index 0000000..f63862a
+--- /dev/null
++++ b/plugins/Exoplanets/src/test/testExoplanetChartData.cpp
+@@ -0,0 +1,41 @@
++/*
++ * Stellarium Exoplanets plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "../ExoplanetChartData.hpp"
++
++class TestExoplanetChartData : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void clearsEveryChartModeBeforeCatalogReload()
++	{
++		ExoplanetChartData data;
++		data.eccentricity = {1.0};
++		data.semiAxis = {2.0};
++		data.mass = {3.0};
++		data.radius = {4.0};
++		data.period = {5.0};
++		data.angleDistance = {6.0};
++		data.hostTemperature = {7.0};
++		data.discoveryYear = {8.0};
++		data.hostMetallicity = {9.0};
++		data.hostMagnitude = {10.0};
++		data.hostRightAscension = {11.0};
++		data.hostDeclination = {12.0};
++		data.hostDistance = {13.0};
++		data.hostMass = {14.0};
++		data.hostRadius = {15.0};
++
++		clearExoplanetChartData(data);
++		for (int mode = 0; mode < 15; ++mode)
++			QVERIFY(exoplanetChartData(data, mode).isEmpty());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestExoplanetChartData)
++#include "testExoplanetChartData.moc"

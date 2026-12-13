@@ -4993,6 +4993,20 @@
         "plugins/Scenery3d/src/SceneShadowSplitWeight.hpp",
         "plugins/Scenery3d/src/test/testSceneShadowSplitWeight.cpp"
       ]
+    },
+    {
+      "id": "0411",
+      "title": "Clear chart data when reloading the exoplanet catalog",
+      "patch": "patches/0411-clear-chart-data-on-catalog-reload.patch",
+      "report": "reports/0411-clear-chart-data-on-catalog-reload.md",
+      "sha256": "6d4c14a6ad45a8d898f8b47edd4e3b943464983ec90fe8fac028e1edb271551d",
+      "files": [
+        "plugins/Exoplanets/src/ExoplanetChartData.hpp",
+        "plugins/Exoplanets/src/Exoplanets.cpp",
+        "plugins/Exoplanets/src/Exoplanets.hpp",
+        "plugins/Exoplanets/src/test/CMakeLists.txt",
+        "plugins/Exoplanets/src/test/testExoplanetChartData.cpp"
+      ]
     }
   ]
 }
