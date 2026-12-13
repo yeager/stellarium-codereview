@@ -4521,6 +4521,16 @@
         "plugins/TelescopeControl/src/Lx200/Lx200Response.hpp",
         "plugins/TelescopeControl/src/Lx200/testLx200Response.cpp"
       ]
+    },
+    {
+      "id": "0373",
+      "title": "Recreate viewport effects after window resize",
+      "patch": "patches/0373-recreate-viewport-effect-on-resize.patch",
+      "report": "reports/0373-recreate-viewport-effect-on-resize.md",
+      "sha256": "19e4b25e275776e7202833204edd1b3a3efc3f4bc0e28bf4ae005838cf3f4e69",
+      "files": [
+        "src/core/StelApp.cpp"
+      ]
     }
   ]
 }

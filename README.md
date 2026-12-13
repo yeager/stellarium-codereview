@@ -434,3 +434,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0370 | Medium | [Validate NexStar position frames](reports/0370-validate-nexstar-position-frames.md) | [patch](patches/0370-validate-nexstar-position-frames.patch) |
 | 0371 | Low | [Default-construct the RTS2 network manager](reports/0371-default-construct-rts2-network-manager.md) | [patch](patches/0371-default-construct-rts2-network-manager.patch) |
 | 0372 | Medium | [Validate LX200 position frames](reports/0372-validate-lx200-position-frames.md) | [patch](patches/0372-validate-lx200-position-frames.patch) |
+| 0373 | Medium | [Recreate viewport effects after window resize](reports/0373-recreate-viewport-effect-on-resize.md) | [patch](patches/0373-recreate-viewport-effect-on-resize.patch) |
