@@ -3457,6 +3457,17 @@
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
       ]
+    },
+    {
+      "id": "0285",
+      "title": "Reject degenerate OBJ triangles",
+      "patch": "patches/0285-reject-degenerate-obj-triangles.patch",
+      "report": "reports/0285-reject-degenerate-obj-triangles.md",
+      "sha256": "5ca700f149cfabecd9b2526d49f3c831e2db920f4f3e8ec315987f20f959739a",
+      "files": [
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }

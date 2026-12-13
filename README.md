@@ -345,4 +345,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0282 | Medium | [Reject antipodal endpoints in great-circle intersections](reports/0282-reject-antipodal-great-circle-endpoints.md) | [patch](patches/0282-reject-antipodal-great-circle-endpoints.patch) |
 | 0283 | Medium | [Improve Mollweide accuracy near the poles](reports/0283-improve-mollweide-near-pole-accuracy.md) | [patch](patches/0283-improve-mollweide-near-pole-accuracy.patch) |
 | 0284 | Medium | [Clamp the satellite phase-angle cosine](reports/0284-clamp-satellite-phase-angle.md) | [patch](patches/0284-clamp-satellite-phase-angle.patch) |
+| 0285 | Medium | [Reject degenerate OBJ triangles](reports/0285-reject-degenerate-obj-triangles.md) | [patch](patches/0285-reject-degenerate-obj-triangles.patch) |
 </details>

@@ -1,0 +1,65 @@
+diff --git a/src/core/StelOBJ.cpp b/src/core/StelOBJ.cpp
+index 217eff9..c91c79a 100644
+--- a/src/core/StelOBJ.cpp
++++ b/src/core/StelOBJ.cpp
+@@ -514,6 +514,23 @@ bool StelOBJ::parseFace(const ParseParams& params, const V3Vec& posList, const V
+ 	QVarLengthArray<std::array<unsigned int, 3>, 16> triangles;
+ 	if (vtxAmount == 3)
+ 	{
++		const Vertex& a = m_vertices.at(static_cast<int>(vIdx[0]));
++		const Vertex& b = m_vertices.at(static_cast<int>(vIdx[1]));
++		const Vertex& c = m_vertices.at(static_cast<int>(vIdx[2]));
++		const double abx = b.position[0] - a.position[0];
++		const double aby = b.position[1] - a.position[1];
++		const double abz = b.position[2] - a.position[2];
++		const double acx = c.position[0] - a.position[0];
++		const double acy = c.position[1] - a.position[1];
++		const double acz = c.position[2] - a.position[2];
++		const double nx = aby * acz - abz * acy;
++		const double ny = abz * acx - abx * acz;
++		const double nz = abx * acy - aby * acx;
++		if (nx == 0.0 && ny == 0.0 && nz == 0.0)
++		{
++			qCCritical(stelOBJ) << "Cannot triangulate a degenerate face" << params;
++			return false;
++		}
+ 		triangles.append({vIdx[0], vIdx[1], vIdx[2]});
+ 	}
+ 	else
+diff --git a/src/tests/testStelOBJ.cpp b/src/tests/testStelOBJ.cpp
+index bbe8b5f..728a645 100644
+--- a/src/tests/testStelOBJ.cpp
++++ b/src/tests/testStelOBJ.cpp
+@@ -22,6 +22,8 @@ class TestStelOBJ : public QObject
+ private slots:
+ 	void rejectsInvalidFaceIndices_data();
+ 	void rejectsInvalidFaceIndices();
++	void rejectsDegenerateTriangles_data();
++	void rejectsDegenerateTriangles();
+ 	void rejectsMalformedNumbers_data();
+ 	void rejectsMalformedNumbers();
+ 	void rejectsFilesWithoutFaces_data();
+@@ -64,6 +66,23 @@ void TestStelOBJ::rejectsInvalidFaceIndices()
+ 	QCOMPARE(obj.load(buffer, QString()), expectedLoaded);
+ }
+ 
++void TestStelOBJ::rejectsDegenerateTriangles_data()
++{
++	QTest::addColumn<QByteArray>("data");
++	QTest::newRow("collinear positions") << QByteArray("v 0 0 0\nv 1 0 0\nv 2 0 0\nf 1 2 3\n");
++	QTest::newRow("repeated position") << QByteArray("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 1\n");
++}
++
++void TestStelOBJ::rejectsDegenerateTriangles()
++{
++	QFETCH(QByteArray, data);
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++
++	StelOBJ obj;
++	QVERIFY(!obj.load(buffer, QString()));
++}
++
+ void TestStelOBJ::rejectsMalformedNumbers_data()
+ {
+ 	QTest::addColumn<QByteArray>("data");

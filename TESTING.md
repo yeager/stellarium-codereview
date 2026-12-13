@@ -591,3 +591,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testSatellites
 "$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites" testSatellitePhaseAngleClampsRoundoff
 "$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites"
 ```
+
+For degenerate OBJ triangle rejection, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelOBJ
+"$STELLARIUM_BUILD_DIR/src/testStelOBJ" rejectsDegenerateTriangles
+"$STELLARIUM_BUILD_DIR/src/testStelOBJ"
+```

@@ -282,3 +282,4 @@ patches/0281-fix-full-sky-diameter-overlap.patch
 patches/0282-reject-antipodal-great-circle-endpoints.patch
 patches/0283-improve-mollweide-near-pole-accuracy.patch
 patches/0284-clamp-satellite-phase-angle.patch
+patches/0285-reject-degenerate-obj-triangles.patch
