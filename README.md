@@ -405,3 +405,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0341 | Medium | [Bound the ephemeris anti-clutter radius](reports/0341-bound-ephemeris-anticlutter-radius.md) | [patch](patches/0341-bound-ephemeris-anticlutter-radius.patch) |
 | 0342 | Medium | [Bound Solar System line thickness settings](reports/0342-bound-solar-system-line-thickness.md) | [patch](patches/0342-bound-solar-system-line-thickness.patch) |
 | 0343 | Medium | [Bound AstroCalc ephemeris sample counts](reports/0343-bound-ephemeris-sample-count.md) | [patch](patches/0343-bound-ephemeris-sample-count.patch) |
+| 0344 | Medium | [Bound satellite orbit update slot conversion](reports/0344-bound-satellite-orbit-update-slots.md) | [patch](patches/0344-bound-satellite-orbit-update-slots.patch) |

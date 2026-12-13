@@ -1,0 +1,97 @@
+diff --git a/plugins/Satellites/src/Satellite.cpp b/plugins/Satellites/src/Satellite.cpp
+index a70f83e..c6cd1c9 100644
+--- a/plugins/Satellites/src/Satellite.cpp
++++ b/plugins/Satellites/src/Satellite.cpp
+@@ -23,6 +23,7 @@
+ #include "TleOrbitalElements.hpp"
+ #include "SatelliteIdentity.hpp"
+ #include "SatelliteShadow.hpp"
++#include "SatelliteOrbitSettings.hpp"
+ 
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+@@ -1330,7 +1331,7 @@ void Satellite::computeOrbitPoints()
+ 	{
+ 		// compute next orbit point when clock runs forward
+ 		gTimeSpan diffTime = epoch - lastEpochComp;
+-		diffSlots          = static_cast<int>(diffTime.getDblSeconds()/orbitLineSegmentDuration);
++		diffSlots          = SatelliteOrbitSettings::elapsedSegmentSlots(diffTime.getDblSeconds(), orbitLineSegmentDuration, orbitLineSegments);
+ 
+ 		if (diffSlots > 0)
+ 		{
+@@ -1363,7 +1364,7 @@ void Satellite::computeOrbitPoints()
+ 	{
+ 		// compute next orbit point when clock runs backward
+ 		gTimeSpan diffTime = lastEpochComp - epoch;
+-		diffSlots          = static_cast<int>(diffTime.getDblSeconds()/orbitLineSegmentDuration);
++		diffSlots          = SatelliteOrbitSettings::elapsedSegmentSlots(diffTime.getDblSeconds(), orbitLineSegmentDuration, orbitLineSegments);
+ 
+ 		if (diffSlots > 0)
+ 		{
+diff --git a/plugins/Satellites/src/SatelliteOrbitSettings.hpp b/plugins/Satellites/src/SatelliteOrbitSettings.hpp
+index 742095f..f27b71e 100644
+--- a/plugins/Satellites/src/SatelliteOrbitSettings.hpp
++++ b/plugins/Satellites/src/SatelliteOrbitSettings.hpp
+@@ -13,6 +13,8 @@
+ 
+ #include <QtGlobal>
+ 
++#include <cmath>
++
+ namespace SatelliteOrbitSettings
+ {
+ inline int segmentCount(int value)
+@@ -34,6 +36,21 @@ inline int lineThickness(int value)
+ {
+ 	return qBound(1, value, 5);
+ }
++
++inline int elapsedSegmentSlots(double elapsedSeconds, int segmentDurationSeconds, int segmentCount)
++{
++	if (segmentCount < 0)
++		return 0;
++	if (segmentDurationSeconds <= 0 || !std::isfinite(elapsedSeconds))
++		return segmentCount + 1;
++	if (elapsedSeconds <= 0.0)
++		return 0;
++
++	const double slotCount = elapsedSeconds / segmentDurationSeconds;
++	if (!std::isfinite(slotCount) || slotCount > segmentCount)
++		return segmentCount + 1;
++	return static_cast<int>(slotCount);
++}
+ }
+ 
+ #endif // STEL_SATELLITE_ORBIT_SETTINGS_HPP
+diff --git a/plugins/Satellites/src/test/testSatellites.cpp b/plugins/Satellites/src/test/testSatellites.cpp
+index 8b03ba0..4756378 100644
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -49,6 +49,15 @@ void TestSatellites::testSatelliteOrbitSettingsBounds()
+     QCOMPARE(SatelliteOrbitSettings::lineThickness(6), 5);
+ }
+ 
++void TestSatellites::testSatelliteOrbitSegmentSlots()
++{
++    QCOMPARE(SatelliteOrbitSettings::elapsedSegmentSlots(5.0, 1, 9000), 5);
++    QCOMPARE(SatelliteOrbitSettings::elapsedSegmentSlots(9001.0, 1, 9000), 9001);
++    QCOMPARE(SatelliteOrbitSettings::elapsedSegmentSlots(3155760000.0, 1, 9000), 9001);
++    QCOMPARE(SatelliteOrbitSettings::elapsedSegmentSlots(-1.0, 1, 9000), 0);
++    QCOMPARE(SatelliteOrbitSettings::elapsedSegmentSlots(1.0, 0, 9000), 9001);
++}
++
+ void TestSatellites::testInternationalSpaceStationIdentification()
+ {
+ 	QVERIFY(isInternationalSpaceStationId(QStringLiteral("25544")));
+diff --git a/plugins/Satellites/src/test/testSatellites.hpp b/plugins/Satellites/src/test/testSatellites.hpp
+index 3ad507d..4a18b13 100644
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -46,6 +46,7 @@ private slots:
+     void testSatellitePhaseAngleClampsRoundoff();
+     void testCompleteSatelliteFileWrite();
+     void testSatelliteOrbitSettingsBounds();
++    void testSatelliteOrbitSegmentSlots();
+     void testSatelliteCsvFieldEscaping();
+     void testTleEpochOrdering();
+ };

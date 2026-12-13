@@ -341,3 +341,4 @@ patches/0340-select-ephemeris-now-markers-by-object.patch
 patches/0341-bound-ephemeris-anticlutter-radius.patch
 patches/0342-bound-solar-system-line-thickness.patch
 patches/0343-bound-ephemeris-sample-count.patch
+patches/0344-bound-satellite-orbit-update-slots.patch

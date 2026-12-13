@@ -4167,6 +4167,19 @@
         "src/gui/EphemerisSampleCount.hpp",
         "src/tests/testEphemerisSampleCount.cpp"
       ]
+    },
+    {
+      "id": "0344",
+      "title": "Bound satellite orbit update slot conversion",
+      "patch": "patches/0344-bound-satellite-orbit-update-slots.patch",
+      "report": "reports/0344-bound-satellite-orbit-update-slots.md",
+      "sha256": "88819bdef0e444f9cb5967fc3b0db3ca5fdbdb690b272d40007184c3fa485143",
+      "files": [
+        "plugins/Satellites/src/Satellite.cpp",
+        "plugins/Satellites/src/SatelliteOrbitSettings.hpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }
