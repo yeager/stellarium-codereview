@@ -1,0 +1,117 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 6ffc41b..a8ff6d0 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -834,6 +834,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testEphemerisLabelAntiClutter testEphemerisLabelAntiClutter)
+      SET_TARGET_PROPERTIES(testEphemerisLabelAntiClutter PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testSolarSystemLineThickness tests/testSolarSystemLineThickness.cpp)
++     TARGET_LINK_LIBRARIES(testSolarSystemLineThickness ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testSolarSystemLineThickness)
++     ADD_TEST(testSolarSystemLineThickness testSolarSystemLineThickness)
++     SET_TARGET_PROPERTIES(testSolarSystemLineThickness PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testStelFileMgr_SRCS
+           tests/testStelFileMgr.hpp
+           tests/testStelFileMgr.cpp
+diff --git a/src/core/modules/SolarSystem.cpp b/src/core/modules/SolarSystem.cpp
+index 6e73764..834cf59 100644
+--- a/src/core/modules/SolarSystem.cpp
++++ b/src/core/modules/SolarSystem.cpp
+@@ -28,6 +28,7 @@
+ #include "EphemerisLineSegments.hpp"
+ #include "EphemerisDataLimit.hpp"
+ #include "EphemerisLabelAntiClutter.hpp"
++#include "SolarSystemLineThickness.hpp"
+ #include "DisplayScale.hpp"
+ #include "MoonScaleFovRange.hpp"
+ #include "StelTexture.hpp"
+@@ -2825,6 +2826,7 @@ void SolarSystem::setMaxTrailTimeExtent(int max)
+ 
+ void SolarSystem::setTrailsThickness(int v)
+ {
++	v = validatedSolarSystemLineThickness(v);
+ 	if (trailsThickness != v)
+ 	{
+ 		trailsThickness = v;
+@@ -3477,10 +3479,10 @@ int SolarSystem::getEphemerisDataLimit() const
+ 
+ void SolarSystem::setEphemerisLineThickness(int v)
+ {
+-	ephemerisLineThickness = v;
++	ephemerisLineThickness = validatedSolarSystemLineThickness(v);
+ 	// automatic saving of the setting
+-	conf->setValue("astrocalc/ephemeris_line_thickness", v);
+-	emit ephemerisLineThicknessChanged(v);
++	conf->setValue("astrocalc/ephemeris_line_thickness", ephemerisLineThickness);
++	emit ephemerisLineThicknessChanged(ephemerisLineThickness);
+ }
+ 
+ int SolarSystem::getEphemerisLineThickness() const
+@@ -4448,6 +4450,7 @@ bool SolarSystem::getFlagPermanentOrbits() const
+ 
+ void SolarSystem::setOrbitsThickness(int v)
+ {
++	v = validatedSolarSystemLineThickness(v);
+ 	if (v!=Planet::orbitsThickness)
+ 	{
+ 		Planet::orbitsThickness=v;
+diff --git a/src/core/modules/SolarSystemLineThickness.hpp b/src/core/modules/SolarSystemLineThickness.hpp
+new file mode 100644
+index 0000000..c1f3140
+--- /dev/null
++++ b/src/core/modules/SolarSystemLineThickness.hpp
+@@ -0,0 +1,11 @@
++#ifndef STEL_SOLAR_SYSTEM_LINE_THICKNESS_HPP
++#define STEL_SOLAR_SYSTEM_LINE_THICKNESS_HPP
++
++#include <algorithm>
++
++inline int validatedSolarSystemLineThickness(int pixels)
++{
++	return std::clamp(pixels, 1, 5);
++}
++
++#endif
+diff --git a/src/tests/testSolarSystemLineThickness.cpp b/src/tests/testSolarSystemLineThickness.cpp
+new file mode 100644
+index 0000000..ae03cfb
+--- /dev/null
++++ b/src/tests/testSolarSystemLineThickness.cpp
+@@ -0,0 +1,35 @@
++#include <QtTest>
++#include <limits>
++
++#include "core/modules/SolarSystemLineThickness.hpp"
++
++class TestSolarSystemLineThickness : public QObject
++{
++	Q_OBJECT
++private slots:
++	void clampsBelowDialogRange();
++	void clampsAboveDialogRange();
++	void preservesDialogRange();
++};
++
++void TestSolarSystemLineThickness::clampsBelowDialogRange()
++{
++	QCOMPARE(validatedSolarSystemLineThickness(std::numeric_limits<int>::min()), 1);
++	QCOMPARE(validatedSolarSystemLineThickness(0), 1);
++}
++
++void TestSolarSystemLineThickness::clampsAboveDialogRange()
++{
++	QCOMPARE(validatedSolarSystemLineThickness(6), 5);
++	QCOMPARE(validatedSolarSystemLineThickness(std::numeric_limits<int>::max()), 5);
++}
++
++void TestSolarSystemLineThickness::preservesDialogRange()
++{
++	QCOMPARE(validatedSolarSystemLineThickness(1), 1);
++	QCOMPARE(validatedSolarSystemLineThickness(3), 3);
++	QCOMPARE(validatedSolarSystemLineThickness(5), 5);
++}
++
++QTEST_GUILESS_MAIN(TestSolarSystemLineThickness)
++#include "testSolarSystemLineThickness.moc"

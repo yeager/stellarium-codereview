@@ -4141,6 +4141,19 @@
         "src/core/modules/SolarSystem.cpp",
         "src/tests/testEphemerisLabelAntiClutter.cpp"
       ]
+    },
+    {
+      "id": "0342",
+      "title": "Bound Solar System line thickness settings",
+      "patch": "patches/0342-bound-solar-system-line-thickness.patch",
+      "report": "reports/0342-bound-solar-system-line-thickness.md",
+      "sha256": "0e06d9c0ab8c657a6142b28f1a42ef8f68de4cb35ce3fe9f7ae7432b0c8c6f6c",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/SolarSystem.cpp",
+        "src/core/modules/SolarSystemLineThickness.hpp",
+        "src/tests/testSolarSystemLineThickness.cpp"
+      ]
     }
   ]
 }
