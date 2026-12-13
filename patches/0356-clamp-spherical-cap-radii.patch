@@ -1,0 +1,52 @@
+diff --git a/src/core/StelSphereGeometry.hpp b/src/core/StelSphereGeometry.hpp
+index 96760b9..f212476 100644
+--- a/src/core/StelSphereGeometry.hpp
++++ b/src/core/StelSphereGeometry.hpp
+@@ -32,6 +32,7 @@
+ #include <QDataStream>
+ 
+ #include <cstdio>
++#include <algorithm>
+ 
+ class SphericalRegion;
+ class SphericalPolygon;
+@@ -366,7 +367,7 @@ public:
+ 	// Methods specific to SphericalCap
+ 
+ 	//! Return the radiusof the cap  in radian
+-	double getRadius() const {return std::acos(d);}
++	double getRadius() const {return std::acos(std::clamp(d, -1.0, 1.0));}
+ 
+ 	//! Returns whether a HalfSpace (like a SphericalCap with d=0) intersects with this SphericalCap.
+ 	//! @param hn0 the x direction of the halfspace.
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index f3fe187..1847c70 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -168,6 +168,14 @@ void TestStelSphericalGeometry::testFullSkyDiameterOverlap()
+ 	QCOMPARE(SphericalCap::relativeDiameterOverlap(fullSky, point), 0.0);
+ }
+ 
++void TestStelSphericalGeometry::testSentinelCapRadii()
++{
++	const SphericalCap empty(Vec3d(1.0, 0.0, 0.0), 2.0);
++	const SphericalCap fullSky(Vec3d(1.0, 0.0, 0.0), -2.0);
++	QCOMPARE(empty.getRadius(), 0.0);
++	QCOMPARE(fullSky.getRadius(), M_PI);
++}
++
+ void TestStelSphericalGeometry::testSphericalCapRelativeAreaOverlap()
+ {
+ 	const SphericalCap hemisphere(Vec3d(1.0, 0.0, 0.0), 0.0);
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index c2e5c1f..e49d0f0 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -42,6 +42,7 @@ private slots:
+ 	void testEmptyConvexPolygonOperations();
+ 	void testZeroRadiusOverlap();
+ 	void testFullSkyDiameterOverlap();
++	void testSentinelCapRadii();
+ 	void testSphericalCapRelativeAreaOverlap();
+ 	void testSphericalCapIntersectsConvexPolygon();
+ 	void testClosedConvexPolygonIntersectsContainedCap();

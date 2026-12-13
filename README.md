@@ -417,3 +417,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0353 | Medium | [Round-trip empty convex polygons](reports/0353-round-trip-empty-convex-polygons.md) | [patch](patches/0353-round-trip-empty-convex-polygons.patch) |
 | 0354 | Medium | [Validate serialized convex polygons](reports/0354-validate-serialized-convex-polygons.md) | [patch](patches/0354-validate-serialized-convex-polygons.patch) |
 | 0355 | Medium | [Reject non-finite landscape texture coordinates](reports/0355-reject-nonfinite-landscape-texture-coordinates.md) | [patch](patches/0355-reject-nonfinite-landscape-texture-coordinates.patch) |
+| 0356 | Low | [Clamp spherical-cap radii](reports/0356-clamp-spherical-cap-radii.md) | [patch](patches/0356-clamp-spherical-cap-radii.patch) |

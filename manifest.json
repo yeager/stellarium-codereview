@@ -4308,6 +4308,18 @@
         "src/core/modules/Landscape.cpp",
         "src/tests/testLandscapeOldStyle.cpp"
       ]
+    },
+    {
+      "id": "0356",
+      "title": "Clamp spherical-cap radii",
+      "patch": "patches/0356-clamp-spherical-cap-radii.patch",
+      "report": "reports/0356-clamp-spherical-cap-radii.md",
+      "sha256": "eb803f587bc81df1d3d409ac4595260bc57f9b7131fc8ed5bca420af74a29f61",
+      "files": [
+        "src/core/StelSphereGeometry.hpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }
