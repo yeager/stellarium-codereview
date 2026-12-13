@@ -1,0 +1,141 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index a8ff6d0..23bc748 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -840,6 +840,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testSolarSystemLineThickness testSolarSystemLineThickness)
+      SET_TARGET_PROPERTIES(testSolarSystemLineThickness PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testEphemerisSampleCount tests/testEphemerisSampleCount.cpp)
++     TARGET_LINK_LIBRARIES(testEphemerisSampleCount ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testEphemerisSampleCount)
++     ADD_TEST(testEphemerisSampleCount testEphemerisSampleCount)
++     SET_TARGET_PROPERTIES(testEphemerisSampleCount PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testStelFileMgr_SRCS
+           tests/testStelFileMgr.hpp
+           tests/testStelFileMgr.cpp
+diff --git a/src/gui/AstroCalcDialog.cpp b/src/gui/AstroCalcDialog.cpp
+index b6690e4..510c836 100644
+--- a/src/gui/AstroCalcDialog.cpp
++++ b/src/gui/AstroCalcDialog.cpp
+@@ -78,6 +78,9 @@ using namespace QtCharts;
+ #include "AstroCalcCsv.hpp"
+ #include "AstroCalcExtraEphemerisDialog.hpp"
+ #include "AstroCalcCustomStepsDialog.hpp"
++#include "EphemerisSampleCount.hpp"
++
++#include <QMessageBox>
+ #include "ui_astroCalcDialog.h"
+ 
+ #ifdef ENABLE_XLSX
+@@ -2049,7 +2052,6 @@ void AstroCalcDialog::generateEphemeris()
+ 		oppositionPlanet = solarSystem->searchByEnglishName(oppositionPlanetName);
+ 
+ 	const double currentStep = (sunAtAltitudeMode || oppositionMode || sameAzAltMode) ? 1.0 : getEphemerisTimeStep(cplanet);
+-	const int elements = static_cast<int>((secondJD - firstJD) / currentStep);
+ 	EphemerisList.clear();
+ 	const bool allNakedEyePlanets = (ui->allNakedEyePlanetsCheckBox->isChecked() && cplanet==solarSystem->getEarth());
+ 
+@@ -2073,7 +2075,15 @@ void AstroCalcDialog::generateEphemeris()
+ 	else
+ 		celestialObjects.append(solarSystem->searchByEnglishName(currentPlanet));
+ 
+-	EphemerisList.reserve(static_cast<long>(elements)*n);
++	int elements = 0;
++	if (!EphemerisSampleCount::calculateIntervals(secondJD - firstJD, currentStep, n, elements))
++	{
++		qWarning() << "Ephemeris request exceeds the supported sample limit or has an invalid time step";
++		QMessageBox::warning(&StelMainView::getInstance(), q_("Ephemeris range too large"),
++		                     q_("The selected time range and step would produce too many ephemeris points. Reduce the range or increase the time step."));
++		return;
++	}
++	EphemerisList.reserve((elements + 1) * n);
+ 	propMgr->setStelPropertyValue("SolarSystem.ephemerisDataLimit", n);
+ 
+ 	for (auto &obj: celestialObjects)
+diff --git a/src/gui/EphemerisSampleCount.hpp b/src/gui/EphemerisSampleCount.hpp
+new file mode 100644
+index 0000000..96af7e6
+--- /dev/null
++++ b/src/gui/EphemerisSampleCount.hpp
+@@ -0,0 +1,27 @@
++#ifndef STEL_EPHEMERIS_SAMPLE_COUNT_HPP
++#define STEL_EPHEMERIS_SAMPLE_COUNT_HPP
++
++#include <cmath>
++#include <limits>
++
++namespace EphemerisSampleCount
++{
++constexpr int MaxTotalSamples = 100000;
++
++inline bool calculateIntervals(double span, double step, int objectCount, int& intervals)
++{
++	if (!std::isfinite(span) || !std::isfinite(step) || span < 0.0 || step <= 0.0 || objectCount <= 0)
++		return false;
++
++	const double intervalCount = std::floor(span / step);
++	const double samplesPerObject = intervalCount + 1.0;
++	if (!std::isfinite(samplesPerObject) || samplesPerObject * objectCount > MaxTotalSamples ||
++	    samplesPerObject > std::numeric_limits<int>::max())
++		return false;
++
++	intervals = static_cast<int>(intervalCount);
++	return true;
++}
++}
++
++#endif
+diff --git a/src/tests/testEphemerisSampleCount.cpp b/src/tests/testEphemerisSampleCount.cpp
+new file mode 100644
+index 0000000..fcde7d0
+--- /dev/null
++++ b/src/tests/testEphemerisSampleCount.cpp
+@@ -0,0 +1,46 @@
++#include <QtTest>
++#include <limits>
++
++#include "gui/EphemerisSampleCount.hpp"
++
++class TestEphemerisSampleCount : public QObject
++{
++	Q_OBJECT
++private slots:
++	void acceptsSmallAndExactBoundaryRequests();
++	void rejectsRequestsOverSampleLimit();
++	void rejectsInvalidRangesAndSteps();
++};
++
++void TestEphemerisSampleCount::acceptsSmallAndExactBoundaryRequests()
++{
++	int intervals = -1;
++	QVERIFY(EphemerisSampleCount::calculateIntervals(10.0, 2.0, 1, intervals));
++	QCOMPARE(intervals, 5);
++	QVERIFY(EphemerisSampleCount::calculateIntervals(0.0, 1.0, 5, intervals));
++	QCOMPARE(intervals, 0);
++	QVERIFY(EphemerisSampleCount::calculateIntervals(49999.0, 1.0, 2, intervals));
++	QCOMPARE(intervals, 49999);
++}
++
++void TestEphemerisSampleCount::rejectsRequestsOverSampleLimit()
++{
++	int intervals = 0;
++	QVERIFY(!EphemerisSampleCount::calculateIntervals(50000.0, 1.0, 2, intervals));
++	QVERIFY(!EphemerisSampleCount::calculateIntervals(1.0e20, 1.0, 1, intervals));
++	QVERIFY(!EphemerisSampleCount::calculateIntervals(365250.0, 6.0e-8, 1, intervals));
++}
++
++void TestEphemerisSampleCount::rejectsInvalidRangesAndSteps()
++{
++	int intervals = 0;
++	QVERIFY(!EphemerisSampleCount::calculateIntervals(-1.0, 1.0, 1, intervals));
++	QVERIFY(!EphemerisSampleCount::calculateIntervals(1.0, 0.0, 1, intervals));
++	QVERIFY(!EphemerisSampleCount::calculateIntervals(1.0, -1.0, 1, intervals));
++	QVERIFY(!EphemerisSampleCount::calculateIntervals(std::numeric_limits<double>::infinity(), 1.0, 1, intervals));
++	QVERIFY(!EphemerisSampleCount::calculateIntervals(1.0, std::numeric_limits<double>::quiet_NaN(), 1, intervals));
++	QVERIFY(!EphemerisSampleCount::calculateIntervals(1.0, 1.0, 0, intervals));
++}
++
++QTEST_GUILESS_MAIN(TestEphemerisSampleCount)
++#include "testEphemerisSampleCount.moc"

@@ -4154,6 +4154,19 @@
         "src/core/modules/SolarSystemLineThickness.hpp",
         "src/tests/testSolarSystemLineThickness.cpp"
       ]
+    },
+    {
+      "id": "0343",
+      "title": "Bound AstroCalc ephemeris sample counts",
+      "patch": "patches/0343-bound-ephemeris-sample-count.patch",
+      "report": "reports/0343-bound-ephemeris-sample-count.md",
+      "sha256": "9d1721eb7aeac09efe091c6574073d62fe8dd94abf49939b1e7909d0aa0eec18",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/gui/AstroCalcDialog.cpp",
+        "src/gui/EphemerisSampleCount.hpp",
+        "src/tests/testEphemerisSampleCount.cpp"
+      ]
     }
   ]
 }
