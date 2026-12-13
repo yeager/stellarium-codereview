@@ -1,0 +1,43 @@
+diff --git a/src/core/StelProjectorClasses.cpp b/src/core/StelProjectorClasses.cpp
+--- a/src/core/StelProjectorClasses.cpp
++++ b/src/core/StelProjectorClasses.cpp
+@@ -606,6 +606,20 @@ bool StelProjectorMollweide::forward(Vec3f &v) const
+     float theta = delta;
+     if (std::abs(sinDelta) >= 1.f)
+         theta = std::copysign(M_PI_2f, sinDelta);
++    else if (std::abs(sinDelta) > 0.9f)
++    {
++        // Near a pole, Newton-Raphson converges slowly from asin(sinDelta)
++        // because the derivative of the original equation approaches zero.
++        const float poleDistance = std::cbrt(0.75f * M_PIf * (1.f - std::abs(sinDelta)));
++        theta = std::copysign(M_PI_2f - poleDistance, sinDelta);
++        for (int i=0; i<5; ++i)
++        {
++            const float distance = M_PI_2f - std::abs(theta);
++            const float f = 2.f*distance - sin(2.f*distance) - M_PIf * (1.f - std::abs(sinDelta));
++            const float df = 2.f - 2.f*cos(2.f*distance);
++            theta -= std::copysign(f / df, theta);
++        }
++    }
+     else for (int i=0; i<5; ++i)
+     {
+         float f = 2.f*theta + sin(2.f*theta) - M_PIf * sinDelta;
+diff --git a/src/tests/testStelProjector.cpp b/src/tests/testStelProjector.cpp
+--- a/src/tests/testStelProjector.cpp
++++ b/src/tests/testStelProjector.cpp
+@@ -400,6 +400,15 @@ void TestStelProjector::testStelProjectorMollweide()
+ 	QVERIFY(qAbs(a[0]) <= ERROR_LIMIT);
+ 	QVERIFY(qAbs(a[1] + M_SQRT2f) <= ERROR_LIMIT);
+ 
++	const Vec3d nearNorthPole(0.001, 1.0, 0.0);
++	Vec3d originalDirection = nearNorthPole;
++	originalDirection.normalize();
++	a.set(static_cast<float>(nearNorthPole[0]), static_cast<float>(nearNorthPole[1]), static_cast<float>(nearNorthPole[2]));
++	QVERIFY(projection->forward(a));
++	Vec3d restoredDirection(a[0], a[1], 0.0);
++	QVERIFY(projection->backward(restoredDirection));
++	QVERIFY(restoredDirection.angle(originalDirection) < 1e-4);
++
+ 	// Test backward
+ 	Vec3d b = Vec3d(0., 0., 0.); // Center point
+ 	QVERIFY(projection->backward(b));

@@ -575,3 +575,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testStelSphereGeometry
 "$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry" testGreatCircleIntersection
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testStelSphereGeometry$' --output-on-failure
 ```
+
+For Mollweide round-trip accuracy near the poles, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelProjector
+"$STELLARIUM_BUILD_DIR/src/testStelProjector" testStelProjectorMollweide
+"$STELLARIUM_BUILD_DIR/src/testStelProjector"
+```

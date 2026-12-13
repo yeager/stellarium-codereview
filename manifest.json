@@ -3433,6 +3433,17 @@
         "src/core/StelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.cpp"
       ]
+    },
+    {
+      "id": "0283",
+      "title": "Improve Mollweide accuracy near the poles",
+      "patch": "patches/0283-improve-mollweide-near-pole-accuracy.patch",
+      "report": "reports/0283-improve-mollweide-near-pole-accuracy.md",
+      "sha256": "43563abe8e01060113cf1a82419afc3d7da562099c8ea10f19cef53e5979e26d",
+      "files": [
+        "src/core/StelProjectorClasses.cpp",
+        "src/tests/testStelProjector.cpp"
+      ]
     }
   ]
 }
