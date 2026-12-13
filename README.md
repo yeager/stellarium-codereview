@@ -360,4 +360,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0297 | Medium | [Bound Preetham atmosphere grid indices](reports/0297-bound-preetham-atmosphere-grid-indices.md) | [patch](patches/0297-bound-preetham-atmosphere-grid-indices.patch) |
 | 0298 | Medium | [Bound satellite orbit settings](reports/0298-bound-satellite-orbit-settings.md) | [patch](patches/0298-bound-satellite-orbit-settings.patch) |
 | 0299 | Medium | [Finalize failed satellite import downloads](reports/0299-finalize-failed-satellite-import-downloads.md) | [patch](patches/0299-finalize-failed-satellite-import-downloads.patch) |
+| 0300 | Medium | [Validate custom spheric-mirror grids](reports/0300-validate-custom-spheric-mirror-grid.md) | [patch](patches/0300-validate-custom-spheric-mirror-grid.patch) |
 </details>

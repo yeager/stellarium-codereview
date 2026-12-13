@@ -1,0 +1,206 @@
+diff --git a/src/core/SphericMirrorDistortionGrid.hpp b/src/core/SphericMirrorDistortionGrid.hpp
+new file mode 100644
+index 0000000..78cace6
+--- /dev/null
++++ b/src/core/SphericMirrorDistortionGrid.hpp
+@@ -0,0 +1,66 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef STEL_SPHERIC_MIRROR_DISTORTION_GRID_HPP
++#define STEL_SPHERIC_MIRROR_DISTORTION_GRID_HPP
++
++#include <QIODevice>
++#include <QTextStream>
++#include <QVector>
++
++#include <cmath>
++#include <utility>
++
++namespace SphericMirrorDistortionGrid
++{
++constexpr qint64 maxVertexCount = 1000000;
++
++struct Data
++{
++	int maxX = 0;
++	int maxY = 0;
++	QVector<float> vertices;
++};
++
++inline bool read(QIODevice& device, Data& data)
++{
++	QTextStream input(&device);
++	int maxX = 0;
++	int maxY = 0;
++	input >> maxX >> maxY;
++	if (input.status() != QTextStream::Ok || maxX <= 0 || maxY <= 0)
++		return false;
++
++	const qint64 vertexCount = (static_cast<qint64>(maxX) + 1) * (static_cast<qint64>(maxY) + 1);
++	if (vertexCount > maxVertexCount)
++		return false;
++
++	QVector<float> vertices;
++	vertices.reserve(static_cast<int>(vertexCount * 5));
++	for (qint64 i = 0; i < vertexCount; ++i)
++	{
++		float values[5];
++		for (float& value : values)
++		{
++			input >> value;
++			if (input.status() != QTextStream::Ok || !std::isfinite(value))
++				return false;
++			vertices.append(value);
++		}
++	}
++
++	data.maxX = maxX;
++	data.maxY = maxY;
++	data.vertices = std::move(vertices);
++	return true;
++}
++}
++
++#endif // STEL_SPHERIC_MIRROR_DISTORTION_GRID_HPP
+diff --git a/src/core/StelViewportEffect.cpp b/src/core/StelViewportEffect.cpp
+index f1500e5..90e68da 100644
+--- a/src/core/StelViewportEffect.cpp
++++ b/src/core/StelViewportEffect.cpp
+@@ -25,6 +25,7 @@
+ #include "StelFileMgr.hpp"
+ #include "StelMovementMgr.hpp"
+ #include "StelUtils.hpp"
++#include "SphericMirrorDistortionGrid.hpp"
+ 
+ #include <QOpenGLFramebufferObject>
+ #include <QSettings>
+@@ -127,7 +128,18 @@ StelViewportDistorterFisheyeToSphericMirror::StelViewportDistorterFisheyeToSpher
+ 	// init transformation
+ 	VertexPoint *vertex_point_array = Q_NULLPTR;
+ 	const QString custom_distortion_file = conf.value("spheric_mirror/custom_distortion_file","").toString();
+-	if (custom_distortion_file.isEmpty()) {
++	SphericMirrorDistortionGrid::Data customGrid;
++	bool customGridLoaded = false;
++	if (!custom_distortion_file.isEmpty())
++	{
++		const QString fileName = StelFileMgr::findFile(custom_distortion_file);
++		QFile file(fileName);
++		if (fileName.isEmpty() || !file.open(QIODevice::ReadOnly) || !SphericMirrorDistortionGrid::read(file, customGrid))
++			qWarning() << "Could not read custom_distortion_file:" << custom_distortion_file;
++		else
++			customGridLoaded = true;
++	}
++	if (!customGridLoaded) {
+ 		float texture_triangle_base_length = conf.value("spheric_mirror/texture_triangle_base_length",16.f).toFloat();
+ 		if (texture_triangle_base_length > 256.f) {
+ 			texture_triangle_base_length = 256.f;
+@@ -188,21 +200,8 @@ StelViewportDistorterFisheyeToSphericMirror::StelViewportDistorterFisheyeToSpher
+ 			}
+ 		}
+ 	} else {
+-		QFile file;
+-		QTextStream in;
+-		QString fName = StelFileMgr::findFile(custom_distortion_file);
+-		if (fName.isEmpty()) {
+-			qWarning() << "Could not open custom_distortion_file:" << custom_distortion_file;
+-		} else {
+-			file.setFileName(fName);
+-			if(file.open(QIODevice::ReadOnly))
+-				in.setDevice(&file);
+-			else
+-				qWarning() << "Could not open custom_distortion_file:" << custom_distortion_file;
+-		}
+-		Q_ASSERT(file.error()!=QFile::NoError);
+-		in >> max_x >> max_y;
+-		Q_ASSERT(in.status()==QTextStream::Ok && max_x>0 && max_y>0);
++		max_x = customGrid.maxX;
++		max_y = customGrid.maxY;
+ 		step_x = screen_w / (static_cast<float>(max_x)-0.5f);
+ 		step_y = screen_h / static_cast<float>(max_y);
+ 		texture_point_array = new Vec2f[static_cast<size_t>((max_x+1)*(max_y+1))];
+@@ -215,10 +214,13 @@ StelViewportDistorterFisheyeToSphericMirror::StelViewportDistorterFisheyeToSpher
+ 				Vec2f &texture_point(texture_point_array[(j*(max_x+1)+i)]);
+ 				vertex_point.ver_xy[0] = ((i == 0) ? 0.f : (i == max_x) ? screen_w : (i-0.5f*(j&1))*step_x);
+ 				vertex_point.ver_xy[1] = static_cast<float>(j*step_y);
+-				float x,y;
+-				in >> x >> y >> vertex_point.color[0] >> vertex_point.color[1] >> vertex_point.color[2];
++				const int dataOffset = 5 * (j * (max_x + 1) + i);
++				const float x = customGrid.vertices[dataOffset];
++				const float y = customGrid.vertices[dataOffset + 1];
++				vertex_point.color[0] = customGrid.vertices[dataOffset + 2];
++				vertex_point.color[1] = customGrid.vertices[dataOffset + 3];
++				vertex_point.color[2] = customGrid.vertices[dataOffset + 4];
+ 				vertex_point.color[3] = 1.0f;
+-				Q_ASSERT(in.status()!=QTextStream::Ok);
+ 				texture_point[0] = (viewport_texture_offset[0]+x)/screen_w;
+ 				texture_point[1] = (viewport_texture_offset[1]+y)/screen_h;
+ 			}
+diff --git a/src/tests/testComputations.cpp b/src/tests/testComputations.cpp
+index ef1fb11..11f388f 100644
+--- a/src/tests/testComputations.cpp
++++ b/src/tests/testComputations.cpp
+@@ -20,6 +20,7 @@
+ #include "tests/testComputations.hpp"
+ 
+ #include <QString>
++#include <QBuffer>
+ #include <QDebug>
+ #include <QtGlobal>
+ #include <QVariantList>
+@@ -28,6 +29,7 @@
+ 
+ #include "StelUtils.hpp"
+ #include "core/AtmosphereGrid.hpp"
++#include "core/SphericMirrorDistortionGrid.hpp"
+ #include "gui/ChartDataExtrema.hpp"
+ #include "VecMath.hpp"
+ #include "../../plugins/TelescopeControl/src/TelescopeOcularFov.hpp"
+@@ -63,6 +65,28 @@ void TestComputations::testAtmosphereGridFitsUnsignedShortIndices()
+ 		<= AtmosphereGrid::maxIndexedVertices);
+ }
+ 
++void TestComputations::testSphericMirrorDistortionGridInput()
++{
++	QBuffer valid;
++	valid.setData("1 1 0 0 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 1");
++	QVERIFY(valid.open(QIODevice::ReadOnly));
++	SphericMirrorDistortionGrid::Data data;
++	QVERIFY(SphericMirrorDistortionGrid::read(valid, data));
++	QCOMPARE(data.maxX, 1);
++	QCOMPARE(data.maxY, 1);
++	QCOMPARE(data.vertices.size(), 20);
++
++	QBuffer truncated;
++	truncated.setData("1 1 0 0 1");
++	QVERIFY(truncated.open(QIODevice::ReadOnly));
++	QVERIFY(!SphericMirrorDistortionGrid::read(truncated, data));
++
++	QBuffer invalidDimensions;
++	invalidDimensions.setData("100000 100000");
++	QVERIFY(invalidDimensions.open(QIODevice::ReadOnly));
++	QVERIFY(!SphericMirrorDistortionGrid::read(invalidDimensions, data));
++}
++
+ void TestComputations::testJDFromBesselianEpoch()
+ {
+ 	QVariantList data;
+diff --git a/src/tests/testComputations.hpp b/src/tests/testComputations.hpp
+index 08beced..895a00e 100644
+--- a/src/tests/testComputations.hpp
++++ b/src/tests/testComputations.hpp
+@@ -32,6 +32,7 @@ private slots:
+ 	void testClampedAcos();
+ 	void testTelescopeOcularFovValidation();
+ 	void testAtmosphereGridFitsUnsignedShortIndices();
++	void testSphericMirrorDistortionGridInput();
+ 	void testChartDataExtremaWithNegativeValues();
+ 	void testJDFromBesselianEpoch();
+ 	void testIsPowerOfTwo();

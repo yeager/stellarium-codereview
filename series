@@ -297,3 +297,4 @@ patches/0296-default-nonpositive-http-request-limits.patch
 patches/0297-bound-preetham-atmosphere-grid-indices.patch
 patches/0298-bound-satellite-orbit-settings.patch
 patches/0299-finalize-failed-satellite-import-downloads.patch
+patches/0300-validate-custom-spheric-mirror-grid.patch

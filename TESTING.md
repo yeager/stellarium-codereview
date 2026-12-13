@@ -710,3 +710,12 @@ For Satellite import changes, build and run the Satellites test suite:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testSatellites stellarium
 "$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites"
 ```
+
+
+For custom spheric-mirror grid parsing, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testComputations
+"$STELLARIUM_BUILD_DIR/src/testComputations" testSphericMirrorDistortionGridInput
+"$STELLARIUM_BUILD_DIR/src/testComputations"
+```

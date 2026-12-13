@@ -3636,6 +3636,19 @@
       "files": [
         "plugins/Satellites/src/gui/SatellitesImportDialog.cpp"
       ]
+    },
+    {
+      "id": "0300",
+      "title": "Validate custom spheric-mirror grids",
+      "patch": "patches/0300-validate-custom-spheric-mirror-grid.patch",
+      "report": "reports/0300-validate-custom-spheric-mirror-grid.md",
+      "sha256": "0e2fc725b5d865850da52da01a36bf36f2d43127f1559edd606cca66bab95f9e",
+      "files": [
+        "src/core/SphericMirrorDistortionGrid.hpp",
+        "src/core/StelViewportEffect.cpp",
+        "src/tests/testComputations.cpp",
+        "src/tests/testComputations.hpp"
+      ]
     }
   ]
 }
