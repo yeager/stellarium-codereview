@@ -1,0 +1,201 @@
+diff --git a/plugins/SkyCultureMaker/src/CMakeLists.txt b/plugins/SkyCultureMaker/src/CMakeLists.txt
+index 5157a50..6f21a7f 100644
+--- a/plugins/SkyCultureMaker/src/CMakeLists.txt
++++ b/plugins/SkyCultureMaker/src/CMakeLists.txt
+@@ -13,6 +13,7 @@ SET( SkyCultureMaker_SRCS
+      ScmConstellation.hpp
+      ScmConstellation.cpp
+      ScmConstellationArtwork.hpp
++     ScmArchiveExtractionPath.hpp
+      ScmArtworkAnchorGeometry.hpp
+      ScmConstellationArtwork.cpp
+      ScmDraw.hpp
+diff --git a/plugins/SkyCultureMaker/src/ScmArchiveExtractionPath.hpp b/plugins/SkyCultureMaker/src/ScmArchiveExtractionPath.hpp
+new file mode 100644
+index 0000000..be03fad
+--- /dev/null
++++ b/plugins/SkyCultureMaker/src/ScmArchiveExtractionPath.hpp
+@@ -0,0 +1,58 @@
++/*
++ * Stellarium SkyCulture Maker plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SCM_ARCHIVE_EXTRACTION_PATH_HPP
++#define SCM_ARCHIVE_EXTRACTION_PATH_HPP
++
++#include <QDir>
++#include <QFileInfo>
++#include <QString>
++#include <QStringList>
++
++inline QString safeArchiveExtractionPath(const QString &destinationPath, const QString &entryName)
++{
++	if (entryName.isEmpty())
++		return QString();
++
++	// Archive paths use forward slashes, but treating backslashes as separators
++	// also prevents Windows traversal when archives are created elsewhere.
++	QString relativePath = entryName;
++	relativePath.replace('\\', '/');
++	if (QDir::isAbsolutePath(relativePath) ||
++	    (relativePath.size() >= 2 && relativePath.at(0).isLetter() && relativePath.at(1) == QLatin1Char(':')))
++		return QString();
++
++	const QStringList components = relativePath.split(QLatin1Char('/'), Qt::KeepEmptyParts);
++	for (const QString &component : components)
++	{
++		if (component == QLatin1String(".."))
++			return QString();
++	}
++
++	const QString normalizedRelativePath = QDir::cleanPath(relativePath);
++	if (normalizedRelativePath.isEmpty() || normalizedRelativePath == QLatin1String("."))
++		return QString();
++
++	const QString rootPath = QDir::cleanPath(QFileInfo(destinationPath).absoluteFilePath());
++	const QString outputPath = QDir::cleanPath(QDir(rootPath).filePath(normalizedRelativePath));
++	if (outputPath == rootPath || !outputPath.startsWith(rootPath + QLatin1Char('/')))
++		return QString();
++
++	return outputPath;
++}
++
++inline bool archiveExtractionPathIsSafe(const QString &destinationPath, const QString &outputPath)
++{
++	const QString canonicalRoot = QFileInfo(destinationPath).canonicalFilePath();
++	const QString canonicalParent = QFileInfo(QFileInfo(outputPath).path()).canonicalFilePath();
++	if (canonicalRoot.isEmpty() || canonicalParent.isEmpty())
++		return false;
++
++	const bool parentIsContained = canonicalParent == canonicalRoot ||
++	                               canonicalParent.startsWith(canonicalRoot + QLatin1Char('/'));
++	return parentIsContained && !QFileInfo(outputPath).isSymLink();
++}
++
++#endif // SCM_ARCHIVE_EXTRACTION_PATH_HPP
+diff --git a/plugins/SkyCultureMaker/src/gui/ScmConvertDialog.cpp b/plugins/SkyCultureMaker/src/gui/ScmConvertDialog.cpp
+index f081cad..e4aa586 100644
+--- a/plugins/SkyCultureMaker/src/gui/ScmConvertDialog.cpp
++++ b/plugins/SkyCultureMaker/src/gui/ScmConvertDialog.cpp
+@@ -24,6 +24,7 @@
+ #ifdef SCM_CONVERTER_ENABLED_CPP
+ 
+ # include "ScmConvertDialog.hpp"
++# include "ScmArchiveExtractionPath.hpp"
+ # include "SkyCultureConverter.hpp"
+ # include "StelMainView.hpp"
+ # include "ui_scmConvertDialog.h"
+@@ -167,9 +168,21 @@ QString extractArchive(const QString &archivePath, const QString &destinationPat
+ 	// iterate entries and decompress each
+ 	while (ar_parse_entry(archive))
+ 	{
+-		QString name    = QString::fromUtf8(ar_entry_get_name(archive));
+-		QString outPath = destinationPath + QDir::separator() + name;
+-		QDir().mkpath(QFileInfo(outPath).path());
++		QString name = QString::fromUtf8(ar_entry_get_name(archive));
++		QString outPath = safeArchiveExtractionPath(destinationPath, name);
++		if (outPath.isEmpty())
++		{
++			errorString = QString("Invalid archive entry path: %1").arg(name);
++			break;
++		}
++
++		const QString parentPath = QFileInfo(outPath).path();
++		if (!QDir().mkpath(parentPath) || !archiveExtractionPathIsSafe(destinationPath, outPath))
++		{
++			errorString = QString("Archive entry path escapes the extraction directory: %1").arg(name);
++			break;
++		}
++
+ 		QFile outFile(outPath);
+ 		if (outFile.open(QIODevice::WriteOnly))
+ 		{
+diff --git a/plugins/SkyCultureMaker/src/test/CMakeLists.txt b/plugins/SkyCultureMaker/src/test/CMakeLists.txt
+index 0f8b8a0..91cd866 100644
+--- a/plugins/SkyCultureMaker/src/test/CMakeLists.txt
++++ b/plugins/SkyCultureMaker/src/test/CMakeLists.txt
+@@ -7,3 +7,9 @@ ADD_EXECUTABLE(testScmSCLoader testScmSCLoader.cpp)
+ TARGET_LINK_LIBRARIES(testScmSCLoader Qt${QT_VERSION_MAJOR}::Test SkyCultureMaker-static stelMain)
+ ADD_TEST(testScmSCLoader testScmSCLoader)
+ SET_TARGET_PROPERTIES(testScmSCLoader PROPERTIES FOLDER "plugins/SkyCultureMaker/test")
++
++ADD_EXECUTABLE(testScmArchiveExtractionPath testScmArchiveExtractionPath.cpp)
++TARGET_INCLUDE_DIRECTORIES(testScmArchiveExtractionPath PRIVATE ${CMAKE_SOURCE_DIR}/plugins/SkyCultureMaker/src)
++TARGET_LINK_LIBRARIES(testScmArchiveExtractionPath Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testScmArchiveExtractionPath testScmArchiveExtractionPath)
++SET_TARGET_PROPERTIES(testScmArchiveExtractionPath PROPERTIES FOLDER "plugins/SkyCultureMaker/test")
+diff --git a/plugins/SkyCultureMaker/src/test/testScmArchiveExtractionPath.cpp b/plugins/SkyCultureMaker/src/test/testScmArchiveExtractionPath.cpp
+new file mode 100644
+index 0000000..f133f5c
+--- /dev/null
++++ b/plugins/SkyCultureMaker/src/test/testScmArchiveExtractionPath.cpp
+@@ -0,0 +1,68 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "ScmArchiveExtractionPath.hpp"
++
++#include <QFile>
++#include <QFileInfo>
++#include <QDir>
++
++class TestScmArchiveExtractionPath : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void initTestCase()
++	{
++		QDir(QDir::current().filePath("scm-archive-path-test")).removeRecursively();
++	}
++
++	void cleanupTestCase()
++	{
++		QDir(QDir::current().filePath("scm-archive-path-test")).removeRecursively();
++	}
++
++	void acceptsRelativePaths()
++	{
++		const QString root = QDir::cleanPath(QDir::current().filePath("scm-archive-path-test/root"));
++		QVERIFY(QDir().mkpath(root));
++		const QString output = safeArchiveExtractionPath(root, "nested/info.ini");
++		QCOMPARE(output, root + "/nested/info.ini");
++		QVERIFY(QDir().mkpath(QFileInfo(output).path()));
++		QVERIFY(archiveExtractionPathIsSafe(root, output));
++	}
++
++	void rejectsTraversalAndAbsolutePaths()
++	{
++		const QString root = QDir::cleanPath(QDir::current().filePath("scm-archive-path-test/root"));
++		QVERIFY(safeArchiveExtractionPath(root, "../outside").isEmpty());
++		QVERIFY(safeArchiveExtractionPath(root, "nested/../../outside").isEmpty());
++		QVERIFY(safeArchiveExtractionPath(root, "..\\\\outside").isEmpty());
++		QVERIFY(safeArchiveExtractionPath(root, "/outside").isEmpty());
++		QVERIFY(safeArchiveExtractionPath(root, "C:\\\\outside").isEmpty());
++	}
++
++	void rejectsSymlinkedParents()
++	{
++		const QString work = QDir::cleanPath(QDir::current().filePath("scm-archive-path-test"));
++		const QString root = QDir(work).filePath("root");
++		const QString outside = QDir(work).filePath("outside");
++		QVERIFY(QDir().mkpath(root));
++		QVERIFY(QDir().mkpath(outside));
++		if (!QFile::link(outside, QDir(root).filePath("redirect")))
++		{
++			QSKIP("Symlink creation is unavailable");
++		}
++
++		const QString output = safeArchiveExtractionPath(root, "redirect/file.txt");
++		QVERIFY(!output.isEmpty());
++		QVERIFY(!archiveExtractionPathIsSafe(root, output));
++	}
++};
++
++QTEST_APPLESS_MAIN(TestScmArchiveExtractionPath)
++#include "testScmArchiveExtractionPath.moc"

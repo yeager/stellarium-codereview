@@ -482,3 +482,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0418 | Medium | [Validate supernova peak dates](reports/0418-validate-supernova-peak-dates.md) | [patch](patches/0418-validate-supernova-peak-dates.patch) |
 | 0419 | Medium | [Reject unsupported meteor shower activity years](reports/0419-reject-invalid-meteor-shower-years.md) | [patch](patches/0419-reject-invalid-meteor-shower-years.patch) |
 | 0420 | Medium | [Reject collinear Sky Culture Maker artwork anchors](reports/0420-reject-collinear-skculture-artwork-anchors.md) | [patch](patches/0420-reject-collinear-skculture-artwork-anchors.patch) |
+| 0421 | High | [Confine Sky Culture Maker archive extraction](reports/0421-confine-skyculture-archive-extraction.md) | [patch](patches/0421-confine-skyculture-archive-extraction.patch) |

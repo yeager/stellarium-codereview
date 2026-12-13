@@ -418,3 +418,4 @@ patches/0417-reject-invalid-telescope-focal-length.patch
 patches/0418-validate-supernova-peak-dates.patch
 patches/0419-reject-invalid-meteor-shower-years.patch
 patches/0420-reject-collinear-skculture-artwork-anchors.patch
+patches/0421-confine-skyculture-archive-extraction.patch

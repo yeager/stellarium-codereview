@@ -5131,6 +5131,20 @@
         "src/CMakeLists.txt",
         "src/tests/testScmArtworkAnchorGeometry.cpp"
       ]
+    },
+    {
+      "id": "0421",
+      "title": "Confine Sky Culture Maker archive extraction",
+      "patch": "patches/0421-confine-skyculture-archive-extraction.patch",
+      "report": "reports/0421-confine-skyculture-archive-extraction.md",
+      "sha256": "792f128ee8bd2e4663b9a25f34428ce09e8cf8dc0532547fdb2521babd2e7c8c",
+      "files": [
+        "plugins/SkyCultureMaker/src/CMakeLists.txt",
+        "plugins/SkyCultureMaker/src/ScmArchiveExtractionPath.hpp",
+        "plugins/SkyCultureMaker/src/gui/ScmConvertDialog.cpp",
+        "plugins/SkyCultureMaker/src/test/CMakeLists.txt",
+        "plugins/SkyCultureMaker/src/test/testScmArchiveExtractionPath.cpp"
+      ]
     }
   ]
 }
