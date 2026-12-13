@@ -4691,6 +4691,19 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0387",
+      "title": "Reject truncated DSO catalog records",
+      "patch": "patches/0387-reject-truncated-dso-catalog-records.patch",
+      "report": "reports/0387-reject-truncated-dso-catalog-records.md",
+      "sha256": "7f5f2e40c75ab69c743ecfbcef572799dee6bcc9b6a18575688b9649c377ed00",
+      "files": [
+        "src/core/modules/Nebula.cpp",
+        "src/core/modules/Nebula.hpp",
+        "src/core/modules/NebulaMgr.cpp",
+        "src/tests/testNebulaCatalogRecords.cpp"
+      ]
     }
   ]
 }

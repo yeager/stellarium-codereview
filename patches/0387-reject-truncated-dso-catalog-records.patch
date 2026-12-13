@@ -1,0 +1,107 @@
+diff --git a/src/core/modules/Nebula.cpp b/src/core/modules/Nebula.cpp
+index 820808f..101d2e6 100644
+--- a/src/core/modules/Nebula.cpp
++++ b/src/core/modules/Nebula.cpp
+@@ -1241,9 +1241,9 @@ QString Nebula::getDSODesignationWIC() const
+ }
+ 
+ 
+-void Nebula::readDSO(QDataStream &in)
++bool Nebula::readDSO(QDataStream &in)
+ {
+-	float	ra, dec;
++	float	ra = 0.f, dec = 0.f;
+ 	unsigned int oType; // Kludge for MSVC2017
+ 
+ 	in	>> DSO_nb >> ra >> dec >> bMag >> vMag >> oType >> mTypeString >> majorAxisSize >> minorAxisSize
+@@ -1252,6 +1252,9 @@ void Nebula::readDSO(QDataStream &in)
+ 		>> Mel_nb >> PGC_nb >> UGC_nb >> Ced_nb >> Arp_nb >> VV_nb >> PK_nb >> PNG_nb >> SNRG_nb >> ACO_nb
+ 		>> HCG_nb >> ESO_nb >> VdBH_nb >> DWB_nb >> Tr_nb >> St_nb >> Ru_nb >> VdBHa_nb;
+ 
++	if (in.status() != QDataStream::Ok)
++		return false;
++
+ 	Ced_nb = Ced_nb.trimmed();
+ 	PK_nb = PK_nb.trimmed();
+ 	PNG_nb = PNG_nb.trimmed();
+@@ -1299,6 +1302,7 @@ void Nebula::readDSO(QDataStream &in)
+ 	Q_ASSERT(fabs(XYZ.normSquared()-1.)<1e-9);
+ 	nType = static_cast<Nebula::NebulaType>(oType);
+ 	pointRegion = SphericalRegionP(new SphericalPoint(getJ2000EquatorialPos(Q_NULLPTR)));
++	return true;
+ }
+ 
+ bool Nebula::objectInDisplayedType() const
+diff --git a/src/core/modules/Nebula.hpp b/src/core/modules/Nebula.hpp
+index 8c9c766..aaa1174 100644
+--- a/src/core/modules/Nebula.hpp
++++ b/src/core/modules/Nebula.hpp
+@@ -296,7 +296,8 @@ private:
+ 		}
+ 	}	
+ 
+-	void readDSO(QDataStream& in);
++	friend class TestNebulaCatalogRecords;
++	bool readDSO(QDataStream& in);
+ 
+ 	void drawLabel(StelPainter& sPainter, float maxMagLabel) const;
+ 	void drawHints(StelPainter& sPainter, float maxMagHints, StelCore *core) const;
+diff --git a/src/core/modules/NebulaMgr.cpp b/src/core/modules/NebulaMgr.cpp
+index 7cec1d6..4e92e0d 100644
+--- a/src/core/modules/NebulaMgr.cpp
++++ b/src/core/modules/NebulaMgr.cpp
+@@ -1620,7 +1620,11 @@ bool NebulaMgr::loadDSOCatalog(const QString &filename)
+ 		{
+ 			// Create a new Nebula record
+ 			NebulaP e = NebulaP(new Nebula);
+-			e->readDSO(ins);
++			if (!e->readDSO(ins))
++			{
++				qWarning() << "Truncated DSO catalog record" << totalRecords;
++				return false;
++			}
+ 
+ 			dsoArray.append(e);
+ 			nebGrid.insert(qSharedPointerCast<StelRegionObject>(e));
+diff --git a/src/tests/testNebulaCatalogRecords.cpp b/src/tests/testNebulaCatalogRecords.cpp
+index d95d076..79f13f6 100644
+--- a/src/tests/testNebulaCatalogRecords.cpp
++++ b/src/tests/testNebulaCatalogRecords.cpp
+@@ -1,8 +1,10 @@
+ #include <QtTest>
+ 
+ #include <limits>
++#include <QDataStream>
+ 
+ #include "core/modules/NebulaMgr.hpp"
++#include "core/modules/Nebula.hpp"
+ 
+ class TestNebulaCatalogRecords : public QObject
+ {
+@@ -18,6 +20,7 @@ private slots:
+ 	void validatesDsoSizeRange();
+ 	void rejectsMalformedCatalogNumbers();
+ 	void validatesSexagesimalCatalogCoordinates();
++	void rejectsTruncatedSerializedCatalogRecords();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestNebulaCatalogRecords)
+@@ -68,6 +71,18 @@ void TestNebulaCatalogRecords::acceptsThreeFieldsIncludingEmptyValues()
+ 	QVERIFY(NebulaMgr::isValidDSODiscoveryRecord(QStringList{"M31", "1923", "Edwin Hubble"}));
+ }
+ 
++void TestNebulaCatalogRecords::rejectsTruncatedSerializedCatalogRecords()
++{
++	QByteArray data;
++	QDataStream output(&data, QIODevice::WriteOnly);
++	output << quint32(123) << 12.5f;
++
++	QDataStream input(data);
++	Nebula nebula;
++	QVERIFY(!nebula.readDSO(input));
++	QVERIFY(input.status() != QDataStream::Ok);
++}
++
+ #include "testNebulaCatalogRecords.moc"
+ 
+ void TestNebulaCatalogRecords::validatesDsoSizeRange()
