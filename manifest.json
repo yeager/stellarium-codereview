@@ -5492,6 +5492,18 @@
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp",
         "plugins/SolarSystemEditor/src/MpcCometOrbitValidity.hpp"
       ]
+    },
+    {
+      "id": "0452",
+      "title": "Stabilize Mosaic Camera coordinate normalization",
+      "patch": "patches/0452-stabilize-mosaic-camera-coordinate-normalization.patch",
+      "report": "reports/0452-stabilize-mosaic-camera-coordinate-normalization.md",
+      "sha256": "dc12bb03b7b8ac2d2aabe0cdbed6803245e455e31ffc6836990d2b2581fc3b47",
+      "files": [
+        "plugins/MosaicCamera/src/MosaicCameraJson.hpp",
+        "plugins/MosaicCamera/src/MosaicCamera.cpp",
+        "plugins/MosaicCamera/src/test/testMosaicCamera.cpp"
+      ]
     }
   ]
 }
