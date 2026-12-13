@@ -5137,7 +5137,7 @@
       "title": "Confine Sky Culture Maker archive extraction",
       "patch": "patches/0421-confine-skyculture-archive-extraction.patch",
       "report": "reports/0421-confine-skyculture-archive-extraction.md",
-      "sha256": "792f128ee8bd2e4663b9a25f34428ce09e8cf8dc0532547fdb2521babd2e7c8c",
+      "sha256": "e5ca91bd307780ffa68e1068e4fd10262f6ecceb42c072c1eaab47a48fa40ebd",
       "files": [
         "plugins/SkyCultureMaker/src/CMakeLists.txt",
         "plugins/SkyCultureMaker/src/ScmArchiveExtractionPath.hpp",
