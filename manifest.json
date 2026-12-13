@@ -4090,6 +4090,19 @@
         "src/core/modules/SolarSystem.cpp",
         "src/tests/testEphemerisDataStep.cpp"
       ]
+    },
+    {
+      "id": "0338",
+      "title": "Keep ephemeris paths grouped by object",
+      "patch": "patches/0338-group-ephemeris-paths-by-object.patch",
+      "report": "reports/0338-group-ephemeris-paths-by-object.md",
+      "sha256": "42f87a38e4640719a8b779a01108bb40e99ebfc3a455d14d82e39a06afb729bd",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/EphemerisLineSegments.hpp",
+        "src/core/modules/SolarSystem.cpp",
+        "src/tests/testEphemerisLineSegments.cpp"
+      ]
     }
   ]
 }

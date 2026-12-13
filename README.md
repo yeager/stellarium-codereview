@@ -399,3 +399,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0335 | Medium | [Load multiple OBJ material libraries](reports/0335-load-multiple-obj-material-libraries.md) | [patch](patches/0335-load-multiple-obj-material-libraries.patch) |
 | 0336 | Medium | [Skip degenerate OBJ faces](reports/0336-skip-degenerate-obj-faces.md) | [patch](patches/0336-skip-degenerate-obj-faces.patch) |
 | 0337 | Medium | [Clamp ephemeris marker step](reports/0337-clamp-ephemeris-data-step.md) | [patch](patches/0337-clamp-ephemeris-data-step.patch) |
+| 0338 | Medium | [Keep ephemeris paths grouped by object](reports/0338-group-ephemeris-paths-by-object.md) | [patch](patches/0338-group-ephemeris-paths-by-object.patch) |

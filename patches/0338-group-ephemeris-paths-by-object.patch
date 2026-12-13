@@ -1,0 +1,132 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index bb46f4a..22c2ca6 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -816,6 +816,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testEphemerisDataStep testEphemerisDataStep)
+      SET_TARGET_PROPERTIES(testEphemerisDataStep PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testEphemerisLineSegments tests/testEphemerisLineSegments.cpp)
++     TARGET_LINK_LIBRARIES(testEphemerisLineSegments ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testEphemerisLineSegments)
++     ADD_TEST(testEphemerisLineSegments testEphemerisLineSegments)
++     SET_TARGET_PROPERTIES(testEphemerisLineSegments PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testStelFileMgr_SRCS
+           tests/testStelFileMgr.hpp
+           tests/testStelFileMgr.cpp
+diff --git a/src/core/modules/EphemerisLineSegments.hpp b/src/core/modules/EphemerisLineSegments.hpp
+new file mode 100644
+index 0000000..19154da
+--- /dev/null
++++ b/src/core/modules/EphemerisLineSegments.hpp
+@@ -0,0 +1,22 @@
++#ifndef STEL_EPHEMERIS_LINE_SEGMENTS_HPP
++#define STEL_EPHEMERIS_LINE_SEGMENTS_HPP
++
++#include <QVector>
++
++namespace EphemerisLineSegments
++{
++template<typename ObjectId>
++QVector<QVector<int>> groupContiguousObjects(const QVector<ObjectId>& objectIds)
++{
++	QVector<QVector<int>> segments;
++	for (int i = 0; i < objectIds.size(); ++i)
++	{
++		if (segments.isEmpty() || objectIds[i] != objectIds[segments.last().first()])
++			segments.append(QVector<int>());
++		segments.last().append(i);
++	}
++	return segments;
++}
++}
++
++#endif
+diff --git a/src/core/modules/SolarSystem.cpp b/src/core/modules/SolarSystem.cpp
+index eb6aa2b..db594c1 100644
+--- a/src/core/modules/SolarSystem.cpp
++++ b/src/core/modules/SolarSystem.cpp
+@@ -25,6 +25,7 @@
+ 
+ #include "SolarSystem.hpp"
+ #include "EphemerisDataStep.hpp"
++#include "EphemerisLineSegments.hpp"
+ #include "DisplayScale.hpp"
+ #include "MoonScaleFovRange.hpp"
+ #include "StelTexture.hpp"
+@@ -2292,20 +2293,22 @@ void SolarSystem::drawEphemerisLine(const StelCore *core)
+ 	if (!fuzzyEquals(lineThickness, oldLineThickness))
+ 		sPainter.setLineWidth(lineThickness);
+ 
+-	Vec3f color;
+-	QVector<Vec3d> vertexArray;
+-	QVector<Vec4f> colorArray;
+-	const int limit = getEphemerisDataLimit();
+-	const int nsize = static_cast<int>(size/limit);
+-	vertexArray.resize(nsize);
+-	colorArray.resize(nsize);
+-	for (int j=0; j<limit; j++)
+-	{
+-		for (int i =0; i < nsize; i++)
++	QVector<PlanetP> objectIds;
++	objectIds.reserve(size);
++	for (const Ephemeris& item : std::as_const(AstroCalcDialog::EphemerisList))
++		objectIds.append(item.sso);
++	for (const QVector<int>& segment : EphemerisLineSegments::groupContiguousObjects(objectIds))
++	{
++		QVector<Vec3d> vertexArray;
++		QVector<Vec4f> colorArray;
++		vertexArray.reserve(segment.size());
++		colorArray.reserve(segment.size());
++		for (int index : segment)
+ 		{
+-			color = getEphemerisMarkerColor(AstroCalcDialog::EphemerisList[i + j*nsize].colorIndex);
+-			colorArray[i]=Vec4f(color, 1.0f);
+-			vertexArray[i]=AstroCalcDialog::EphemerisList[i + j*nsize].coord;
++			const Ephemeris& item = AstroCalcDialog::EphemerisList[index];
++			const Vec3f color = getEphemerisMarkerColor(item.colorIndex);
++			vertexArray.append(item.coord);
++			colorArray.append(Vec4f(color, 1.0f));
+ 		}
+ 		sPainter.drawPath(vertexArray, colorArray);
+ 	}
+diff --git a/src/tests/testEphemerisLineSegments.cpp b/src/tests/testEphemerisLineSegments.cpp
+new file mode 100644
+index 0000000..25c5b3a
+--- /dev/null
++++ b/src/tests/testEphemerisLineSegments.cpp
+@@ -0,0 +1,33 @@
++#include <QtTest>
++
++#include "core/modules/EphemerisLineSegments.hpp"
++
++class TestEphemerisLineSegments : public QObject
++{
++	Q_OBJECT
++private slots:
++	void splitsWhenObjectChanges();
++	void keepsAllPointsAndSingleObjectPaths();
++};
++
++void TestEphemerisLineSegments::splitsWhenObjectChanges()
++{
++	const auto segments = EphemerisLineSegments::groupContiguousObjects(QVector<int>{1, 1, 1, 2, 2, 1});
++	QCOMPARE(segments.size(), 3);
++	QCOMPARE(segments[0], QVector<int>({0, 1, 2}));
++	QCOMPARE(segments[1], QVector<int>({3, 4}));
++	QCOMPARE(segments[2], QVector<int>({5}));
++}
++
++void TestEphemerisLineSegments::keepsAllPointsAndSingleObjectPaths()
++{
++	const auto segments = EphemerisLineSegments::groupContiguousObjects(QVector<int>{4, 4, 4, 4, 7, 7, 7});
++	QCOMPARE(segments.size(), 2);
++	QCOMPARE(segments[0].size(), 4);
++	QCOMPARE(segments[1].size(), 3);
++	QCOMPARE(segments[0].last(), 3);
++	QCOMPARE(segments[1].last(), 6);
++}
++
++QTEST_GUILESS_MAIN(TestEphemerisLineSegments)
++#include "testEphemerisLineSegments.moc"
