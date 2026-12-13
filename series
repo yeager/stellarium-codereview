@@ -394,3 +394,4 @@ patches/0393-bind-location-permission-callbacks-to-manager-lifetime.patch
 patches/0394-reject-angle-measurement-points-outside-projection.patch
 patches/0395-compare-hips-versions-without-overflow.patch
 patches/0396-schedule-failed-multilevel-json-tiles-for-cleanup.patch
+patches/0397-delete-completed-hips-source-replies.patch

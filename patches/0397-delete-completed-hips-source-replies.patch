@@ -1,0 +1,67 @@
+diff --git a/src/core/NetworkReplyCleanup.hpp b/src/core/NetworkReplyCleanup.hpp
+index 44c41f3..432860c 100644
+--- a/src/core/NetworkReplyCleanup.hpp
++++ b/src/core/NetworkReplyCleanup.hpp
+@@ -6,6 +6,12 @@
+ 
+ namespace NetworkReplyCleanup
+ {
++inline void scheduleDeleteLater(QNetworkReply* reply)
++{
++	if (reply)
++		reply->deleteLater();
++}
++
+ inline void abortAndDeleteLater(QNetworkReply*& reply, QObject* receiver)
+ {
+ 	if (!reply)
+diff --git a/src/core/modules/HipsMgr.cpp b/src/core/modules/HipsMgr.cpp
+index 63f663d..f6ba352 100644
+--- a/src/core/modules/HipsMgr.cpp
++++ b/src/core/modules/HipsMgr.cpp
+@@ -24,6 +24,7 @@
+ #include "StelApp.hpp"
+ #include "StelTranslator.hpp"
+ #include "StelUtils.hpp"
++#include "NetworkReplyCleanup.hpp"
+ 
+ #include <QNetworkReply>
+ #include <QSettings>
+@@ -137,6 +138,7 @@ void HipsMgr::loadSources()
+ 		QNetworkReply* networkReply = StelApp::getInstance().getNetworkAccessManager()->get(req);
+ 		connect(networkReply, &QNetworkReply::finished, this, [=] {
+ 			QByteArray data = networkReply->readAll();
++			NetworkReplyCleanup::scheduleDeleteLater(networkReply);
+ 			QList<HipsSurveyP> newSurveys = HipsSurvey::parseHipslist(source.toString(), data);
+ 			for (HipsSurveyP &survey: newSurveys)
+ 			{
+diff --git a/src/tests/testNetworkReplyCleanup.cpp b/src/tests/testNetworkReplyCleanup.cpp
+index 9159dbf..61d6288 100644
+--- a/src/tests/testNetworkReplyCleanup.cpp
++++ b/src/tests/testNetworkReplyCleanup.cpp
+@@ -43,6 +43,7 @@ private slots:
+ 	void acceptsNullReply();
+ 	void identifiesOnlyTheCurrentReply();
+ 	void failedJsonLoadsAreScheduledForDeletion();
++	void schedulesCompletedRepliesForDeletion();
+ };
+ 
+ void TestNetworkReplyCleanup::disconnectsBeforeAbortAndDeletesReply()
+@@ -98,5 +99,17 @@ void TestNetworkReplyCleanup::failedJsonLoadsAreScheduledForDeletion()
+ 	QCOMPARE(deletionTime, 12.5);
+ }
+ 
++void TestNetworkReplyCleanup::schedulesCompletedRepliesForDeletion()
++{
++	QNetworkAccessManager manager;
++	auto* const rawReply = new FakeReply(&manager);
++	QPointer<FakeReply> reply(rawReply);
++
++	NetworkReplyCleanup::scheduleDeleteLater(rawReply);
++	QVERIFY(!reply.isNull());
++	QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
++	QVERIFY(reply.isNull());
++}
++
+ QTEST_GUILESS_MAIN(TestNetworkReplyCleanup)
+ #include "testNetworkReplyCleanup.moc"

@@ -4815,6 +4815,18 @@
         "src/core/MultiLevelJsonLoadState.hpp",
         "src/tests/testNetworkReplyCleanup.cpp"
       ]
+    },
+    {
+      "id": "0397",
+      "title": "Delete completed HiPS source replies",
+      "patch": "patches/0397-delete-completed-hips-source-replies.patch",
+      "report": "reports/0397-delete-completed-hips-source-replies.md",
+      "sha256": "98791d8923b765dafd93dc6c278c559faf40e88fd3db4e18b9f47ffc1f1d7641",
+      "files": [
+        "src/core/NetworkReplyCleanup.hpp",
+        "src/core/modules/HipsMgr.cpp",
+        "src/tests/testNetworkReplyCleanup.cpp"
+      ]
     }
   ]
 }
