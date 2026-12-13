@@ -1,0 +1,22 @@
+diff --git a/src/core/StelLocationMgr.cpp b/src/core/StelLocationMgr.cpp
+index 89fc8ec..38b6adc 100644
+--- a/src/core/StelLocationMgr.cpp
++++ b/src/core/StelLocationMgr.cpp
+@@ -1006,7 +1006,7 @@ void StelLocationMgr::locationFromIP()
+ 	// Try to get high-precision location first
+ 	locationPermission.setAccuracy(QLocationPermission::Precise);
+ 	qCDebug(LocIP) << "Requesting permission to access precise location...";
+-	qApp->requestPermission(locationPermission, [this](const QPermission &permission)
++	qApp->requestPermission(locationPermission, this, [this](const QPermission &permission)
+ 	{
+ 		if (permission.status() == Qt::PermissionStatus::Granted)
+ 		{
+@@ -1019,7 +1019,7 @@ void StelLocationMgr::locationFromIP()
+ 		qCDebug(LocIP) << "Precise location permission DENIED, trying coarse location...";
+ 		QLocationPermission locationPermission;
+ 		locationPermission.setAccuracy(QLocationPermission::Approximate);
+-		qApp->requestPermission(locationPermission, [this](const QPermission &permission)
++		qApp->requestPermission(locationPermission, this, [this](const QPermission &permission)
+ 		{
+ 			if (permission.status() == Qt::PermissionStatus::Granted)
+ 			{

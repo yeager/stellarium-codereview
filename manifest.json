@@ -4768,6 +4768,16 @@
         "plugins/SkyCultureMaker/src/ScmConstellation.cpp",
         "plugins/SkyCultureMaker/src/ScmConstellation.hpp"
       ]
+    },
+    {
+      "id": "0393",
+      "title": "Bind location permission callbacks to the manager lifetime",
+      "patch": "patches/0393-bind-location-permission-callbacks-to-manager-lifetime.patch",
+      "report": "reports/0393-bind-location-permission-callbacks-to-manager-lifetime.md",
+      "sha256": "27138366251c572d2dd7ee2b2a864edd2595241cfd6c69bbd51fb30ace569eaa",
+      "files": [
+        "src/core/StelLocationMgr.cpp"
+      ]
     }
   ]
 }

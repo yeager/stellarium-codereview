@@ -390,3 +390,4 @@ patches/0389-match-catalog-download-replies.patch
 patches/0390-keep-satellite-import-idle-without-requests.patch
 patches/0391-validate-preset-sky-time-before-timezone-conversion.patch
 patches/0392-remove-dangling-constellation-style-callbacks.patch
+patches/0393-bind-location-permission-callbacks-to-manager-lifetime.patch
