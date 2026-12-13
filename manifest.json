@@ -4890,6 +4890,19 @@
         "src/core/modules/Planet.hpp",
         "src/tests/testFutureResultOwnership.cpp"
       ]
+    },
+    {
+      "id": "0403",
+      "title": "Parent the TelescopeTCP socket",
+      "patch": "patches/0403-parent-telescope-tcp-socket.patch",
+      "report": "reports/0403-parent-telescope-tcp-socket.md",
+      "sha256": "e6f59ac8bea41a822ff75d0900d03e06a1abeb8ff4201e7c05cf844d8a58977b",
+      "files": [
+        "plugins/TelescopeControl/src/CMakeLists.txt",
+        "plugins/TelescopeControl/src/TelescopeClient.cpp",
+        "plugins/TelescopeControl/src/test/CMakeLists.txt",
+        "plugins/TelescopeControl/src/test/testTelescopeTcpSocketOwnership.cpp"
+      ]
     }
   ]
 }

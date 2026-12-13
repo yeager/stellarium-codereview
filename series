@@ -400,3 +400,4 @@ patches/0399-preserve-star-list-final-line.patch
 patches/0400-delete-remotesync-peers-before-handlers.patch
 patches/0401-validate-linked-hips-order-ranges.patch
 patches/0402-keep-planet-obj-loads-independent-of-owner.patch
+patches/0403-parent-telescope-tcp-socket.patch

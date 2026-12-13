@@ -1,0 +1,68 @@
+diff --git a/plugins/TelescopeControl/src/CMakeLists.txt b/plugins/TelescopeControl/src/CMakeLists.txt
+index b8269b6..10856cf 100644
+--- a/plugins/TelescopeControl/src/CMakeLists.txt
++++ b/plugins/TelescopeControl/src/CMakeLists.txt
+@@ -75,3 +75,7 @@ SET_TARGET_PROPERTIES(TelescopeControl-static PROPERTIES COMPILE_FLAGS "-DQT_STA
+ ADD_DEPENDENCIES(AllStaticPlugins TelescopeControl-static)
+ 
+ SET_TARGET_PROPERTIES(TelescopeControl-static PROPERTIES FOLDER "plugins/TelescopeControl")
++
++IF(ENABLE_TESTING)
++    add_subdirectory(test)
++ENDIF()
+diff --git a/plugins/TelescopeControl/src/TelescopeClient.cpp b/plugins/TelescopeControl/src/TelescopeClient.cpp
+index 3350bcb..376e7f9 100644
+--- a/plugins/TelescopeControl/src/TelescopeClient.cpp
++++ b/plugins/TelescopeControl/src/TelescopeClient.cpp
+@@ -197,7 +197,7 @@ qint64 TelescopeClient::getNow(void)
+ TelescopeTCP::TelescopeTCP(const QString& name, const QString& params, TelescopeControl::Equinox eq, int slot)
+ 	: TelescopeClient(name, slot)
+ 	, port(0)
+-	, tcpSocket(new QTcpSocket())
++	, tcpSocket(new QTcpSocket(this))
+ 	, end_of_timeout(0)
+ 	, time_delay(0)
+ 	, equinox(eq)
+diff --git a/plugins/TelescopeControl/src/test/CMakeLists.txt b/plugins/TelescopeControl/src/test/CMakeLists.txt
+new file mode 100644
+index 0000000..9399206
+--- /dev/null
++++ b/plugins/TelescopeControl/src/test/CMakeLists.txt
+@@ -0,0 +1,4 @@
++ADD_EXECUTABLE(testTelescopeTcpSocketOwnership testTelescopeTcpSocketOwnership.cpp)
++TARGET_LINK_LIBRARIES(testTelescopeTcpSocketOwnership Qt${QT_VERSION_MAJOR}::Test TelescopeControl-static stelMain)
++ADD_TEST(testTelescopeTcpSocketOwnership testTelescopeTcpSocketOwnership)
++SET_TARGET_PROPERTIES(testTelescopeTcpSocketOwnership PROPERTIES FOLDER "plugins/TelescopeControl/test")
+diff --git a/plugins/TelescopeControl/src/test/testTelescopeTcpSocketOwnership.cpp b/plugins/TelescopeControl/src/test/testTelescopeTcpSocketOwnership.cpp
+new file mode 100644
+index 0000000..7b68574
+--- /dev/null
++++ b/plugins/TelescopeControl/src/test/testTelescopeTcpSocketOwnership.cpp
+@@ -0,0 +1,27 @@
++#include <QtTest>
++
++#include <QPointer>
++
++#include <memory>
++
++#include "TelescopeClient.hpp"
++
++class TestTelescopeTcpSocketOwnership : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void deletesSocketWithClient()
++	{
++		std::unique_ptr<TelescopeClient> client(TelescopeClient::create("Test:TCP:J2000:127.0.0.1:10000:500000"));
++		QVERIFY(client);
++
++		QPointer<QTcpSocket> socket = client->findChild<QTcpSocket*>();
++		QVERIFY(socket);
++		client.reset();
++		QVERIFY(socket.isNull());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestTelescopeTcpSocketOwnership)
++#include "testTelescopeTcpSocketOwnership.moc"
