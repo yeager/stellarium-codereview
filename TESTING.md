@@ -754,3 +754,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testSatellites stellarium
 "$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites" testSatelliteCsvFieldEscaping
 "$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites"
 ```
+
+
+For persistent JSON write paths, build the application and run the JSON parser tests:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelJsonParser stellarium
+"$STELLARIUM_BUILD_DIR/src/testStelJsonParser"
+```

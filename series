@@ -302,3 +302,4 @@ patches/0301-validate-alpaca-response-fields.patch
 patches/0302-parse-satellite-sources-atomically.patch
 patches/0303-escape-astrocatalog-csv-fields.patch
 patches/0304-escape-satellite-flare-csv-fields.patch
+patches/0305-write-persistent-json-atomically.patch

@@ -3699,6 +3699,21 @@
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
       ]
+    },
+    {
+      "id": "0305",
+      "title": "Write persistent JSON atomically",
+      "patch": "patches/0305-write-persistent-json-atomically.patch",
+      "report": "reports/0305-write-persistent-json-atomically.md",
+      "sha256": "333538a51d5d78e4ed712586931177669e2e110e26b32e35668e626b37faf58a",
+      "files": [
+        "plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp",
+        "plugins/TelescopeControl/src/TelescopeControl.cpp",
+        "plugins/TelescopeControl/src/gui/SlewDialog.cpp",
+        "src/core/modules/CustomObjectMgr.cpp",
+        "src/core/modules/StarMgr.cpp",
+        "src/gui/AstroCalcDialog.cpp"
+      ]
     }
   ]
 }
