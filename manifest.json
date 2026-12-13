@@ -4399,6 +4399,17 @@
         "src/core/StelProjectorClasses.cpp",
         "src/tests/testStelProjector.cpp"
       ]
+    },
+    {
+      "id": "0363",
+      "title": "Reject singular plate-solver matrices",
+      "patch": "patches/0363-reject-singular-plate-solver-matrices.patch",
+      "report": "reports/0363-reject-singular-plate-solver-matrices.md",
+      "sha256": "74f81cb096853ec4899306b3bbf327d34b8507b7cabf519b28f31e72c9d19a1b",
+      "files": [
+        "plugins/NebulaTextures/src/PlateSolver.cpp",
+        "plugins/NebulaTextures/src/testPlateSolver.cpp"
+      ]
     }
   ]
 }
