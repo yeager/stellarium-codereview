@@ -1,0 +1,2 @@
+overlap cleanup: previous reply released=yes, current reply retained=yes
+The local Qt 6 runtime harness compiled production OnlineQueries::queryAAVSO() and HipOnlineQuery.cpp.

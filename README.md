@@ -488,3 +488,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0424 | High | [Bound aircraft angle normalization](reports/0424-bound-aircraft-angle-normalization.md) | [patch](patches/0424-bound-aircraft-angle-normalization.patch) |
 | 0425 | Medium | [Fall back from invalid spherical mirror projector positions](reports/0425-fallback-for-invalid-spheric-mirror-projectors.md) | [patch](patches/0425-fallback-for-invalid-spheric-mirror-projectors.patch) |
 | 0426 | Medium | [Detect right-to-left regional locales](reports/0426-detect-regional-rtl-locales.md) | [patch](patches/0426-detect-regional-rtl-locales.patch) |
+| 0427 | Medium | [Calculate hour angle from unrefracted coordinates](reports/0427-calculate-hour-angle-before-refraction.md) | [patch](patches/0427-calculate-hour-angle-before-refraction.patch) |
+| 0428 | Medium | [Cancel a previous AAVSO query before replacement](reports/0428-cancel-previous-aavso-query.md) | [patch](patches/0428-cancel-previous-aavso-query.patch) |

@@ -1,0 +1,15 @@
+--- a/plugins/OnlineQueries/src/OnlineQueries.cpp
++++ b/plugins/OnlineQueries/src/OnlineQueries.cpp
+@@ -255,6 +255,12 @@
+ 		return;
+ 
+ 	int hipNr=hipStr.split(' ').at(1).toInt();
++	if (hipOnlineReply)
++	{
++		disconnect(hipOnlineReply, &HipOnlineReply::statusChanged, this, &OnlineQueries::onAavsoHipQueryStatusChanged);
++		hipOnlineReply->deleteLater();
++		hipOnlineReply = nullptr;
++	}
+ 	hipOnlineReply=hipQuery->lookup(aavsoHipUrl, hipNr);
+ 
+ 	// This only delivers the OID for the second AAVSO query

@@ -5208,6 +5208,26 @@
       "files": [
         "src/core/StelLocaleMgr.cpp"
       ]
+    },
+    {
+      "id": "0427",
+      "title": "Calculate hour angle from unrefracted coordinates",
+      "patch": "patches/0427-calculate-hour-angle-before-refraction.patch",
+      "report": "reports/0427-calculate-hour-angle-before-refraction.md",
+      "sha256": "e8beb15d4f79122d502ee85a57bf14c22870a7e51481e22a22c97bac010a0b44",
+      "files": [
+        "plugins/PointerCoordinates/src/PointerCoordinates.cpp"
+      ]
+    },
+    {
+      "id": "0428",
+      "title": "Cancel a previous AAVSO query before replacement",
+      "patch": "patches/0428-cancel-previous-aavso-query.patch",
+      "report": "reports/0428-cancel-previous-aavso-query.md",
+      "sha256": "1c3377c4ee4d16fb92d06045dd8162ade6f31735a325e41b3eae3c21244f6a81",
+      "files": [
+        "plugins/OnlineQueries/src/OnlineQueries.cpp"
+      ]
     }
   ]
 }

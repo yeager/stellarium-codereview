@@ -1,0 +1,4 @@
+PointerCoordinates-static: build passed.
+Refraction harness: At geometric altitude 1 deg, the current apparent-to-unrefracted chain shifts declination by 21.81 arcmin.
+Harness source: tests/runtime/pointer-hour-angle-refraction.cpp
+Harness linked the configured build's RefractionExtinction.cpp object with Qt 6 Core/Gui/OpenGL.

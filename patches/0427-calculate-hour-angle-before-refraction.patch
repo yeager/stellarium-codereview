@@ -1,0 +1,12 @@
+--- a/plugins/PointerCoordinates/src/PointerCoordinates.cpp
++++ b/plugins/PointerCoordinates/src/PointerCoordinates.cpp
+@@ -286,8 +286,7 @@
+ 		case HourAngle:
+ 		{
+ 			const bool negHA=StelApp::getInstance().getFlagUseNegativeHourAngles();
+-			Vec3d v = core->j2000ToAltAz(mousePosition, StelCore::RefractionAuto);
+-			StelUtils::rectToSphe(&cx,&cy,Mat4d::zrotation(-core->getLocalSiderealTime())*core->altAzToEquinoxEqu(v, StelCore::RefractionOff));
++			StelUtils::rectToSphe(&cx,&cy,Mat4d::zrotation(-core->getLocalSiderealTime())*core->j2000ToEquinoxEqu(mousePosition, StelCore::RefractionOff));
+ 			cx = StelUtils::fmodpos(2.*M_PI-cx, 2.*M_PI);
+ 			coordsSystem = qc_("HA/Dec", "abbreviated in the plugin");
+ 			if (withDecimalDegree)
