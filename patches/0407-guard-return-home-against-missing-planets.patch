@@ -1,0 +1,127 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 77015c4..b9274b3 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -58,6 +58,7 @@ SET(stellarium_lib_SRCS
+      core/StelApp.hpp
+      core/StelCore.cpp
+      core/StelCore.hpp
++     core/ReturnHomeTarget.hpp
+      core/StelFileMgr.cpp
+      core/StelFileMgr.hpp
+      core/StelLocaleMgr.cpp
+@@ -803,6 +804,13 @@ IF(ENABLE_TESTING)
+      ADD_CUSTOM_TARGET(buildTests)
+      SET_TARGET_PROPERTIES(buildTests PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testReturnHomeTarget tests/testReturnHomeTarget.cpp)
++     TARGET_LINK_LIBRARIES(testReturnHomeTarget ${TESTS_LIBRARIES})
++     TARGET_INCLUDE_DIRECTORIES(testReturnHomeTarget PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
++     ADD_DEPENDENCIES(buildTests testReturnHomeTarget)
++     ADD_TEST(testReturnHomeTarget testReturnHomeTarget)
++     SET_TARGET_PROPERTIES(testReturnHomeTarget PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testDates_SRCS
+           tests/testDates.hpp
+           tests/testDates.cpp
+diff --git a/src/core/ReturnHomeTarget.hpp b/src/core/ReturnHomeTarget.hpp
+new file mode 100644
+index 0000000..8931943
+--- /dev/null
++++ b/src/core/ReturnHomeTarget.hpp
+@@ -0,0 +1,16 @@
++/*
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef RETURNHOMETARGET_HPP
++#define RETURNHOMETARGET_HPP
++
++namespace ReturnHomeTarget
++{
++inline bool isUsable(bool locationIsValid, bool planetWasFound)
++{
++	return locationIsValid && planetWasFound;
++}
++}
++
++#endif // RETURNHOMETARGET_HPP
+diff --git a/src/core/StelCore.cpp b/src/core/StelCore.cpp
+index f1094e1..d8d172a 100644
+--- a/src/core/StelCore.cpp
++++ b/src/core/StelCore.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "StelCore.hpp"
++#include "ReturnHomeTarget.hpp"
+ #include "ElapsedMilliseconds.hpp"
+ #include "DeltaTAlgorithmValidation.hpp"
+ #include "TimeRateValidation.hpp"
+@@ -1219,12 +1220,21 @@ void StelCore::returnToHome()
+ 	else
+ 		loc = locationMgr.locationForString(defaultLocationID);
+ 
+-	if (loc.isValid())
+-		moveObserverTo(loc, conf->value("navigation/return_home_duration", 0.).toDouble()); // ability set a duration of movement (for a demo)
+-	else
++	const bool locationIsValid = loc.isValid();
++	if (!locationIsValid)
+ 		qWarning() << "Invalid location" << loc.serializeToLine();
+ 
+-	PlanetP p = GETSTELMODULE(SolarSystem)->searchByEnglishName(loc.planetName);
++	SolarSystem* solarSystem = GETSTELMODULE(SolarSystem);
++	PlanetP p;
++	if (locationIsValid && solarSystem)
++		p = solarSystem->searchByEnglishName(loc.planetName);
++	if (!ReturnHomeTarget::isUsable(locationIsValid, !p.isNull()))
++	{
++		qWarning() << "Cannot return to home location; its planet is unavailable:" << loc.planetName;
++		return;
++	}
++
++	moveObserverTo(loc, conf->value("navigation/return_home_duration", 0.).toDouble()); // ability set a duration of movement (for a demo)
+ 
+ 	LandscapeMgr* landscapeMgr = GETSTELMODULE(LandscapeMgr);
+ 	landscapeMgr->setCurrentLandscapeID(landscapeMgr->getDefaultLandscapeID());
+diff --git a/src/tests/testReturnHomeTarget.cpp b/src/tests/testReturnHomeTarget.cpp
+new file mode 100644
+index 0000000..0b76173
+--- /dev/null
++++ b/src/tests/testReturnHomeTarget.cpp
+@@ -0,0 +1,35 @@
++#include "core/ReturnHomeTarget.hpp"
++#include "core/StelLocation.hpp"
++
++#include <QtTest>
++
++class TestReturnHomeTarget : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void rejectsValidLocationWithMissingPlanet()
++	{
++		StelLocation location;
++		location.name = "Test location";
++		location.planetName = "No such planet";
++		location.role = QChar('X');
++		location.setLatitude(10.0f);
++		location.setLongitude(20.0f);
++		QVERIFY(location.isValid());
++		QVERIFY(!ReturnHomeTarget::isUsable(location.isValid(), false));
++	}
++
++	void rejectsInvalidLocation()
++	{
++		QVERIFY(!ReturnHomeTarget::isUsable(false, true));
++	}
++
++	void acceptsLocationWithKnownPlanet()
++	{
++		QVERIFY(ReturnHomeTarget::isUsable(true, true));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestReturnHomeTarget)
++#include "testReturnHomeTarget.moc"

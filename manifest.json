@@ -4942,6 +4942,19 @@
         "plugins/Scenery3d/src/test/CMakeLists.txt",
         "plugins/Scenery3d/src/test/testSceneShadowSplitWeight.cpp"
       ]
+    },
+    {
+      "id": "0407",
+      "title": "Guard return home against missing planets",
+      "patch": "patches/0407-guard-return-home-against-missing-planets.patch",
+      "report": "reports/0407-guard-return-home-against-missing-planets.md",
+      "sha256": "044b3a4c92df169bd6e242b2fab20022e8771fe0dc7e91ccc120f7e6527f9c50",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/ReturnHomeTarget.hpp",
+        "src/core/StelCore.cpp",
+        "src/tests/testReturnHomeTarget.cpp"
+      ]
     }
   ]
 }

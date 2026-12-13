@@ -404,3 +404,4 @@ patches/0403-parent-telescope-tcp-socket.patch
 patches/0404-reject-overflowing-asteroid-angles.patch
 patches/0405-preserve-observability-events-on-january-first.patch
 patches/0406-validate-shadow-split-weight.patch
+patches/0407-guard-return-home-against-missing-planets.patch

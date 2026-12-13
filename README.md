@@ -468,3 +468,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0404 | Medium | [Reject overflowing asteroid angle conversions](reports/0404-reject-overflowing-asteroid-angles.md) | [patch](patches/0404-reject-overflowing-asteroid-angles.patch) |
 | 0405 | Low | [Preserve Observability events on January 1](reports/0405-preserve-observability-events-on-january-first.md) | [patch](patches/0405-preserve-observability-events-on-january-first.patch) |
 | 0406 | Medium | [Validate the Scenery3d shadow split weight](reports/0406-validate-shadow-split-weight.md) | [patch](patches/0406-validate-shadow-split-weight.patch) |
+| 0407 | High | [Guard return home against missing planets](reports/0407-guard-return-home-against-missing-planets.md) | [patch](patches/0407-guard-return-home-against-missing-planets.patch) |
