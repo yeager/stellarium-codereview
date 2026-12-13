@@ -1,0 +1,108 @@
+diff --git a/plugins/SkyCultureMaker/src/ScmConstellation.cpp b/plugins/SkyCultureMaker/src/ScmConstellation.cpp
+index 6aca4aa..c713acc 100644
+--- a/plugins/SkyCultureMaker/src/ScmConstellation.cpp
++++ b/plugins/SkyCultureMaker/src/ScmConstellation.cpp
+@@ -32,24 +32,6 @@ scm::ScmConstellation::ScmConstellation(const QString &id, const std::vector<Con
+ 	, lines(lines)
+ 	, isDarkConstellation(isDarkConstellation)
+ {
+-	ConstellationMgr *constMgr = GETSTELMODULE(ConstellationMgr);
+-
+-	// Initial values
+-	constellationLineThickness = constMgr->getConstellationLineThickness();
+-	constellationNameFont.setPixelSize(constMgr->getFontSize());
+-	defaultConstellationLineColor = constMgr->getLinesColor();
+-	defaultConstellationNameColor = constMgr->getLabelsColor();
+-
+-	// Connections
+-	QObject::connect(constMgr, &ConstellationMgr::constellationLineThicknessChanged,
+-	                 [this](int v) { constellationLineThickness = v; });
+-	QObject::connect(constMgr, &ConstellationMgr::fontSizeChanged,
+-	                 [this](int v) { constellationNameFont.setPixelSize(v); });
+-	QObject::connect(constMgr, &ConstellationMgr::linesColorChanged,
+-	                 [this](const Vec3f &c) { defaultConstellationLineColor = c; });
+-	QObject::connect(constMgr, &ConstellationMgr::namesColorChanged,
+-	                 [this](const Vec3f &c) { defaultConstellationNameColor = c; });
+-
+ 	updateTextPosition();
+ }
+ 
+@@ -93,21 +75,24 @@ void scm::ScmConstellation::draw(StelCore *core) const
+ {
+ 	StelPainter painter(core->getProjection(drawFrame));
+ 	drawArtwork(core, painter);
+-	drawLines(painter, defaultConstellationLineColor);
+-	drawName(core, painter, defaultConstellationNameColor);
++	const ConstellationMgr *constMgr = GETSTELMODULE(ConstellationMgr);
++	drawLines(painter, constMgr->getLinesColor(), constMgr->getConstellationLineThickness(), constMgr->getFontSize());
++	drawName(core, painter, constMgr->getLabelsColor());
+ }
+ 
+-void scm::ScmConstellation::drawLines(StelPainter &sPainter, const Vec3f &lineColor) const
++void scm::ScmConstellation::drawLines(StelPainter &sPainter, const Vec3f &lineColor, const int lineThickness, const int fontSize) const
+ {
+ 	// set up painter
+ 	sPainter.setBlending(true);
+ 	sPainter.setLineSmooth(true);
+-	sPainter.setFont(constellationNameFont);
++	QFont font;
++	font.setPixelSize(fontSize);
++	sPainter.setFont(font);
+ 	sPainter.setColor(lineColor, 1.0f);
+ 	const float scale = sPainter.getProjector()->getScreenScale();
+-	if (constellationLineThickness > 1 || scale > 1.f)
++	if (lineThickness > 1 || scale > 1.f)
+ 	{
+-		sPainter.setLineWidth(constellationLineThickness * scale);
++		sPainter.setLineWidth(lineThickness * scale);
+ 	}
+ 
+ 	// draw lines
+@@ -117,7 +102,7 @@ void scm::ScmConstellation::drawLines(StelPainter &sPainter, const Vec3f &lineCo
+ 	}
+ 
+ 	// restore line properties
+-	if (constellationLineThickness > 1 || scale > 1.f)
++	if (lineThickness > 1 || scale > 1.f)
+ 	{
+ 		sPainter.setLineWidth(1); // restore thickness
+ 	}
+diff --git a/plugins/SkyCultureMaker/src/ScmConstellation.hpp b/plugins/SkyCultureMaker/src/ScmConstellation.hpp
+index 5b72c2e..6f83dda 100644
+--- a/plugins/SkyCultureMaker/src/ScmConstellation.hpp
++++ b/plugins/SkyCultureMaker/src/ScmConstellation.hpp
+@@ -144,7 +144,7 @@ public:
+ 	 * @param sPainter The painter used for drawing.
+ 	 * @param lineColor The color of the lines.
+ 	 */
+-	void drawLines(StelPainter &sPainter, const Vec3f &lineColor) const;
++	void drawLines(StelPainter &sPainter, const Vec3f &lineColor, int lineThickness, int fontSize) const;
+ 
+ 	/**
+ 	 * @brief Draws the label of the constellation.
+@@ -204,15 +204,6 @@ private:
+ 	/// Direction vector pointing on constellation name drawing position
+ 	Vec3d XYZname;
+ 
+-	/// The font used for constellation names
+-	QFont constellationNameFont;
+-
+-	/// The default color used for drawing the constellation
+-	Vec3f defaultConstellationLineColor = Vec3f(0.0f, 0.0f, 0.0f);
+-
+-	/// The default color used for drawing the constellation names
+-	Vec3f defaultConstellationNameColor = Vec3f(0.0f, 0.0f, 0.0f);
+-
+ 	/// Holds the artwork of this constellation.
+ 	ScmConstellationArtwork artwork;
+ 
+@@ -222,9 +213,6 @@ private:
+ 	/// Indicates if the constellation is a dark constellation.
+ 	bool isDarkConstellation = false;
+ 
+-	/// The thickness of the constellation lines.
+-	int constellationLineThickness = 1;
+-
+ 	/**
+ 	 * @brief Updates the XYZname that is used for the text position.
+ 	 */

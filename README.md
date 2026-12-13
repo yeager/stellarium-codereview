@@ -453,3 +453,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0389 | Medium | [Match catalog download replies](reports/0389-match-catalog-download-replies.md) | [patch](patches/0389-match-catalog-download-replies.patch) |
 | 0390 | Medium | [Keep satellite import idle when no requests start](reports/0390-keep-satellite-import-idle-without-requests.md) | [patch](patches/0390-keep-satellite-import-idle-without-requests.patch) |
 | 0391 | Low | [Validate preset sky time before timezone conversion](reports/0391-validate-preset-sky-time-before-timezone-conversion.md) | [patch](patches/0391-validate-preset-sky-time-before-timezone-conversion.patch) |
+| 0392 | High | [Remove dangling constellation style callbacks](reports/0392-remove-dangling-constellation-style-callbacks.md) | [patch](patches/0392-remove-dangling-constellation-style-callbacks.patch) |

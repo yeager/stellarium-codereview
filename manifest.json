@@ -4757,6 +4757,17 @@
         "src/core/StelCore.cpp",
         "src/tests/testJulianDayValidation.cpp"
       ]
+    },
+    {
+      "id": "0392",
+      "title": "Remove dangling constellation style callbacks",
+      "patch": "patches/0392-remove-dangling-constellation-style-callbacks.patch",
+      "report": "reports/0392-remove-dangling-constellation-style-callbacks.md",
+      "sha256": "d84888e550733900b1891792640dc455fa670e3162c56f94e2ec05dc2fe61087",
+      "files": [
+        "plugins/SkyCultureMaker/src/ScmConstellation.cpp",
+        "plugins/SkyCultureMaker/src/ScmConstellation.hpp"
+      ]
     }
   ]
 }
