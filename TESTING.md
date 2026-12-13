@@ -945,3 +945,11 @@ TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testTuiN
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/testTuiNodeNumeric" doubleDigitReplacesInitialValue
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/testTuiNodeNumeric"
 ```
+
+For TUI boolean signal counts, configure and run:
+
+```bash
+TMPDIR="$PWD/.build-tmp" cmake -S "$STELLARIUM_SOURCE_DIR" -B "$STELLARIUM_BUILD_DIR" -DENABLE_TESTING=ON
+TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testTuiNodeBool
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/testTuiNodeBool"
+```

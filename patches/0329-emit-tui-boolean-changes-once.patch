@@ -1,0 +1,70 @@
+diff --git a/plugins/TextUserInterface/src/CMakeLists.txt b/plugins/TextUserInterface/src/CMakeLists.txt
+index 515b818..bd9d7fc 100644
+--- a/plugins/TextUserInterface/src/CMakeLists.txt
++++ b/plugins/TextUserInterface/src/CMakeLists.txt
+@@ -52,6 +52,11 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testTuiNodeNumeric testTuiNodeNumeric)
+      SET_TARGET_PROPERTIES(testTuiNodeNumeric PROPERTIES FOLDER "plugins/TextUserInterface/test")
+ 
++     ADD_EXECUTABLE(testTuiNodeBool test/testTuiNodeBool.cpp)
++     TARGET_LINK_LIBRARIES(testTuiNodeBool Qt${QT_VERSION_MAJOR}::Test TextUserInterface-static stelMain)
++     ADD_TEST(testTuiNodeBool testTuiNodeBool)
++     SET_TARGET_PROPERTIES(testTuiNodeBool PROPERTIES FOLDER "plugins/TextUserInterface/test")
++
+      ADD_EXECUTABLE(testTuiNodeDateTime test/testTuiNodeDateTime.cpp)
+      TARGET_LINK_LIBRARIES(testTuiNodeDateTime Qt${QT_VERSION_MAJOR}::Test TextUserInterface-static stelMain)
+      ADD_TEST(testTuiNodeDateTime testTuiNodeDateTime)
+diff --git a/plugins/TextUserInterface/src/TuiNodeBool.cpp b/plugins/TextUserInterface/src/TuiNodeBool.cpp
+index 5563c56..6235281 100644
+--- a/plugins/TextUserInterface/src/TuiNodeBool.cpp
++++ b/plugins/TextUserInterface/src/TuiNodeBool.cpp
+@@ -42,7 +42,6 @@ TuiNodeResponse TuiNodeBool::handleEditingKey(int key)
+ 	else if (key==Qt::Key_1 || key==Qt::Key_Y || key==Qt::Key_T)
+ 	{
+ 		state = true;
+-		emit setValue(state);
+ 		response.accepted = true;
+ 		emit setValue(state);
+ 		return response;
+@@ -50,7 +49,6 @@ TuiNodeResponse TuiNodeBool::handleEditingKey(int key)
+ 	else if (key==Qt::Key_0 || key==Qt::Key_N || key==Qt::Key_F)
+ 	{
+ 		state = false;
+-		emit setValue(state);
+ 		response.accepted = true;
+ 		emit setValue(state);
+ 		return response;
+diff --git a/plugins/TextUserInterface/src/test/testTuiNodeBool.cpp b/plugins/TextUserInterface/src/test/testTuiNodeBool.cpp
+new file mode 100644
+index 0000000..22b018c
+--- /dev/null
++++ b/plugins/TextUserInterface/src/test/testTuiNodeBool.cpp
+@@ -0,0 +1,28 @@
++#include <QtTest>
++#include <QSignalSpy>
++
++#include "TuiNodeBool.hpp"
++
++class TestTuiNodeBool : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void explicitBooleanKeysEmitOnce()
++	{
++		QObject receiver;
++		TuiNodeBool node("bool", &receiver, [](bool) {}, false);
++		QSignalSpy valueSpy(&node, &TuiNodeBool::setValue);
++
++		QVERIFY(node.handleEditingKey(Qt::Key_Y).accepted);
++		QCOMPARE(valueSpy.size(), 1);
++		QCOMPARE(valueSpy.takeFirst().at(0).toBool(), true);
++
++		QVERIFY(node.handleEditingKey(Qt::Key_N).accepted);
++		QCOMPARE(valueSpy.size(), 1);
++		QCOMPARE(valueSpy.takeFirst().at(0).toBool(), false);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestTuiNodeBool)
++#include "testTuiNodeBool.moc"

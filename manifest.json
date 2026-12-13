@@ -3987,6 +3987,18 @@
         "plugins/TextUserInterface/src/TuiNodeDouble.cpp",
         "plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp"
       ]
+    },
+    {
+      "id": "0329",
+      "title": "Emit TUI boolean changes once",
+      "patch": "patches/0329-emit-tui-boolean-changes-once.patch",
+      "report": "reports/0329-emit-tui-boolean-changes-once.md",
+      "sha256": "fcf2b8cf73dfa6729baae62bcda5204bbb1afdd66b12323a5ed617dbd8611b82",
+      "files": [
+        "plugins/TextUserInterface/src/CMakeLists.txt",
+        "plugins/TextUserInterface/src/TuiNodeBool.cpp",
+        "plugins/TextUserInterface/src/test/testTuiNodeBool.cpp"
+      ]
     }
   ]
 }
