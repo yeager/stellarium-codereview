@@ -4334,6 +4334,47 @@
         "src/tests/testAtmosphereAzimuth.cpp",
         "src/tests/testAtmosphereAzimuth.hpp"
       ]
+    },
+    {
+      "id": "0358",
+      "title": "Preserve spherical-region enlargement sentinels",
+      "patch": "patches/0358-preserve-spherical-region-enlargement-sentinels.patch",
+      "report": "reports/0358-preserve-spherical-region-enlargement-sentinels.md",
+      "sha256": "2ed33c177645cb6932b369ea86e49889777b2b395e750cecc3e15453b69a356b",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
+    },
+    {
+      "id": "0359",
+      "title": "Reject non-finite manual-import colors",
+      "patch": "patches/0359-reject-nonfinite-manual-import-colors.patch",
+      "report": "reports/0359-reject-nonfinite-manual-import-colors.md",
+      "sha256": "dc029b738110a4fcb857ef73b57cb7f7716713fac31a48033ac862997794e0a8",
+      "files": [
+        "plugins/SolarSystemEditor/src/CMakeLists.txt",
+        "plugins/SolarSystemEditor/src/gui/ManualImportColor.hpp",
+        "plugins/SolarSystemEditor/src/gui/ManualImportWindow.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
+      ]
+    },
+    {
+      "id": "0360",
+      "title": "Avoid the RemoteSync shutdown loop",
+      "patch": "patches/0360-avoid-remotesync-shutdown-loop.patch",
+      "report": "reports/0360-avoid-remotesync-shutdown-loop.md",
+      "sha256": "2dae7e25f58a3cfd62d88d6f5fee4494590096ed8c42d70762451a31c974f5ce",
+      "files": [
+        "plugins/RemoteSync/src/SyncProtocol.cpp",
+        "plugins/RemoteSync/src/SyncProtocol.hpp",
+        "plugins/RemoteSync/src/SyncServer.cpp",
+        "plugins/RemoteSync/src/SyncServer.hpp",
+        "src/CMakeLists.txt",
+        "src/tests/testRemoteSyncServerStop.cpp"
+      ]
     }
   ]
 }

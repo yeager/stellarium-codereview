@@ -355,3 +355,6 @@ patches/0354-validate-serialized-convex-polygons.patch
 patches/0355-reject-nonfinite-landscape-texture-coordinates.patch
 patches/0356-clamp-spherical-cap-radii.patch
 patches/0357-guard-atmosphere-azimuth-singularities.patch
+patches/0358-preserve-spherical-region-enlargement-sentinels.patch
+patches/0359-reject-nonfinite-manual-import-colors.patch
+patches/0360-avoid-remotesync-shutdown-loop.patch

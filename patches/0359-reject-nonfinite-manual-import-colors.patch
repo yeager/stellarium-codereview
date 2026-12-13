@@ -1,0 +1,157 @@
+diff --git a/plugins/SolarSystemEditor/src/CMakeLists.txt b/plugins/SolarSystemEditor/src/CMakeLists.txt
+index 5099b45d6041cd275ecec24638c41a905aa29052..96e081cd0019ca8d1ed42f9d028504e6c964493f 100644
+--- a/plugins/SolarSystemEditor/src/CMakeLists.txt
++++ b/plugins/SolarSystemEditor/src/CMakeLists.txt
+@@ -18,6 +18,7 @@ SET(SolarSystemEditor_SRCS
+      gui/MpcImportWindow.cpp
+      gui/ManualImportWindow.hpp
+      gui/ManualImportWindow.cpp
++     gui/ManualImportColor.hpp
+ )
+ 
+ SET(SolarSystemEditor_UIS
+diff --git a/plugins/SolarSystemEditor/src/gui/ManualImportColor.hpp b/plugins/SolarSystemEditor/src/gui/ManualImportColor.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..16ca3835f2b6e20b2fe3444e71f3810a21fdc669
+--- /dev/null
++++ b/plugins/SolarSystemEditor/src/gui/ManualImportColor.hpp
+@@ -0,0 +1,40 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026 Stellarium contributors
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef MANUALIMPORTCOLOR_HPP
++#define MANUALIMPORTCOLOR_HPP
++
++#include <QColor>
++#include <QStringList>
++
++#include <cmath>
++
++inline bool parseManualImportColor(const QString& text, QColor& color)
++{
++	const QStringList components = text.split(QChar(','));
++	if (components.size() < 3 || components.size() > 4)
++		return false;
++
++	double channels[4] = {0.0, 0.0, 0.0, 1.0};
++	for (int i = 0; i < components.size(); ++i)
++	{
++		bool ok = false;
++		channels[i] = components.at(i).toDouble(&ok);
++		if (!ok || !std::isfinite(channels[i]) || channels[i] < 0.0 || channels[i] > 1.0)
++			return false;
++	}
++
++	QColor parsedColor;
++	parsedColor.setRgbF(channels[0], channels[1], channels[2], channels[3]);
++	color = parsedColor;
++	return true;
++}
++
++#endif // MANUALIMPORTCOLOR_HPP
+diff --git a/plugins/SolarSystemEditor/src/gui/ManualImportWindow.cpp b/plugins/SolarSystemEditor/src/gui/ManualImportWindow.cpp
+index cfdb18902450ece815676971db37ed0443e4b511..e8e5b0045db282cc866b20ccb73ef832ac8e1f1d 100644
+--- a/plugins/SolarSystemEditor/src/gui/ManualImportWindow.cpp
++++ b/plugins/SolarSystemEditor/src/gui/ManualImportWindow.cpp
+@@ -21,6 +21,7 @@
+ #include "SolarSystemEditor.hpp"
+ 
+ #include "ManualImportWindow.hpp"
++#include "ManualImportColor.hpp"
+ #include "ui_manualImportWindow.h"
+ 
+ #include <QColor>
+@@ -87,34 +88,9 @@ void ManualImportWindow::selectColor()
+ 
+ void ManualImportWindow::parseColorString(const QString &colorCode)
+ {
+-	QStringList colorComponents = colorCode.split(QChar(','));
+-	int count = colorComponents.count();
+-	if ((count < 3) || (count > 4))
+-		return;
+-
+-	bool ok;
+-	double red = colorComponents.at(0).toDouble(&ok);
+-	if (!ok || (red < 0.0) || (red > 1.0))
+-		return;
+-	double green = colorComponents.at(1).toDouble(&ok);
+-	if (!ok || (green < 0.0) || (green > 1.0))
+-		return;
+-	double blue = colorComponents.at(2).toDouble(&ok);
+-	if (!ok || (blue < 0.0) || (blue > 1.0))
+-		return;
+-
+ 	QColor color;
+-	color.setRedF(red);
+-	color.setGreenF(green);
+-	color.setBlueF(blue);
+-
+-	if (count == 4)
+-	{
+-		double alpha = colorComponents.at(3).toDouble(&ok);
+-		if (!ok || (alpha < 0.0) || (alpha > 1.0))
+-			return;
+-		color.setAlphaF(alpha);
+-	}
++	if (!parseManualImportColor(colorCode, color))
++		return;
+ 
+ 	objectColor = color;
+ 	setColorButtonColor(color);
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+index 23a48c8ae57c0759db31d808e8a3054377cdb704..c13841df1f781e4a75b065daa7403b5f445c6948 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -25,6 +25,7 @@
+ #include "MpcQueryCountdown.hpp"
+ #include "MpcOrbitDate.hpp"
+ #include "MpcNumberValidation.hpp"
++#include "ManualImportColor.hpp"
+ 
+ #include <limits>
+ 
+@@ -185,3 +186,24 @@ void TestSolarSystemEditor::testMpcOrbitalNumbersMustBeFinite()
+ 		QCOMPARE(value, 42.0);
+ 	}
+ }
++
++void TestSolarSystemEditor::testManualImportColorRejectsNonFiniteChannels()
++{
++	QColor color("#12345678");
++	const QColor original = color;
++	QVERIFY(!parseManualImportColor("nan, 0.5, 0.6", color));
++	QCOMPARE(color, original);
++	QVERIFY(!parseManualImportColor("0.2, inf, 0.6", color));
++	QCOMPARE(color, original);
++	QVERIFY(!parseManualImportColor("0.2, 0.5, 0.6, -inf", color));
++	QCOMPARE(color, original);
++}
++
++void TestSolarSystemEditor::testManualImportColorParsesRgbAndRgba()
++{
++	QColor color;
++	QVERIFY(parseManualImportColor("0.1, 0.5, 1.0", color));
++	QCOMPARE(color, QColor::fromRgbF(0.1, 0.5, 1.0, 1.0));
++	QVERIFY(parseManualImportColor("0.1, 0.5, 1.0, 0.25", color));
++	QCOMPARE(color, QColor::fromRgbF(0.1, 0.5, 1.0, 0.25));
++}
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+index ed0d66ab6ce6949d857e860c57353789e23135f2..bfa9c549175b87dd3efa71865e1806239708bb22 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+@@ -40,6 +40,8 @@ private slots:
+ 	void testMpcQueryCountdownResets();
+ 	void testMpcPerihelionDateValidation();
+ 	void testMpcOrbitalNumbersMustBeFinite();
++	void testManualImportColorRejectsNonFiniteChannels();
++	void testManualImportColorParsesRgbAndRgba();
+ };
+ 
+ #endif // TESTSOLARSYSTEMEDITOR_HPP

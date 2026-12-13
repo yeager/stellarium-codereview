@@ -1,0 +1,57 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index efbb3ac866a7f6777a366473390793a930b1c93f..cd0335364cbcbe319806a1f8566f259d310fef59 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -93,9 +93,11 @@ QByteArray SphericalRegion::toJSON() const
+ SphericalRegionP SphericalRegion::getEnlarged(double margin) const
+ {
+ 	Q_ASSERT(margin>=0);
+-	if (margin>=M_PI)
+-		return SphericalRegionP(new AllSkySphericalRegion());
++	if (isEmpty())
++		return SphericalRegionP(new EmptySphericalRegion());
+ 	const SphericalCap& cap = getBoundingCap();
++	if (cap.d <= -1.0 || margin >= M_PI)
++		return SphericalRegionP(new AllSkySphericalRegion());
+ 	double newRadius = std::acos(cap.d)+margin;
+ 	if (newRadius>=M_PI)
+ 		return SphericalRegionP(new AllSkySphericalRegion());
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 1847c708bd4b934bbaaf2e283d525988f1cc5405..c142b35db7f98da38c36a8e81324989fd4239029 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -737,6 +737,22 @@ void TestStelSphericalGeometry::testEnlarge()
+ 	}
+ }
+ 
++void TestStelSphericalGeometry::testEnlargeSpecialRegions()
++{
++	const EmptySphericalRegion empty;
++	for (const double margin : {0.0, 0.1, M_PI})
++		QVERIFY(empty.getEnlarged(margin)->isEmpty());
++
++	const AllSkySphericalRegion allSky;
++	for (const double margin : {0.0, 0.1, M_PI})
++	{
++		const auto enlarged = allSky.getEnlarged(margin);
++		QVERIFY(enlarged->contains(Vec3d(1.0, 0.0, 0.0)));
++		QVERIFY(enlarged->contains(Vec3d(-1.0, 0.0, 0.0)));
++		QCOMPARE(enlarged->getArea(), 4.0 * M_PI);
++	}
++}
++
+ void TestStelSphericalGeometry::testSphericalPolygon()
+ {
+ 	SphericalRegionP holySquare2 = bigSquare.getSubtraction(smallSquare);
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index e49d0f0e6999cefc69637d5a056322a55a33d24e..49af22935507d33add892b259de9428af72f45e9 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -71,6 +71,7 @@ private slots:
+ 	void testLoadingRejectsInvalidTextureCoordinateComponents();
+ 	void testRegionOperatorsRejectMissingArguments();
+ 	void testEnlarge();
++	void testEnlargeSpecialRegions();
+ 	void benchmarkContains();
+ 	void benchmarkCheckValid();
+ 	void benchmarkSphericalCap();

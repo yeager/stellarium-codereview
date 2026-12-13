@@ -419,3 +419,6 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0355 | Medium | [Reject non-finite landscape texture coordinates](reports/0355-reject-nonfinite-landscape-texture-coordinates.md) | [patch](patches/0355-reject-nonfinite-landscape-texture-coordinates.patch) |
 | 0356 | Low | [Clamp spherical-cap radii](reports/0356-clamp-spherical-cap-radii.md) | [patch](patches/0356-clamp-spherical-cap-radii.patch) |
 | 0357 | Low | [Guard atmosphere azimuth singularities](reports/0357-guard-atmosphere-azimuth-singularities.md) | [patch](patches/0357-guard-atmosphere-azimuth-singularities.patch) |
+| 0358 | Medium | [Preserve spherical-region enlargement sentinels](reports/0358-preserve-spherical-region-enlargement-sentinels.md) | [patch](patches/0358-preserve-spherical-region-enlargement-sentinels.patch) |
+| 0359 | Low | [Reject non-finite manual-import colors](reports/0359-reject-nonfinite-manual-import-colors.md) | [patch](patches/0359-reject-nonfinite-manual-import-colors.patch) |
+| 0360 | Medium | [Avoid the RemoteSync shutdown loop](reports/0360-avoid-remotesync-shutdown-loop.md) | [patch](patches/0360-avoid-remotesync-shutdown-loop.patch) |

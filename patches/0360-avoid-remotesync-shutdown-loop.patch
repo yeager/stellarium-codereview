@@ -1,0 +1,157 @@
+diff --git a/plugins/RemoteSync/src/SyncProtocol.cpp b/plugins/RemoteSync/src/SyncProtocol.cpp
+index 6669c47bfa6b4352ef51e6b0992d00df5016af9f..a831c0bfe08d4c548e5ea922573d462c8f0f2b2f 100644
+--- a/plugins/RemoteSync/src/SyncProtocol.cpp
++++ b/plugins/RemoteSync/src/SyncProtocol.cpp
+@@ -105,7 +105,7 @@ QString SyncMessage::readString(QDataStream &stream)
+ }
+ 
+ SyncRemotePeer::SyncRemotePeer(QAbstractSocket *socket, bool isServer, const QHash<SyncMessageType, SyncMessageHandler *> &handlerHash)
+-	: sock(socket), stream(sock), expectDisconnect(false), isPeerAServer(isServer), authenticated(false), authResponseSent(false), waitingForBody(false),
++	: sock(socket), stream(sock), expectDisconnect(false), disconnectSignalEmitted(false), isPeerAServer(isServer), authenticated(false), authResponseSent(false), waitingForBody(false),
+ 	  handlerHash(handlerHash)
+ {
+ 	Q_ASSERT(sock);
+@@ -181,10 +181,15 @@ void SyncRemotePeer::disconnectPeer()
+ 		sock->abort();
+ 		sockDisconnected();
+ 	}
++	else
++		sockDisconnected();
+ }
+ 
+ void SyncRemotePeer::sockDisconnected()
+ {
++	if (disconnectSignalEmitted)
++		return;
++	disconnectSignalEmitted = true;
+ 	peerLog(QtDebugMsg, "Socket disconnected");
+ 	emit disconnected(expectDisconnect);
+ }
+diff --git a/plugins/RemoteSync/src/SyncProtocol.hpp b/plugins/RemoteSync/src/SyncProtocol.hpp
+index 3e98ee2adfeabe589fe5107860c60be1df40a1b2..e0e9617cc161a345ad3457bd606920ca212aee13 100644
+--- a/plugins/RemoteSync/src/SyncProtocol.hpp
++++ b/plugins/RemoteSync/src/SyncProtocol.hpp
+@@ -156,6 +156,7 @@ private:
+ 	QDataStream stream;
+ 	QString errorString;
+ 	bool expectDisconnect;
++	bool disconnectSignalEmitted;
+ 	bool isPeerAServer; // True if this identifies a server
+ 	QUuid id; // An ID value, currently not used for anything else than auth. The server always has a NULL UUID.
+ 	bool authenticated; // True if the peer ran through the HELLO process and can receive/send all message types
+@@ -168,6 +169,8 @@ private:
+ 
+ 	QByteArray msgWriteBuffer; //Byte array used to construct messages before writing them
+ 
++	friend class TestRemoteSyncServerStop;
++
+ 	friend class ServerAuthHandler;
+ 	friend class ClientAuthHandler;
+ };
+diff --git a/plugins/RemoteSync/src/SyncServer.cpp b/plugins/RemoteSync/src/SyncServer.cpp
+index 614434cf0cc5600e454ec11f0b4129ab6a87f435..94c5f647529b05ccf2017d794296b89304bb2b6f 100644
+--- a/plugins/RemoteSync/src/SyncServer.cpp
++++ b/plugins/RemoteSync/src/SyncServer.cpp
+@@ -132,11 +132,13 @@ void SyncServer::stop()
+ 		}
+ 		senderList.clear();
+ 
+-		for (auto it = clients.begin(); it!=clients.end();)
++		// Disconnecting may remove peers immediately or after socket events, so
++		// iterate over a stable copy instead of the live client container.
++		const tClientList clientsToDisconnect = clients;
++		for (SyncRemotePeer* peer : clientsToDisconnect)
+ 		{
+-			//this may cause disconnected signal, which will remove the client
+-			SyncRemotePeer* peer = *it;
+-			peer->disconnectPeer();
++			if (peer)
++				peer->disconnectPeer();
+ 		}
+ 
+ 		qCDebug(syncServer)<<"Stopped listening";
+diff --git a/plugins/RemoteSync/src/SyncServer.hpp b/plugins/RemoteSync/src/SyncServer.hpp
+index af638f4b8c258a509f5e020431a5eb3d5ecb1579..260a801333a5db70562b9cd21b78604eeeb9233b 100644
+--- a/plugins/RemoteSync/src/SyncServer.hpp
++++ b/plugins/RemoteSync/src/SyncServer.hpp
+@@ -86,6 +86,7 @@ private:
+ 	QByteArray broadcastBuffer;
+ 	int timeoutTimerId;
+ 	friend class ServerAuthHandler;
++	friend class TestRemoteSyncServerStop;
+ };
+ 
+ #endif
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 21299063a7450c76f518a8ea33e15707413c611e..a73e3b5467e38405cf418634d20ef3a3f2494cb9 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1277,6 +1277,14 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testRemoteSyncReconnectInterval testRemoteSyncReconnectInterval)
+      SET_TARGET_PROPERTIES(testRemoteSyncReconnectInterval PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testRemoteSyncServerStop tests/testRemoteSyncServerStop.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testRemoteSyncServerStop PRIVATE ${CMAKE_SOURCE_DIR}/plugins/RemoteSync/src)
++     TARGET_LINK_LIBRARIES(testRemoteSyncServerStop RemoteSync-static ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testRemoteSyncServerStop)
++     ADD_TEST(testRemoteSyncServerStop testRemoteSyncServerStop)
++     SET_TESTS_PROPERTIES(testRemoteSyncServerStop PROPERTIES TIMEOUT 5)
++     SET_TARGET_PROPERTIES(testRemoteSyncServerStop PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testNebulaTexturePolygonOverlap tests/testNebulaTexturePolygonOverlap.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testNebulaTexturePolygonOverlap PRIVATE ${CMAKE_SOURCE_DIR}/plugins/NebulaTextures/src ${CMAKE_SOURCE_DIR}/src/core)
+      TARGET_LINK_LIBRARIES(testNebulaTexturePolygonOverlap ${TESTS_LIBRARIES})
+diff --git a/src/tests/testRemoteSyncServerStop.cpp b/src/tests/testRemoteSyncServerStop.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..297946e3748b7fc0539bf22fedc015d2301719ea
+--- /dev/null
++++ b/src/tests/testRemoteSyncServerStop.cpp
+@@ -0,0 +1,48 @@
++#include "SyncServer.hpp"
++
++#include <QSignalSpy>
++#include <QTcpServer>
++#include <QTcpSocket>
++#include <QtTest>
++
++class TestRemoteSyncServerStop : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void stopDisconnectsConnectedClient();
++};
++
++void TestRemoteSyncServerStop::stopDisconnectsConnectedClient()
++{
++	QTcpServer portProbe;
++	QVERIFY(portProbe.listen(QHostAddress::LocalHost, 0));
++	const quint16 port = portProbe.serverPort();
++	portProbe.close();
++
++	SyncServer server;
++	QVERIFY(server.qserver->listen(QHostAddress::LocalHost, port));
++	server.timeoutTimerId = server.startTimer(10000);
++	QSignalSpy stopped(&server, &SyncServer::serverStopped);
++	QVERIFY(stopped.isValid());
++
++	QTcpSocket client;
++	client.connectToHost(QHostAddress::LocalHost, port);
++	QVERIFY(client.waitForConnected(1000));
++	QTRY_VERIFY_WITH_TIMEOUT(client.bytesAvailable() > 0, 1000);
++	QCOMPARE(server.clients.size(), 1);
++
++	// Model a disconnect whose socket is already unconnected while its removal
++	// notification has not reached the server yet.
++	SyncRemotePeer* peer = server.clients.first();
++	peer->sock->blockSignals(true);
++	peer->sock->abort();
++	peer->sock->blockSignals(false);
++
++	server.stop();
++	QTRY_COMPARE_WITH_TIMEOUT(stopped.count(), 1, 1000);
++	QTRY_VERIFY_WITH_TIMEOUT(client.state() == QAbstractSocket::UnconnectedState, 1000);
++}
++
++QTEST_GUILESS_MAIN(TestRemoteSyncServerStop)
++#include "testRemoteSyncServerStop.moc"
