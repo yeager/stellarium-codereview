@@ -1,0 +1,76 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index beb6786..a438f50 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -628,8 +628,16 @@ QVariantList SphericalCap::toQVariant() const
+ SphericalRegionP SphericalCap::deserialize(QDataStream& in)
+ {
+ 	Vec3d nn;
+-	double dd;
++	double dd = 0.0;
+ 	in >> nn >> dd;
++	if (in.status() != QDataStream::Ok)
++		return SphericalRegionP();
++	if (!std::isfinite(nn[0]) || !std::isfinite(nn[1]) || !std::isfinite(nn[2]) ||
++	    !std::isfinite(dd) || (dd != 0.0 && !qFuzzyCompare(nn.normSquared(), 1.0)))
++	{
++		in.setStatus(QDataStream::ReadCorruptData);
++		return SphericalRegionP();
++	}
+ 	return SphericalRegionP(new SphericalCap(nn, dd));
+ }
+ 
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 80fb664..91f0dbe 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -585,6 +585,37 @@ void TestStelSphericalGeometry::testInvalidSerializedPointsAreRejected()
+ 	}
+ }
+ 
++void TestStelSphericalGeometry::testInvalidSerializedCapsAreRejected()
++{
++	const double nan = std::numeric_limits<double>::quiet_NaN();
++	for (const auto& cap : {qMakePair(Vec3d(0.0, 0.0, 1.0), nan), qMakePair(Vec3d(1.0, 1.0, 0.0), -0.5)})
++	{
++		QByteArray data;
++		QDataStream output(&data, QIODevice::WriteOnly);
++		output << static_cast<quint8>(SphericalRegion::Cap) << cap.first << cap.second;
++
++		QBuffer buffer(&data);
++		QVERIFY(buffer.open(QIODevice::ReadOnly));
++		QDataStream input(&buffer);
++		SphericalRegionP region = AllSkySphericalRegion::staticInstance;
++		input >> region;
++
++		QCOMPARE(input.status(), QDataStream::ReadCorruptData);
++		QVERIFY(region.isNull());
++	}
++
++	QByteArray truncatedData;
++	QDataStream output(&truncatedData, QIODevice::WriteOnly);
++	output << static_cast<quint8>(SphericalRegion::Cap) << Vec3d(0.0, 0.0, 1.0);
++	QBuffer buffer(&truncatedData);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++	QDataStream input(&buffer);
++	SphericalRegionP region = AllSkySphericalRegion::staticInstance;
++	input >> region;
++	QVERIFY(input.status() != QDataStream::Ok);
++	QVERIFY(region.isNull());
++}
++
+ void TestStelSphericalGeometry::testLoadingRejectsInvalidTextureCoordinateComponents()
+ {
+ 	const QByteArray invalidX = "{\"worldCoords\":[[[0,0],[10,0],[10,10]]],\"textureCoords\":[[[\"bad\",0],[1,0],[1,1]]]}";
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index c92f265..459410c 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -61,6 +61,7 @@ private slots:
+ 	void testUnknownRegionOperatorsAreRejected();
+ 	void testUnknownSerializedRegionTypesAreRejected();
+ 	void testInvalidSerializedPointsAreRejected();
++	void testInvalidSerializedCapsAreRejected();
+ 	void testLoadingRejectsNonFiniteTextureCoordinates();
+ 	void testUnsupportedRegionOperatorsAreRejectedOnQt6();
+ 	void testLoadingRejectsInvalidTextureCoordinateComponents();

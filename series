@@ -349,3 +349,4 @@ patches/0348-preserve-location-on-failed-stream-read.patch
 patches/0349-reject-invalid-vertex-array-primitives.patch
 patches/0350-validate-serialized-vertex-array-data.patch
 patches/0351-reject-invalid-serialized-spherical-points.patch
+patches/0352-validate-serialized-spherical-caps.patch

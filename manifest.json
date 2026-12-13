@@ -4261,6 +4261,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0352",
+      "title": "Validate serialized spherical caps",
+      "patch": "patches/0352-validate-serialized-spherical-caps.patch",
+      "report": "reports/0352-validate-serialized-spherical-caps.md",
+      "sha256": "097d4f8daf1aacc649baa0db13f29e29b6ffe039e859b8a8f7eb4e40e2a081c6",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

@@ -413,3 +413,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0349 | Medium | [Reject invalid vertex-array primitive types](reports/0349-reject-invalid-vertex-array-primitives.md) | [patch](patches/0349-reject-invalid-vertex-array-primitives.patch) |
 | 0350 | Medium | [Validate serialized vertex-array data](reports/0350-validate-serialized-vertex-array-data.md) | [patch](patches/0350-validate-serialized-vertex-array-data.patch) |
 | 0351 | Medium | [Reject invalid serialized spherical points](reports/0351-reject-invalid-serialized-spherical-points.md) | [patch](patches/0351-reject-invalid-serialized-spherical-points.patch) |
+| 0352 | Medium | [Validate serialized spherical caps](reports/0352-validate-serialized-spherical-caps.md) | [patch](patches/0352-validate-serialized-spherical-caps.patch) |
