@@ -1,0 +1,41 @@
+--- a/src/core/CLIDate.hpp
++++ b/src/core/CLIDate.hpp
+@@ -41,6 +41,16 @@
+ 	};
+ 	if (!yearOk || !monthOk || !dayOk)
+ 		return std::nullopt;
++	if (date.month < 1 || date.month > 12 || date.day < 1)
++		return std::nullopt;
++
++	const bool leapYear = date.year > 1582
++		? (date.year % 4 == 0 && (date.year % 100 != 0 || date.year % 400 == 0))
++		: date.year % 4 == 0;
++	static constexpr int monthLengths[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
++	const int maximumDay = monthLengths[date.month - 1] + (date.month == 2 && leapYear ? 1 : 0);
++	if (date.day > maximumDay)
++		return std::nullopt;
+ 	return date;
+ }
+ }
+--- a/src/tests/testCLIDate.cpp
++++ b/src/tests/testCLIDate.cpp
+@@ -31,6 +31,19 @@
+ 		QVERIFY(!CLIDate::parse(QStringLiteral("2024-0131")).has_value());
+ 		QVERIFY(!CLIDate::parse(QStringLiteral("202401-31")).has_value());
+ 	}
++
++	void rejectsImpossibleDates()
++	{
++		const QStringList invalidDates = {
++			QStringLiteral("2024-02-30"), QStringLiteral("2024-13-01"),
++			QStringLiteral("2024-00-10"), QStringLiteral("2024-01-00"),
++			QStringLiteral("2023-02-29")
++		};
++		for (const QString& date : invalidDates)
++			QVERIFY2(!CLIDate::parse(date).has_value(), qPrintable(date));
++		QVERIFY(CLIDate::parse(QStringLiteral("2024-02-29")).has_value());
++		QVERIFY(CLIDate::parse(QStringLiteral("-00040229")).has_value());
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestCLIDate)

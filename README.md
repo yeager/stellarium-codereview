@@ -395,3 +395,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0331 | Medium | [Preserve the sign of zero in DMS coordinates](reports/0331-preserve-sign-of-zero-in-dms-coordinates.md) | [patch](patches/0331-preserve-sign-of-zero-in-dms-coordinates.patch) |
 | 0332 | Low | [Accept negative asteroid Julian epochs](reports/0332-accept-negative-asteroid-julian-epochs.md) | [patch](patches/0332-accept-negative-asteroid-julian-epochs.patch) |
 | 0333 | Medium | [Handle invalid star catalog magnitude ranges](reports/0333-handle-invalid-star-catalog-magnitude-ranges.md) | [patch](patches/0333-handle-invalid-star-catalog-magnitude-ranges.patch) |
+| 0334 | Medium | [Reject impossible CLI dates](reports/0334-reject-impossible-cli-dates.md) | [patch](patches/0334-reject-impossible-cli-dates.patch) |

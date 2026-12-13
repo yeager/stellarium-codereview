@@ -4044,6 +4044,17 @@
         "src/gui/ConfigurationDialog.cpp",
         "src/tests/testStarCatalogConfigParser.cpp"
       ]
+    },
+    {
+      "id": "0334",
+      "title": "Reject impossible CLI dates",
+      "patch": "patches/0334-reject-impossible-cli-dates.patch",
+      "report": "reports/0334-reject-impossible-cli-dates.md",
+      "sha256": "e284508a310b008fa851ff6fb1cbe306c0c6f55526f45877be186cc3d7aab4e4",
+      "files": [
+        "src/core/CLIDate.hpp",
+        "src/tests/testCLIDate.cpp"
+      ]
     }
   ]
 }
