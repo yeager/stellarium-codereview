@@ -3626,6 +3626,16 @@
         "plugins/Satellites/src/test/testSatellites.cpp",
         "plugins/Satellites/src/test/testSatellites.hpp"
       ]
+    },
+    {
+      "id": "0299",
+      "title": "Finalize failed satellite import downloads",
+      "patch": "patches/0299-finalize-failed-satellite-import-downloads.patch",
+      "report": "reports/0299-finalize-failed-satellite-import-downloads.md",
+      "sha256": "3b7b409bbd1d67cf06c0eb1aa68fd46ed547a97ea016f3cc8fb28013d5f4c75e",
+      "files": [
+        "plugins/Satellites/src/gui/SatellitesImportDialog.cpp"
+      ]
     }
   ]
 }

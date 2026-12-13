@@ -1,0 +1,48 @@
+diff --git a/plugins/Satellites/src/gui/SatellitesImportDialog.cpp b/plugins/Satellites/src/gui/SatellitesImportDialog.cpp
+index d8097bd..be36968 100644
+--- a/plugins/Satellites/src/gui/SatellitesImportDialog.cpp
++++ b/plugins/Satellites/src/gui/SatellitesImportDialog.cpp
+@@ -208,28 +208,30 @@ void SatellitesImportDialog::receiveDownload(QNetworkReply* networkReply)
+ 	{
+ 		qWarning() << "Satellites: failed to download " << url
+ 		           << networkReply->errorString();
+-		return;
+ 	}
+-	
+-	QTemporaryFile* tmpFile = new QTemporaryFile();
+-	if (tmpFile->open())
++	else
+ 	{
+-		const QByteArray data = networkReply->readAll();
+-		if (writeSatelliteDownload(*tmpFile, data) && tmpFile->flush())
++		QTemporaryFile* tmpFile = new QTemporaryFile();
++		if (tmpFile->open())
+ 		{
+-			tmpFile->close();
+-			sourceFiles.append(tmpFile);
++			const QByteArray data = networkReply->readAll();
++			if (writeSatelliteDownload(*tmpFile, data) && tmpFile->flush())
++			{
++				tmpFile->close();
++				sourceFiles.append(tmpFile);
++			}
++			else
++			{
++				qWarning() << "Satellites: could not save complete download" << url << tmpFile->errorString();
++				delete tmpFile;
++			}
+ 		}
+ 		else
+ 		{
+-			qWarning() << "Satellites: could not save complete download" << url << tmpFile->errorString();
++			qWarning() << "Satellites: could not save to file" << url;
+ 			delete tmpFile;
+ 		}
+ 	}
+-	else
+-	{
+-		qWarning() << "Satellites: could not save to file" << url;
+-	}
+ 	
+ 	if (numberDownloadsComplete >= sourceUrls.count())
+ 	{

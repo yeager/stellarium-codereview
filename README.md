@@ -359,4 +359,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0296 | Low | [Default nonpositive HTTP request limits](reports/0296-default-nonpositive-http-request-limits.md) | [patch](patches/0296-default-nonpositive-http-request-limits.patch) |
 | 0297 | Medium | [Bound Preetham atmosphere grid indices](reports/0297-bound-preetham-atmosphere-grid-indices.md) | [patch](patches/0297-bound-preetham-atmosphere-grid-indices.patch) |
 | 0298 | Medium | [Bound satellite orbit settings](reports/0298-bound-satellite-orbit-settings.md) | [patch](patches/0298-bound-satellite-orbit-settings.patch) |
+| 0299 | Medium | [Finalize failed satellite import downloads](reports/0299-finalize-failed-satellite-import-downloads.md) | [patch](patches/0299-finalize-failed-satellite-import-downloads.patch) |
 </details>

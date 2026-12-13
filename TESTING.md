@@ -702,3 +702,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testSatellites
 "$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites" testSatelliteOrbitSettingsBounds
 "$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites"
 ```
+
+
+For Satellite import changes, build and run the Satellites test suite:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testSatellites stellarium
+"$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites"
+```
