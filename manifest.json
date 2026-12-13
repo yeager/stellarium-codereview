@@ -4854,6 +4854,17 @@
         "src/core/modules/StarMgrStringList.hpp",
         "src/tests/testStarMgrStringList.cpp"
       ]
+    },
+    {
+      "id": "0400",
+      "title": "Delete RemoteSync peers before message handlers",
+      "patch": "patches/0400-delete-remotesync-peers-before-handlers.patch",
+      "report": "reports/0400-delete-remotesync-peers-before-handlers.md",
+      "sha256": "8ebdbaa65562f1df74c019afe0aa4b76abc8b617407c85be26c0ab152410e1cc",
+      "files": [
+        "plugins/RemoteSync/src/SyncServer.cpp",
+        "src/tests/testRemoteSyncServerStop.cpp"
+      ]
     }
   ]
 }

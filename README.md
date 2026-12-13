@@ -461,3 +461,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0397 | Low | [Delete completed HiPS source replies](reports/0397-delete-completed-hips-source-replies.md) | [patch](patches/0397-delete-completed-hips-source-replies.patch) |
 | 0398 | Medium | [Snapshot satellite replies before aborting](reports/0398-snapshot-satellite-replies-before-abort.md) | [patch](patches/0398-snapshot-satellite-replies-before-abort.patch) |
 | 0399 | Low | [Preserve the final star type list entry](reports/0399-preserve-star-list-final-line.md) | [patch](patches/0399-preserve-star-list-final-line.patch) |
+| 0400 | Medium | [Delete RemoteSync peers before message handlers](reports/0400-delete-remotesync-peers-before-handlers.md) | [patch](patches/0400-delete-remotesync-peers-before-handlers.patch) |

@@ -1,0 +1,86 @@
+diff --git a/plugins/RemoteSync/src/SyncServer.cpp b/plugins/RemoteSync/src/SyncServer.cpp
+index 94c5f64..1aeb5fc 100644
+--- a/plugins/RemoteSync/src/SyncServer.cpp
++++ b/plugins/RemoteSync/src/SyncServer.cpp
+@@ -49,6 +49,16 @@ SyncServer::~SyncServer()
+ {
+ 	stop();
+ 
++	// stop() disconnects peers asynchronously. Destroy them before their
++	// message handlers so no socket callback can use freed handler pointers.
++	const auto peers = findChildren<SyncRemotePeer*>(QString(), Qt::FindDirectChildrenOnly);
++	clients.clear();
++	for (SyncRemotePeer* peer : peers)
++	{
++		disconnect(peer, nullptr, this, nullptr);
++		delete peer;
++	}
++
+ 	//delete handlers
+ 	for (auto* h : std::as_const(handlerHash))
+ 	{
+@@ -196,6 +206,7 @@ void SyncServer::handleNewConnection()
+ 	QTcpSocket* newConn = qserver->nextPendingConnection();
+ 
+ 	SyncRemotePeer* newClient = new SyncRemotePeer(newConn,false,handlerHash);
++	newClient->setParent(this);
+ 	newClient->peerLog(QtDebugMsg, "New client connection");
+ 	//add to client list
+ 	clients.append(newClient);
+diff --git a/src/tests/testRemoteSyncServerStop.cpp b/src/tests/testRemoteSyncServerStop.cpp
+index 297946e..501fc4e 100644
+--- a/src/tests/testRemoteSyncServerStop.cpp
++++ b/src/tests/testRemoteSyncServerStop.cpp
+@@ -1,6 +1,7 @@
+ #include "SyncServer.hpp"
+ 
+ #include <QSignalSpy>
++#include <QPointer>
+ #include <QTcpServer>
+ #include <QTcpSocket>
+ #include <QtTest>
+@@ -11,6 +12,7 @@ class TestRemoteSyncServerStop : public QObject
+ 
+ private slots:
+ 	void stopDisconnectsConnectedClient();
++	void destroyingServerDeletesConnectedClient();
+ };
+ 
+ void TestRemoteSyncServerStop::stopDisconnectsConnectedClient()
+@@ -44,5 +46,36 @@ void TestRemoteSyncServerStop::stopDisconnectsConnectedClient()
+ 	QTRY_VERIFY_WITH_TIMEOUT(client.state() == QAbstractSocket::UnconnectedState, 1000);
+ }
+ 
++void TestRemoteSyncServerStop::destroyingServerDeletesConnectedClient()
++{
++	QTcpServer portProbe;
++	QVERIFY(portProbe.listen(QHostAddress::LocalHost, 0));
++	const quint16 port = portProbe.serverPort();
++	portProbe.close();
++
++	QPointer<SyncRemotePeer> peer;
++	QPointer<QTcpSocket> serverSocket;
++	QTcpSocket client;
++	{
++		SyncServer server;
++		QVERIFY(server.qserver->listen(QHostAddress::LocalHost, port));
++		server.timeoutTimerId = server.startTimer(10000);
++
++		client.connectToHost(QHostAddress::LocalHost, port);
++		QVERIFY(client.waitForConnected(1000));
++		QTRY_VERIFY_WITH_TIMEOUT(client.bytesAvailable() > 0, 1000);
++		QCOMPARE(server.clients.size(), 1);
++
++		peer = server.clients.first();
++		serverSocket = qobject_cast<QTcpSocket*>(peer->sock);
++		QVERIFY(!peer.isNull());
++		QVERIFY(!serverSocket.isNull());
++	}
++
++	QVERIFY(peer.isNull());
++	QVERIFY(serverSocket.isNull());
++	QTRY_VERIFY_WITH_TIMEOUT(client.state() == QAbstractSocket::UnconnectedState, 1000);
++}
++
+ QTEST_GUILESS_MAIN(TestRemoteSyncServerStop)
+ #include "testRemoteSyncServerStop.moc"
