@@ -5198,6 +5198,16 @@
         "src/core/SphericMirrorCalculator.cpp",
         "src/tests/testSphericMirrorCalculator.cpp"
       ]
+    },
+    {
+      "id": "0426",
+      "title": "Detect right-to-left regional locales",
+      "patch": "patches/0426-detect-regional-rtl-locales.patch",
+      "report": "reports/0426-detect-regional-rtl-locales.md",
+      "sha256": "131a8af62136f0c578fee42d2a833f1308b600aebc28130065b8f033e5800ce6",
+      "files": [
+        "src/core/StelLocaleMgr.cpp"
+      ]
     }
   ]
 }
