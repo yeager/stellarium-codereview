@@ -5104,6 +5104,19 @@
         "plugins/Supernovae/src/test/CMakeLists.txt",
         "plugins/Supernovae/src/test/testSupernovaPeakDate.cpp"
       ]
+    },
+    {
+      "id": "0419",
+      "title": "Reject unsupported meteor shower activity years",
+      "patch": "patches/0419-reject-invalid-meteor-shower-years.patch",
+      "report": "reports/0419-reject-invalid-meteor-shower-years.md",
+      "sha256": "47e89f0aac8d967d3108f8e734e3355c172abd74f2bbf7254dda2a29e44cfb55",
+      "files": [
+        "plugins/MeteorShowers/src/MeteorShower.cpp",
+        "plugins/MeteorShowers/src/MeteorShowerYear.hpp",
+        "plugins/MeteorShowers/src/test/CMakeLists.txt",
+        "plugins/MeteorShowers/src/test/testMeteorShowerYear.cpp"
+      ]
     }
   ]
 }

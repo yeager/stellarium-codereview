@@ -1,0 +1,143 @@
+diff --git a/plugins/MeteorShowers/src/MeteorShower.cpp b/plugins/MeteorShowers/src/MeteorShower.cpp
+index 60f3489..666c2c9 100644
+--- a/plugins/MeteorShowers/src/MeteorShower.cpp
++++ b/plugins/MeteorShowers/src/MeteorShower.cpp
+@@ -24,6 +24,7 @@
+ #include "StelLocaleMgr.hpp"
+ #include "MeteorShower.hpp"
+ #include "MeteorShowerActivity.hpp"
++#include "MeteorShowerYear.hpp"
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+ #include "StelModuleMgr.hpp"
+@@ -97,7 +98,6 @@ MeteorShower::MeteorShower(MeteorShowersMgr* mgr, const QVariantMap& map)
+ 	m_rAlphaPeak = static_cast<float>(m_radiantAlpha);
+ 	m_rDeltaPeak = static_cast<float>(m_radiantDelta);
+ 
+-	const int genericYear = 1000;
+ 	eclJ2000 = GETSTELMODULE(SolarSystem)->getEarth()->getRotObliquity(2451545.0);
+ 
+ 	// build the activity list
+@@ -130,8 +130,12 @@ MeteorShower::MeteorShower(MeteorShowersMgr* mgr, const QVariantMap& map)
+ 		//
+ 		// 'start', 'finish' and 'peak' fields
+ 		//
+-		d.year = activityMap.value("year").toInt();
+-		QString year = QString::number(d.year == 0 ? genericYear : d.year);
++		if (!parseMeteorShowerYear(activityMap.value("year"), d.year))
++		{
++			qWarning() << "[MeteorShower] INVALID activity year for" << m_showerID;
++			qWarning() << "[MeteorShower] Activity years must be between -1000 and 5000, or generic.";
++			return;
++		}
+ 		d.start = activityMap.value("start").toDouble(); // solar longitude at start
+ 		d.finish = activityMap.value("finish").toDouble(); // solar longitude at finish
+ 		
+diff --git a/plugins/MeteorShowers/src/MeteorShowerYear.hpp b/plugins/MeteorShowers/src/MeteorShowerYear.hpp
+new file mode 100644
+index 0000000..a1e21eb
+--- /dev/null
++++ b/plugins/MeteorShowers/src/MeteorShowerYear.hpp
+@@ -0,0 +1,36 @@
++/*
++ * Stellarium Meteor Showers plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef METEOR_SHOWER_YEAR_HPP
++#define METEOR_SHOWER_YEAR_HPP
++
++#include <QVariant>
++
++constexpr int MinimumMeteorShowerYear = -1000;
++constexpr int MaximumMeteorShowerYear = 5000;
++
++inline bool parseMeteorShowerYear(const QVariant& value, int& year)
++{
++	if (!value.isValid())
++	{
++		year = 0;
++		return true;
++	}
++
++	if (value.toString().compare(QStringLiteral("generic"), Qt::CaseInsensitive) == 0)
++	{
++		year = 0;
++		return true;
++	}
++
++	bool ok = false;
++	const int parsed = value.toInt(&ok);
++	if (!ok || parsed < MinimumMeteorShowerYear || parsed > MaximumMeteorShowerYear)
++		return false;
++	year = parsed;
++	return true;
++}
++
++#endif // METEOR_SHOWER_YEAR_HPP
+diff --git a/plugins/MeteorShowers/src/test/CMakeLists.txt b/plugins/MeteorShowers/src/test/CMakeLists.txt
+index 1911f51..2b4cbdd 100644
+--- a/plugins/MeteorShowers/src/test/CMakeLists.txt
++++ b/plugins/MeteorShowers/src/test/CMakeLists.txt
+@@ -12,3 +12,8 @@ ADD_EXECUTABLE(testMeteorShowerUpdateSchedule testMeteorShowerUpdateSchedule.cpp
+ TARGET_LINK_LIBRARIES(testMeteorShowerUpdateSchedule Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+ ADD_TEST(testMeteorShowerUpdateSchedule testMeteorShowerUpdateSchedule)
+ SET_TARGET_PROPERTIES(testMeteorShowerUpdateSchedule PROPERTIES FOLDER "plugins/MeteorShowers/test")
++
++ADD_EXECUTABLE(testMeteorShowerYear testMeteorShowerYear.cpp)
++TARGET_LINK_LIBRARIES(testMeteorShowerYear Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testMeteorShowerYear testMeteorShowerYear)
++SET_TARGET_PROPERTIES(testMeteorShowerYear PROPERTIES FOLDER "plugins/MeteorShowers/test")
+diff --git a/plugins/MeteorShowers/src/test/testMeteorShowerYear.cpp b/plugins/MeteorShowers/src/test/testMeteorShowerYear.cpp
+new file mode 100644
+index 0000000..ac20fd8
+--- /dev/null
++++ b/plugins/MeteorShowers/src/test/testMeteorShowerYear.cpp
+@@ -0,0 +1,47 @@
++/*
++ * Stellarium Meteor Showers plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++#include <QJsonDocument>
++#include <limits>
++
++#include "MeteorShowerYear.hpp"
++
++class TestMeteorShowerYear : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsSupportedYears()
++	{
++		int year = -1;
++		QVERIFY(parseMeteorShowerYear(QVariant(QStringLiteral("generic")), year));
++		QCOMPARE(year, 0);
++		QVERIFY(parseMeteorShowerYear(QVariant(1741), year));
++		QCOMPARE(year, 1741);
++		QVERIFY(parseMeteorShowerYear(QVariant(MinimumMeteorShowerYear), year));
++		QVERIFY(parseMeteorShowerYear(QVariant(MaximumMeteorShowerYear), year));
++	}
++
++	void rejectsInvalidYears_data()
++	{
++		QTest::addColumn<QVariant>("value");
++		QTest::newRow("minimum-int-json") << QJsonDocument::fromJson("{\"year\":-2147483648}").object().value("year").toVariant();
++		QTest::newRow("below-supported") << QVariant(MinimumMeteorShowerYear - 1);
++		QTest::newRow("above-supported") << QVariant(MaximumMeteorShowerYear + 1);
++		QTest::newRow("maximum-int") << QVariant(std::numeric_limits<int>::max());
++		QTest::newRow("malformed") << QVariant(QStringLiteral("unknown"));
++	}
++
++	void rejectsInvalidYears()
++	{
++		QFETCH(QVariant, value);
++		int year = 0;
++		QVERIFY(!parseMeteorShowerYear(value, year));
++	}
++};
++
++QTEST_APPLESS_MAIN(TestMeteorShowerYear)
++#include "testMeteorShowerYear.moc"

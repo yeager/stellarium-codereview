@@ -416,3 +416,4 @@ patches/0415-guard-invalid-sky-culture-partitions.patch
 patches/0416-apply-south-azimuth-reference-once.patch
 patches/0417-reject-invalid-telescope-focal-length.patch
 patches/0418-validate-supernova-peak-dates.patch
+patches/0419-reject-invalid-meteor-shower-years.patch
