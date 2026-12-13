@@ -1,0 +1,104 @@
+diff --git a/plugins/Satellites/src/gui/SatelliteCsvField.hpp b/plugins/Satellites/src/gui/SatelliteCsvField.hpp
+new file mode 100644
+index 0000000..bdb963c
+--- /dev/null
++++ b/plugins/Satellites/src/gui/SatelliteCsvField.hpp
+@@ -0,0 +1,20 @@
++#ifndef STELLARIUM_SATELLITECSVFIELD_HPP
++#define STELLARIUM_SATELLITECSVFIELD_HPP
++
++#include <QString>
++
++namespace SatelliteCsvField
++{
++inline QString escape(const QString& field)
++{
++	if (!field.contains(QLatin1Char(',')) && !field.contains(QLatin1Char('"')) &&
++	    !field.contains(QLatin1Char('\n')) && !field.contains(QLatin1Char('\r')))
++		return field;
++
++	QString escaped = field;
++	escaped.replace(QLatin1Char('"'), QStringLiteral("\"\""));
++	return QStringLiteral("\"%1\"").arg(escaped);
++}
++}
++
++#endif
+diff --git a/plugins/Satellites/src/gui/SatellitesDialog.cpp b/plugins/Satellites/src/gui/SatellitesDialog.cpp
+index 61ae2a9..9f0c621 100644
+--- a/plugins/Satellites/src/gui/SatellitesDialog.cpp
++++ b/plugins/Satellites/src/gui/SatellitesDialog.cpp
+@@ -34,6 +34,7 @@
+ #include "StelApp.hpp"
+ #include "ui_satellitesDialog.h"
+ #include "SatellitesDialog.hpp"
++#include "SatelliteCsvField.hpp"
+ #include "SatellitesImportDialog.hpp"
+ #include "SatellitesFilterDialog.hpp"
+ #include "SatellitesCommDialog.hpp"
+@@ -68,7 +69,7 @@ SatellitesDialog::SatellitesDialog()
+ 	, commWindow(nullptr)
+ 	, filterModel(nullptr)
+ 	, checkStateRole(Qt::UserRole)
+-	, delimiter(", ")	
++	, delimiter(",")
+ {
+ 	ui = new Ui_satellitesDialog;
+ #if(SATELLITES_PLUGIN_IRIDIUM == 1)
+@@ -1649,14 +1650,18 @@ void SatellitesDialog::savePredictedIridiumFlares()
+ 		#else
+ 		predictedIridiumFlaresList.setCodec("UTF-8");
+ 		#endif
+-		predictedIridiumFlaresList << iridiumFlaresHeader.join(delimiter) << StelUtils::getEndLineChar();
++		for (int i = 0; i < columns; ++i)
++		{
++			predictedIridiumFlaresList << SatelliteCsvField::escape(iridiumFlaresHeader.at(i).trimmed());
++			predictedIridiumFlaresList << (i < columns - 1 ? delimiter : StelUtils::getEndLineChar());
++		}
+ 
+ 		for (int i = 0; i < count; i++)
+ 		{
+ 			int columns = iridiumFlaresHeader.size();
+ 			for (int j=0; j<columns; j++)
+ 			{
+-				predictedIridiumFlaresList << ui->iridiumFlaresTreeWidget->topLevelItem(i)->text(j);
++				predictedIridiumFlaresList << SatelliteCsvField::escape(ui->iridiumFlaresTreeWidget->topLevelItem(i)->text(j));
+ 				if (j<columns-1)
+ 					predictedIridiumFlaresList << delimiter;
+ 				else
+diff --git a/plugins/Satellites/src/test/testSatellites.cpp b/plugins/Satellites/src/test/testSatellites.cpp
+index c19c8dd..8b03ba0 100644
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -28,6 +28,7 @@
+ #include "SatelliteTleEpoch.hpp"
+ #include "SatelliteShadow.hpp"
+ #include "SatelliteFileWrite.hpp"
++#include "../gui/SatelliteCsvField.hpp"
+ 
+ #include <cmath>
+ 
+@@ -331,3 +332,11 @@ void TestSatellites::testParseExtraDataLine()
+ 	QVERIFY(!hasMagnitude);
+ 	QVERIFY(!hasCrossSection);
+ }
++
++void TestSatellites::testSatelliteCsvFieldEscaping()
++{
++	QCOMPARE(SatelliteCsvField::escape(QStringLiteral("Satellite")), QStringLiteral("Satellite"));
++	QCOMPARE(SatelliteCsvField::escape(QStringLiteral("Object, A")), QStringLiteral("\"Object, A\""));
++	QCOMPARE(SatelliteCsvField::escape(QStringLiteral("Object \"A\"")), QStringLiteral("\"Object \"\"A\"\"\""));
++	QCOMPARE(SatelliteCsvField::escape(QStringLiteral("Line one\nLine two")), QStringLiteral("\"Line one\nLine two\""));
++}
+diff --git a/plugins/Satellites/src/test/testSatellites.hpp b/plugins/Satellites/src/test/testSatellites.hpp
+index b990b99..3ad507d 100644
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -46,6 +46,7 @@ private slots:
+     void testSatellitePhaseAngleClampsRoundoff();
+     void testCompleteSatelliteFileWrite();
+     void testSatelliteOrbitSettingsBounds();
++    void testSatelliteCsvFieldEscaping();
+     void testTleEpochOrdering();
+ };
+ 

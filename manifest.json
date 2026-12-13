@@ -3686,6 +3686,19 @@
         "src/gui/AstroCalcDialog.cpp",
         "src/tests/testAstroCalcCsv.cpp"
       ]
+    },
+    {
+      "id": "0304",
+      "title": "Escape Satellite flare CSV fields",
+      "patch": "patches/0304-escape-satellite-flare-csv-fields.patch",
+      "report": "reports/0304-escape-satellite-flare-csv-fields.md",
+      "sha256": "e78d446133abc85c1029d62af72bdbdcf6348c1f18c290b29b8d5e46a51c19e1",
+      "files": [
+        "plugins/Satellites/src/gui/SatelliteCsvField.hpp",
+        "plugins/Satellites/src/gui/SatellitesDialog.cpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }

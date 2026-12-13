@@ -745,3 +745,12 @@ For AstroCalc CSV field escaping, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testAstroCalcCsv stellarium
 "$STELLARIUM_BUILD_DIR/src/testAstroCalcCsv"
 ```
+
+
+For Satellite flare CSV field escaping, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testSatellites stellarium
+"$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites" testSatelliteCsvFieldEscaping
+"$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites"
+```
