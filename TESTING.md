@@ -860,3 +860,11 @@ For empty convex polygon operations, build and run:
 TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testStelSphereGeometry stellarium
 TMPDIR="$PWD/.build-tmp" "$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry" testEmptyConvexPolygonOperations
 ```
+
+
+For the star search region bounds, build and run:
+
+```bash
+TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testStarCatalogRecords stellarium
+TMPDIR="$PWD/.build-tmp" "$STELLARIUM_BUILD_DIR/src/testStarCatalogRecords" searchBoundsIncludeEveryDirectionAroundCenter
+```

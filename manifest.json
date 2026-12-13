@@ -3861,6 +3861,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0318",
+      "title": "Include all directions in star search bounds",
+      "patch": "patches/0318-include-all-star-search-directions.patch",
+      "report": "reports/0318-include-all-star-search-directions.md",
+      "sha256": "57e00dfad5e85f05b3251a59fae8c58baf478492bf051faf15376ac562929fec",
+      "files": [
+        "src/core/modules/StarMgr.cpp",
+        "src/core/modules/StarMgrSearchRegion.hpp",
+        "src/tests/testStarCatalogRecords.cpp"
+      ]
     }
   ]
 }
