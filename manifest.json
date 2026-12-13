@@ -5410,6 +5410,18 @@
         "src/scripting/StelMainScriptAPI.cpp",
         "src/scripting/StelMainScriptAPI.hpp"
       ]
+    },
+    {
+      "id": "0445",
+      "title": "Avoid overflow in MPC semimajor-axis classification",
+      "patch": "patches/0445-avoid-mpc-semimajor-axis-cast-overflow.patch",
+      "report": "reports/0445-avoid-mpc-semimajor-axis-cast-overflow.md",
+      "sha256": "bf5783d910de2734cd65ec5ec492dcf1227037a38621c5108f50a2567aacc4f2",
+      "files": [
+        "plugins/SolarSystemEditor/src/MpcNumberValidation.hpp",
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp"
+      ]
     }
   ]
 }

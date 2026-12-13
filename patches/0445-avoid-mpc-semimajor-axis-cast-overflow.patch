@@ -1,0 +1,47 @@
+--- a/plugins/SolarSystemEditor/src/MpcNumberValidation.hpp
++++ b/plugins/SolarSystemEditor/src/MpcNumberValidation.hpp
+@@ -4,6 +4,11 @@
+ #include <QString>
+ #include <cmath>
+ 
++inline bool isMpcPlutinoSemiMajorAxis(double semiMajorAxis)
++{
++	return semiMajorAxis >= 39.0 && semiMajorAxis < 40.0;
++}
++
+ inline bool parseFiniteMpcNumber(const QString &text, double &value)
+ {
+ 	bool ok = false;
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -1256,7 +1256,7 @@
+ 	}
+ 
+ 	// 2:3 resonance to Neptune [https://en.wikipedia.org/wiki/Plutino]
+-	if (static_cast<int>(semiMajorAxis) == 39)
++	if (isMpcPlutinoSemiMajorAxis(semiMajorAxis))
+ 		objectType = "plutino";
+ 
+ 	// Classical Kuiper belt objects [https://en.wikipedia.org/wiki/Classical_Kuiper_belt_object]
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -27,6 +27,7 @@
+ #include "MpcNumberValidation.hpp"
+ 
+ #include <limits>
++#include <cmath>
+ 
+ QTEST_GUILESS_MAIN(TestSolarSystemEditor)
+ 
+@@ -185,4 +186,11 @@
+ 		QCOMPARE(value, 42.0);
+ 	}
+ 
++	QVERIFY(isMpcPlutinoSemiMajorAxis(39.0));
++	QVERIFY(isMpcPlutinoSemiMajorAxis(39.5));
++	QVERIFY(isMpcPlutinoSemiMajorAxis(std::nextafter(40.0, 39.0)));
++	QVERIFY(!isMpcPlutinoSemiMajorAxis(38.999));
++	QVERIFY(!isMpcPlutinoSemiMajorAxis(40.0));
++	QVERIFY(!isMpcPlutinoSemiMajorAxis(1.0e308));
++	QVERIFY(!isMpcPlutinoSemiMajorAxis(-39.5));
+ }

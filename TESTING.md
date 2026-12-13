@@ -296,6 +296,12 @@ QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testConversions" testGetDec
 QT_QPA_PLATFORM=offscreen ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testConversions$' --output-on-failure
 ```
 
+For the MPC semimajor-axis range regression, run:
+
+```bash
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/SolarSystemEditor/src/test/testSolarSystemEditor" testMpcOrbitalNumbersMustBeFinite
+```
+
 For invalid CLI latitude and longitude values, run with the source and build paths set to your checkouts. `TMPDIR` keeps temporary files under the workspace:
 
 ```bash

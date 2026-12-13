@@ -506,3 +506,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0442 | Medium | [Honor AltAz script moves in other mount modes](reports/0442-honor-altazi-script-moves.md) | [patch](patches/0442-honor-altazi-script-moves.patch) |
 | 0443 | Low | [Return failure for invalid CLI options](reports/0443-return-failure-for-invalid-cli-options.md) | [patch](patches/0443-return-failure-for-invalid-cli-options.patch) |
 | 0444 | Medium | [Move selected objects in Galactic mount modes](reports/0444-move-selected-object-in-galactic-modes.md) | [patch](patches/0444-move-selected-object-in-galactic-modes.patch) |
+| 0445 | Medium | [Avoid overflow in MPC semimajor-axis classification](reports/0445-avoid-mpc-semimajor-axis-cast-overflow.md) | [patch](patches/0445-avoid-mpc-semimajor-axis-cast-overflow.patch) |
