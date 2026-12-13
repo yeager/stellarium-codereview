@@ -4640,6 +4640,18 @@
         "src/core/modules/CustomObjectMgr.cpp",
         "src/tests/testCustomObjectDirection.cpp"
       ]
+    },
+    {
+      "id": "0383",
+      "title": "Abort multipart requests on temporary-file errors",
+      "patch": "patches/0383-abort-multipart-requests-on-temp-file-errors.patch",
+      "report": "reports/0383-abort-multipart-requests-on-temp-file-errors.md",
+      "sha256": "30f581566a03fd42dee9195c0f12931dede3d311cd77568ca495649802c556da",
+      "files": [
+        "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }

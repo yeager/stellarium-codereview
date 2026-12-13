@@ -1,0 +1,128 @@
+diff --git a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+index 9d13db4..312ec6e 100644
+--- a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
++++ b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+@@ -201,18 +201,30 @@ void HttpRequest::readBody(QTcpSocket* socket)
+ #ifdef SUPERVERBOSE
+ 		qDebug("HttpRequest: receiving multipart body");
+ #endif
+-		if (!tempFile.isOpen())
++		if (!tempFile.isOpen() && !tempFile.open())
+ 		{
+-			tempFile.open();
++			qCritical("HttpRequest: cannot open temp file for multipart body");
++			status=abort;
++			return;
+ 		}
+ 		// Transfer data in 64kb blocks
+-		int fileSize=tempFile.size();
+-		int toRead=expectedBodySize-fileSize;
++		qint64 fileSize=tempFile.size();
++		qint64 toRead=expectedBodySize-fileSize;
+ 		if (toRead>65536)
+ 		{
+ 			toRead=65536;
+ 		}
+-		fileSize+=tempFile.write(socket->read(toRead));
++		const QByteArray bodyChunk = socket->read(toRead);
++		if (bodyChunk.isEmpty())
++			return;
++		const qint64 bytesWritten = tempFile.write(bodyChunk);
++		if (bytesWritten != bodyChunk.size())
++		{
++			qCritical("HttpRequest: incomplete write to temp file for multipart body");
++			status=abort;
++			return;
++		}
++		fileSize+=bytesWritten;
+ 		if (fileSize>maxMultiPartSize)
+ 		{
+ 			qWarning("HttpRequest: received too many multipart bytes");
+@@ -223,10 +235,11 @@ void HttpRequest::readBody(QTcpSocket* socket)
+ #ifdef SUPERVERBOSE
+ 			qDebug("HttpRequest: received whole multipart body");
+ #endif
+-			tempFile.flush();
+-			if (tempFile.error())
++			if (!tempFile.flush() || tempFile.error() != QFileDevice::NoError)
+ 			{
+ 				qCritical("HttpRequest: Error writing temp file for multipart body");
++				status=abort;
++				return;
+ 			}
+ 			parseMultiPartFile();
+ 			tempFile.close();
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+index 6dffc5f..35177c3 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -228,6 +228,57 @@ void TestRemoteControl::testMultipartFile()
+     QCOMPARE(uploadedFile->readAll(), expectedContents);
+ }
+ 
++void TestRemoteControl::testMultipartTempFileOpenFailure()
++{
++#ifdef Q_OS_UNIX
++    QTcpServer server;
++    QVERIFY(server.listen(QHostAddress::LocalHost));
++    QTcpSocket client;
++    client.connectToHost(QHostAddress::LocalHost, server.serverPort());
++    QVERIFY(client.waitForConnected());
++    QVERIFY(server.waitForNewConnection(2000));
++    QScopedPointer<QTcpSocket> peer(server.nextPendingConnection());
++    QVERIFY(peer);
++
++    const QString missingTempPath = tempDir.path() + "/missing-temp-directory";
++    QVERIFY(!QDir(missingTempPath).exists());
++    const bool hadTmpDir = qEnvironmentVariableIsSet("TMPDIR");
++    const QByteArray oldTmpDir = qgetenv("TMPDIR");
++    struct RestoreTmpDir
++    {
++        bool hadValue;
++        QByteArray value;
++        ~RestoreTmpDir()
++        {
++            if (hadValue)
++                qputenv("TMPDIR", value);
++            else
++                qunsetenv("TMPDIR");
++        }
++    } restore{hadTmpDir, oldTmpDir};
++    qputenv("TMPDIR", QFile::encodeName(missingTempPath));
++
++    const QByteArray body("--boundary--\r\n");
++    const QByteArray rawRequest = "POST /upload HTTP/1.1\r\n"
++                                  "Host: localhost\r\n"
++                                  "Content-Type: multipart/form-data; boundary=boundary\r\n"
++                                  "Content-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body;
++    QCOMPARE(client.write(rawRequest), qint64(rawRequest.size()));
++    QVERIFY(client.waitForBytesWritten());
++
++    HttpRequest request(4096, 4096);
++    while (request.getStatus() == HttpRequest::waitForRequest || request.getStatus() == HttpRequest::waitForHeader)
++    {
++        if (!peer->bytesAvailable())
++            QVERIFY(peer->waitForReadyRead());
++        request.readFromSocket(peer.data());
++    }
++    QCOMPARE(request.getStatus(), HttpRequest::waitForBody);
++    request.readFromSocket(peer.data());
++    QCOMPARE(request.getStatus(), HttpRequest::abort);
++#endif
++}
++
+ void TestRemoteControl::testInvalidContentLength_data()
+ {
+     QTest::addColumn<QByteArray>("contentLength");
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.hpp b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+index e5274eb..ef7e6fc 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -34,6 +34,7 @@ private slots:
+     void testPaths();
+     void testMultipartFile_data();
+     void testMultipartFile();
++    void testMultipartTempFileOpenFailure();
+     void testInvalidContentLength_data();
+     void testInvalidContentLength();
+     void testConflictingContentLengthsRejected();
