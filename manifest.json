@@ -4615,6 +4615,17 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0381",
+      "title": "Normalize RemoteControl direction vectors safely",
+      "patch": "patches/0381-normalize-remote-view-vectors-safely.patch",
+      "report": "reports/0381-normalize-remote-view-vectors-safely.md",
+      "sha256": "f65267295ebe91092c10d1262280481af214bc965fed8004a2f52712ab03a15e",
+      "files": [
+        "plugins/RemoteControl/include/RemoteControlVector.hpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp"
+      ]
     }
   ]
 }

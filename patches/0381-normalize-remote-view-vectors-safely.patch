@@ -1,0 +1,54 @@
+diff --git a/plugins/RemoteControl/include/RemoteControlVector.hpp b/plugins/RemoteControl/include/RemoteControlVector.hpp
+index 43da539..8ee559a 100644
+--- a/plugins/RemoteControl/include/RemoteControlVector.hpp
++++ b/plugins/RemoteControl/include/RemoteControlVector.hpp
+@@ -14,6 +14,7 @@
+ #include <QJsonArray>
+ #include <QJsonValue>
+ 
++#include <algorithm>
+ #include <array>
+ #include <cmath>
+ 
+@@ -35,9 +36,17 @@ inline bool parseFiniteJsonVector3(const QJsonValue& value, std::array<double, 3
+ 		if (!std::isfinite(parsed[static_cast<std::size_t>(i)]))
+ 			return false;
+ 	}
+-	if (parsed[0] == 0.0 && parsed[1] == 0.0 && parsed[2] == 0.0)
++	// Scale first so large finite directions cannot overflow during normalization.
++	const double scale = std::max(std::abs(parsed[0]), std::max(std::abs(parsed[1]), std::abs(parsed[2])));
++	if (scale == 0.0)
+ 		return false;
+ 
++	for (double& component : parsed)
++		component /= scale;
++	const double norm = std::sqrt(parsed[0] * parsed[0] + parsed[1] * parsed[1] + parsed[2] * parsed[2]);
++	for (double& component : parsed)
++		component /= norm;
++
+ 	result = parsed;
+ 	return true;
+ }
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+index 7162291..6dffc5f 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -532,6 +532,8 @@ void TestRemoteControl::testFiniteJsonVector3_data()
+ 
+ 	QTest::newRow("valid vector") << QByteArray("[1, 2, 3]") << true;
+ 	QTest::newRow("negative components") << QByteArray("[-1.5, 0, 2]") << true;
++	QTest::newRow("large finite components") << QByteArray("[1e308, 1e308, 1e308]") << true;
++	QTest::newRow("small finite components") << QByteArray("[1e-308, -1e-308, 0]") << true;
+ 	QTest::newRow("wrong length") << QByteArray("[1, 2]") << false;
+ 	QTest::newRow("string component") << QByteArray("[\"1\", 2, 3]") << false;
+ 	QTest::newRow("null component") << QByteArray("[null, 1, 0]") << false;
+@@ -554,7 +556,8 @@ void TestRemoteControl::testFiniteJsonVector3()
+ 		QVERIFY(std::isfinite(vector[0]));
+ 		QVERIFY(std::isfinite(vector[1]));
+ 		QVERIFY(std::isfinite(vector[2]));
+-		QVERIFY(vector[0] != 0.0 || vector[1] != 0.0 || vector[2] != 0.0);
++		const double norm = std::sqrt(vector[0] * vector[0] + vector[1] * vector[1] + vector[2] * vector[2]);
++		QVERIFY(std::abs(norm - 1.0) < 1e-12);
+ 	}
+ }
+ 
