@@ -876,3 +876,11 @@ For star catalog zone table validation, build and run:
 TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testStarCatalogRecords stellarium
 TMPDIR="$PWD/.build-tmp" "$STELLARIUM_BUILD_DIR/src/testStarCatalogRecords" validatesStarCatalogZoneTable
 ```
+
+
+For star catalog zone size validation, build and run:
+
+```bash
+TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testStarCatalogRecords stellarium
+TMPDIR="$PWD/.build-tmp" "$STELLARIUM_BUILD_DIR/src/testStarCatalogRecords" validatesStarCatalogZoneSizes
+```

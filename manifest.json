@@ -3885,6 +3885,18 @@
         "src/core/modules/ZoneArray.cpp",
         "src/tests/testStarCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0320",
+      "title": "Validate star catalog zone sizes",
+      "patch": "patches/0320-validate-star-catalog-zone-sizes.patch",
+      "report": "reports/0320-validate-star-catalog-zone-sizes.md",
+      "sha256": "ef7e3d38f46db33b36bd23cea89ece76bb12395509790476099be52d6f015778",
+      "files": [
+        "src/core/modules/StarCatalogZoneTable.hpp",
+        "src/core/modules/ZoneArray.cpp",
+        "src/tests/testStarCatalogRecords.cpp"
+      ]
     }
   ]
 }

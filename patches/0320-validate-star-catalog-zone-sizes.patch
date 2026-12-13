@@ -1,0 +1,123 @@
+diff --git a/src/core/modules/StarCatalogZoneTable.hpp b/src/core/modules/StarCatalogZoneTable.hpp
+index 836c003..7af2e45 100644
+--- a/src/core/modules/StarCatalogZoneTable.hpp
++++ b/src/core/modules/StarCatalogZoneTable.hpp
+@@ -12,6 +12,9 @@
+ #define STELSTARCATALOGZONETABLE_HPP
+ 
+ #include <QtGlobal>
++#include <QVector>
++#include <cstddef>
++#include <limits>
+ 
+ namespace StarCatalogZoneTable
+ {
+@@ -25,6 +28,28 @@ inline bool isValid(unsigned int level, qint64 availableBytes)
+ 	const quint64 zoneCount = (20ULL << (level * 2U)) + 1ULL;
+ 	return zoneCount <= static_cast<quint64>(availableBytes) / sizeof(quint32);
+ }
++
++inline bool isValidZoneSizes(const QVector<quint32>& zoneSizes, quint64 starRecordSize,
++				     qint64 availableBytes, quint32& totalStars)
++{
++	if (starRecordSize == 0 || availableBytes < 0)
++		return false;
++
++	quint64 total = 0;
++	for (const quint32 zoneSize : zoneSizes)
++	{
++		if (zoneSize > static_cast<quint32>(std::numeric_limits<int>::max()) ||
++		    total > std::numeric_limits<quint32>::max() - zoneSize)
++			return false;
++		total += zoneSize;
++	}
++	if (total > static_cast<quint64>(availableBytes) / starRecordSize ||
++	    total > std::numeric_limits<std::size_t>::max() / starRecordSize)
++		return false;
++
++	totalStars = static_cast<quint32>(total);
++	return true;
++}
+ }
+ 
+ #endif // STELSTARCATALOGZONETABLE_HPP
+diff --git a/src/core/modules/ZoneArray.cpp b/src/core/modules/ZoneArray.cpp
+index e890da0..0fac41a 100644
+--- a/src/core/modules/ZoneArray.cpp
++++ b/src/core/modules/ZoneArray.cpp
+@@ -322,8 +322,9 @@ SpecialZoneArray<Star>::SpecialZoneArray(QFile* file, bool byte_swap,bool use_mm
+ 	{
+ 		zones = new SpecialZoneData<Star>[nr_of_zones];
+ 
+-		unsigned int *zone_size = new unsigned int[nr_of_zones];
+-		if (static_cast<qint64>(sizeof(unsigned int)*nr_of_zones) != file->read(reinterpret_cast<char*>(zone_size), sizeof(unsigned int)*nr_of_zones))
++		QVector<quint32> zone_size(static_cast<qsizetype>(nr_of_zones));
++		const qint64 zoneSizeBytes = static_cast<qint64>(sizeof(quint32)) * nr_of_zones;
++		if (zoneSizeBytes != file->read(reinterpret_cast<char*>(zone_size.data()), zoneSizeBytes))
+ 		{
+ 			qDebug() << "Error reading zones from catalog:"
+ 				 << file->fileName();
+@@ -333,19 +334,25 @@ SpecialZoneArray<Star>::SpecialZoneArray(QFile* file, bool byte_swap,bool use_mm
+ 		}
+ 		else
+ 		{
+-			const unsigned int *tmp = zone_size;
+-			for (unsigned int z=0;z<nr_of_zones;z++,tmp++)
++			if (byte_swap)
+ 			{
+-				const unsigned int tmp_spu_int32 = byte_swap?stel_bswap_32(*tmp):*tmp;
+-				nr_of_stars += tmp_spu_int32;
+-				getZones()[z].size = static_cast<int>(tmp_spu_int32);
++				for (quint32& zoneSize : zone_size)
++					zoneSize = stel_bswap_32(zoneSize);
+ 			}
++			if (!StarCatalogZoneTable::isValidZoneSizes(zone_size, sizeof(Star), file->bytesAvailable(), nr_of_stars))
++			{
++				qWarning() << "Invalid zone sizes or truncated star records in catalog:" << file->fileName();
++				delete[] getZones();
++				zones = Q_NULLPTR;
++				nr_of_zones = 0;
++				file->close();
++				return;
++			}
++			for (unsigned int z=0;z<nr_of_zones;z++)
++				getZones()[z].size = static_cast<int>(zone_size.at(static_cast<qsizetype>(z)));
+ 			// last one is always the global zone
+ 			getZones()[nr_of_zones-1].isGlobal = true;
+ 		}
+-		// delete zone_size before allocating stars
+-		// in order to avoid memory fragmentation:
+-		delete[] zone_size;
+ 
+ 		if (nr_of_stars == 0)
+ 		{
+diff --git a/src/tests/testStarCatalogRecords.cpp b/src/tests/testStarCatalogRecords.cpp
+index a804565..cfbb4ca 100644
+--- a/src/tests/testStarCatalogRecords.cpp
++++ b/src/tests/testStarCatalogRecords.cpp
+@@ -18,6 +18,7 @@ private slots:
+ 	void parsesWdsRecords();
+ 	void searchBoundsIncludeEveryDirectionAroundCenter();
+ 	void validatesStarCatalogZoneTable();
++	void validatesStarCatalogZoneSizes();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestStarCatalogRecords)
+@@ -146,4 +147,17 @@ void TestStarCatalogRecords::validatesStarCatalogZoneTable()
+ 	QVERIFY(!StarCatalogZoneTable::isValid(0, -1));
+ }
+ 
++void TestStarCatalogRecords::validatesStarCatalogZoneSizes()
++{
++	quint32 totalStars = 0;
++	QVERIFY(StarCatalogZoneTable::isValidZoneSizes({0, 4}, 8, 32, totalStars));
++	QCOMPARE(totalStars, quint32(4));
++	QVERIFY(!StarCatalogZoneTable::isValidZoneSizes({0, 4}, 8, 31, totalStars));
++	QVERIFY(StarCatalogZoneTable::isValidZoneSizes({static_cast<quint32>(std::numeric_limits<int>::max())}, 1, std::numeric_limits<int>::max(), totalStars));
++	QVERIFY(!StarCatalogZoneTable::isValidZoneSizes({static_cast<quint32>(std::numeric_limits<int>::max()) + 1U}, 1, std::numeric_limits<qint64>::max(), totalStars));
++	QVERIFY(!StarCatalogZoneTable::isValidZoneSizes({static_cast<quint32>(std::numeric_limits<int>::max()), static_cast<quint32>(std::numeric_limits<int>::max()), 3}, 1, std::numeric_limits<qint64>::max(), totalStars));
++	QVERIFY(!StarCatalogZoneTable::isValidZoneSizes({1}, 0, 8, totalStars));
++	QVERIFY(!StarCatalogZoneTable::isValidZoneSizes({1}, std::numeric_limits<quint64>::max(), std::numeric_limits<qint64>::max(), totalStars));
++}
++
+ #include "testStarCatalogRecords.moc"
