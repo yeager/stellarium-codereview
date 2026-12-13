@@ -719,3 +719,12 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testComputations
 "$STELLARIUM_BUILD_DIR/src/testComputations" testSphericMirrorDistortionGridInput
 "$STELLARIUM_BUILD_DIR/src/testComputations"
 ```
+
+
+For Alpaca response envelope validation, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testTelescopeControl_Alpaca
+"$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca" validatesAlpacaResponseEnvelope
+"$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca"
+```

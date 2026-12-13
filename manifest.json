@@ -3649,6 +3649,19 @@
         "src/tests/testComputations.cpp",
         "src/tests/testComputations.hpp"
       ]
+    },
+    {
+      "id": "0301",
+      "title": "Validate Alpaca response fields",
+      "patch": "patches/0301-validate-alpaca-response-fields.patch",
+      "report": "reports/0301-validate-alpaca-response-fields.md",
+      "sha256": "a687fdc795484c5e6ab0f6ed3d26fc8e380291864384430e2c07ce05a80e7d01",
+      "files": [
+        "plugins/TelescopeControl/src/Alpaca/AlpacaResponse.hpp",
+        "plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp",
+        "plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp",
+        "plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp"
+      ]
     }
   ]
 }

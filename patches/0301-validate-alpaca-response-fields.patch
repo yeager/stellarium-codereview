@@ -1,0 +1,159 @@
+diff --git a/plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp b/plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp
+index 860c28f..cc855bc 100644
+--- a/plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp
++++ b/plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp
+@@ -21,6 +21,7 @@
+ 
+ #include "AlpacaDevice.hpp"
+ #include "AlpacaCoordinates.hpp"
++#include "AlpacaResponse.hpp"
+ #include "common/TelescopeLogging.hpp"
+ 
+ #include <QJsonArray>
+@@ -127,11 +128,9 @@ void AlpacaDevice::handleReply(QNetworkReply* reply, const QString& member, Call
+ 	}
+ 	else
+ 	{
+-		QJsonParseError parseError;
+-		const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll(), &parseError);
+-		const QJsonObject obj = doc.object();
+-		if (parseError.error != QJsonParseError::NoError || !doc.isObject())
+-			error = QStringLiteral("%1: invalid JSON response").arg(member);
++		QJsonObject obj;
++		if (!Alpaca::parseResponse(reply->readAll(), obj))
++			error = QStringLiteral("%1: invalid Alpaca response").arg(member);
+ 		else if (obj.value(QStringLiteral("ErrorNumber")).toInt() != 0)
+ 			error = QStringLiteral("%1: Alpaca error 0x%2: %3")
+ 			          .arg(member)
+diff --git a/plugins/TelescopeControl/src/Alpaca/AlpacaResponse.hpp b/plugins/TelescopeControl/src/Alpaca/AlpacaResponse.hpp
+new file mode 100644
+index 0000000..4012f38
+--- /dev/null
++++ b/plugins/TelescopeControl/src/Alpaca/AlpacaResponse.hpp
+@@ -0,0 +1,62 @@
++/*
++ * Stellarium Telescope Control plug-in
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef STEL_ALPACA_RESPONSE_HPP
++#define STEL_ALPACA_RESPONSE_HPP
++
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <QJsonParseError>
++#include <QJsonValue>
++#include <QtGlobal>
++
++#include <cmath>
++#include <limits>
++
++namespace Alpaca
++{
++inline bool isUnsigned32BitInteger(const QJsonValue& value)
++{
++	if (!value.isDouble())
++		return false;
++	const double number = value.toDouble();
++	return std::isfinite(number) && number >= 0.0 && number <= std::numeric_limits<quint32>::max()
++		&& std::floor(number) == number;
++}
++
++inline bool isSigned32BitInteger(const QJsonValue& value)
++{
++	if (!value.isDouble())
++		return false;
++	const double number = value.toDouble();
++	return std::isfinite(number) && number >= std::numeric_limits<qint32>::min()
++		&& number <= std::numeric_limits<qint32>::max() && std::floor(number) == number;
++}
++
++inline bool isValidResponse(const QJsonObject& response)
++{
++	return isUnsigned32BitInteger(response.value(QStringLiteral("ClientTransactionID")))
++		&& isUnsigned32BitInteger(response.value(QStringLiteral("ServerTransactionID")))
++		&& isSigned32BitInteger(response.value(QStringLiteral("ErrorNumber")))
++		&& response.value(QStringLiteral("ErrorMessage")).isString();
++}
++
++inline bool parseResponse(const QByteArray& data, QJsonObject& response)
++{
++	QJsonParseError parseError;
++	const QJsonDocument document = QJsonDocument::fromJson(data, &parseError);
++	if (parseError.error != QJsonParseError::NoError || !document.isObject())
++		return false;
++	response = document.object();
++	return isValidResponse(response);
++}
++}
++
++#endif // STEL_ALPACA_RESPONSE_HPP
+diff --git a/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp b/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp
+index d86792d..1cc5795 100644
+--- a/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp
++++ b/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp
+@@ -20,10 +20,13 @@
+ #include "testTelescopeControl_Alpaca.hpp"
+ 
+ #include <QSignalSpy>
++#include <QJsonDocument>
++#include <QJsonObject>
+ #include <QtTest>
+ 
+ #include "AlpacaDevice.hpp"
+ #include "AlpacaCoordinates.hpp"
++#include "AlpacaResponse.hpp"
+ #include "FakeAlpacaServer.hpp"
+ #include "StelUtils.hpp"
+ #include "TelescopeClientAlpaca.hpp"
+@@ -148,6 +151,33 @@ void TestTelescopeControl_Alpaca::parsesAlpacaCoordinates()
+ 	QVERIFY(!Alpaca::parseCoordinates(QJsonValue(5.5), QJsonValue(-91.0), ra, dec));
+ }
+ 
++void TestTelescopeControl_Alpaca::validatesAlpacaResponseEnvelope()
++{
++	QJsonObject response{
++		{QStringLiteral("ClientTransactionID"), 1},
++		{QStringLiteral("ServerTransactionID"), 2},
++		{QStringLiteral("ErrorNumber"), 0},
++		{QStringLiteral("ErrorMessage"), QString()}
++	};
++	QVERIFY(Alpaca::isValidResponse(response));
++
++	QJsonObject parsed;
++	QVERIFY(Alpaca::parseResponse(QJsonDocument(response).toJson(), parsed));
++
++	response.remove(QStringLiteral("ErrorNumber"));
++	QVERIFY(!Alpaca::isValidResponse(response));
++	response.insert(QStringLiteral("ErrorNumber"), QStringLiteral("0"));
++	QVERIFY(!Alpaca::isValidResponse(response));
++	response.insert(QStringLiteral("ErrorNumber"), 0.5);
++	QVERIFY(!Alpaca::isValidResponse(response));
++	response.insert(QStringLiteral("ErrorNumber"), 0);
++	response.remove(QStringLiteral("ErrorMessage"));
++	QVERIFY(!Alpaca::isValidResponse(response));
++	response.insert(QStringLiteral("ErrorMessage"), QString());
++	response.insert(QStringLiteral("ClientTransactionID"), -1);
++	QVERIFY(!Alpaca::isValidResponse(response));
++}
++
+ void TestTelescopeControl_Alpaca::neverOverlapsPollsOnASlowLink()
+ {
+ 	FakeAlpacaServer server;
+diff --git a/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp b/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp
+index 5c9a728..5f8eff8 100644
+--- a/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp
++++ b/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp
+@@ -40,6 +40,7 @@ private slots:
+ 	void connectsDisconnectedDeviceOnce();
+ 	void fallsBackToPropertiesWithoutDeviceState();
+ 	void parsesAlpacaCoordinates();
++	void validatesAlpacaResponseEnvelope();
+ 	void rejectsOutOfRangeDeviceCoordinates();
+ 	void neverOverlapsPollsOnASlowLink();
+ 
