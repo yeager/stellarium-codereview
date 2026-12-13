@@ -4877,6 +4877,19 @@
         "src/core/StelHips.cpp",
         "src/tests/testHipsOrder.cpp"
       ]
+    },
+    {
+      "id": "0402",
+      "title": "Keep Planet OBJ loads independent of their owner",
+      "patch": "patches/0402-keep-planet-obj-loads-independent-of-owner.patch",
+      "report": "reports/0402-keep-planet-obj-loads-independent-of-owner.md",
+      "sha256": "f7d23b13963cf548abda719dba6ac353cabe63d3703083c4fca1d7a8a5946266",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/Planet.cpp",
+        "src/core/modules/Planet.hpp",
+        "src/tests/testFutureResultOwnership.cpp"
+      ]
     }
   ]
 }

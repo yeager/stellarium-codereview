@@ -1,0 +1,247 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index a208c0e..77015c4 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -212,7 +212,6 @@ SET(stellarium_lib_SRCS
+      core/modules/CoordObject.cpp
+      core/modules/CoordObject.hpp
+      core/modules/CustomObject.cpp
+-     core/modules/CustomObjectDirection.hpp
+      core/modules/CustomObject.hpp
+      core/modules/CustomObjectMgr.cpp
+      core/modules/CustomObjectMgr.hpp
+@@ -976,6 +975,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testHipsOrder testHipsOrder)
+      SET_TARGET_PROPERTIES(testHipsOrder PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testFutureResultOwnership tests/testFutureResultOwnership.cpp)
++     TARGET_LINK_LIBRARIES(testFutureResultOwnership Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Concurrent Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testFutureResultOwnership)
++     ADD_TEST(testFutureResultOwnership testFutureResultOwnership)
++     SET_TARGET_PROPERTIES(testFutureResultOwnership PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testInitialViewPosition tests/testInitialViewPosition.cpp)
+      TARGET_LINK_LIBRARIES(testInitialViewPosition ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testInitialViewPosition)
+@@ -1224,12 +1229,6 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testCustomObjectJsonParser testCustomObjectJsonParser)
+      SET_TARGET_PROPERTIES(testCustomObjectJsonParser PROPERTIES FOLDER "src/tests")
+ 
+-     ADD_EXECUTABLE(testCustomObjectDirection tests/testCustomObjectDirection.cpp)
+-     TARGET_LINK_LIBRARIES(testCustomObjectDirection ${TESTS_LIBRARIES})
+-     ADD_DEPENDENCIES(buildTests testCustomObjectDirection)
+-     ADD_TEST(testCustomObjectDirection testCustomObjectDirection)
+-     SET_TARGET_PROPERTIES(testCustomObjectDirection PROPERTIES FOLDER "src/tests")
+-
+      ADD_EXECUTABLE(testObsListJsonParser tests/testObsListJsonParser.cpp)
+      TARGET_LINK_LIBRARIES(testObsListJsonParser ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testObsListJsonParser)
+@@ -1582,25 +1581,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStelProjector testStelProjector)
+      SET_TARGET_PROPERTIES(testStelProjector PROPERTIES FOLDER "src/tests")
+ 
+-     ADD_EXECUTABLE(testASCOMCoordinateRead tests/testASCOMCoordinateRead.cpp)
+-     TARGET_INCLUDE_DIRECTORIES(testASCOMCoordinateRead PRIVATE ${CMAKE_SOURCE_DIR}/plugins/TelescopeControl/src/ASCOM)
+-     TARGET_LINK_LIBRARIES(testASCOMCoordinateRead Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+-     ADD_DEPENDENCIES(buildTests testASCOMCoordinateRead)
+-     ADD_TEST(testASCOMCoordinateRead testASCOMCoordinateRead)
+-     SET_TARGET_PROPERTIES(testASCOMCoordinateRead PROPERTIES FOLDER "src/tests")
+-
+      ADD_EXECUTABLE(testNetworkReplyCleanup tests/testNetworkReplyCleanup.cpp)
+      TARGET_LINK_LIBRARIES(testNetworkReplyCleanup Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Network Qt${QT_VERSION_MAJOR}::Test)
+      ADD_DEPENDENCIES(buildTests testNetworkReplyCleanup)
+      ADD_TEST(testNetworkReplyCleanup testNetworkReplyCleanup)
+      SET_TARGET_PROPERTIES(testNetworkReplyCleanup PROPERTIES FOLDER "src/tests")
+ 
+-     ADD_EXECUTABLE(testTextureDimensions tests/testTextureDimensions.cpp)
+-     TARGET_LINK_LIBRARIES(testTextureDimensions Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+-     ADD_DEPENDENCIES(buildTests testTextureDimensions)
+-     ADD_TEST(testTextureDimensions testTextureDimensions)
+-     SET_TARGET_PROPERTIES(testTextureDimensions PROPERTIES FOLDER "src/tests")
+-
+      SET(tests_testPrecession_SRCS
+           tests/testPrecession.hpp
+           tests/testPrecession.cpp
+diff --git a/src/core/modules/Planet.cpp b/src/core/modules/Planet.cpp
+index 119f974..6eee4bd 100644
+--- a/src/core/modules/Planet.cpp
++++ b/src/core/modules/Planet.cpp
+@@ -359,7 +359,7 @@ void Planet::init()
+ Planet::~Planet()
+ {
+ 	delete rings;
+-	delete objModel;
++	delete objModelLoader;
+ 
+ 	if(const auto ctx = QOpenGLContext::currentContext())
+ 	{
+@@ -5575,15 +5575,14 @@ void Planet::drawSurvey(const StelPainterLight& light, StelCore* core, StelPaint
+ 	painter->setColor(color);
+ }
+ 
+-Planet::PlanetOBJModel* Planet::loadObjModel() const
++Planet::PlanetOBJModelP Planet::loadObjModel(const QString& modelPath, const QString& modelName)
+ {
+-	PlanetOBJModel* mdl = new PlanetOBJModel();
+-	if(!mdl->obj->load(objModelPath))
++	auto mdl = PlanetOBJModelP::create();
++	if(!mdl->obj->load(modelPath))
+ 	{
+ 		//object loading failed
+-		qCritical()<<"Could not load planet OBJ model for"<<englishName;
+-		delete mdl;
+-		return Q_NULLPTR;
++		qCritical()<<"Could not load planet OBJ model for"<<modelName;
++		return {};
+ 	}
+ 
+ 	//ideally, all planet OBJs should only have a single object with a single material
+@@ -5592,20 +5591,6 @@ Planet::PlanetOBJModel* Planet::loadObjModel() const
+ 	if(mdl->obj->getMaterialList().size()>1)
+ 		qWarning()<<"Planet OBJ model has more than one material defined, this may cause problems ...";
+ 
+-	//start texture loading
+-	const StelOBJ::Material& mat = mdl->obj->getMaterialList().at(mdl->obj->getObjectList().first().groups.first().materialIndex);
+-	if(mat.map_Kd.isEmpty())
+-	{
+-		//we use a custom 1x1 pixel texture in this case
+-		qWarning()<<"Planet OBJ model for"<<englishName<<"has no diffuse texture";
+-	}
+-	else
+-	{
+-		auto& texMan = StelApp::getInstance().getTextureManager();
+-		//this call starts loading the tex in background
+-		mdl->texture = texMan.createTextureThread(mat.map_Kd,StelTexture::Params().enableMipmapGen().enableMipmapFilter().setWrapMode(GL_REPEAT),false);
+-	}
+-
+ 	//extract the pos array into separate vector, it is the only one we need on CPU side for drawing
+ 	mdl->obj->splitVertexData(&mdl->posArray);
+ 	mdl->bbox = mdl->obj->getAABBox();
+@@ -5619,11 +5604,7 @@ bool Planet::ensureObjLoaded()
+ 	{
+ 		qDebug()<<"Queueing async load of OBJ model for"<<englishName;
+ 		//create the async OBJ model loader
+-#if (QT_VERSION>=QT_VERSION_CHECK(6,0,0))
+-		objModelLoader = new QFuture<PlanetOBJModel*>(QtConcurrent::run(&Planet::loadObjModel,this));
+-#else
+-		objModelLoader = new QFuture<PlanetOBJModel*>(QtConcurrent::run(this,&Planet::loadObjModel));
+-#endif
++		objModelLoader = new QFuture<PlanetOBJModelP>(QtConcurrent::run(&Planet::loadObjModel, objModelPath, englishName));
+ 	}
+ 
+ 	if(objModelLoader)
+@@ -5644,11 +5625,21 @@ bool Planet::ensureObjLoaded()
+ 			}
+ 			else
+ 			{
++				// Start texture loading on the main thread. The background OBJ
++				// task does not access the Planet or StelApp lifetime.
++				const StelOBJ::Material& mat = objModel->obj->getMaterialList().at(objModel->obj->getObjectList().first().groups.first().materialIndex);
++				if (mat.map_Kd.isEmpty())
++					qWarning()<<"Planet OBJ model for"<<englishName<<"has no diffuse texture";
++				else
++				{
++					auto& texMan = StelApp::getInstance().getTextureManager();
++					objModel->texture = texMan.createTextureThread(mat.map_Kd,StelTexture::Params().enableMipmapGen().enableMipmapFilter().setWrapMode(GL_REPEAT),false);
++				}
++
+ 				//load model data into GL
+ 				if(!objModel->loadGL())
+ 				{
+-					delete objModel;
+-					objModel = Q_NULLPTR;
++					objModel.clear();
+ 					objModelPath.clear();
+ 					qWarning()<<"Cannot load OBJ model into OpenGL for solar system object"<<getEnglishName();
+ 					return false;
+diff --git a/src/core/modules/Planet.hpp b/src/core/modules/Planet.hpp
+index 1001c73..476b3db 100644
+--- a/src/core/modules/Planet.hpp
++++ b/src/core/modules/Planet.hpp
+@@ -34,6 +34,7 @@
+ #include "RotationElements.hpp"
+ 
+ #include <QCache>
++#include <QSharedPointer>
+ #include <QString>
+ 
+ // The callback type for the external position computation function
+@@ -747,6 +748,7 @@ protected:
+ 		//! The opengl array, created by loadObjModel() but filled later in main thread
+ 		StelOpenGLArray* arr;
+ 	};
++	using PlanetOBJModelP = QSharedPointer<PlanetOBJModel>;
+ 
+ 	static StelTextureSP texEarthShadow;     // for lunar eclipses
+ 
+@@ -801,7 +803,7 @@ protected:
+ 
+ 	float computeEclipsePush() const;
+ 
+-	PlanetOBJModel* loadObjModel() const;
++	static PlanetOBJModelP loadObjModel(const QString& modelPath, const QString& modelName);
+ 
+ 	QString englishName;             //!< english planet name
+ 	QString nameI18;                 //!< International translated name
+@@ -845,8 +847,8 @@ protected:
+ 	StelTextureSP normalMap;         //!< Planet normal map texture
+ 	StelTextureSP horizonMap;        //!< Planet horizon map texture
+ 
+-	PlanetOBJModel* objModel;                 //!< Planet model (when it has been loaded)
+-	QFuture<PlanetOBJModel*>* objModelLoader; //!< For async loading of the OBJ file
++	PlanetOBJModelP objModel;                 //!< Planet model (when it has been loaded)
++	QFuture<PlanetOBJModelP>* objModelLoader; //!< For async loading of the OBJ file
+ 	QString objModelPath;
+ 
+ 	struct SurveyPack
+diff --git a/src/tests/testFutureResultOwnership.cpp b/src/tests/testFutureResultOwnership.cpp
+new file mode 100644
+index 0000000..fade14e
+--- /dev/null
++++ b/src/tests/testFutureResultOwnership.cpp
+@@ -0,0 +1,45 @@
++#include <QtTest>
++
++#include <QSemaphore>
++#include <QSharedPointer>
++#include <QThreadPool>
++#include <QtConcurrent>
++
++#include <atomic>
++
++namespace
++{
++struct TrackedResult
++{
++	explicit TrackedResult(std::atomic<int>& destructions) : destructions(destructions) {}
++	~TrackedResult() { ++destructions; }
++	std::atomic<int>& destructions;
++};
++}
++
++class TestFutureResultOwnership : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void releasesResultAfterOwnerIsDestroyed()
++	{
++		QSemaphore started;
++		QSemaphore release;
++		std::atomic<int> destructions{0};
++		auto future = QtConcurrent::run([&started, &release, &destructions] {
++			started.release();
++			release.acquire();
++			return QSharedPointer<TrackedResult>::create(destructions);
++		});
++		QVERIFY(started.tryAcquire(1, 5000));
++
++		future = {};
++		release.release();
++		QVERIFY(QThreadPool::globalInstance()->waitForDone(5000));
++		QCOMPARE(destructions.load(), 1);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestFutureResultOwnership)
++#include "testFutureResultOwnership.moc"

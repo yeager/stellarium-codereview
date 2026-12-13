@@ -463,3 +463,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0399 | Low | [Preserve the final star type list entry](reports/0399-preserve-star-list-final-line.md) | [patch](patches/0399-preserve-star-list-final-line.patch) |
 | 0400 | Medium | [Delete RemoteSync peers before message handlers](reports/0400-delete-remotesync-peers-before-handlers.md) | [patch](patches/0400-delete-remotesync-peers-before-handlers.patch) |
 | 0401 | Medium | [Validate linked HiPS order ranges](reports/0401-validate-linked-hips-order-ranges.md) | [patch](patches/0401-validate-linked-hips-order-ranges.patch) |
+| 0402 | High | [Keep Planet OBJ loads independent of their owner](reports/0402-keep-planet-obj-loads-independent-of-owner.md) | [patch](patches/0402-keep-planet-obj-loads-independent-of-owner.patch) |
