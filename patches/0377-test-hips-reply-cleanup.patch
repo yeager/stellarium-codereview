@@ -1,0 +1,149 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 5b09578..19c73b7 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1574,6 +1574,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testASCOMCoordinateRead testASCOMCoordinateRead)
+      SET_TARGET_PROPERTIES(testASCOMCoordinateRead PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testNetworkReplyCleanup tests/testNetworkReplyCleanup.cpp)
++     TARGET_LINK_LIBRARIES(testNetworkReplyCleanup Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Network Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testNetworkReplyCleanup)
++     ADD_TEST(testNetworkReplyCleanup testNetworkReplyCleanup)
++     SET_TARGET_PROPERTIES(testNetworkReplyCleanup PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testPrecession_SRCS
+           tests/testPrecession.hpp
+           tests/testPrecession.cpp
+diff --git a/src/core/MultiLevelJsonBase.cpp b/src/core/MultiLevelJsonBase.cpp
+index 45db1f4..964e369 100644
+--- a/src/core/MultiLevelJsonBase.cpp
++++ b/src/core/MultiLevelJsonBase.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "MultiLevelJsonBase.hpp"
++#include "NetworkReplyCleanup.hpp"
+ #include "StelJsonParser.hpp"
+ #include "StelApp.hpp"
+ #include "StelFileMgr.hpp"
+@@ -209,13 +210,7 @@ void MultiLevelJsonBase::initFromQVariantMap(const QVariantMap& map)
+ // Destructor
+ MultiLevelJsonBase::~MultiLevelJsonBase()
+ {
+-	if (httpReply)
+-	{
+-		disconnect(httpReply, nullptr, this, nullptr);
+-		httpReply->abort();
+-		httpReply->deleteLater();
+-		httpReply = Q_NULLPTR;
+-	}
++	NetworkReplyCleanup::abortAndDeleteLater(httpReply, this);
+ 	if (loadThread && loadThread->isRunning())
+ 	{
+ 		//qDebug() << "--> Abort thread " << contructorUrl;
+diff --git a/src/core/NetworkReplyCleanup.hpp b/src/core/NetworkReplyCleanup.hpp
+new file mode 100644
+index 0000000..44c41f3
+--- /dev/null
++++ b/src/core/NetworkReplyCleanup.hpp
+@@ -0,0 +1,20 @@
++#ifndef NETWORKREPLYCLEANUP_HPP
++#define NETWORKREPLYCLEANUP_HPP
++
++#include <QNetworkReply>
++#include <QObject>
++
++namespace NetworkReplyCleanup
++{
++inline void abortAndDeleteLater(QNetworkReply*& reply, QObject* receiver)
++{
++	if (!reply)
++		return;
++	QObject::disconnect(reply, nullptr, receiver, nullptr);
++	reply->abort();
++	reply->deleteLater();
++	reply = nullptr;
++}
++}
++
++#endif // NETWORKREPLYCLEANUP_HPP
+diff --git a/src/tests/testNetworkReplyCleanup.cpp b/src/tests/testNetworkReplyCleanup.cpp
+new file mode 100644
+index 0000000..984350c
+--- /dev/null
++++ b/src/tests/testNetworkReplyCleanup.cpp
+@@ -0,0 +1,73 @@
++#include "core/NetworkReplyCleanup.hpp"
++
++#include <QCoreApplication>
++#include <QEvent>
++#include <QNetworkAccessManager>
++#include <QPointer>
++#include <QtTest>
++
++class FakeReply : public QNetworkReply
++{
++public:
++	explicit FakeReply(QObject* parent) : QNetworkReply(parent)
++	{
++		setRequest(QNetworkRequest(QUrl("http://localhost/test")));
++		setUrl(QUrl("http://localhost/test"));
++		setOperation(QNetworkAccessManager::GetOperation);
++		open(QIODevice::ReadOnly);
++	}
++
++	bool abortCalled = false;
++	void abort() override
++	{
++		abortCalled = true;
++		setFinished(true);
++		emit finished();
++	}
++
++	qint64 bytesAvailable() const override { return 0; }
++	bool isSequential() const override { return true; }
++
++protected:
++	qint64 readData(char*, qint64) override { return -1; }
++	qint64 writeData(const char*, qint64) override { return -1; }
++};
++
++class TestNetworkReplyCleanup : public QObject
++{
++	Q_OBJECT
++private slots:
++	void disconnectsBeforeAbortAndDeletesReply();
++	void acceptsNullReply();
++};
++
++void TestNetworkReplyCleanup::disconnectsBeforeAbortAndDeletesReply()
++{
++	QNetworkAccessManager manager;
++	QObject receiver;
++	auto* rawReply = new FakeReply(&manager);
++	QPointer<FakeReply> reply(rawReply);
++	int finishedCallbacks = 0;
++	connect(rawReply, &QNetworkReply::finished, &receiver, [&finishedCallbacks]() { ++finishedCallbacks; });
++
++	QNetworkReply* replyToClean = rawReply;
++	NetworkReplyCleanup::abortAndDeleteLater(replyToClean, &receiver);
++
++	QVERIFY(rawReply->abortCalled);
++	QCOMPARE(finishedCallbacks, 0);
++	QVERIFY(reply.isNull() == false);
++	QVERIFY(replyToClean == nullptr);
++	QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
++	QVERIFY(reply.isNull());
++}
++
++void TestNetworkReplyCleanup::acceptsNullReply()
++{
++	QObject receiver;
++	QNetworkReply* reply = nullptr;
++	NetworkReplyCleanup::abortAndDeleteLater(reply, &receiver);
++	QVERIFY(reply == nullptr);
++}
++
++QTEST_GUILESS_MAIN(TestNetworkReplyCleanup)
++#include "testNetworkReplyCleanup.moc"

@@ -4564,6 +4564,19 @@
         "src/CMakeLists.txt",
         "src/tests/testASCOMCoordinateRead.cpp"
       ]
+    },
+    {
+      "id": "0377",
+      "title": "Test HiPS reply cleanup",
+      "patch": "patches/0377-test-hips-reply-cleanup.patch",
+      "report": "reports/0377-test-hips-reply-cleanup.md",
+      "sha256": "98f0b0e4197f07d5da952a6f4d478fb64b2fd2f68c5a4d5c9a272f5e30f00b1f",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/MultiLevelJsonBase.cpp",
+        "src/core/NetworkReplyCleanup.hpp",
+        "src/tests/testNetworkReplyCleanup.cpp"
+      ]
     }
   ]
 }
