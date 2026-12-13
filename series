@@ -401,3 +401,4 @@ patches/0400-delete-remotesync-peers-before-handlers.patch
 patches/0401-validate-linked-hips-order-ranges.patch
 patches/0402-keep-planet-obj-loads-independent-of-owner.patch
 patches/0403-parent-telescope-tcp-socket.patch
+patches/0404-reject-overflowing-asteroid-angles.patch

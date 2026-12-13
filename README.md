@@ -465,3 +465,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0401 | Medium | [Validate linked HiPS order ranges](reports/0401-validate-linked-hips-order-ranges.md) | [patch](patches/0401-validate-linked-hips-order-ranges.patch) |
 | 0402 | High | [Keep Planet OBJ loads independent of their owner](reports/0402-keep-planet-obj-loads-independent-of-owner.md) | [patch](patches/0402-keep-planet-obj-loads-independent-of-owner.patch) |
 | 0403 | Low | [Parent the TelescopeTCP socket](reports/0403-parent-telescope-tcp-socket.md) | [patch](patches/0403-parent-telescope-tcp-socket.patch) |
+| 0404 | Medium | [Reject overflowing asteroid angle conversions](reports/0404-reject-overflowing-asteroid-angles.md) | [patch](patches/0404-reject-overflowing-asteroid-angles.patch) |

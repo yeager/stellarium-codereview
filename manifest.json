@@ -4903,6 +4903,17 @@
         "plugins/TelescopeControl/src/test/CMakeLists.txt",
         "plugins/TelescopeControl/src/test/testTelescopeTcpSocketOwnership.cpp"
       ]
+    },
+    {
+      "id": "0404",
+      "title": "Reject overflowing asteroid angle conversions",
+      "patch": "patches/0404-reject-overflowing-asteroid-angles.patch",
+      "report": "reports/0404-reject-overflowing-asteroid-angles.md",
+      "sha256": "524eff517fe2428182913f6efbbea169e5feb91925db1f2fb628624f56bc3a92",
+      "files": [
+        "src/core/modules/AsteroidElementsParser.hpp",
+        "src/tests/testAsteroidElementsParser.cpp"
+      ]
     }
   ]
 }

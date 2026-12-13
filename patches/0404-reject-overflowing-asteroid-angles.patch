@@ -1,0 +1,57 @@
+diff --git a/src/core/modules/AsteroidElementsParser.hpp b/src/core/modules/AsteroidElementsParser.hpp
+index 158c17b..2260984 100644
+--- a/src/core/modules/AsteroidElementsParser.hpp
++++ b/src/core/modules/AsteroidElementsParser.hpp
+@@ -48,15 +48,25 @@ inline bool parse(const QJsonArray& epochs, QVector<AsteroidEpochElements>& resu
+ 		    !std::isfinite(meanMotion) || meanMotion <= 0.0)
+ 			return false;
+ 
++		const double inclinationRadians = inclination * M_PI / 180.0;
++		const double ascendingNodeRadians = ascendingNode * M_PI / 180.0;
++		const double argOfPericenterRadians = argOfPericenter * M_PI / 180.0;
++		const double meanAnomalyRadians = meanAnomaly * M_PI / 180.0;
++		const double meanMotionRadians = meanMotion * M_PI / 180.0;
++		if (!std::isfinite(inclinationRadians) || !std::isfinite(ascendingNodeRadians) ||
++		    !std::isfinite(argOfPericenterRadians) || !std::isfinite(meanAnomalyRadians) ||
++		    !std::isfinite(meanMotionRadians))
++			return false;
++
+ 		AsteroidEpochElements element;
+ 		element.epochJDE = epochJDE;
+ 		element.pericenterDistance = pericenterDistance;
+ 		element.eccentricity = eccentricity;
+-		element.inclination = inclination * M_PI / 180.0;
+-		element.ascendingNode = ascendingNode * M_PI / 180.0;
+-		element.argOfPericenter = argOfPericenter * M_PI / 180.0;
+-		element.meanAnomalyAtEpoch = meanAnomaly * M_PI / 180.0;
+-		element.meanMotion = meanMotion * M_PI / 180.0;
++		element.inclination = inclinationRadians;
++		element.ascendingNode = ascendingNodeRadians;
++		element.argOfPericenter = argOfPericenterRadians;
++		element.meanAnomalyAtEpoch = meanAnomalyRadians;
++		element.meanMotion = meanMotionRadians;
+ 		parsed.append(element);
+ 		previousEpoch = epochJDE;
+ 		havePreviousEpoch = true;
+diff --git a/src/tests/testAsteroidElementsParser.cpp b/src/tests/testAsteroidElementsParser.cpp
+index 9258a6c..a77cfd8 100644
+--- a/src/tests/testAsteroidElementsParser.cpp
++++ b/src/tests/testAsteroidElementsParser.cpp
+@@ -39,13 +39,16 @@ void TestAsteroidElementsParser::acceptsNegativeJulianEpochs()
+ 
+ void TestAsteroidElementsParser::rejectsInvalidEpochsWithoutChangingResult()
+ {
++	QJsonObject overflowingAngle = epoch();
++	overflowingAngle.insert("inclination", 1e308);
+ 	const QList<QJsonArray> invalid = {
+ 		{}, {epoch(), epoch()},
+ 		{QJsonObject{{"epoch_jde", 2451545.0}}},
+ 		{QJsonObject{{"epoch_jde", 2451545.0}, {"pericenter_distance", 2.0}, {"eccentricity", 0.1},
+ 		             {"inclination", 5.0}, {"ascending_node", 10.0}, {"arg_of_pericenter", 20.0},
+ 		             {"mean_anomaly", 30.0}, {"mean_motion", 0.0}}},
+-		{epoch(std::numeric_limits<double>::quiet_NaN())}
++		{epoch(std::numeric_limits<double>::quiet_NaN())},
++		{overflowingAngle}
+ 	};
+ 	for (const QJsonArray& values : invalid)
+ 	{
