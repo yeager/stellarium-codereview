@@ -607,3 +607,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testStelOBJ
 "$STELLARIUM_BUILD_DIR/src/testStelOBJ" generatesFiniteTangentsWithoutTextureCoordinates
 "$STELLARIUM_BUILD_DIR/src/testStelOBJ"
 ```
+
+For cancelled OBJ normal fallback, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelOBJ
+"$STELLARIUM_BUILD_DIR/src/testStelOBJ" generatesFiniteNormalsForOppositeWinding
+"$STELLARIUM_BUILD_DIR/src/testStelOBJ"
+```

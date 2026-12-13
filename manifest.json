@@ -3479,6 +3479,17 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0287",
+      "title": "Handle cancelled generated OBJ normals",
+      "patch": "patches/0287-fallback-for-cancelled-obj-normals.patch",
+      "report": "reports/0287-fallback-for-cancelled-obj-normals.md",
+      "sha256": "8d78f9e84f69f4f57346fcd36d983209cbe7256320c2e3ea76b59677ef83028b",
+      "files": [
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }
