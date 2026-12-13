@@ -372,4 +372,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0309 | Medium | [Handle invalid observing list JSON](reports/0309-handle-invalid-observing-list-json.md) | [patch](patches/0309-handle-invalid-observing-list-json.patch) |
 | 0310 | Medium | [Handle invalid persistent custom object JSON](reports/0310-handle-invalid-custom-object-json.md) | [patch](patches/0310-handle-invalid-custom-object-json.patch) |
 | 0311 | Medium | [Fall back from invalid star catalog configuration](reports/0311-fallback-from-invalid-star-catalog-config.md) | [patch](patches/0311-fallback-from-invalid-star-catalog-config.patch) |
+| 0312 | Medium | [Handle invalid telescope slew points JSON](reports/0312-handle-invalid-slew-points-json.md) | [patch](patches/0312-handle-invalid-slew-points-json.patch) |
 </details>

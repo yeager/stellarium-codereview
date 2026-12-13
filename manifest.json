@@ -3793,6 +3793,19 @@
         "src/core/modules/StarMgr.cpp",
         "src/tests/testStarCatalogConfigParser.cpp"
       ]
+    },
+    {
+      "id": "0312",
+      "title": "Handle invalid telescope slew points JSON",
+      "patch": "patches/0312-handle-invalid-slew-points-json.patch",
+      "report": "reports/0312-handle-invalid-slew-points-json.md",
+      "sha256": "a631573a9529d104ea70846bd60b92bcb04fae5857265640defdc684775c52e7",
+      "files": [
+        "plugins/TelescopeControl/src/gui/SlewDialog.cpp",
+        "plugins/TelescopeControl/src/gui/StoredPointsJsonParser.hpp",
+        "plugins/TelescopeControl/src/gui/test/CMakeLists.txt",
+        "plugins/TelescopeControl/src/gui/test/testStoredPointsJsonParser.cpp"
+      ]
     }
   ]
 }

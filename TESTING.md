@@ -810,3 +810,11 @@ For star catalog configuration parsing, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testStarCatalogConfigParser stellarium
 "$STELLARIUM_BUILD_DIR/src/testStarCatalogConfigParser"
 ```
+
+
+For saved telescope slew points parsing, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStoredPointsJsonParser stellarium
+"$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/gui/test/testStoredPointsJsonParser"
+```

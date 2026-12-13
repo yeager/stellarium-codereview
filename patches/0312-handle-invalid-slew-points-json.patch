@@ -1,0 +1,122 @@
+diff --git a/plugins/TelescopeControl/src/gui/SlewDialog.cpp b/plugins/TelescopeControl/src/gui/SlewDialog.cpp
+index f210a1a..227d197 100644
+--- a/plugins/TelescopeControl/src/gui/SlewDialog.cpp
++++ b/plugins/TelescopeControl/src/gui/SlewDialog.cpp
+@@ -33,6 +33,7 @@
+ 
+ #include "TelescopeControl.hpp"
+ #include "SlewDialog.hpp"
++#include "StoredPointsJsonParser.hpp"
+ #include "ui_slewDialog.h"
+ #include "StoredPointCoordinates.hpp"
+ #include "TelescopeClient.hpp"
+@@ -436,7 +437,13 @@ void SlewDialog::loadPointsFromFile()
+ 	}
+ 	else
+ 	{
+-		map = StelJsonParser::parse(&pointsJsonFile).toMap();
++		QString parseError;
++		if (!StoredPointsJsonParser::parse(pointsJsonFile.readAll(), map, parseError))
++		{
++			qCWarning(Telescopes) << "SlewDialog: Invalid points.json; stored points were not loaded:" << parseError;
++			storedPointsDescriptions = result;
++			return;
++		}
+ 		pointsJsonFile.close();
+ 	}
+ 
+diff --git a/plugins/TelescopeControl/src/gui/StoredPointsJsonParser.hpp b/plugins/TelescopeControl/src/gui/StoredPointsJsonParser.hpp
+new file mode 100644
+index 0000000..640327a
+--- /dev/null
++++ b/plugins/TelescopeControl/src/gui/StoredPointsJsonParser.hpp
+@@ -0,0 +1,34 @@
++#ifndef STOREDPOINTSJSONPARSER_HPP
++#define STOREDPOINTSJSONPARSER_HPP
++
++#include "StelJsonParser.hpp"
++
++#include <QString>
++#include <QVariantMap>
++#include <stdexcept>
++
++namespace StoredPointsJsonParser
++{
++inline bool parse(const QByteArray& data, QVariantMap& points, QString& error)
++{
++	try
++	{
++		const QVariant parsed = StelJsonParser::parse(data);
++		if (!parsed.canConvert<QVariantMap>())
++		{
++			error = QStringLiteral("root value is not an object");
++			return false;
++		}
++
++		points = parsed.toMap();
++		return true;
++	}
++	catch (const std::runtime_error& exception)
++	{
++		error = QString::fromLocal8Bit(exception.what());
++		return false;
++	}
++}
++}
++
++#endif
+diff --git a/plugins/TelescopeControl/src/gui/test/CMakeLists.txt b/plugins/TelescopeControl/src/gui/test/CMakeLists.txt
+index 087ca69..ac87d92 100644
+--- a/plugins/TelescopeControl/src/gui/test/CMakeLists.txt
++++ b/plugins/TelescopeControl/src/gui/test/CMakeLists.txt
+@@ -9,3 +9,8 @@ add_executable(testTelescopeConfigurationValidation testTelescopeConfigurationVa
+ target_link_libraries(testTelescopeConfigurationValidation Qt${QT_VERSION_MAJOR}::Test TelescopeControl-static stelMain)
+ add_test(testTelescopeConfigurationValidation testTelescopeConfigurationValidation)
+ SET_TARGET_PROPERTIES(testTelescopeConfigurationValidation PROPERTIES FOLDER "plugins/TelescopeControl/test")
++
++add_executable(testStoredPointsJsonParser testStoredPointsJsonParser.cpp)
++target_link_libraries(testStoredPointsJsonParser Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test stelMain)
++add_test(testStoredPointsJsonParser testStoredPointsJsonParser)
++SET_TARGET_PROPERTIES(testStoredPointsJsonParser PROPERTIES FOLDER "plugins/TelescopeControl/test")
+diff --git a/plugins/TelescopeControl/src/gui/test/testStoredPointsJsonParser.cpp b/plugins/TelescopeControl/src/gui/test/testStoredPointsJsonParser.cpp
+new file mode 100644
+index 0000000..aec50ce
+--- /dev/null
++++ b/plugins/TelescopeControl/src/gui/test/testStoredPointsJsonParser.cpp
+@@ -0,0 +1,36 @@
++#include <QtTest>
++
++#include "../StoredPointsJsonParser.hpp"
++
++class TestStoredPointsJsonParser : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void parsesStoredPoints();
++	void rejectsMalformedDocumentsWithoutChangingOutput();
++};
++
++void TestStoredPointsJsonParser::parsesStoredPoints()
++{
++	QVariantMap points;
++	QString error;
++	QVERIFY(StoredPointsJsonParser::parse(R"({"version":"1.0.0","1":{"name":"Home"}})", points, error));
++	QCOMPARE(points.value(QStringLiteral("1")).toMap().value(QStringLiteral("name")).toString(), QStringLiteral("Home"));
++}
++
++void TestStoredPointsJsonParser::rejectsMalformedDocumentsWithoutChangingOutput()
++{
++	const QList<QByteArray> invalid = {QByteArrayLiteral("{"), QByteArrayLiteral("[]")};
++	for (const QByteArray& data : invalid)
++	{
++		QVariantMap points{{QStringLiteral("preserved"), true}};
++		QString error;
++		QVERIFY(!StoredPointsJsonParser::parse(data, points, error));
++		QVERIFY(!error.isEmpty());
++		QVERIFY(points.value(QStringLiteral("preserved")).toBool());
++	}
++}
++
++QTEST_GUILESS_MAIN(TestStoredPointsJsonParser)
++#include "testStoredPointsJsonParser.moc"
