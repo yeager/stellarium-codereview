@@ -5295,6 +5295,19 @@
         "src/core/modules/StarMgr.cpp",
         "src/tests/testBinaryOrbitData.cpp"
       ]
+    },
+    {
+      "id": "0435",
+      "title": "Time out stalled SIMBAD requests",
+      "patch": "patches/0435-timeout-stalled-simbad-requests.patch",
+      "report": "reports/0435-timeout-stalled-simbad-requests.md",
+      "sha256": "c93c32e9317cf002d2d2f7bd5b8de7dd52ed107d8a56750ed4ffca985498e233",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/SimbadRequestTimeout.hpp",
+        "src/core/SimbadSearcher.cpp",
+        "src/tests/testSimbadResponse.cpp"
+      ]
     }
   ]
 }

@@ -496,3 +496,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0432 | Medium | [Clamp pointer coordinates before spherical-mirror grid lookup](reports/0432-clamp-spherical-mirror-pointer-coordinates.md) | [patch](patches/0432-clamp-spherical-mirror-pointer-coordinates.patch) |
 | 0433 | Medium | [Converge planet rise and set corrections by magnitude](reports/0433-converge-planet-rise-set-corrections-by-magnitude.md) | [patch](patches/0433-converge-planet-rise-set-corrections-by-magnitude.patch) |
 | 0434 | Medium | [Reject physically invalid binary orbits](reports/0434-reject-physically-invalid-binary-orbits.md) | [patch](patches/0434-reject-physically-invalid-binary-orbits.patch) |
+| 0435 | Medium | [Time out stalled SIMBAD requests](reports/0435-timeout-stalled-simbad-requests.md) | [patch](patches/0435-timeout-stalled-simbad-requests.patch) |
