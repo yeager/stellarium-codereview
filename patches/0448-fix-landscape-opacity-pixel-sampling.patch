@@ -1,0 +1,72 @@
+--- a/src/core/modules/Landscape.cpp
++++ b/src/core/modules/Landscape.cpp
+@@ -42,6 +42,8 @@
+ #include <QOpenGLShaderProgram>
+ #include <QOpenGLVertexArrayObject>
+ #include <limits>
++#include <algorithm>
++#include <cmath>
+ 
+ namespace
+ {
+@@ -545,6 +547,15 @@
+ 	return true;
+ }
+ 
++int LandscapeOldStyle::sideTexturePixelX(float textureCoordinate, int imageWidth)
++{
++	if (imageWidth <= 0 || !std::isfinite(textureCoordinate))
++		return 0;
++
++	const float coordinate = std::clamp(textureCoordinate, 0.0f, 1.0f);
++	return std::clamp(static_cast<int>(coordinate * static_cast<float>(imageWidth)), 0, imageWidth - 1);
++}
++
+ bool LandscapeOldStyle::isValidSideRepeatCount(unsigned int sideCount, unsigned int decorRepeatCount)
+ {
+ 	if (sideCount == 0 || decorRepeatCount == 0)
+@@ -1458,8 +1469,8 @@
+ 	Q_ASSERT(currentSide>=0);
+ 	Q_ASSERT(currentSide<static_cast<int>(nbSideTexs));
+ 	if (sidesImages[currentSide]->isNull()) return 0.0f; // can happen if image is misconfigured and failed to load.
+-	int x= static_cast<int>(sides[currentSide].texCoords[0] + x_in_panel*(sides[currentSide].texCoords[2]-sides[currentSide].texCoords[0]))
+-			* sidesImages[currentSide]->width(); // pixel X from left.
++	const float textureX = sides[currentSide].texCoords[0] + x_in_panel*(sides[currentSide].texCoords[2]-sides[currentSide].texCoords[0]);
++	const int x = sideTexturePixelX(textureX, sidesImages[currentSide]->width()); // pixel X from left.
+ 
+ 	// QImage has pixel 0/0 in top left corner. We must find image Y for optionally cropped images.
+ 	// It should no longer be possible that sample position is outside cropped texture. in this case, assert(0) but again assume full transparency and exit early.
+--- a/src/core/modules/Landscape.hpp
++++ b/src/core/modules/Landscape.hpp
+@@ -311,6 +311,7 @@
+ private:
+ 	friend class TestLandscapeOldStyle;
+ 	static bool isValidSideRepeatCount(unsigned int sideCount, unsigned int decorRepeatCount);
++	static int sideTexturePixelX(float textureCoordinate, int imageWidth);
+ 	static bool parseSideDefinition(const QString& definition, unsigned int sideTextureCount, unsigned int& textureIndex, std::array<float, 4>& textureCoordinates);
+ 	// Low-GL versions draw in the bad old way, suitable for low OpenGL versions like GL<3 or GLES2.
+ 	// This makes polygons stick in all directions on large FoV in some projections.
+--- a/src/tests/testLandscapeOldStyle.cpp
++++ b/src/tests/testLandscapeOldStyle.cpp
+@@ -19,6 +19,7 @@
+ 
+ private slots:
+ 	void testSideRepeatCount();
++	void testSideTexturePixelX();
+ 	void testSideDefinition();
+ };
+ 
+@@ -49,3 +50,13 @@
+ }
+ 
+ #include "testLandscapeOldStyle.moc"
++
++void TestLandscapeOldStyle::testSideTexturePixelX()
++{
++	QCOMPARE(LandscapeOldStyle::sideTexturePixelX(0.0f, 512), 0);
++	QCOMPARE(LandscapeOldStyle::sideTexturePixelX(0.5f, 512), 256);
++	QCOMPARE(LandscapeOldStyle::sideTexturePixelX(1.0f, 512), 511);
++	QCOMPARE(LandscapeOldStyle::sideTexturePixelX(-0.25f, 512), 0);
++	QCOMPARE(LandscapeOldStyle::sideTexturePixelX(1.25f, 512), 511);
++	QCOMPARE(LandscapeOldStyle::sideTexturePixelX(0.5f, 0), 0);
++}

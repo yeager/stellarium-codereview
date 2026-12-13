@@ -509,3 +509,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0445 | Medium | [Avoid overflow in MPC semimajor-axis classification](reports/0445-avoid-mpc-semimajor-axis-cast-overflow.md) | [patch](patches/0445-avoid-mpc-semimajor-axis-cast-overflow.patch) |
 | 0446 | Low | [Ignore cancelled satellite file selection](reports/0446-ignore-cancelled-satellite-file-selection.md) | [patch](patches/0446-ignore-cancelled-satellite-file-selection.patch) |
 | 0447 | Medium | [Normalize invalid movement durations](reports/0447-normalize-invalid-movement-durations.md) | [patch](patches/0447-normalize-invalid-movement-durations.patch) |
+| 0448 | Medium | [Fix old-style landscape opacity sampling](reports/0448-fix-landscape-opacity-pixel-sampling.md) | [patch](patches/0448-fix-landscape-opacity-pixel-sampling.patch) |

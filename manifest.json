@@ -5443,6 +5443,18 @@
         "src/core/MovementDuration.hpp",
         "src/tests/testMovementDuration.cpp"
       ]
+    },
+    {
+      "id": "0448",
+      "title": "Fix old-style landscape opacity sampling",
+      "patch": "patches/0448-fix-landscape-opacity-pixel-sampling.patch",
+      "report": "reports/0448-fix-landscape-opacity-pixel-sampling.md",
+      "sha256": "5570d8806f321abdff9b4360b06441167087af9a9f558d6c535c9e3c601075dd",
+      "files": [
+        "src/core/modules/Landscape.cpp",
+        "src/core/modules/Landscape.hpp",
+        "src/tests/testLandscapeOldStyle.cpp"
+      ]
     }
   ]
 }
