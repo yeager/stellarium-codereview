@@ -474,3 +474,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0410 | Medium | [Select the shadow split from scene extents](reports/0410-select-shadow-split-from-scene-extents.md) | [patch](patches/0410-select-shadow-split-from-scene-extents.patch) |
 | 0411 | Medium | [Clear chart data when reloading the exoplanet catalog](reports/0411-clear-chart-data-on-catalog-reload.md) | [patch](patches/0411-clear-chart-data-on-catalog-reload.patch) |
 | 0412 | High | [Reject nonpositive CCD binning](reports/0412-reject-nonpositive-ccd-binning.md) | [patch](patches/0412-reject-nonpositive-ccd-binning.patch) |
+| 0413 | Medium | [Defer proportional video resizing until metadata is available](reports/0413-defer-video-resize-until-metadata.md) | [patch](patches/0413-defer-video-resize-until-metadata.patch) |

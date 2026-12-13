@@ -5021,6 +5021,20 @@
         "plugins/Oculars/src/test/CMakeLists.txt",
         "plugins/Oculars/src/test/testCCDBinning.cpp"
       ]
+    },
+    {
+      "id": "0413",
+      "title": "Defer proportional video resizing until metadata is available",
+      "patch": "patches/0413-defer-video-resize-until-metadata.patch",
+      "report": "reports/0413-defer-video-resize-until-metadata.md",
+      "sha256": "36a74593a85efae3a3761a3bd4dbbbd2f7fafff50167c191d0308bc875fa860a",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelVideoMgr.cpp",
+        "src/core/StelVideoMgr.hpp",
+        "src/core/VideoResize.hpp",
+        "src/tests/testVideoResize.cpp"
+      ]
     }
   ]
 }

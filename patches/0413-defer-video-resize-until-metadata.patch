@@ -1,0 +1,276 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index eb6fdd3..28ebef5 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1665,4 +1665,10 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStelGuiStyle testStelGuiStyle)
+      SET_TARGET_PROPERTIES(testStelGuiStyle PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testVideoResize tests/testVideoResize.cpp)
++     TARGET_LINK_LIBRARIES(testVideoResize Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testVideoResize)
++     ADD_TEST(testVideoResize testVideoResize)
++     SET_TARGET_PROPERTIES(testVideoResize PROPERTIES FOLDER "src/tests")
++
+ ENDIF (ENABLE_TESTING)
+diff --git a/src/core/StelVideoMgr.cpp b/src/core/StelVideoMgr.cpp
+index 94db12a..a9be983 100644
+--- a/src/core/StelVideoMgr.cpp
++++ b/src/core/StelVideoMgr.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "StelVideoMgr.hpp"
++#include "VideoResize.hpp"
+ #include "StelMainView.hpp"
+ #include <QDebug>
+ #include <QDir>
+@@ -96,14 +97,16 @@ void StelVideoMgr::loadVideo(const QString& filename, const QString& id, const f
+ 	else
+ 		videoObjects[id]->audioOutput = nullptr;
+ 
+-	videoObjects[id]->resolution=QSize(200,200); // We must initialize with "valid" resolution, maybe resize when player is starting!
++	videoObjects[id]->resolution=QSize(200,200); // Placeholder until media metadata is available.
++	videoObjects[id]->resolutionAvailable=false;
+ 	videoObjects[id]->targetFrameSize=QSizeF(100, 200); // depends on parameters given in playVideo(), playPopoutVideo() and resolution detected only after playing started.
+ #else
+ 	videoObjects[id]->player = new QMediaPlayer(nullptr, QMediaPlayer::VideoSurface);
+ 	videoObjects[id]->player->setAudioRole(audioEnabled ? QAudio::VideoRole : QAudio::UnknownRole);
+ 	if (!audioEnabled)
+ 		videoObjects[id]->player->setMuted(true);
+-	videoObjects[id]->resolution=QSize(); // initialize with "invalid" empty resolution, we must detect this when player is starting!
++	videoObjects[id]->resolution=QSize(); // Metadata will supply the native resolution after loading.
++	videoObjects[id]->resolutionAvailable=false;
+ 	videoObjects[id]->targetFrameSize=QSizeF(); // start with invalid, depends on parameters given in playVideo(), playPopoutVideo() and resolution detected only after playing started.
+ #endif
+ 	videoObjects[id]->duration=-1; // -1 to signal "unknown".
+@@ -301,29 +304,20 @@ void StelVideoMgr::playVideoPopout(const QString& id, float fromX, float fromY,
+ 			QSize videoSize=videoObjects[id]->resolution;
+ 			qCDebug(Media) << "playVideoPopout(): video resolution detected=" << videoSize;
+ 
+-			if (!videoSize.isValid() && (finalSizeX==-1 || finalSizeY==-1))
++			if (shouldDeferVideoResize(videoObjects[id]->resolutionAvailable, finalSizeX, finalSizeY))
+ 			{
+ 				// This should not happen, is a real problem.
+ 				qCWarning(Media) << "StelVideoMgr::playVideoPopout()" << id << ": size (resolution) not yet determined, cannot resize with -1 argument. Sorry, command stops here...";
++				videoObjects[id]->keepVisible=false;
+ 				return;
+ 			}
+-			const float aspectRatio=static_cast<float>(videoSize.width())/static_cast<float>(videoSize.height());
+-			qCDebug(Media) << "StelVideoMgr::playVideoPopout(): computed aspect ratio:" << aspectRatio;
+ 			if (finalSizeX!=-1.0f && finalSizeY!=-1.0f)
+ 				videoObjects[id]->videoItem->setAspectRatioMode(Qt::IgnoreAspectRatio);
+ 			else
+-			{
+ 				videoObjects[id]->videoItem->setAspectRatioMode(Qt::KeepAspectRatio);
+-				if (finalSizeX==-1.0f && finalSizeY==-1.0f)
+-				{
+-					finalSizeX=videoSize.height();
+-					finalSizeY=videoSize.width();
+-				}
+-				else if (finalSizeY==-1.0f)
+-					finalSizeY=finalSizeX/aspectRatio;
+-				else if (finalSizeX==-1.0f)
+-					finalSizeX=finalSizeY*aspectRatio;
+-			}
++			const QSizeF resolvedSize = videoFrameSizeForResolution(videoSize, finalSizeX, finalSizeY);
++			finalSizeX = static_cast<float>(resolvedSize.width());
++			finalSizeY = static_cast<float>(resolvedSize.height());
+ 			qCDebug(Media) << "StelVideoMgr::playVideoPopout(): Resetting target frame size to :" << finalSizeX << "x" << finalSizeY;
+ 			videoObjects[id]->targetFrameSize= QSizeF(finalSizeX, finalSizeY); // size in Pixels
+ 
+@@ -505,7 +499,7 @@ void StelVideoMgr::resizeVideo(const QString& id, float w, float h)
+ 			QSize videoSize=videoObjects[id]->resolution;
+ 			qCDebug(Media) << "resizeVideo(): old resolution=" << videoSize;
+ 
+-			if (!videoSize.isValid() && (w==-1 || h==-1))
++			if (shouldDeferVideoResize(videoObjects[id]->resolutionAvailable, w, h))
+ 			{
+ 				qCDebug(Media) << "StelVideoMgr::resizeVideo()" << id << ": size not yet determined, cannot resize with -1 argument. We do that in next update().";
+ 				// mark necessity of deferred resize.
+@@ -513,23 +507,14 @@ void StelVideoMgr::resizeVideo(const QString& id, float w, float h)
+ 				videoObjects[id]->targetFrameSize=QSizeF(w, h); // w|h can be -1 or >1, no longer 0<(w|h)<1.
+ 				return;
+ 			}
+-			float aspectRatio=static_cast<float>(videoSize.width())/static_cast<float>(videoSize.height());
+-			qCDebug(Media) << "aspect ratio:" << aspectRatio; // 1 for invalid size.
+ 			if (w!=-1.0f && h!=-1.0f)
+ 				videoObjects[id]->videoItem->setAspectRatioMode(Qt::IgnoreAspectRatio);
+ 			else
+-			{
+ 				videoObjects[id]->videoItem->setAspectRatioMode(Qt::KeepAspectRatio);
+-				if (w==-1.0f && h==-1.0f)
+-				{
+-					h=static_cast<float>(videoSize.height());
+-					w=static_cast<float>(videoSize.width());
+-				}
+-				else if (h==-1.0f)
+-					h=w/aspectRatio;
+-				else if (w==-1.0f)
+-					w=h*aspectRatio;
+-			}
++
++			const QSizeF resolvedSize = videoFrameSizeForResolution(videoSize, w, h);
++			w = static_cast<float>(resolvedSize.width());
++			h = static_cast<float>(resolvedSize.height());
+ 			qCDebug(Media) << "Resizing to:" << w << "x" << h;
+ 			videoObjects[id]->targetFrameSize=QSizeF(w, h); // w|h cannot be -1 or >1 here.
+ 			videoObjects[id]->videoItem->setSize(QSizeF(w, h));
+@@ -576,7 +561,7 @@ QSize StelVideoMgr::getVideoResolution(const QString& id) const
+ {
+ 	if (videoObjects.contains(id))
+ 	{
+-		return videoObjects[id]->resolution;
++		return videoObjects[id]->resolutionAvailable ? videoObjects[id]->resolution : QSize();
+ 	}
+ 	else qCWarning(Media) << "StelVideoMgr::getResolution()" << id << ": no such video";
+ 	return QSize();
+@@ -586,7 +571,7 @@ int StelVideoMgr::getVideoWidth(const QString& id) const
+ {
+ 	if (videoObjects.contains(id))
+ 	{
+-		if (videoObjects[id]->resolution.isValid())
++		if (videoObjects[id]->resolutionAvailable)
+ 			return videoObjects[id]->resolution.width();
+ 		else
+ 			return -1;
+@@ -599,7 +584,7 @@ int StelVideoMgr::getVideoHeight(const QString& id) const
+ {
+ 	if (videoObjects.contains(id))
+ 	{
+-		if (videoObjects[id]->resolution.isValid())
++		if (videoObjects[id]->resolutionAvailable)
+ 			return videoObjects[id]->resolution.height();
+ 		else
+ 			return -1;
+@@ -804,7 +789,12 @@ void StelVideoMgr::handleMetaDataChanged()
+ 			if ((key=="Resolution"))
+ 			{
+ 				qCDebug(Media) << "StelVideoMgr: Resolution becomes available: " << metaData.stringValue(mdKey);
+-				videoObjects[id]->resolution=metaData.value(mdKey).toSize();
++				const QSize resolution = metaData.value(mdKey).toSize();
++				if (resolution.isValid())
++				{
++					videoObjects[id]->resolution = resolution;
++					videoObjects[id]->resolutionAvailable = true;
++				}
+ 			}
+ 		}
+ 	}
+@@ -854,10 +844,15 @@ void StelVideoMgr::handleMetaDataChanged()
+ 			QString key = md.toLocal8Bit().constData();
+ 			qCDebug(Media) << "\t" << key << "==>" << videoObjects[id]->player->metaData(key);
+ 
+-			if ((key=="Resolution") && !(videoObjects[id]->resolution.isValid()))
++			if ((key=="Resolution") && !videoObjects[id]->resolutionAvailable)
+ 			{
+-				qCDebug(Media) << "StelVideoMgr: Resolution becomes available: " << videoObjects[id]->player->metaData(key).toSize();
+-				videoObjects[id]->resolution=videoObjects[id]->player->metaData(key).toSize();
++				const QSize resolution = videoObjects[id]->player->metaData(key).toSize();
++				if (resolution.isValid())
++				{
++					qCDebug(Media) << "StelVideoMgr: Resolution becomes available: " << resolution;
++					videoObjects[id]->resolution = resolution;
++					videoObjects[id]->resolutionAvailable = true;
++				}
+ 			}
+ 		}
+ 	}
+@@ -906,7 +901,7 @@ void StelVideoMgr::update(double deltaTime)
+ 		}
+ 
+ 		// First fix targetFrameSize if needed and possible.
+-		if ((*voIter)->needResize && ((*voIter)->resolution.isValid()))
++		if ((*voIter)->needResize && (*voIter)->resolutionAvailable)
+ 		{
+ 			// we have buffered our final size (which may be relative to screen size) in targetFrameSize. So, simply
+ 			resizeVideo(voIter.key(), (*voIter)->targetFrameSize.width(), (*voIter)->targetFrameSize.height());
+diff --git a/src/core/StelVideoMgr.hpp b/src/core/StelVideoMgr.hpp
+index 37fbb47..5f6b523 100644
+--- a/src/core/StelVideoMgr.hpp
++++ b/src/core/StelVideoMgr.hpp
+@@ -279,7 +279,8 @@ private:
+ 		QAudioOutput *audioOutput;
+ 		#endif
+ 		qint64 duration;           //!< duration of video. This becomes available only after loading or at begin of playing! (?)
+-		QSize resolution;          //!< stores resolution of video. This becomes available only after loading or at begin of playing, so we must apply a trick with signals and slots to set it.
++		QSize resolution;          //!< stores the detected resolution of the video.
++		bool resolutionAvailable;  //!< false while resolution contains only a placeholder or has not been detected.
+ 		bool keepVisible;          //!< true if you want to show the last frame after video has played. (Due to delays in signal/slot handling of mediaplayer status changes, we use update() to stop a few frames before end.)
+ 		bool needResize;           //!< becomes true if resize is called before resolution becomes available.
+ 		bool simplePlay;           //!< only play in one static size. true for playVideo(), false during playVideoPopout().
+diff --git a/src/core/VideoResize.hpp b/src/core/VideoResize.hpp
+new file mode 100644
+index 0000000..0ab0a91
+--- /dev/null
++++ b/src/core/VideoResize.hpp
+@@ -0,0 +1,30 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef VIDEO_RESIZE_HPP
++#define VIDEO_RESIZE_HPP
++
++#include <QSize>
++#include <QSizeF>
++
++inline bool shouldDeferVideoResize(bool resolutionAvailable, float width, float height)
++{
++	return !resolutionAvailable && (width == -1.f || height == -1.f);
++}
++
++inline QSizeF videoFrameSizeForResolution(const QSize& resolution, float width, float height)
++{
++	if (width == -1.f && height == -1.f)
++		return QSizeF(resolution.width(), resolution.height());
++
++	const float aspectRatio = static_cast<float>(resolution.width()) / static_cast<float>(resolution.height());
++	if (height == -1.f)
++		height = width / aspectRatio;
++	else if (width == -1.f)
++		width = height * aspectRatio;
++	return QSizeF(width, height);
++}
++
++#endif // VIDEO_RESIZE_HPP
+diff --git a/src/tests/testVideoResize.cpp b/src/tests/testVideoResize.cpp
+new file mode 100644
+index 0000000..2301584
+--- /dev/null
++++ b/src/tests/testVideoResize.cpp
+@@ -0,0 +1,33 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "core/VideoResize.hpp"
++
++class TestVideoResize : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void defersProportionalSizingUntilMetadata()
++	{
++		QVERIFY(shouldDeferVideoResize(false, 640.f, -1.f));
++		QVERIFY(shouldDeferVideoResize(false, -1.f, 360.f));
++		QVERIFY(shouldDeferVideoResize(false, -1.f, -1.f));
++		QVERIFY(!shouldDeferVideoResize(false, 640.f, 360.f));
++		QVERIFY(!shouldDeferVideoResize(true, 640.f, -1.f));
++	}
++
++	void resolvesProportionalSizeFromDetectedResolution()
++	{
++		QCOMPARE(videoFrameSizeForResolution(QSize(1920, 1080), 640.f, -1.f), QSizeF(640.f, 360.f));
++		QCOMPARE(videoFrameSizeForResolution(QSize(1920, 1080), -1.f, 360.f), QSizeF(640.f, 360.f));
++		QCOMPARE(videoFrameSizeForResolution(QSize(1920, 1080), -1.f, -1.f), QSizeF(1920.f, 1080.f));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestVideoResize)
++#include "testVideoResize.moc"
