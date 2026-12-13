@@ -1,0 +1,38 @@
+diff --git a/src/core/StelLocaleMgr.cpp b/src/core/StelLocaleMgr.cpp
+index 22f4740..676ece9 100644
+--- a/src/core/StelLocaleMgr.cpp
++++ b/src/core/StelLocaleMgr.cpp
+@@ -31,6 +31,15 @@
+ 
+ #include <ctime>
+ 
++namespace
++{
++bool isRtlLanguage(const QString& locale)
++{
++	const QString language = locale.section('_', 0, 0).section('-', 0, 0);
++	return QStringList{"ar", "fa", "ckb", "ug", "ur", "he", "yi"}.contains(language);
++}
++}
++
+ StelLocaleMgr::StelLocaleMgr()
+ 	: timeFormat()
+ 	, dateFormat()
+@@ -93,7 +102,7 @@ void StelLocaleMgr::setAppLanguage(const QString& newAppLanguageName, bool refre
+ 
+ bool StelLocaleMgr::isAppRTL() const
+ {
+-	return QString("ar fa ckb ug ur he yi").contains(getAppLanguage());
++	return isRtlLanguage(getAppLanguage());
+ }
+ 
+ /*************************************************************************
+@@ -106,7 +115,7 @@ QString StelLocaleMgr::getSkyLanguage() const
+ 
+ bool StelLocaleMgr::isSkyRTL() const
+ {
+-	return QString("ar fa ckb ug ur he yi").contains(getSkyLanguage());
++	return isRtlLanguage(getSkyLanguage());
+ }
+ 
+ // Get the StelTranslator currently used for sky objects.
