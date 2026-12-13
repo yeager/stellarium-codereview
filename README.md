@@ -398,3 +398,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0334 | Medium | [Reject impossible CLI dates](reports/0334-reject-impossible-cli-dates.md) | [patch](patches/0334-reject-impossible-cli-dates.patch) |
 | 0335 | Medium | [Load multiple OBJ material libraries](reports/0335-load-multiple-obj-material-libraries.md) | [patch](patches/0335-load-multiple-obj-material-libraries.patch) |
 | 0336 | Medium | [Skip degenerate OBJ faces](reports/0336-skip-degenerate-obj-faces.md) | [patch](patches/0336-skip-degenerate-obj-faces.patch) |
+| 0337 | Medium | [Implement spherical cap area overlap](reports/0337-implement-spherical-cap-area-overlap.md) | [patch](patches/0337-implement-spherical-cap-area-overlap.patch) |

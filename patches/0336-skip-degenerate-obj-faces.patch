@@ -33,16 +33,6 @@
  		}
  		const double winding = twiceArea > 0.0 ? 1.0 : -1.0;
  		const auto cross = [](const std::array<double, 2>& a, const std::array<double, 2>& b, const std::array<double, 2>& c)
-@@ -1135,7 +1135,8 @@
- 					else
- 						materialFiles = fileName.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
- 
--					for (const QString& materialFile : std::as_const(materialFiles))					{
-+					for (const QString& materialFile : std::as_const(materialFiles))
-+					{
- 						// Load each external material file named by this statement.
- 						const MaterialList newMaterials = Material::loadFromFile(baseDir.absoluteFilePath(materialFile));
- 						for (const auto& m : newMaterials)
 --- a/src/tests/testStelOBJ.cpp
 +++ b/src/tests/testStelOBJ.cpp
 @@ -39,6 +39,7 @@

@@ -334,3 +334,4 @@ patches/0333-handle-invalid-star-catalog-magnitude-ranges.patch
 patches/0334-reject-impossible-cli-dates.patch
 patches/0335-load-multiple-obj-material-libraries.patch
 patches/0336-skip-degenerate-obj-faces.patch
+patches/0337-implement-spherical-cap-area-overlap.patch

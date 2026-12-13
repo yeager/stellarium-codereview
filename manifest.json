@@ -4072,10 +4072,22 @@
       "title": "Skip degenerate OBJ faces",
       "patch": "patches/0336-skip-degenerate-obj-faces.patch",
       "report": "reports/0336-skip-degenerate-obj-faces.md",
-      "sha256": "317924ff1d17b9178df3e404ae14492e9d38c6cebfae9596fbfbf1a73fc75e3c",
+      "sha256": "2a8ee68e31fa5f91150041b48d830594a1008e6ac7b18307f5ac0c90f0c66c40",
       "files": [
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
+      ]
+    },
+    {
+      "id": "0337",
+      "title": "Implement spherical cap area overlap",
+      "patch": "patches/0337-implement-spherical-cap-area-overlap.patch",
+      "report": "reports/0337-implement-spherical-cap-area-overlap.md",
+      "sha256": "c8c38b2add47599d533c83b415dc6c00c8cf697337a833798b0f2450d84cd55e",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp",
+        "src/tests/testStelSphereGeometry.cpp"
       ]
     }
   ]
