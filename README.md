@@ -377,4 +377,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0314 | Medium | [Ignore empty octahedron contours](reports/0314-ignore-empty-octahedron-contours.md) | [patch](patches/0314-ignore-empty-octahedron-contours.patch) |
 | 0315 | Medium | [Ignore paths with fewer than two points](reports/0315-ignore-short-painter-paths.md) | [patch](patches/0315-ignore-short-painter-paths.patch) |
 | 0316 | High | [Ignore empty great-circle loops](reports/0316-ignore-empty-great-circle-loops.md) | [patch](patches/0316-ignore-empty-great-circle-loops.patch) |
+| 0317 | High | [Handle empty convex polygon operations](reports/0317-handle-empty-convex-polygon-operations.md) | [patch](patches/0317-handle-empty-convex-polygon-operations.patch) |
 </details>

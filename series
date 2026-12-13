@@ -314,3 +314,4 @@ patches/0313-handle-invalid-telescope-control-json.patch
 patches/0314-ignore-empty-octahedron-contours.patch
 patches/0315-ignore-short-painter-paths.patch
 patches/0316-ignore-empty-great-circle-loops.patch
+patches/0317-handle-empty-convex-polygon-operations.patch

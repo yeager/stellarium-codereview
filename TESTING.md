@@ -852,3 +852,11 @@ TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target stellari
 ```
 
 `StelPainter` requires an active OpenGL context, so this patch has no focused headless runtime test.
+
+
+For empty convex polygon operations, build and run:
+
+```bash
+TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testStelSphereGeometry stellarium
+TMPDIR="$PWD/.build-tmp" "$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry" testEmptyConvexPolygonOperations
+```

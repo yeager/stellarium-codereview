@@ -1,0 +1,110 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index 309dd45..8162243 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -940,6 +940,9 @@ Vec3d SphericalConvexPolygon::getPointInside() const
+ QVector<SphericalCap> SphericalConvexPolygon::getBoundingSphericalCaps() const
+ {
+ 	QVector<SphericalCap> res;
++	if (isEmpty())
++		return res;
++
+ 	for (int i=0;i<contour.size()-1;++i)
+ 		res << SphericalCap(contour.at(i+1)^contour.at(i), 0);
+ 	res << SphericalCap(contour.first()^contour.last(), 0);
+@@ -949,6 +952,9 @@ QVector<SphericalCap> SphericalConvexPolygon::getBoundingSphericalCaps() const
+ // Returns whether a point is contained into the region.
+ bool SphericalConvexPolygon::contains(const Vec3d& p) const
+ {
++	if (isEmpty())
++		return false;
++
+ 	if (!cachedBoundingCap.contains(p))
+ 		return false;
+ 	for (int i=0;i<contour.size()-1;++i)
+@@ -961,6 +967,9 @@ bool SphericalConvexPolygon::contains(const Vec3d& p) const
+ 
+ bool SphericalConvexPolygon::contains(const SphericalCap& c) const
+ {
++	if (isEmpty())
++		return false;
++
+ 	if (!cachedBoundingCap.contains(c))
+ 		return false;
+ 	for (int i=0;i<contour.size()-1;++i)
+@@ -983,6 +992,9 @@ bool SphericalConvexPolygon::containsConvexContour(const Vec3d* vertice, int nbV
+ 
+ bool SphericalConvexPolygon::contains(const SphericalConvexPolygon& cvx) const
+ {
++	if (isEmpty())
++		return cvx.isEmpty();
++
+ 	if (!cachedBoundingCap.contains(cvx.cachedBoundingCap))
+ 		return false;
+ 	return containsConvexContour(cvx.getConvexContour().constData(), cvx.getConvexContour().size());
+@@ -990,6 +1002,9 @@ bool SphericalConvexPolygon::contains(const SphericalConvexPolygon& cvx) const
+ 
+ bool SphericalConvexPolygon::contains(const SphericalPolygon& poly) const
+ {
++	if (isEmpty())
++		return poly.isEmpty();
++
+ 	if (!cachedBoundingCap.contains(poly.getBoundingCap()))
+ 		return false;
+ 	// For standard polygons, go through the full list of triangles
+@@ -1030,6 +1045,9 @@ bool SphericalConvexPolygon::areAllPointsOutsideOneSide(const Vec3d* thisContour
+ 
+ bool SphericalConvexPolygon::intersects(const SphericalConvexPolygon& cvx) const
+ {
++	if (isEmpty() || cvx.isEmpty())
++		return false;
++
+ 	if (!cachedBoundingCap.intersects(cvx.cachedBoundingCap))
+ 		return false;
+ 	return !areAllPointsOutsideOneSide(cvx.contour) && !cvx.areAllPointsOutsideOneSide(contour);
+@@ -1037,6 +1055,9 @@ bool SphericalConvexPolygon::intersects(const SphericalConvexPolygon& cvx) const
+ 
+ bool SphericalConvexPolygon::intersects(const SphericalPolygon& poly) const
+ {
++	if (isEmpty() || poly.isEmpty())
++		return false;
++
+ 	if (!cachedBoundingCap.intersects(poly.getBoundingCap()))
+ 		return false;
+ 	// For standard polygons, go through the full list of triangles
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 9c2910a..9563f13 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -307,6 +307,19 @@ void TestStelSphericalGeometry::testEmptyConvexPolygonArea()
+ 	QCOMPARE(polygon.getArea(), 0.0);
+ }
+ 
++void TestStelSphericalGeometry::testEmptyConvexPolygonOperations()
++{
++	const SphericalConvexPolygon polygon;
++	QVERIFY(polygon.isEmpty());
++	QVERIFY(polygon.getBoundingSphericalCaps().isEmpty());
++	QVERIFY(!polygon.contains(Vec3d(1.0, 0.0, 0.0)));
++	QVERIFY(!polygon.contains(SphericalCap(Vec3d(1.0, 0.0, 0.0), 0.5)));
++	QVERIFY(!polygon.intersects(polygon));
++	QVERIFY(polygon.contains(SphericalConvexPolygon()));
++	QVERIFY(polygon.contains(SphericalPolygon()));
++	QVERIFY(!polygon.intersects(SphericalPolygon()));
++}
++
+ void TestStelSphericalGeometry::benchmarkSphericalCap()
+ {
+ 	Vec3d p0(1,0,0);
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index 93367e5..7f3fbe2 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -39,6 +39,7 @@ private slots:
+ 	void testOctahedronPolygon();
+ 	void testSphericalCap();
+ 	void testEmptyConvexPolygonArea();
++	void testEmptyConvexPolygonOperations();
+ 	void testZeroRadiusOverlap();
+ 	void testFullSkyDiameterOverlap();
+ 	void testSphericalCapRelativeAreaOverlap();
