@@ -543,3 +543,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testComputations
 "$STELLARIUM_BUILD_DIR/src/testComputations" testClampedAcos
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testComputations$' --output-on-failure
 ```
+
+For closed convex polygon rings that repeat their first vertex, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelSphereGeometry
+"$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry" testClosedConvexPolygonIntersectsContainedCap
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testStelSphereGeometry$' --output-on-failure
+```

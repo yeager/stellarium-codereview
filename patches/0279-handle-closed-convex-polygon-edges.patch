@@ -1,0 +1,44 @@
+--- a/src/core/StelSphereGeometry.hpp
++++ b/src/core/StelSphereGeometry.hpp
+@@ -432,6 +432,8 @@
+ inline bool sideHalfSpaceContains(const Vec3d& v1, const Vec3d& v2, const SphericalCap& h)
+ {
+ 	Vec3d n(v1[1]*v2[2]-v1[2]*v2[1], v2[0]*v1[2]-v2[2]*v1[0], v2[1]*v1[0]-v2[0]*v1[1]);
++	if (n.normSquared() == 0.0)
++		return v1.dot(v2) > 0.0; // A repeated vertex adds no half-space constraint.
+ 	n.normalize();
+ 	const double a = n*h.n;
+ 	return 0<=h.d && ( a>=1. || (a>=0. && a*a >= 1.-h.d*h.d));
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -41,6 +41,7 @@
+ 	void testEmptyConvexPolygonArea();
+ 	void testZeroRadiusOverlap();
+ 	void testSphericalCapIntersectsConvexPolygon();
++	void testClosedConvexPolygonIntersectsContainedCap();
+ 	void testContains();
+ 	void testPlaneIntersect2();
+ 	void testGreatCircleIntersection();
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -181,6 +181,20 @@
+ 
+ 	const SphericalConvexPolygon emptyPolygon;
+ 	QVERIFY(!containedCap.intersects(emptyPolygon));
++}
++
++void TestStelSphericalGeometry::testClosedConvexPolygonIntersectsContainedCap()
++{
++	QVector<Vec3d> contour(5);
++	StelUtils::spheToRect(-0.5, 0.5, contour[0]);
++	StelUtils::spheToRect(0.5, 0.5, contour[1]);
++	StelUtils::spheToRect(0.5, -0.5, contour[2]);
++	StelUtils::spheToRect(-0.5, -0.5, contour[3]);
++	contour[4] = contour[0]; // A closed-ring representation repeats its first vertex.
++	const SphericalConvexPolygon polygon(contour);
++	QVERIFY(polygon.checkValid());
++	const SphericalCap cap(Vec3d(1.0, 0.0, 0.0), std::cos(0.1));
++	QVERIFY(polygon.contains(cap));
+ }
+ 
+ void TestStelSphericalGeometry::testSphericalCap()

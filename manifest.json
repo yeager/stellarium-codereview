@@ -3385,6 +3385,18 @@
         "src/core/modules/Planet.cpp",
         "src/tests/testComputations.cpp"
       ]
+    },
+    {
+      "id": "0279",
+      "title": "Handle repeated vertices in closed convex polygon rings",
+      "patch": "patches/0279-handle-closed-convex-polygon-edges.patch",
+      "report": "reports/0279-handle-closed-convex-polygon-edges.md",
+      "sha256": "91e1991442075ec45f184b503697bf73b4fac69a290ea2495f531047164618f7",
+      "files": [
+        "src/core/StelSphereGeometry.hpp",
+        "src/tests/testStelSphereGeometry.hpp",
+        "src/tests/testStelSphereGeometry.cpp"
+      ]
     }
   ]
 }

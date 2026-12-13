@@ -339,4 +339,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0276 | Medium | [Clamp the Observability angular separation cosine](reports/0276-clamp-observability-angular-separation.md) | [patch](patches/0276-clamp-observability-angular-separation.patch) |
 | 0277 | Medium | [Clamp the minor-planet phase-angle cosine](reports/0277-clamp-minor-planet-phase-angle.md) | [patch](patches/0277-clamp-minor-planet-phase-angle.patch) |
 | 0278 | Medium | [Clamp planetary phase and elongation cosines](reports/0278-clamp-planet-triangle-cosines.md) | [patch](patches/0278-clamp-planet-triangle-cosines.patch) |
+| 0279 | Medium | [Handle repeated vertices in closed convex polygon rings](reports/0279-handle-closed-convex-polygon-edges.md) | [patch](patches/0279-handle-closed-convex-polygon-edges.patch) |
 </details>

@@ -1,0 +1,9 @@
+Patch 0279 validation
+
+Before fix:
+TestStelSphericalGeometry::testClosedConvexPolygonIntersectsContainedCap failed: polygon.contains(cap) returned FALSE.
+
+After fix:
+Build: cmake --build /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation --target testStelSphereGeometry -j2 (passed)
+Focused: testStelSphereGeometry testClosedConvexPolygonIntersectsContainedCap (3 passed, 0 failed)
+CTest: ctest --test-dir /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation -R '^testStelSphereGeometry$' --output-on-failure (1/1 passed)
