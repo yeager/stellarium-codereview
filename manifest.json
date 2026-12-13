@@ -3444,6 +3444,19 @@
         "src/core/StelProjectorClasses.cpp",
         "src/tests/testStelProjector.cpp"
       ]
+    },
+    {
+      "id": "0284",
+      "title": "Clamp the satellite phase-angle cosine",
+      "patch": "patches/0284-clamp-satellite-phase-angle.patch",
+      "report": "reports/0284-clamp-satellite-phase-angle.md",
+      "sha256": "be3bf5674576788b1469ac9cee4ea3b5f1b21a20f4250959ac3c8d52efc3d607",
+      "files": [
+        "plugins/Satellites/src/Satellite.cpp",
+        "plugins/Satellites/src/SatelliteShadow.hpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }

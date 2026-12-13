@@ -1,0 +1,70 @@
+diff --git a/plugins/Satellites/src/Satellite.cpp b/plugins/Satellites/src/Satellite.cpp
+index d7fd918..a70f83e 100644
+--- a/plugins/Satellites/src/Satellite.cpp
++++ b/plugins/Satellites/src/Satellite.cpp
+@@ -22,6 +22,7 @@
+ #include "TleEpoch.hpp"
+ #include "TleOrbitalElements.hpp"
+ #include "SatelliteIdentity.hpp"
++#include "SatelliteShadow.hpp"
+ 
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+@@ -875,10 +876,7 @@ void Satellite::update(const StelCore *core, const double JD)
+ 		visibility = pSatWrapper->getVisibilityPredict();
+ 
+ 		// Compute phase angle
+-		double raSun, decSun, raSat, decSat;
+-		StelUtils::rectToSphe(&raSun, &decSun, sun->getJ2000EquatorialPos(core));
+-		StelUtils::rectToSphe(&raSat, &decSat, XYZ);
+-		phaseAngle = std::acos(-1.0*(std::sin(decSun)*std::sin(decSat) + std::cos(decSun)*std::cos(decSat)*std::cos(raSun - raSat)));
++		phaseAngle = satellitePhaseAngle(sun->getJ2000EquatorialPos(core), XYZ);
+ 
+ 		// Compute orbit points to draw orbit line.
+ 		// We suppress computing so that no lines are computed in parallel as long as this uses static variables.
+diff --git a/plugins/Satellites/src/SatelliteShadow.hpp b/plugins/Satellites/src/SatelliteShadow.hpp
+index 567054d..64e5667 100644
+--- a/plugins/Satellites/src/SatelliteShadow.hpp
++++ b/plugins/Satellites/src/SatelliteShadow.hpp
+@@ -15,4 +15,11 @@ inline double earthSunAngularSeparationAtSatellite(const Vec3d& satellitePositio
+ 	return std::acos(std::clamp(cosine, -1.0, 1.0));
+ }
+ 
++inline double satellitePhaseAngle(const Vec3d& sunDirection, const Vec3d& satelliteDirection)
++{
++	const double cosine = -sunDirection.dot(satelliteDirection) /
++	                      (sunDirection.norm() * satelliteDirection.norm());
++	return std::acos(std::clamp(cosine, -1.0, 1.0));
++}
++
+ #endif // SATELLITESHADOW_HPP
+diff --git a/plugins/Satellites/src/test/testSatellites.cpp b/plugins/Satellites/src/test/testSatellites.cpp
+index a5a8215..d913551 100644
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -112,6 +112,13 @@ void TestSatellites::testEarthSunAngleAtSatellite()
+ 	QVERIFY(std::abs(earthSunAngularSeparationAtSatellite(Vec3d(earthRadius, 0.0, 0.0), sunPosition) - std::acos(-1.0)) < 1e-7);
+ }
+ 
++void TestSatellites::testSatellitePhaseAngleClampsRoundoff()
++{
++	const double declination = -0.31133294606743855;
++	const Vec3d direction(std::cos(declination), std::sin(declination), 0.0);
++	QCOMPARE(satellitePhaseAngle(direction, direction), std::acos(-1.0));
++}
++
+ void TestSatellites::testCompleteSatelliteFileWrite()
+ {
+ 	QVERIFY(isCompleteSatelliteFileWrite(128, 128, true));
+diff --git a/plugins/Satellites/src/test/testSatellites.hpp b/plugins/Satellites/src/test/testSatellites.hpp
+index be5b619..1ae9fd9 100644
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -43,6 +43,7 @@ private slots:
+     void testTleEpochPrecisionAndValidation();
+     void testTleOrbitalElementValidation();
+     void testEarthSunAngleAtSatellite();
++    void testSatellitePhaseAngleClampsRoundoff();
+     void testCompleteSatelliteFileWrite();
+     void testTleEpochOrdering();
+ };

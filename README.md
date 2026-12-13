@@ -344,4 +344,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0281 | Low | [Fix diameter overlap for full-sky caps](reports/0281-fix-full-sky-diameter-overlap.md) | [patch](patches/0281-fix-full-sky-diameter-overlap.patch) |
 | 0282 | Medium | [Reject antipodal endpoints in great-circle intersections](reports/0282-reject-antipodal-great-circle-endpoints.md) | [patch](patches/0282-reject-antipodal-great-circle-endpoints.patch) |
 | 0283 | Medium | [Improve Mollweide accuracy near the poles](reports/0283-improve-mollweide-near-pole-accuracy.md) | [patch](patches/0283-improve-mollweide-near-pole-accuracy.patch) |
+| 0284 | Medium | [Clamp the satellite phase-angle cosine](reports/0284-clamp-satellite-phase-angle.md) | [patch](patches/0284-clamp-satellite-phase-angle.patch) |
 </details>

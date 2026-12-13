@@ -583,3 +583,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testStelProjector
 "$STELLARIUM_BUILD_DIR/src/testStelProjector" testStelProjectorMollweide
 "$STELLARIUM_BUILD_DIR/src/testStelProjector"
 ```
+
+For the satellite phase-angle roundoff regression, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testSatellites
+"$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites" testSatellitePhaseAngleClampsRoundoff
+"$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites"
+```
