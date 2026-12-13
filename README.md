@@ -368,4 +368,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0305 | Medium | [Write persistent JSON atomically](reports/0305-write-persistent-json-atomically.md) | [patch](patches/0305-write-persistent-json-atomically.patch) |
 | 0306 | Medium | [Preserve installed star catalogs during downloads](reports/0306-preserve-star-catalog-downloads.md) | [patch](patches/0306-preserve-star-catalog-downloads.patch) |
 | 0307 | Low | [Validate saved dialog geometry](reports/0307-validate-saved-dialog-geometry.md) | [patch](patches/0307-validate-saved-dialog-geometry.patch) |
+| 0308 | Low | [Reject invalid asteroid epoch tables](reports/0308-reject-invalid-asteroid-epoch-tables.md) | [patch](patches/0308-reject-invalid-asteroid-epoch-tables.patch) |
 </details>

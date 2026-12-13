@@ -1,0 +1,200 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 3d7313e..c8114df 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1137,6 +1137,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testScreenshotDimension testScreenshotDimension)
+      SET_TARGET_PROPERTIES(testScreenshotDimension PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testAsteroidElementsParser tests/testAsteroidElementsParser.cpp)
++     TARGET_LINK_LIBRARIES(testAsteroidElementsParser ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testAsteroidElementsParser)
++     ADD_TEST(testAsteroidElementsParser testAsteroidElementsParser)
++     SET_TARGET_PROPERTIES(testAsteroidElementsParser PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testCatalogUpdateFrequency tests/testCatalogUpdateFrequency.cpp)
+      TARGET_LINK_LIBRARIES(testCatalogUpdateFrequency ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testCatalogUpdateFrequency)
+diff --git a/src/core/modules/AsteroidElementsParser.hpp b/src/core/modules/AsteroidElementsParser.hpp
+new file mode 100644
+index 0000000..69ae8c4
+--- /dev/null
++++ b/src/core/modules/AsteroidElementsParser.hpp
+@@ -0,0 +1,68 @@
++#ifndef ASTEROIDELEMENTSPARSER_HPP
++#define ASTEROIDELEMENTSPARSER_HPP
++
++#include "MinorPlanet.hpp"
++
++#include <QJsonArray>
++#include <QJsonObject>
++#include <QJsonValue>
++#include <cmath>
++
++namespace AsteroidElementsParser
++{
++inline bool parse(const QJsonArray& epochs, QVector<AsteroidEpochElements>& result)
++{
++	if (epochs.isEmpty())
++		return false;
++
++	QVector<AsteroidEpochElements> parsed;
++	parsed.reserve(epochs.size());
++	double previousEpoch = 0.0;
++	for (const QJsonValue& value : epochs)
++	{
++		if (!value.isObject())
++			return false;
++		const QJsonObject object = value.toObject();
++		static const char* const fields[] = {
++			"epoch_jde", "pericenter_distance", "eccentricity", "inclination",
++			"ascending_node", "arg_of_pericenter", "mean_anomaly", "mean_motion"
++		};
++		for (const char* field : fields)
++			if (!object.value(QLatin1String(field)).isDouble())
++				return false;
++
++		const double epochJDE = object.value(QLatin1String("epoch_jde")).toDouble();
++		const double pericenterDistance = object.value(QLatin1String("pericenter_distance")).toDouble();
++		const double eccentricity = object.value(QLatin1String("eccentricity")).toDouble();
++		const double inclination = object.value(QLatin1String("inclination")).toDouble();
++		const double ascendingNode = object.value(QLatin1String("ascending_node")).toDouble();
++		const double argOfPericenter = object.value(QLatin1String("arg_of_pericenter")).toDouble();
++		const double meanAnomaly = object.value(QLatin1String("mean_anomaly")).toDouble();
++		const double meanMotion = object.value(QLatin1String("mean_motion")).toDouble();
++		if (!std::isfinite(epochJDE) || epochJDE <= previousEpoch ||
++		    !std::isfinite(pericenterDistance) || pericenterDistance <= 0.0 ||
++		    !std::isfinite(eccentricity) || eccentricity < 0.0 || eccentricity >= 1.0 ||
++		    !std::isfinite(inclination) || !std::isfinite(ascendingNode) ||
++		    !std::isfinite(argOfPericenter) || !std::isfinite(meanAnomaly) ||
++		    !std::isfinite(meanMotion) || meanMotion <= 0.0)
++			return false;
++
++		AsteroidEpochElements element;
++		element.epochJDE = epochJDE;
++		element.pericenterDistance = pericenterDistance;
++		element.eccentricity = eccentricity;
++		element.inclination = inclination * M_PI / 180.0;
++		element.ascendingNode = ascendingNode * M_PI / 180.0;
++		element.argOfPericenter = argOfPericenter * M_PI / 180.0;
++		element.meanAnomalyAtEpoch = meanAnomaly * M_PI / 180.0;
++		element.meanMotion = meanMotion * M_PI / 180.0;
++		parsed.append(element);
++		previousEpoch = epochJDE;
++	}
++
++	result = parsed;
++	return true;
++}
++}
++
++#endif
+diff --git a/src/core/modules/SolarSystem.cpp b/src/core/modules/SolarSystem.cpp
+index f1b42b9..acd8d6e 100644
+--- a/src/core/modules/SolarSystem.cpp
++++ b/src/core/modules/SolarSystem.cpp
+@@ -42,6 +42,7 @@
+ #include "StelIniParser.hpp"
+ #include "Planet.hpp"
+ #include "MinorPlanet.hpp"
++#include "AsteroidElementsParser.hpp"
+ #include "Comet.hpp"
+ #include "StelMainView.hpp"
+ 
+@@ -4785,33 +4786,12 @@ bool SolarSystem::loadExtendedAsteroidElements(const QString& filePath)
+ 		}
+ 
+ 		const QJsonArray epochArray = ast.value("elements").toArray();
+-		if (epochArray.isEmpty())
+-			continue;
+-
+ 		QVector<AsteroidEpochElements> elements;
+-		elements.reserve(epochArray.size());
+-
+-		for (const QJsonValue& ev : epochArray)
++		if (!AsteroidElementsParser::parse(epochArray, elements))
+ 		{
+-			const QJsonObject ep = ev.toObject();
+-			AsteroidEpochElements e;
+-			e.epochJDE           = ep.value("epoch_jde").toDouble();
+-			e.pericenterDistance = ep.value("pericenter_distance").toDouble();
+-			e.eccentricity       = ep.value("eccentricity").toDouble();
+-			// JSON stores angles in degrees; KeplerOrbit wants radians
+-			e.inclination        = ep.value("inclination").toDouble()      * M_PI / 180.0;
+-			e.ascendingNode      = ep.value("ascending_node").toDouble()   * M_PI / 180.0;
+-			e.argOfPericenter    = ep.value("arg_of_pericenter").toDouble()* M_PI / 180.0;
+-			// Use mean_anomaly (degrees at epoch) rather than time_at_pericenter (JDE).
+-			// Tp is ambiguous across multi-year brackets — it jumps by one full orbital
+-			// period each time a perihelion passage falls between two epochs, making
+-			// linear interpolation produce errors of many tens of degrees in position.
+-			// MA has no such ambiguity; t0 is reconstructed inside interpolatedOrbit()
+-			// as:  t0 = epochJDE - meanAnomalyAtEpoch / meanMotion
+-			e.meanAnomalyAtEpoch = ep.value("mean_anomaly").toDouble()     * M_PI / 180.0;
+-			// mean_motion in JSON is degrees/day; KeplerOrbit wants radians/day
+-			e.meanMotion         = ep.value("mean_motion").toDouble()      * M_PI / 180.0;
+-			elements.append(e);
++			++skipped;
++			qWarning() << "ExtendedElements: invalid epoch table for" << fullName;
++			continue;
+ 		}
+ 
+ 		// Sun-parented objects: all three VSOP87 rotation params are zero
+diff --git a/src/tests/testAsteroidElementsParser.cpp b/src/tests/testAsteroidElementsParser.cpp
+new file mode 100644
+index 0000000..61955db
+--- /dev/null
++++ b/src/tests/testAsteroidElementsParser.cpp
+@@ -0,0 +1,53 @@
++#include "core/modules/AsteroidElementsParser.hpp"
++
++#include <QtTest>
++#include <limits>
++
++class TestAsteroidElementsParser : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void parsesValidEpochs();
++	void rejectsInvalidEpochsWithoutChangingResult();
++};
++
++static QJsonObject epoch(double jde = 2451545.0)
++{
++	return {{"epoch_jde", jde}, {"pericenter_distance", 2.0}, {"eccentricity", 0.1},
++	        {"inclination", 5.0}, {"ascending_node", 10.0}, {"arg_of_pericenter", 20.0},
++	        {"mean_anomaly", 30.0}, {"mean_motion", 0.2}};
++}
++
++void TestAsteroidElementsParser::parsesValidEpochs()
++{
++	QVector<AsteroidEpochElements> result;
++	QVERIFY(AsteroidElementsParser::parse({epoch(), epoch(2451546.0)}, result));
++	QCOMPARE(result.size(), 2);
++	QCOMPARE(result.first().epochJDE, 2451545.0);
++	QCOMPARE(result.first().pericenterDistance, 2.0);
++	QVERIFY(result.first().meanMotion > 0.0);
++}
++
++void TestAsteroidElementsParser::rejectsInvalidEpochsWithoutChangingResult()
++{
++	const QList<QJsonArray> invalid = {
++		{}, {epoch(), epoch()},
++		{QJsonObject{{"epoch_jde", 2451545.0}}},
++		{QJsonObject{{"epoch_jde", 2451545.0}, {"pericenter_distance", 2.0}, {"eccentricity", 0.1},
++		             {"inclination", 5.0}, {"ascending_node", 10.0}, {"arg_of_pericenter", 20.0},
++		             {"mean_anomaly", 30.0}, {"mean_motion", 0.0}}},
++		{epoch(std::numeric_limits<double>::quiet_NaN())}
++	};
++	for (const QJsonArray& values : invalid)
++	{
++		QVector<AsteroidEpochElements> result{{}};
++		result.first().epochJDE = 123.0;
++		QVERIFY(!AsteroidElementsParser::parse(values, result));
++		QCOMPARE(result.size(), 1);
++		QCOMPARE(result.first().epochJDE, 123.0);
++	}
++}
++
++QTEST_GUILESS_MAIN(TestAsteroidElementsParser)
++#include "testAsteroidElementsParser.moc"

@@ -778,3 +778,11 @@ For saved dialog geometry parsing, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testStelDialogConfig stellarium
 "$STELLARIUM_BUILD_DIR/src/testStelDialogConfig"
 ```
+
+
+For asteroid epoch table validation, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testAsteroidElementsParser stellarium
+"$STELLARIUM_BUILD_DIR/src/testAsteroidElementsParser"
+```

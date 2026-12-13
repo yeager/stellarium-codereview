@@ -3741,6 +3741,19 @@
         "src/gui/StelDialogSeparate.cpp",
         "src/tests/testStelDialogConfig.cpp"
       ]
+    },
+    {
+      "id": "0308",
+      "title": "Reject invalid asteroid epoch tables",
+      "patch": "patches/0308-reject-invalid-asteroid-epoch-tables.patch",
+      "report": "reports/0308-reject-invalid-asteroid-epoch-tables.md",
+      "sha256": "99cc529f9fd00ea7a382bdcabe1f8bb0134001cde009b312dc1d198e85da65d7",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/AsteroidElementsParser.hpp",
+        "src/core/modules/SolarSystem.cpp",
+        "src/tests/testAsteroidElementsParser.cpp"
+      ]
     }
   ]
 }
