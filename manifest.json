@@ -3673,6 +3673,19 @@
         "plugins/Satellites/src/Satellites.cpp",
         "plugins/Satellites/src/test/testSatellites.cpp"
       ]
+    },
+    {
+      "id": "0303",
+      "title": "Escape AstroCalc CSV fields",
+      "patch": "patches/0303-escape-astrocatalog-csv-fields.patch",
+      "report": "reports/0303-escape-astrocatalog-csv-fields.md",
+      "sha256": "329165fdf352d3a9390b7d22e60461e06149ffc8efac44da861f097e55b78533",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/gui/AstroCalcCsv.hpp",
+        "src/gui/AstroCalcDialog.cpp",
+        "src/tests/testAstroCalcCsv.cpp"
+      ]
     }
   ]
 }

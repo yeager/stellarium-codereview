@@ -1,0 +1,115 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index d2473d4..03cf084 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1212,6 +1212,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testNebulaTexturePolygonOverlap testNebulaTexturePolygonOverlap)
+      SET_TARGET_PROPERTIES(testNebulaTexturePolygonOverlap PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testAstroCalcCsv tests/testAstroCalcCsv.cpp)
++     TARGET_LINK_LIBRARIES(testAstroCalcCsv Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testAstroCalcCsv)
++     ADD_TEST(testAstroCalcCsv testAstroCalcCsv)
++     SET_TARGET_PROPERTIES(testAstroCalcCsv PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testLensDistortionCsv tests/testLensDistortionCsv.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testLensDistortionCsv PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
+      TARGET_LINK_LIBRARIES(testLensDistortionCsv ${TESTS_LIBRARIES})
+diff --git a/src/gui/AstroCalcCsv.hpp b/src/gui/AstroCalcCsv.hpp
+new file mode 100644
+index 0000000..4749537
+--- /dev/null
++++ b/src/gui/AstroCalcCsv.hpp
+@@ -0,0 +1,20 @@
++#ifndef STELLARIUM_ASTROCALCCSV_HPP
++#define STELLARIUM_ASTROCALCCSV_HPP
++
++#include <QString>
++
++namespace AstroCalcCsv
++{
++inline QString escapeField(const QString& field)
++{
++	if (!field.contains(QLatin1Char(',')) && !field.contains(QLatin1Char('"')) &&
++	    !field.contains(QLatin1Char('\n')) && !field.contains(QLatin1Char('\r')))
++		return field;
++
++	QString escaped = field;
++	escaped.replace(QLatin1Char('"'), QStringLiteral("\"\""));
++	return QStringLiteral("\"%1\"").arg(escaped);
++}
++}
++
++#endif
+diff --git a/src/gui/AstroCalcDialog.cpp b/src/gui/AstroCalcDialog.cpp
+index 6e2f922..4cd0cd4 100644
+--- a/src/gui/AstroCalcDialog.cpp
++++ b/src/gui/AstroCalcDialog.cpp
+@@ -75,6 +75,7 @@ using namespace QtCharts;
+ #endif
+ 
+ #include "AstroCalcDialog.hpp"
++#include "AstroCalcCsv.hpp"
+ #include "AstroCalcExtraEphemerisDialog.hpp"
+ #include "AstroCalcCustomStepsDialog.hpp"
+ #include "ui_astroCalcDialog.h"
+@@ -89,7 +90,7 @@ QVector<Ephemeris> AstroCalcDialog::EphemerisList;
+ int AstroCalcDialog::DisplayedPositionIndex = -1;
+ double AstroCalcDialog::brightLimit = 10.;
+ const QString AstroCalcDialog::dash = QChar(0x2014);
+-const QString AstroCalcDialog::delimiter(", ");
++const QString AstroCalcDialog::delimiter(",");
+ 
+ AstroCalcDialog::AstroCalcDialog(QObject* parent)
+ 	: StelDialog("AstroCalc", parent)
+@@ -9270,8 +9271,8 @@ void AstroCalcDialog::saveTableAsCSV(const QString &fileName, QTreeWidget* tWidg
+ #endif
+ 	for (int i = 0; i < columns; i++)
+ 	{
+-		QString h = headers.at(i).trimmed();
+-		tableData << ((h.contains(",")) ? QString("\"%1\"").arg(h) : h);
++		const QString h = headers.at(i).trimmed();
++		tableData << AstroCalcCsv::escapeField(h);
+ 		tableData << ((i < columns - 1) ? delimiter : StelUtils::getEndLineChar());
+ 	}
+ 
+@@ -9279,7 +9280,7 @@ void AstroCalcDialog::saveTableAsCSV(const QString &fileName, QTreeWidget* tWidg
+ 	{
+ 		for (int j = 0; j < columns; j++)
+ 		{
+-			tableData << tWidget->topLevelItem(i)->text(j);
++			tableData << AstroCalcCsv::escapeField(tWidget->topLevelItem(i)->text(j));
+ 			tableData << ((j < columns - 1) ? delimiter : StelUtils::getEndLineChar());
+ 		}
+ 	}
+diff --git a/src/tests/testAstroCalcCsv.cpp b/src/tests/testAstroCalcCsv.cpp
+new file mode 100644
+index 0000000..2a0960d
+--- /dev/null
++++ b/src/tests/testAstroCalcCsv.cpp
+@@ -0,0 +1,25 @@
++#include <QtTest>
++
++#include "../gui/AstroCalcCsv.hpp"
++
++class TestAstroCalcCsv : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void leavesPlainFieldsUnquoted()
++	{
++		QCOMPARE(AstroCalcCsv::escapeField(QStringLiteral("Mars")), QStringLiteral("Mars"));
++	}
++
++	void quotesFieldsContainingCsvSpecialCharacters()
++	{
++		QCOMPARE(AstroCalcCsv::escapeField(QStringLiteral("Alpha, Beta")), QStringLiteral("\"Alpha, Beta\""));
++		QCOMPARE(AstroCalcCsv::escapeField(QStringLiteral("A \"quoted\" name")), QStringLiteral("\"A \"\"quoted\"\" name\""));
++		QCOMPARE(AstroCalcCsv::escapeField(QStringLiteral("Line one\nLine two")), QStringLiteral("\"Line one\nLine two\""));
++		QCOMPARE(AstroCalcCsv::escapeField(QStringLiteral("Line one\rLine two")), QStringLiteral("\"Line one\rLine two\""));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestAstroCalcCsv)
++#include "testAstroCalcCsv.moc"
