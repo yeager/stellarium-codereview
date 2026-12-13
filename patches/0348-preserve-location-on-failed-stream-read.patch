@@ -1,0 +1,76 @@
+diff --git a/src/core/StelLocation.cpp b/src/core/StelLocation.cpp
+index 901149b..3ecbb62 100644
+--- a/src/core/StelLocation.cpp
++++ b/src/core/StelLocation.cpp
+@@ -30,6 +30,7 @@
+ #include <QStringList>
+ #include <cmath>
+ #include <limits>
++#include <utility>
+ 
+ const float StelLocation::DEFAULT_LIGHT_POLLUTION_LUMINANCE = StelCore::bortleScaleIndexToLuminance(2);
+ 
+@@ -138,13 +139,18 @@ QDataStream& operator<<(QDataStream& out, const StelLocation& loc)
+ 
+ QDataStream& operator>>(QDataStream& in, StelLocation& loc)
+ {
+-	int bortleScaleIndex;
+-	float lng, lat;
+-	in >> loc.name >> loc.state >> loc.region >> loc.role >> loc.population >> lat >> lng >> loc.altitude >> bortleScaleIndex >> loc.ianaTimeZone >> loc.planetName >> loc.landscapeKey >> loc.isUserLocation;
+-	loc.setLongitude(lng);
+-	loc.setLatitude(lat);
++	StelLocation candidate;
++	int bortleScaleIndex = -1;
++	float lng = 0.f;
++	float lat = 0.f;
++	in >> candidate.name >> candidate.state >> candidate.region >> candidate.role >> candidate.population >> lat >> lng >> candidate.altitude >> bortleScaleIndex >> candidate.ianaTimeZone >> candidate.planetName >> candidate.landscapeKey >> candidate.isUserLocation;
++	if (in.status() != QDataStream::Ok)
++		return in;
++	candidate.setLongitude(lng);
++	candidate.setLatitude(lat);
+ 	if(bortleScaleIndex > 0)
+-		loc.lightPollutionLuminance = StelCore::bortleScaleIndexToLuminance(bortleScaleIndex);
++		candidate.lightPollutionLuminance = StelCore::bortleScaleIndexToLuminance(bortleScaleIndex);
++	loc = std::move(candidate);
+ 	return in;
+ }
+ 
+diff --git a/src/tests/testLocationDistance.cpp b/src/tests/testLocationDistance.cpp
+index 09651cf..cd5b87e 100644
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -9,6 +9,8 @@
+ #include "StelLocationMgr.hpp"
+ #include "StelCore.hpp"
+ #include <QtTest>
++#include <QBuffer>
++#include <QDataStream>
+ #include <cmath>
+ #include <limits>
+ 
+@@ -16,6 +18,25 @@ class TestLocationDistance : public QObject
+ {
+ 	Q_OBJECT
+ private slots:
++	void truncatedLocationStreamLeavesDestinationUnchanged()
++	{
++		StelLocation location("Original", "State", "Earth", 12.f, 34.f, 56, 78, "UTC", 5);
++		QByteArray data;
++		QDataStream output(&data, QIODevice::WriteOnly);
++		output << QStringLiteral("Partial");
++
++		QBuffer buffer(&data);
++		QVERIFY(buffer.open(QIODevice::ReadOnly));
++		QDataStream input(&buffer);
++		input >> location;
++
++		QVERIFY(input.status() != QDataStream::Ok);
++		QCOMPARE(location.name, QStringLiteral("Original"));
++		QCOMPARE(location.state, QStringLiteral("State"));
++		QCOMPARE(location.getLongitude(), 12.f);
++		QCOMPARE(location.getLatitude(), 34.f);
++	}
++
+ 	void utmZoneFallsBackOutsideNorwaySpecialZone()
+ 	{
+ 		const auto zone = StelLocationMgr::utmZone(-1.0, 60.0);

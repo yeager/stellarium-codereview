@@ -4214,6 +4214,17 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0348",
+      "title": "Preserve locations when stream reads fail",
+      "patch": "patches/0348-preserve-location-on-failed-stream-read.patch",
+      "report": "reports/0348-preserve-location-on-failed-stream-read.md",
+      "sha256": "fa3a2dc3a0394378617fe6773c3e5c9dfd2ef9968ab229da6186dc80cd1669d6",
+      "files": [
+        "src/core/StelLocation.cpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }

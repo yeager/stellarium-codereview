@@ -409,3 +409,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0345 | Medium | [Reject invalid script rates and bound movement duration](reports/0345-reject-invalid-script-rates-and-bound-movement-duration.md) | [patch](patches/0345-reject-invalid-script-rates-and-bound-movement-duration.patch) |
 | 0346 | Medium | [Reject non-string spherical-region operators](reports/0346-reject-nonnumeric-spherical-region-operators.md) | [patch](patches/0346-reject-nonnumeric-spherical-region-operators.patch) |
 | 0347 | Medium | [Reject unknown spherical-region stream types](reports/0347-reject-unknown-spherical-region-stream-types.md) | [patch](patches/0347-reject-unknown-spherical-region-stream-types.patch) |
+| 0348 | Medium | [Preserve locations when stream reads fail](reports/0348-preserve-location-on-failed-stream-read.md) | [patch](patches/0348-preserve-location-on-failed-stream-read.patch) |
