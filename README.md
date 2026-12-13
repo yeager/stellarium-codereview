@@ -510,3 +510,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0446 | Low | [Ignore cancelled satellite file selection](reports/0446-ignore-cancelled-satellite-file-selection.md) | [patch](patches/0446-ignore-cancelled-satellite-file-selection.patch) |
 | 0447 | Medium | [Normalize invalid movement durations](reports/0447-normalize-invalid-movement-durations.md) | [patch](patches/0447-normalize-invalid-movement-durations.patch) |
 | 0448 | Medium | [Fix old-style landscape opacity sampling](reports/0448-fix-landscape-opacity-pixel-sampling.md) | [patch](patches/0448-fix-landscape-opacity-pixel-sampling.patch) |
+| 0449 | Medium | [Preserve digits in MPC minor-planet names](reports/0449-preserve-mpc-minor-planet-name-digits.md) | [patch](patches/0449-preserve-mpc-minor-planet-name-digits.patch) |

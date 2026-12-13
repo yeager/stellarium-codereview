@@ -1,0 +1,66 @@
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -1024,6 +1024,14 @@
+ 	return result;
+ }
+ 
++QString SolarSystemEditor::normalizeMpcMinorPlanetName(const QString& name)
++{
++	static const QRegularExpression asteroidDate("\\s+\\d{8}$");
++	QString normalizedName = name;
++	normalizedName.remove(asteroidDate);
++	return normalizedName.trimmed();
++}
++
+ SsoElements SolarSystemEditor::readMpcOneLineMinorPlanetElements(const QString &oneLineElements) const
+ {
+ 	SsoElements result;
+@@ -1116,12 +1124,11 @@
+ 		if (minorPlanetNumber)
+ 		{
+ 			static const QRegularExpression asteroidName("^\\((\\d+)\\)\\s+(\\S.+)$");
+-			static const QRegularExpression asteroidDate("\\d+");
+ 			QRegularExpressionMatch astMatch;
+ 			if (column.indexOf(asteroidName, 0, &astMatch) == 0)
+ 			{
+ 				name = astMatch.captured(2).trimmed();
+-				name.replace(asteroidDate, ""); // remove date
++				name = normalizeMpcMinorPlanetName(name);
+ 				result.insert("minor_planet_number", minorPlanetNumber);
+ 			}
+ 			else
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.hpp
+@@ -240,6 +240,7 @@
+ 
+ private:
+ 	friend class TestSolarSystemEditor;
++	static QString normalizeMpcMinorPlanetName(const QString& name);
+ 	static bool parseMinorPlanetDiscoveryRecord(const QStringList& fields, int& number, DiscoveryCircumstances& discovery);
+ 	static bool decodePermanentMinorPlanetNumber(const QString& designation, int& number);
+ 	static bool parseCometDiscoveryRecord(const QStringList& fields, QString& designation, CometDiscoveryData& comet);
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -173,6 +173,12 @@
+ 	QVERIFY(!isValidMpcPerihelionDate(2024, 1, std::numeric_limits<double>::infinity()));
+ }
+ 
++void TestSolarSystemEditor::testMpcImportPreservesDigitsInNames()
++{
++	QCOMPARE(SolarSystemEditor::normalizeMpcMinorPlanetName("1992 QB1 20100822"), QString("1992 QB1"));
++	QCOMPARE(SolarSystemEditor::normalizeMpcMinorPlanetName("Cruithne   20100822"), QString("Cruithne"));
++}
++
+ void TestSolarSystemEditor::testMpcOrbitalNumbersMustBeFinite()
+ {
+ 	double value = 42.0;
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+@@ -40,6 +40,7 @@
+ 	void testMpcQueryCountdownResets();
+ 	void testMpcPerihelionDateValidation();
+ 	void testMpcOrbitalNumbersMustBeFinite();
++	void testMpcImportPreservesDigitsInNames();
+ };
+ 
+ #endif // TESTSOLARSYSTEMEDITOR_HPP

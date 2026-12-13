@@ -5455,6 +5455,19 @@
         "src/core/modules/Landscape.hpp",
         "src/tests/testLandscapeOldStyle.cpp"
       ]
+    },
+    {
+      "id": "0449",
+      "title": "Preserve digits in MPC minor-planet names",
+      "patch": "patches/0449-preserve-mpc-minor-planet-name-digits.patch",
+      "report": "reports/0449-preserve-mpc-minor-planet-name-digits.md",
+      "sha256": "6893e1d5d06dc24159f9568f00cd7bb4f6723ce34c66d93c396173e346293280",
+      "files": [
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.hpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
+      ]
     }
   ]
 }
