@@ -1,0 +1,137 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index e493b99..fea5977 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -269,6 +269,7 @@ SET(stellarium_lib_SRCS
+      core/modules/Star.hpp
+      core/modules/StarMgr.cpp
+      core/modules/StarMgr.hpp
++     core/modules/StarMgrStringList.hpp
+      core/modules/StarWrapper.cpp
+      core/modules/StarWrapper.hpp
+      core/modules/ToastMgr.hpp
+@@ -1282,6 +1283,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStarCatalogRecords testStarCatalogRecords)
+      SET_TARGET_PROPERTIES(testStarCatalogRecords PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testStarMgrStringList tests/testStarMgrStringList.cpp)
++     TARGET_LINK_LIBRARIES(testStarMgrStringList Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testStarMgrStringList)
++     ADD_TEST(testStarMgrStringList testStarMgrStringList)
++     SET_TARGET_PROPERTIES(testStarMgrStringList PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testTextureConfigManager tests/testTextureConfigManager.cpp ${CMAKE_SOURCE_DIR}/plugins/NebulaTextures/src/TextureConfigManager.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testTextureConfigManager PRIVATE ${CMAKE_SOURCE_DIR}/plugins/NebulaTextures/src)
+      TARGET_LINK_LIBRARIES(testTextureConfigManager Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+diff --git a/src/core/modules/StarMgr.cpp b/src/core/modules/StarMgr.cpp
+index 178ff30..9132f98 100644
+--- a/src/core/modules/StarMgr.cpp
++++ b/src/core/modules/StarMgr.cpp
+@@ -23,6 +23,7 @@
+ 
+ #include "StelProjector.hpp"
+ #include "StarMgr.hpp"
++#include "StarMgrStringList.hpp"
+ #include "StarMgrSearchRegion.hpp"
+ #include "StarCatalogConfigParser.hpp"
+ #include "StarCatalogChecksum.hpp"
+@@ -110,19 +111,10 @@ QHash<StarId, binaryorbitstar> StarMgr::binaryOrbitStarMap;
+ 
+ QStringList initStringListFromFile(const QString& file_name)
+ {
+-	QStringList list;
+ 	QFile f(file_name);
+ 	if (f.open(QIODevice::ReadOnly | QIODevice::Text))
+-	{
+-		while (!f.atEnd())
+-		{
+-			QString s = QString::fromUtf8(f.readLine());
+-			s.chop(1);
+-			list << s;
+-		}
+-		f.close();
+-	}
+-	return list;
++		return StarMgrStringList::fromDevice(f);
++	return {};
+ }
+ 
+ QString StarMgr::convertToSpectralType(int index)
+diff --git a/src/core/modules/StarMgrStringList.hpp b/src/core/modules/StarMgrStringList.hpp
+new file mode 100644
+index 0000000..83f3a72
+--- /dev/null
++++ b/src/core/modules/StarMgrStringList.hpp
+@@ -0,0 +1,35 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef STARMGRSTRINGLIST_HPP
++#define STARMGRSTRINGLIST_HPP
++
++#include <QIODevice>
++#include <QStringList>
++
++namespace StarMgrStringList
++{
++inline QStringList fromDevice(QIODevice& input)
++{
++	QStringList values;
++	while (!input.atEnd())
++	{
++		QString value = QString::fromUtf8(input.readLine());
++		if (value.endsWith(QLatin1Char('\n')))
++			value.chop(1);
++		if (value.endsWith(QLatin1Char('\r')))
++			value.chop(1);
++		values.append(value);
++	}
++	return values;
++}
++}
++
++#endif // STARMGRSTRINGLIST_HPP
+diff --git a/src/tests/testStarMgrStringList.cpp b/src/tests/testStarMgrStringList.cpp
+new file mode 100644
+index 0000000..8707a78
+--- /dev/null
++++ b/src/tests/testStarMgrStringList.cpp
+@@ -0,0 +1,31 @@
++#include "core/modules/StarMgrStringList.hpp"
++
++#include <QBuffer>
++#include <QtTest>
++
++class TestStarMgrStringList : public QObject
++{
++	Q_OBJECT
++private slots:
++	void preservesLastLineWithoutNewline();
++	void removesLineEndingsOnly();
++};
++
++void TestStarMgrStringList::preservesLastLineWithoutNewline()
++{
++	QBuffer input;
++	input.setData("K");
++	QVERIFY(input.open(QIODevice::ReadOnly));
++	QCOMPARE(StarMgrStringList::fromDevice(input), QStringList({QStringLiteral("K")}));
++}
++
++void TestStarMgrStringList::removesLineEndingsOnly()
++{
++	QBuffer input;
++	input.setData("A\r\nB\nC");
++	QVERIFY(input.open(QIODevice::ReadOnly));
++	QCOMPARE(StarMgrStringList::fromDevice(input), QStringList({QStringLiteral("A"), QStringLiteral("B"), QStringLiteral("C")}));
++}
++
++QTEST_GUILESS_MAIN(TestStarMgrStringList)
++#include "testStarMgrStringList.moc"

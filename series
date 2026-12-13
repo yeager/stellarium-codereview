@@ -396,3 +396,4 @@ patches/0395-compare-hips-versions-without-overflow.patch
 patches/0396-schedule-failed-multilevel-json-tiles-for-cleanup.patch
 patches/0397-delete-completed-hips-source-replies.patch
 patches/0398-snapshot-satellite-replies-before-abort.patch
+patches/0399-preserve-star-list-final-line.patch

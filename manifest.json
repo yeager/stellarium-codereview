@@ -4841,6 +4841,19 @@
         "plugins/Satellites/src/test/CMakeLists.txt",
         "plugins/Satellites/src/test/testSatelliteDownloadCancellation.cpp"
       ]
+    },
+    {
+      "id": "0399",
+      "title": "Preserve the final star type list entry",
+      "patch": "patches/0399-preserve-star-list-final-line.patch",
+      "report": "reports/0399-preserve-star-list-final-line.md",
+      "sha256": "a40e150688ea0404202833c28a94512c90f30a44d7d100989adb519e58ac7ae0",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/StarMgr.cpp",
+        "src/core/modules/StarMgrStringList.hpp",
+        "src/tests/testStarMgrStringList.cpp"
+      ]
     }
   ]
 }

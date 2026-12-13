@@ -460,3 +460,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0396 | Medium | [Schedule failed multi-level JSON tiles for cleanup](reports/0396-schedule-failed-multilevel-json-tiles-for-cleanup.md) | [patch](patches/0396-schedule-failed-multilevel-json-tiles-for-cleanup.patch) |
 | 0397 | Low | [Delete completed HiPS source replies](reports/0397-delete-completed-hips-source-replies.md) | [patch](patches/0397-delete-completed-hips-source-replies.patch) |
 | 0398 | Medium | [Snapshot satellite replies before aborting](reports/0398-snapshot-satellite-replies-before-abort.md) | [patch](patches/0398-snapshot-satellite-replies-before-abort.patch) |
+| 0399 | Low | [Preserve the final star type list entry](reports/0399-preserve-star-list-final-line.md) | [patch](patches/0399-preserve-star-list-final-line.patch) |
