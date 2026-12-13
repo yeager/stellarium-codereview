@@ -1,0 +1,135 @@
+diff --git a/src/core/modules/StarCatalogChecksum.hpp b/src/core/modules/StarCatalogChecksum.hpp
+new file mode 100644
+index 0000000..d530405
+--- /dev/null
++++ b/src/core/modules/StarCatalogChecksum.hpp
+@@ -0,0 +1,41 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026 Stellarium contributors
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef STELSTARCATALOGCHECKSUM_HPP
++#define STELSTARCATALOGCHECKSUM_HPP
++
++#include <QCryptographicHash>
++#include <QtGlobal>
++
++#include <limits>
++
++namespace StarCatalogChecksum
++{
++inline void addData(QCryptographicHash& hash, const char* data, qint64 size,
++                    int chunkSize = std::numeric_limits<int>::max())
++{
++	if (size <= 0 || chunkSize <= 0)
++		return;
++
++	while (size > 0)
++	{
++		const int chunk = static_cast<int>(qMin<qint64>(size, chunkSize));
++#if QT_VERSION >= QT_VERSION_CHECK(6, 4, 0)
++		hash.addData(QByteArrayView(data, chunk));
++#else
++		hash.addData(data, chunk);
++#endif
++		data += chunk;
++		size -= chunk;
++	}
++}
++}
++
++#endif // STELSTARCATALOGCHECKSUM_HPP
+diff --git a/src/core/modules/StarMgr.cpp b/src/core/modules/StarMgr.cpp
+index c3c696d..178ff30 100644
+--- a/src/core/modules/StarMgr.cpp
++++ b/src/core/modules/StarMgr.cpp
+@@ -25,6 +25,7 @@
+ #include "StarMgr.hpp"
+ #include "StarMgrSearchRegion.hpp"
+ #include "StarCatalogConfigParser.hpp"
++#include "StarCatalogChecksum.hpp"
+ #include "StelObject.hpp"
+ #include "StelTexture.hpp"
+ 
+@@ -498,11 +499,22 @@ bool StarMgr::checkAndLoadCatalog(const QVariantMap& catDesc, const bool load)
+ 				// The OS was not able to map the file, revert to slower not mmap based method
+ 				static const qint64 maxStarBufMd5 = 1024*1024*8;
+ 				char* mmd5buf = static_cast<char*>(malloc(maxStarBufMd5));
++				if (!mmd5buf)
++				{
++					qWarning() << "Cannot allocate buffer to check star catalog checksum:" << catalogFileName;
++					return false;
++				}
+ 				while (!file.atEnd())
+ 				{
+ 					qint64 sz = file.read(mmd5buf, maxStarBufMd5);
++					if (sz <= 0)
++					{
++						free(mmd5buf);
++						qWarning() << "Cannot read star catalog while checking checksum:" << catalogFileName;
++						return false;
++					}
+ #if QT_VERSION >= QT_VERSION_CHECK(6, 4, 0)
+-					md5Hash.addData(QByteArrayView(mmd5buf, static_cast<int>(sz)));
++					md5Hash.addData(QByteArrayView(mmd5buf, sz));
+ #else
+ 					md5Hash.addData(mmd5buf, static_cast<int>(sz));
+ #endif
+@@ -511,11 +523,7 @@ bool StarMgr::checkAndLoadCatalog(const QVariantMap& catDesc, const bool load)
+ 			}
+ 			else
+ 			{
+-#if QT_VERSION >= QT_VERSION_CHECK(6, 4, 0)
+-				md5Hash.addData(QByteArrayView(reinterpret_cast<const char*>(cat), static_cast<int>(cat_sz)));
+-#else
+-				md5Hash.addData(reinterpret_cast<const char*>(cat), static_cast<int>(cat_sz));
+-#endif
++				StarCatalogChecksum::addData(md5Hash, reinterpret_cast<const char*>(cat), cat_sz);
+ 				file.unmap(cat);
+ 			}
+ 			file.close();
+diff --git a/src/tests/testStarCatalogRecords.cpp b/src/tests/testStarCatalogRecords.cpp
+index cfbb4ca..bf5a8c4 100644
+--- a/src/tests/testStarCatalogRecords.cpp
++++ b/src/tests/testStarCatalogRecords.cpp
+@@ -4,6 +4,7 @@
+ #include "core/modules/StarMgr.hpp"
+ #include "core/modules/StarMgrSearchRegion.hpp"
+ #include "core/modules/StarCatalogZoneTable.hpp"
++#include "core/modules/StarCatalogChecksum.hpp"
+ 
+ class TestStarCatalogRecords : public QObject
+ {
+@@ -19,6 +20,7 @@ private slots:
+ 	void searchBoundsIncludeEveryDirectionAroundCenter();
+ 	void validatesStarCatalogZoneTable();
+ 	void validatesStarCatalogZoneSizes();
++	void hashesCatalogDataInBoundedChunks();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestStarCatalogRecords)
+@@ -160,4 +162,18 @@ void TestStarCatalogRecords::validatesStarCatalogZoneSizes()
+ 	QVERIFY(!StarCatalogZoneTable::isValidZoneSizes({1}, std::numeric_limits<quint64>::max(), std::numeric_limits<qint64>::max(), totalStars));
+ }
+ 
++void TestStarCatalogRecords::hashesCatalogDataInBoundedChunks()
++{
++	const QByteArray data("catalog data split across chunks");
++	QCryptographicHash expected(QCryptographicHash::Md5);
++#if QT_VERSION >= QT_VERSION_CHECK(6, 4, 0)
++	expected.addData(QByteArrayView(data));
++#else
++	expected.addData(data.constData(), data.size());
++#endif
++	QCryptographicHash chunked(QCryptographicHash::Md5);
++	StarCatalogChecksum::addData(chunked, data.constData(), data.size(), 3);
++	QCOMPARE(chunked.result(), expected.result());
++}
++
+ #include "testStarCatalogRecords.moc"

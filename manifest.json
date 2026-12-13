@@ -3897,6 +3897,18 @@
         "src/core/modules/ZoneArray.cpp",
         "src/tests/testStarCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0321",
+      "title": "Hash large star catalogs safely",
+      "patch": "patches/0321-hash-large-star-catalogs-safely.patch",
+      "report": "reports/0321-hash-large-star-catalogs-safely.md",
+      "sha256": "f0a95209f99eea37dada86e72c50e338ca8ffd140e6885f0a57776ee4925e321",
+      "files": [
+        "src/core/modules/StarMgr.cpp",
+        "src/core/modules/StarCatalogChecksum.hpp",
+        "src/tests/testStarCatalogRecords.cpp"
+      ]
     }
   ]
 }
