@@ -3727,6 +3727,20 @@
         "src/gui/ConfigurationDialog.hpp",
         "src/tests/testCatalogDownload.cpp"
       ]
+    },
+    {
+      "id": "0307",
+      "title": "Validate saved dialog geometry",
+      "patch": "patches/0307-validate-saved-dialog-geometry.patch",
+      "report": "reports/0307-validate-saved-dialog-geometry.md",
+      "sha256": "9d1d67202cd18a14631f57493ca8c1a1647d47907f5da16972853d38f51d0f08",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/gui/StelDialog.cpp",
+        "src/gui/StelDialogConfig.hpp",
+        "src/gui/StelDialogSeparate.cpp",
+        "src/tests/testStelDialogConfig.cpp"
+      ]
     }
   ]
 }

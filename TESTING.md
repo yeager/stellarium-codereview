@@ -770,3 +770,11 @@ For streamed star catalog downloads, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testCatalogDownload stellarium
 "$STELLARIUM_BUILD_DIR/src/testCatalogDownload"
 ```
+
+
+For saved dialog geometry parsing, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelDialogConfig stellarium
+"$STELLARIUM_BUILD_DIR/src/testStelDialogConfig"
+```

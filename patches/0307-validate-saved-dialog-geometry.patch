@@ -1,0 +1,174 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 03cf084..3d7313e 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1212,6 +1212,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testNebulaTexturePolygonOverlap testNebulaTexturePolygonOverlap)
+      SET_TARGET_PROPERTIES(testNebulaTexturePolygonOverlap PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testStelDialogConfig tests/testStelDialogConfig.cpp)
++     TARGET_LINK_LIBRARIES(testStelDialogConfig Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testStelDialogConfig)
++     ADD_TEST(testStelDialogConfig testStelDialogConfig)
++     SET_TARGET_PROPERTIES(testStelDialogConfig PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testAstroCalcCsv tests/testAstroCalcCsv.cpp)
+      TARGET_LINK_LIBRARIES(testAstroCalcCsv Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+      ADD_DEPENDENCIES(buildTests testAstroCalcCsv)
+diff --git a/src/gui/StelDialog.cpp b/src/gui/StelDialog.cpp
+index ddec670..cc95275 100644
+--- a/src/gui/StelDialog.cpp
++++ b/src/gui/StelDialog.cpp
+@@ -19,6 +19,7 @@
+ 
+ 
+ #include "StelDialog.hpp"
++#include "StelDialogConfig.hpp"
+ #include "StelCore.hpp"
+ #include "StelDialog_p.hpp"
+ #include "StelMainView.hpp"
+@@ -137,13 +138,7 @@ void StelDialog::setVisible(bool v)
+ 							    .arg(static_cast<int>((screenSize.width()  - size.width() )/2))
+ 							    .arg(static_cast<int>((screenSize.height() - size.height())/2)))
+ 					.toString();
+-			QStringList posList=storedPosString.split(",");
+-			if (posList.length()==2)
+-			{
+-				newX=posList.at(0).toInt();
+-				newY=posList.at(1).toInt();
+-			}
+-			else	// in case there is an invalid string?
++			if (!StelDialogConfig::parseIntegerPair(storedPosString, newX, newY))
+ 			{
+ 				newX=static_cast<int>((screenSize.width()  - size.width() )/2);
+ 				newY=static_cast<int>((screenSize.height() - size.height())/2);
+@@ -168,13 +163,7 @@ void StelDialog::setVisible(bool v)
+ 			// Retrieve stored panel sizes, scale panel up if it was stored larger than default.
+ 			QString confNameSize="DialogSizes/" + dialogName;
+ 			QString storedSizeString=conf->value(confNameSize, QString("0,0")).toString();
+-			QStringList sizeList=storedSizeString.split(",");
+-			if (sizeList.length()==2)
+-			{
+-				newX=sizeList.at(0).toInt();
+-				newY=sizeList.at(1).toInt();
+-			}
+-			else	// in case there is an invalid string?
++			if (!StelDialogConfig::parseIntegerPair(storedSizeString, newX, newY))
+ 			{
+ 				newX=0;
+ 				newY=0;
+diff --git a/src/gui/StelDialogConfig.hpp b/src/gui/StelDialogConfig.hpp
+new file mode 100644
+index 0000000..52750d7
+--- /dev/null
++++ b/src/gui/StelDialogConfig.hpp
+@@ -0,0 +1,28 @@
++#ifndef STELLARIUM_STELDIALOGCONFIG_HPP
++#define STELLARIUM_STELDIALOGCONFIG_HPP
++
++#include <QString>
++#include <QStringList>
++
++namespace StelDialogConfig
++{
++inline bool parseIntegerPair(const QString& text, int& first, int& second)
++{
++	const QStringList parts = text.split(QLatin1Char(','));
++	if (parts.size() != 2)
++		return false;
++
++	bool firstOk = false;
++	bool secondOk = false;
++	const int parsedFirst = parts.at(0).trimmed().toInt(&firstOk);
++	const int parsedSecond = parts.at(1).trimmed().toInt(&secondOk);
++	if (!firstOk || !secondOk)
++		return false;
++
++	first = parsedFirst;
++	second = parsedSecond;
++	return true;
++}
++}
++
++#endif
+diff --git a/src/gui/StelDialogSeparate.cpp b/src/gui/StelDialogSeparate.cpp
+index 6a0b5a2..4f4fcfb 100644
+--- a/src/gui/StelDialogSeparate.cpp
++++ b/src/gui/StelDialogSeparate.cpp
+@@ -20,6 +20,7 @@
+ 
+ 
+ #include "StelDialogSeparate.hpp"
++#include "StelDialogConfig.hpp"
+ #include "StelMainView.hpp"
+ #include "StelGui.hpp"
+ 
+@@ -107,13 +108,7 @@ void StelDialogSeparate::setVisible(bool v)
+ 							    .arg(static_cast<int>((screenSize.width()  - size.width() )/2))
+ 							    .arg(static_cast<int>((screenSize.height() - size.height())/2)))
+ 					.toString();
+-			QStringList posList=storedPosString.split(",");
+-			if (posList.length()==2)
+-			{
+-				newX=posList.at(0).toInt();
+-				newY=posList.at(1).toInt();
+-			}
+-			else	// in case there is an invalid string?
++			if (!StelDialogConfig::parseIntegerPair(storedPosString, newX, newY))
+ 			{
+ 				newX=static_cast<int>((screenSize.width()  - size.width() )/2);
+ 				newY=static_cast<int>((screenSize.height() - size.height())/2);
+@@ -132,13 +127,7 @@ void StelDialogSeparate::setVisible(bool v)
+ 			// Retrieve stored panel sizes, scale panel up if it was stored larger than default.
+ 			QString confNameSize="DialogSizes/" + dialogName;
+ 			QString storedSizeString=conf->value(confNameSize, QString("0,0")).toString();
+-			QStringList sizeList=storedSizeString.split(",");
+-			if (sizeList.length()==2)
+-			{
+-				newX=sizeList.at(0).toInt();
+-				newY=sizeList.at(1).toInt();
+-			}
+-			else	// in case there is an invalid string?
++			if (!StelDialogConfig::parseIntegerPair(storedSizeString, newX, newY))
+ 			{
+ 				newX=0;
+ 				newY=0;
+diff --git a/src/tests/testStelDialogConfig.cpp b/src/tests/testStelDialogConfig.cpp
+new file mode 100644
+index 0000000..6732d93
+--- /dev/null
++++ b/src/tests/testStelDialogConfig.cpp
+@@ -0,0 +1,33 @@
++#include <QtTest>
++
++#include "../gui/StelDialogConfig.hpp"
++
++class TestStelDialogConfig : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void parsesIntegerPair()
++	{
++		int first = 0;
++		int second = 0;
++		QVERIFY(StelDialogConfig::parseIntegerPair(QStringLiteral("-120, 45"), first, second));
++		QCOMPARE(first, -120);
++		QCOMPARE(second, 45);
++	}
++
++	void rejectsMalformedIntegerPairsWithoutChangingOutputs()
++	{
++		for (const QString& text : {QStringLiteral("invalid,45"), QStringLiteral("1,overflow999999999999999"), QStringLiteral("1,"), QStringLiteral(",2"), QStringLiteral("1,2,3")})
++		{
++			int first = 7;
++			int second = 8;
++			QVERIFY(!StelDialogConfig::parseIntegerPair(text, first, second));
++			QCOMPARE(first, 7);
++			QCOMPARE(second, 8);
++		}
++	}
++};
++
++QTEST_GUILESS_MAIN(TestStelDialogConfig)
++#include "testStelDialogConfig.moc"
