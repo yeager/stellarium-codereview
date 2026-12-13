@@ -393,3 +393,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0329 | Low | [Emit TUI boolean changes once](reports/0329-emit-tui-boolean-changes-once.md) | [patch](patches/0329-emit-tui-boolean-changes-once.patch) |
 | 0330 | Medium | [Handle descending calendar intervals](reports/0330-fix-descending-calendar-intervals.md) | [patch](patches/0330-fix-descending-calendar-intervals.patch) |
 | 0331 | Medium | [Preserve the sign of zero in DMS coordinates](reports/0331-preserve-sign-of-zero-in-dms-coordinates.md) | [patch](patches/0331-preserve-sign-of-zero-in-dms-coordinates.patch) |
+| 0332 | Low | [Accept negative asteroid Julian epochs](reports/0332-accept-negative-asteroid-julian-epochs.md) | [patch](patches/0332-accept-negative-asteroid-julian-epochs.patch) |

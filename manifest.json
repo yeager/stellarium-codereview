@@ -4021,6 +4021,17 @@
         "src/core/LocationCoordinateParser.hpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0332",
+      "title": "Accept negative asteroid Julian epochs",
+      "patch": "patches/0332-accept-negative-asteroid-julian-epochs.patch",
+      "report": "reports/0332-accept-negative-asteroid-julian-epochs.md",
+      "sha256": "cdb7d1942a98dc073112a9a035f688b74bc95d725f39e93aab80899ab8a47bdd",
+      "files": [
+        "src/core/modules/AsteroidElementsParser.hpp",
+        "src/tests/testAsteroidElementsParser.cpp"
+      ]
     }
   ]
 }
