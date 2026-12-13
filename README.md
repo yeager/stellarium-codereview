@@ -451,3 +451,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0387 | Low | [Reject truncated DSO catalog records](reports/0387-reject-truncated-dso-catalog-records.md) | [patch](patches/0387-reject-truncated-dso-catalog-records.patch) |
 | 0388 | High | [Remove the dangling artwork intensity callback](reports/0388-remove-dangling-artwork-intensity-callback.md) | [patch](patches/0388-remove-dangling-artwork-intensity-callback.patch) |
 | 0389 | Medium | [Match catalog download replies](reports/0389-match-catalog-download-replies.md) | [patch](patches/0389-match-catalog-download-replies.patch) |
+| 0390 | Medium | [Keep satellite import idle when no requests start](reports/0390-keep-satellite-import-idle-without-requests.md) | [patch](patches/0390-keep-satellite-import-idle-without-requests.patch) |

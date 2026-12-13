@@ -4733,6 +4733,18 @@
         "src/gui/HelpDialog.cpp",
         "src/tests/testNetworkReplyCleanup.cpp"
       ]
+    },
+    {
+      "id": "0390",
+      "title": "Keep satellite import idle when no requests start",
+      "patch": "patches/0390-keep-satellite-import-idle-without-requests.patch",
+      "report": "reports/0390-keep-satellite-import-idle-without-requests.md",
+      "sha256": "59e7cd0052f207e66c919f957184b930f8e50e0148efbe35599137511c65e91b",
+      "files": [
+        "plugins/Satellites/src/SatelliteUpdateSources.hpp",
+        "plugins/Satellites/src/gui/SatellitesImportDialog.cpp",
+        "plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp"
+      ]
     }
   ]
 }

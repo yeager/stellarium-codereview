@@ -1,0 +1,65 @@
+diff --git a/plugins/Satellites/src/SatelliteUpdateSources.hpp b/plugins/Satellites/src/SatelliteUpdateSources.hpp
+index 78d48b3..13020ce 100644
+--- a/plugins/Satellites/src/SatelliteUpdateSources.hpp
++++ b/plugins/Satellites/src/SatelliteUpdateSources.hpp
+@@ -32,4 +32,12 @@ inline QList<SatelliteUpdateSourceRequest> satelliteUpdateSourceRequests(const Q
+ 	return requests;
+ }
+ 
++inline QStringList satelliteImportSourceUrls(const QStringList& configuredUrls)
++{
++	QStringList urls;
++	for (const SatelliteUpdateSourceRequest& request : satelliteUpdateSourceRequests(configuredUrls, false))
++		urls.append(request.url.toString());
++	return urls;
++}
++
+ #endif // SATELLITEUPDATESOURCES_HPP
+diff --git a/plugins/Satellites/src/gui/SatellitesImportDialog.cpp b/plugins/Satellites/src/gui/SatellitesImportDialog.cpp
+index be36968..e53cad2 100644
+--- a/plugins/Satellites/src/gui/SatellitesImportDialog.cpp
++++ b/plugins/Satellites/src/gui/SatellitesImportDialog.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "SatellitesImportDialog.hpp"
+ #include "SatelliteDownloadWriter.hpp"
++#include "SatelliteUpdateSources.hpp"
+ #include "ui_satellitesImportDialog.h"
+ 
+ #include "StelApp.hpp"
+@@ -120,7 +121,6 @@ void SatellitesImportDialog::getData()
+ {
+ 	if (isGettingData)
+ 		return;
+-	isGettingData = true;
+ 	
+ 	if (!downloadMgr)
+ 	{
+@@ -168,6 +168,7 @@ void SatellitesImportDialog::getData()
+ 		                      homeDirPath, "*.*");
+ 		if (sourceFilePaths.isEmpty())
+ 			return;
++		isGettingData = true;
+ 		for (auto &filePath : sourceFilePaths)
+ 		{
+ 			QFileInfo fileInfo(filePath);
+diff --git a/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp b/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp
+index e9745e8..36c72b1 100644
+--- a/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp
++++ b/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp
+@@ -29,6 +29,15 @@ private slots:
+ 	{
+ 		QVERIFY(satelliteUpdateSourceRequests({QStringLiteral("http://[")}, true).isEmpty());
+ 	}
++	void preparesOnlyValidImportSourceUrls()
++	{
++		QVERIFY(satelliteImportSourceUrls({}).isEmpty());
++		QVERIFY(satelliteImportSourceUrls({QStringLiteral("http://[")}).isEmpty());
++		QCOMPARE(satelliteImportSourceUrls({QStringLiteral("1,https://example.com/new.tle"),
++		                                     QStringLiteral("0,https://example.com/current.tle")}),
++		         QStringList({QStringLiteral("https://example.com/new.tle"),
++		                      QStringLiteral("https://example.com/current.tle")}));
++	}
+ 	void preservesAddNewFlagsForValidSources()
+ 	{
+ 		const auto sources = satelliteUpdateSourceRequests({

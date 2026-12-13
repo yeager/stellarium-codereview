@@ -387,3 +387,4 @@ patches/0386-reject-truncated-spherical-polygon-streams.patch
 patches/0387-reject-truncated-dso-catalog-records.patch
 patches/0388-remove-dangling-artwork-intensity-callback.patch
 patches/0389-match-catalog-download-replies.patch
+patches/0390-keep-satellite-import-idle-without-requests.patch
