@@ -4704,6 +4704,17 @@
         "src/core/modules/NebulaMgr.cpp",
         "src/tests/testNebulaCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0388",
+      "title": "Remove the dangling artwork intensity callback",
+      "patch": "patches/0388-remove-dangling-artwork-intensity-callback.patch",
+      "report": "reports/0388-remove-dangling-artwork-intensity-callback.md",
+      "sha256": "7b4f32da56d0ef57a060ddeac1e0b70444fb2ac2399d9c2e357002420ad0cc84",
+      "files": [
+        "plugins/SkyCultureMaker/src/ScmConstellationArtwork.cpp",
+        "plugins/SkyCultureMaker/src/ScmConstellationArtwork.hpp"
+      ]
     }
   ]
 }

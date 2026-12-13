@@ -449,3 +449,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0385 | Medium | [Finish updates with invalid satellite sources](reports/0385-finish-updates-with-invalid-satellite-sources.md) | [patch](patches/0385-finish-updates-with-invalid-satellite-sources.patch) |
 | 0386 | Low | [Reject truncated spherical polygon streams](reports/0386-reject-truncated-spherical-polygon-streams.md) | [patch](patches/0386-reject-truncated-spherical-polygon-streams.patch) |
 | 0387 | Low | [Reject truncated DSO catalog records](reports/0387-reject-truncated-dso-catalog-records.md) | [patch](patches/0387-reject-truncated-dso-catalog-records.patch) |
+| 0388 | High | [Remove the dangling artwork intensity callback](reports/0388-remove-dangling-artwork-intensity-callback.md) | [patch](patches/0388-remove-dangling-artwork-intensity-callback.patch) |
