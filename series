@@ -434,3 +434,4 @@ patches/0433-converge-planet-rise-set-corrections-by-magnitude.patch
 patches/0434-reject-physically-invalid-binary-orbits.patch
 patches/0435-timeout-stalled-simbad-requests.patch
 patches/0436-bound-hyperbolic-eccentric-anomaly-iterations.patch
+patches/0437-reload-restored-meteor-shower-catalog.patch

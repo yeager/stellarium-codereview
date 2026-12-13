@@ -5320,6 +5320,16 @@
         "src/tests/testSiderealTime.cpp",
         "src/tests/testSiderealTime.hpp"
       ]
+    },
+    {
+      "id": "0437",
+      "title": "Reload restored Meteor Showers catalogs",
+      "patch": "patches/0437-reload-restored-meteor-shower-catalog.patch",
+      "report": "reports/0437-reload-restored-meteor-shower-catalog.md",
+      "sha256": "0b3b9b5bb378efb7927f87bc96cf37cf89c4429cfa663fcdd99920e4251541db",
+      "files": [
+        "plugins/MeteorShowers/src/MeteorShowersMgr.cpp"
+      ]
     }
   ]
 }

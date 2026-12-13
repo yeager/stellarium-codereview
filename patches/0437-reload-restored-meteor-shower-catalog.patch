@@ -1,0 +1,26 @@
+--- a/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
++++ b/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
+@@ -99,7 +99,10 @@
+ 	if (!loadCatalog(m_catalogPath))
+ 	{
+ 		displayMessage(q_("The current catalog of Meteor Showers is invalid!"), "#bb0000");
+-		restoreDefaultCatalog(m_catalogPath);
++		if (restoreDefaultCatalog(m_catalogPath))
++		{
++			loadCatalog(m_catalogPath);
++		}
+ 	}
+ 
+ 	// Set up download manager and the update schedule
+@@ -258,7 +261,10 @@
+ 	m_conf->remove("");
+ 	m_conf->endGroup();
+ 	loadConfig();
+-	restoreDefaultCatalog(m_catalogPath);
++	if (restoreDefaultCatalog(m_catalogPath))
++	{
++		loadCatalog(m_catalogPath);
++	}
+ #ifndef NO_GUI
+ 	m_configDialog->init();
+ #endif

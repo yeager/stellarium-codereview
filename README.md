@@ -498,3 +498,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0434 | Medium | [Reject physically invalid binary orbits](reports/0434-reject-physically-invalid-binary-orbits.md) | [patch](patches/0434-reject-physically-invalid-binary-orbits.patch) |
 | 0435 | Medium | [Time out stalled SIMBAD requests](reports/0435-timeout-stalled-simbad-requests.md) | [patch](patches/0435-timeout-stalled-simbad-requests.patch) |
 | 0436 | Low | [Bound hyperbolic eccentric anomaly iterations](reports/0436-bound-hyperbolic-eccentric-anomaly-iterations.md) | [patch](patches/0436-bound-hyperbolic-eccentric-anomaly-iterations.patch) |
+| 0437 | Medium | [Reload restored Meteor Showers catalogs](reports/0437-reload-restored-meteor-shower-catalog.md) | [patch](patches/0437-reload-restored-meteor-shower-catalog.patch) |
