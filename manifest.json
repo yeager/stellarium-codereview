@@ -4249,6 +4249,18 @@
         "src/tests/testStelVertexArray.cpp",
         "src/tests/testStelVertexArray.hpp"
       ]
+    },
+    {
+      "id": "0351",
+      "title": "Reject invalid serialized spherical points",
+      "patch": "patches/0351-reject-invalid-serialized-spherical-points.patch",
+      "report": "reports/0351-reject-invalid-serialized-spherical-points.md",
+      "sha256": "7e813ab23abd9ca9ff695f5425e898fec125c9a815d100f7dfec2ee5fa4fc72b",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

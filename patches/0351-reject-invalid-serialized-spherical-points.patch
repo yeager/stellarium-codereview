@@ -1,0 +1,71 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index 25bc17f..beb6786 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -669,6 +669,14 @@ SphericalRegionP SphericalPoint::deserialize(QDataStream& in)
+ {
+ 	Vec3d nn;
+ 	in >> nn;
++	if (in.status() != QDataStream::Ok)
++		return SphericalRegionP();
++	const double norm = nn.norm();
++	if (!std::isfinite(norm) || std::fabs(1.0 - norm) >= 0.0000001)
++	{
++		in.setStatus(QDataStream::ReadCorruptData);
++		return SphericalRegionP();
++	}
+ 	return SphericalRegionP(new SphericalPoint(nn));
+ }
+ 
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 60f9c2e..80fb664 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -24,6 +24,8 @@
+ #include <QBuffer>
+ #include <QJsonDocument>
+ 
++#include <limits>
++
+ #include <stdexcept>
+ 
+ #include "StelSphereGeometry.hpp"
+@@ -563,6 +565,26 @@ void TestStelSphericalGeometry::testUnknownSerializedRegionTypesAreRejected()
+ 	QVERIFY(region.isNull());
+ }
+ 
++void TestStelSphericalGeometry::testInvalidSerializedPointsAreRejected()
++{
++	const double nan = std::numeric_limits<double>::quiet_NaN();
++	for (const Vec3d& point : {Vec3d(0.0, 0.0, 0.0), Vec3d(nan, 0.0, 1.0), Vec3d(1.0, 1.0, 1.0)})
++	{
++		QByteArray data;
++		QDataStream output(&data, QIODevice::WriteOnly);
++		output << static_cast<quint8>(SphericalRegion::Point) << point;
++
++		QBuffer buffer(&data);
++		QVERIFY(buffer.open(QIODevice::ReadOnly));
++		QDataStream input(&buffer);
++		SphericalRegionP region = AllSkySphericalRegion::staticInstance;
++		input >> region;
++
++		QCOMPARE(input.status(), QDataStream::ReadCorruptData);
++		QVERIFY(region.isNull());
++	}
++}
++
+ void TestStelSphericalGeometry::testLoadingRejectsInvalidTextureCoordinateComponents()
+ {
+ 	const QByteArray invalidX = "{\"worldCoords\":[[[0,0],[10,0],[10,10]]],\"textureCoords\":[[[\"bad\",0],[1,0],[1,1]]]}";
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index cca6fd4..c92f265 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -60,6 +60,7 @@ private slots:
+ 	void testCapRejectsInvalidApertures();
+ 	void testUnknownRegionOperatorsAreRejected();
+ 	void testUnknownSerializedRegionTypesAreRejected();
++	void testInvalidSerializedPointsAreRejected();
+ 	void testLoadingRejectsNonFiniteTextureCoordinates();
+ 	void testUnsupportedRegionOperatorsAreRejectedOnQt6();
+ 	void testLoadingRejectsInvalidTextureCoordinateComponents();
