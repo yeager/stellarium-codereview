@@ -1,0 +1,152 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index b9274b3..eb6fdd3 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -52,6 +52,7 @@ SET(stellarium_lib_SRCS
+      core/StelSkyImageTile.cpp
+      core/SolarEclipseComputer.hpp
+      core/SolarEclipseComputer.cpp
++     core/SolarEclipseRefinement.hpp
+      core/SphericMirrorCalculator.cpp
+      core/SphericMirrorCalculator.hpp
+      core/StelApp.cpp
+@@ -811,6 +812,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testReturnHomeTarget testReturnHomeTarget)
+      SET_TARGET_PROPERTIES(testReturnHomeTarget PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testSolarEclipseRefinement tests/testSolarEclipseRefinement.cpp)
++     TARGET_LINK_LIBRARIES(testSolarEclipseRefinement Qt${QT_VERSION_MAJOR}::Test)
++     TARGET_INCLUDE_DIRECTORIES(testSolarEclipseRefinement PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
++     ADD_DEPENDENCIES(buildTests testSolarEclipseRefinement)
++     ADD_TEST(testSolarEclipseRefinement testSolarEclipseRefinement)
++     SET_TARGET_PROPERTIES(testSolarEclipseRefinement PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testDates_SRCS
+           tests/testDates.hpp
+           tests/testDates.cpp
+diff --git a/src/core/SolarEclipseComputer.cpp b/src/core/SolarEclipseComputer.cpp
+index 934171d..a1f2bd2 100644
+--- a/src/core/SolarEclipseComputer.cpp
++++ b/src/core/SolarEclipseComputer.cpp
+@@ -19,6 +19,7 @@
+ */
+ 
+ #include "SolarEclipseComputer.hpp"
++#include "SolarEclipseRefinement.hpp"
+ #include "StelLocaleMgr.hpp"
+ #include "StelModuleMgr.hpp"
+ #include "SolarSystem.hpp"
+@@ -1404,7 +1405,7 @@ void SolarEclipseComputer::computeNSLimitsOfShadow(const double JDP1, const doub
+ 			continue;
+ 		}
+ 
+-		for(int n = 0; n < solA.values.size(); ++n)
++		SolarEclipseRefinement::forEachSampleIndex(solA.values, [&](auto n)
+ 		{
+ 			// Refresh the references since they may have been
+ 			// invalidated in a previous iteration by insertion
+@@ -1417,8 +1418,8 @@ void SolarEclipseComputer::computeNSLimitsOfShadow(const double JDP1, const doub
+ 				// FIXME: maybe we shouldn't.
+ 				++i;
+ 				if(i >= solutionsPerTime.size())
+-					break;
+-				continue;
++					return false;
++				return true;
+ 			}
+ 
+ 			if(solA.values[n].zeta * solB.values[n].zeta < 0)
+@@ -1435,7 +1436,8 @@ void SolarEclipseComputer::computeNSLimitsOfShadow(const double JDP1, const doub
+ 				// Retry with the first of the new intervals at the next iteration
+ 				--i;
+ 			}
+-		}
++			return true;
++		});
+ 	}
+ 
+ 	if(solutionsPerTime.empty()) return;
+diff --git a/src/core/SolarEclipseRefinement.hpp b/src/core/SolarEclipseRefinement.hpp
+new file mode 100644
+index 0000000..9350796
+--- /dev/null
++++ b/src/core/SolarEclipseRefinement.hpp
+@@ -0,0 +1,22 @@
++/*
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SOLARECLIPSEREFINEMENT_HPP
++#define SOLARECLIPSEREFINEMENT_HPP
++
++#include <cstddef>
++
++namespace SolarEclipseRefinement
++{
++template <typename Samples, typename Callback>
++void forEachSampleIndex(const Samples& samples, Callback&& callback)
++{
++	const auto sampleCount = samples.size();
++	for (decltype(samples.size()) index = 0; index < sampleCount; ++index)
++		if (!callback(index))
++			break;
++}
++}
++
++#endif // SOLARECLIPSEREFINEMENT_HPP
+diff --git a/src/tests/testSolarEclipseRefinement.cpp b/src/tests/testSolarEclipseRefinement.cpp
+new file mode 100644
+index 0000000..765686d
+--- /dev/null
++++ b/src/tests/testSolarEclipseRefinement.cpp
+@@ -0,0 +1,50 @@
++#include "core/SolarEclipseRefinement.hpp"
++
++#include <QtTest>
++
++#include <vector>
++
++class TestSolarEclipseRefinement : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void keepsTheSampleCountWhenTheOwnerVectorReallocates()
++	{
++		struct Solution
++		{
++			std::vector<int> values;
++		};
++
++		std::vector<Solution> solutions;
++		solutions.reserve(2);
++		solutions.push_back({{1, 2}});
++		solutions.push_back({{3, 4}});
++		solutions.resize(solutions.capacity());
++		const auto initialCapacity = solutions.capacity();
++		const auto expectedCount = solutions.front().values.size();
++		std::size_t visited = 0;
++		bool capacityGrew = false;
++		bool originalValuesRemainAccessible = true;
++
++		SolarEclipseRefinement::forEachSampleIndex(solutions.front().values, [&](std::size_t index)
++		{
++			++visited;
++			if (index == 0)
++			{
++				solutions.insert(solutions.begin() + 1, Solution{});
++				capacityGrew = solutions.capacity() > initialCapacity;
++			}
++			if (solutions.front().values[index] != static_cast<int>(index + 1))
++				originalValuesRemainAccessible = false;
++			return true;
++		});
++
++		QVERIFY(capacityGrew);
++		QVERIFY(originalValuesRemainAccessible);
++		QCOMPARE(visited, expectedCount);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestSolarEclipseRefinement)
++#include "testSolarEclipseRefinement.moc"

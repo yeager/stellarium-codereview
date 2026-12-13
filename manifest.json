@@ -4955,6 +4955,19 @@
         "src/core/StelCore.cpp",
         "src/tests/testReturnHomeTarget.cpp"
       ]
+    },
+    {
+      "id": "0408",
+      "title": "Avoid stale references during solar-eclipse refinement",
+      "patch": "patches/0408-avoid-stale-solar-eclipse-references.patch",
+      "report": "reports/0408-avoid-stale-solar-eclipse-references.md",
+      "sha256": "80208b19c8bcfb262ff0ccbd58effc5f87723aad1748623f6f9b91bdb9fc5b8e",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/SolarEclipseComputer.cpp",
+        "src/core/SolarEclipseRefinement.hpp",
+        "src/tests/testSolarEclipseRefinement.cpp"
+      ]
     }
   ]
 }
