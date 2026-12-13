@@ -1,0 +1,73 @@
+diff --git a/src/core/modules/EphemerisLineSegments.hpp b/src/core/modules/EphemerisLineSegments.hpp
+index 19154da..180016a 100644
+--- a/src/core/modules/EphemerisLineSegments.hpp
++++ b/src/core/modules/EphemerisLineSegments.hpp
+@@ -17,6 +17,18 @@ QVector<QVector<int>> groupContiguousObjects(const QVector<ObjectId>& objectIds)
+ 	}
+ 	return segments;
+ }
++
++template<typename ObjectId>
++QVector<int> firstIndicesOfContiguousObjects(const QVector<ObjectId>& objectIds)
++{
++	QVector<int> firstIndices;
++	for (int i = 0; i < objectIds.size(); ++i)
++	{
++		if (i == 0 || objectIds[i] != objectIds[i - 1])
++			firstIndices.append(i);
++	}
++	return firstIndices;
++}
+ }
+ 
+ #endif
+diff --git a/src/core/modules/SolarSystem.cpp b/src/core/modules/SolarSystem.cpp
+index 66cd5ca..5fa191e 100644
+--- a/src/core/modules/SolarSystem.cpp
++++ b/src/core/modules/SolarSystem.cpp
+@@ -2162,14 +2162,18 @@ void SolarSystem::drawEphemerisMarkers(const StelCore *core)
+ 	if (isNowVisible)
+ 	{
+ 		const int limit = getEphemerisDataLimit();
+-		const int nsize = static_cast<int>(fsize/limit);
++		QVector<PlanetP> objectIds;
++		objectIds.reserve(fsize);
++		for (const Ephemeris& item : std::as_const(AstroCalcDialog::EphemerisList))
++			objectIds.append(item.sso);
++		const QVector<int> firstIndices = EphemerisLineSegments::firstIndicesOfContiguousObjects(objectIds);
+ 		sPainter.setBlending(true, GL_ONE, GL_ONE);
+ 		texEphemerisNowMarker->bind();
+ 		Vec3d pos;
+ 		Vec3f win;
+-		for (int i =0; i < limit; i++)
++		for (qsizetype i = 0; i < std::min(static_cast<qsizetype>(limit), firstIndices.size()); ++i)
+ 		{
+-			long k = static_cast<long>(i)*nsize;
++			const int k = firstIndices[i];
+ 			sPainter.setColor(getEphemerisMarkerColor(AstroCalcDialog::EphemerisList[k].colorIndex));
+ 			if (getFlagEphemerisHorizontalCoordinates())
+ 				pos = AstroCalcDialog::EphemerisList[k].sso->getAltAzPosAuto(core);
+diff --git a/src/tests/testEphemerisLineSegments.cpp b/src/tests/testEphemerisLineSegments.cpp
+index 25c5b3a..b6d5675 100644
+--- a/src/tests/testEphemerisLineSegments.cpp
++++ b/src/tests/testEphemerisLineSegments.cpp
+@@ -8,6 +8,7 @@ class TestEphemerisLineSegments : public QObject
+ private slots:
+ 	void splitsWhenObjectChanges();
+ 	void keepsAllPointsAndSingleObjectPaths();
++	void selectsEachObjectStartWithUnequalPointCounts();
+ };
+ 
+ void TestEphemerisLineSegments::splitsWhenObjectChanges()
+@@ -29,5 +30,11 @@ void TestEphemerisLineSegments::keepsAllPointsAndSingleObjectPaths()
+ 	QCOMPARE(segments[1].last(), 6);
+ }
+ 
++void TestEphemerisLineSegments::selectsEachObjectStartWithUnequalPointCounts()
++{
++	const auto firstIndices = EphemerisLineSegments::firstIndicesOfContiguousObjects(QVector<int>{1, 1, 1, 1, 2, 2, 2});
++	QCOMPARE(firstIndices, QVector<int>({0, 4}));
++}
++
+ QTEST_GUILESS_MAIN(TestEphemerisLineSegments)
+ #include "testEphemerisLineSegments.moc"

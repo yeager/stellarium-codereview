@@ -4116,6 +4116,18 @@
         "src/core/modules/SolarSystem.cpp",
         "src/tests/testEphemerisDataLimit.cpp"
       ]
+    },
+    {
+      "id": "0340",
+      "title": "Select ephemeris now markers by object",
+      "patch": "patches/0340-select-ephemeris-now-markers-by-object.patch",
+      "report": "reports/0340-select-ephemeris-now-markers-by-object.md",
+      "sha256": "fe14b0008055864e5c5cbec998588b36ee579e0025675d29e80580d972edb5f1",
+      "files": [
+        "src/core/modules/EphemerisLineSegments.hpp",
+        "src/core/modules/SolarSystem.cpp",
+        "src/tests/testEphemerisLineSegments.cpp"
+      ]
     }
   ]
 }
