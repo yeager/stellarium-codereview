@@ -1,0 +1,86 @@
+diff --git a/plugins/TelescopeControl/src/INDI/TelescopeClientINDI.cpp b/plugins/TelescopeControl/src/INDI/TelescopeClientINDI.cpp
+index ce40f0b..b9c1db7 100644
+--- a/plugins/TelescopeControl/src/INDI/TelescopeClientINDI.cpp
++++ b/plugins/TelescopeControl/src/INDI/TelescopeClientINDI.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "TelescopeClientINDI.hpp"
++#include "TelescopeTcpPort.hpp"
+ 
+ #include <QDebug>
+ #include <QRegularExpression>
+@@ -38,15 +39,24 @@ TelescopeClientINDI::TelescopeClientINDI(const QString &name, const QString &par
+ 	static const QRegularExpression paramRx("^([^:]*):(\\d+):([^:]*)$");
+ 	QRegularExpressionMatch paramMatch=paramRx.match(params);
+ 	QString host;
+-	int port = 0;
++	quint16 port = 0;
+ 	if (paramMatch.hasMatch())
+ 	{
+ 		host = paramMatch.captured(1).trimmed();
+-		port = paramMatch.captured(2).toInt();
++		if (host.isEmpty() || !parseTelescopeTcpPort(paramMatch.captured(2), port))
++		{
++			qCWarning(Telescopes) << getLogPrefix() << "Invalid INDI host or port";
++			return;
++		}
+ 		mDevice = paramMatch.captured(3).trimmed();
+ 	}
++	else
++	{
++		qCWarning(Telescopes) << getLogPrefix() << "Invalid INDI connection parameters";
++		return;
++	}
+ 
+-	mConnection.setServer(host.toStdString().c_str(), static_cast<unsigned int>(port));
++	mConnection.setServer(host.toStdString().c_str(), port);
+ 	mConnection.watchDevice(mDevice.toStdString().c_str());
+ 	mConnection.connectServer();
+ }
+diff --git a/plugins/TelescopeControl/src/Lx200/TelescopeClientDirectLx200.cpp b/plugins/TelescopeControl/src/Lx200/TelescopeClientDirectLx200.cpp
+index 42cdc8d..a677b25 100644
+--- a/plugins/TelescopeControl/src/Lx200/TelescopeClientDirectLx200.cpp
++++ b/plugins/TelescopeControl/src/Lx200/TelescopeClientDirectLx200.cpp
+@@ -28,6 +28,7 @@
+ #include <QStringList>
+ 
+ #include "TelescopeClientDirectLx200.hpp"
++#include "TelescopeTcpPort.hpp"
+ 
+ #include "Lx200Connection.hpp"
+ #include "Lx200Command.hpp"
+@@ -67,7 +68,14 @@ TelescopeClientDirectLx200::TelescopeClientDirectLx200(const QString &name, cons
+ 	{
+ 		useNetwork = true;
+ 		hostName   = tcpMatch.captured(1).trimmed();
+-		tcpPort    = tcpMatch.captured(2).toInt();
++		quint16 parsedPort = 0;
++		if (hostName.isEmpty() || !parseTelescopeTcpPort(tcpMatch.captured(2), parsedPort))
++		{
++			qCWarning(Telescopes) << getLogPrefix()
++			                      << "ERROR creating TelescopeClientDirectLx200: invalid host or port.";
++			return;
++		}
++		tcpPort    = parsedPort;
+ 		time_delay = tcpMatch.captured(3).toInt();
+ 	}
+ 	else
+diff --git a/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp b/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp
+index 2d66667..f5731af 100644
+--- a/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp
++++ b/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp
+@@ -32,6 +32,13 @@ private slots:
+ 		QCOMPARE(port, quint16(1234));
+ 	}
+ 
++	void rejectsMalformedIndiEndpointPort()
++	{
++		quint16 port = 0;
++		QVERIFY(!parseTelescopeTcpPort(QStringLiteral("70000"), port));
++		QVERIFY(!parseTelescopeTcpPort(QStringLiteral("not-a-port"), port));
++	}
++
+ 	void rejectsRts2ConfigurationWithoutUrl()
+ 	{
+ 		TelescopeControl manager;

@@ -354,4 +354,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0291 | Medium | [Reject invalid initial view positions](reports/0291-reject-invalid-initial-view-position.md) | [patch](patches/0291-reject-invalid-initial-view-position.patch) |
 | 0292 | Medium | [Validate saved field-of-view settings](reports/0292-validate-saved-field-of-view-settings.md) | [patch](patches/0292-validate-saved-field-of-view-settings.patch) |
 | 0293 | Medium | [Reject out-of-range telescope TCP ports](reports/0293-reject-out-of-range-telescope-tcp-ports.md) | [patch](patches/0293-reject-out-of-range-telescope-tcp-ports.patch) |
+| 0294 | Low | [Validate INDI and LX200 TCP ports](reports/0294-validate-indi-and-lx200-tcp-ports.md) | [patch](patches/0294-validate-indi-and-lx200-tcp-ports.patch) |
 </details>

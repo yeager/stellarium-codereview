@@ -660,3 +660,10 @@ For Telescope TCP port parsing, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testTelescopeConfigurationValidation
 "$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation"
 ```
+
+For INDI and LX200 TCP endpoint validation, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testTelescopeConfigurationValidation TelescopeControl_INDI TelescopeControl_Lx200
+"$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation"
+```

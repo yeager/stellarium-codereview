@@ -3563,6 +3563,18 @@
         "plugins/TelescopeControl/src/TelescopeTcpPort.hpp",
         "plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp"
       ]
+    },
+    {
+      "id": "0294",
+      "title": "Validate INDI and LX200 TCP ports",
+      "patch": "patches/0294-validate-indi-and-lx200-tcp-ports.patch",
+      "report": "reports/0294-validate-indi-and-lx200-tcp-ports.md",
+      "sha256": "1ce3913ab3d227b7c14f097e3870cc943b65f6b433ea190f3a149aa5bd0bb3f7",
+      "files": [
+        "plugins/TelescopeControl/src/INDI/TelescopeClientINDI.cpp",
+        "plugins/TelescopeControl/src/Lx200/TelescopeClientDirectLx200.cpp",
+        "plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp"
+      ]
     }
   ]
 }
