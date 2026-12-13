@@ -1,0 +1,483 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1165,6 +1165,12 @@
+      ADD_TEST(testIpGeolocationCoordinates testIpGeolocationCoordinates)
+      SET_TARGET_PROPERTIES(testIpGeolocationCoordinates PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testLocationLookupContext tests/testLocationLookupContext.cpp)
++     TARGET_LINK_LIBRARIES(testLocationLookupContext ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testLocationLookupContext)
++     ADD_TEST(testLocationLookupContext testLocationLookupContext)
++     SET_TARGET_PROPERTIES(testLocationLookupContext PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testObjectModuleIds tests/testObjectModuleIds.cpp)
+      TARGET_LINK_LIBRARIES(testObjectModuleIds ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testObjectModuleIds)
+--- /dev/null
++++ b/src/core/LocationLookupContext.hpp
+@@ -0,0 +1,19 @@
++#ifndef LOCATIONLOOKUPCONTEXT_HPP
++#define LOCATIONLOOKUPCONTEXT_HPP
++
++#include <QtGlobal>
++
++struct LocationLookupContext
++{
++	quint64 generation = 0;
++	quint64 observerRevision = 0;
++};
++
++inline bool isCurrentLocationLookup(const LocationLookupContext& request,
++									quint64 currentGeneration, quint64 currentObserverRevision)
++{
++	return request.generation == currentGeneration
++		&& request.observerRevision == currentObserverRevision;
++}
++
++#endif // LOCATIONLOOKUPCONTEXT_HPP
+--- a/src/core/StelCore.cpp
++++ b/src/core/StelCore.cpp
+@@ -218,11 +218,8 @@
+ 	bool ok;
+ 	StelLocationMgr* locationMgr = &StelApp::getInstance().getLocationMgr();
+ 	StelLocation location=locationMgr->getLastResortLocation(); // first location: Paris. Required if no IP connection on first launch!
+-	if (defaultLocationID == "auto")
+-	{
+-		locationMgr->locationFromIP();
+-	}
+-	else if (defaultLocationID == "stellarium_cli")
++	const bool useAutomaticLocation = defaultLocationID == "auto";
++	if (defaultLocationID == "stellarium_cli")
+ 	{
+ 		location = locationMgr->locationFromCLI();
+ 	}
+@@ -249,6 +246,8 @@
+ 	else
+ 		ctz = getCurrentLocation().ianaTimeZone;
+ 	setCurrentTimeZone(ctz);
++	if (useAutomaticLocation)
++		locationMgr->locationFromIP();
+ 
+ 	// Delta-T stuff
+ 	// Define default algorithm for time correction (Delta T)
+@@ -1212,11 +1211,9 @@
+ 	StelLocationMgr& locationMgr = StelApp::getInstance().getLocationMgr();
+ 	StelLocation loc;
+ 	QSettings* conf = StelApp::getInstance().getSettings();
+-	if (defaultLocationID == "auto")
+-	{
+-		locationMgr.locationFromIP();
++	const bool useAutomaticLocation = defaultLocationID == "auto";
++	if (useAutomaticLocation)
+ 		loc = locationMgr.getLastResortLocation();
+-	}
+ 	else
+ 		loc = locationMgr.locationForString(defaultLocationID);
+ 
+@@ -1247,6 +1244,8 @@
+ 	StelMovementMgr* smmgr = getMovementMgr();
+ 	smmgr->setViewDirectionJ2000(altAzToJ2000(smmgr->getInitViewingDirection(), StelCore::RefractionOff));
+ 	smmgr->zoomTo(smmgr->getInitFov(), conf->value("navigation/return_fov_duration", 1.).toDouble()); // ability set a duration of zooming (for a demo)
++	if (useAutomaticLocation)
++		locationMgr.locationFromIP();
+ }
+ 
+ double StelCore::getJDOfLastJDUpdate() const
+@@ -1532,6 +1531,7 @@
+ {
+ 	delete position;
+ 	position = obs;
++	++observerTargetRevision;
+ 	if (!getUseCustomTimeZone() && !obs->getCurrentLocation().ianaTimeZone.isEmpty())
+ 		setCurrentTimeZone(obs->getCurrentLocation().ianaTimeZone);
+ }
+--- a/src/core/StelCore.hpp
++++ b/src/core/StelCore.hpp
+@@ -353,6 +353,8 @@
+ 	//! Returns the current observer.
+ 	//! Note that the observer object may be deleted at any time when control returns to StelCore.
+ 	const StelObserver* getCurrentObserver() const;
++	//! Revision number incremented whenever the observer target is replaced.
++	quint64 getObserverTargetRevision() const { return observerTargetRevision; }
+ 
+ 	//! Replaces the current observer. StelCore assumes ownership of the observer.
+ 	void setObserver(StelObserver* obs);
+@@ -1013,6 +1015,7 @@
+ 
+ 	// Position variables
+ 	StelObserver* position;
++	quint64 observerTargetRevision = 0;
+ 	// The ID of the default startup location
+ 	QString defaultLocationID;
+ 
+--- a/src/core/StelLocationMgr.cpp
++++ b/src/core/StelLocationMgr.cpp
+@@ -28,6 +28,8 @@
+ #include "StelFileMgr.hpp"
+ #include "StelModuleMgr.hpp"
+ #include "StelUtils.hpp"
++#include "LocationLookupContext.hpp"
++#include "NetworkReplyCleanup.hpp"
+ #include "StelJsonParser.hpp"
+ 
+ #include <QStringListModel>
+@@ -39,6 +41,7 @@
+ #include <QNetworkAccessManager>
+ #include <QNetworkRequest>
+ #include <QNetworkReply>
++#include <QPointer>
+ #include <QUrl>
+ #include <QUrlQuery>
+ #include <QSettings>
+@@ -520,6 +523,7 @@
+ 
+ StelLocationMgr::~StelLocationMgr()
+ {
++	cancelLocationFromIP();
+ 	if (nmeaHelper)
+ 	{
+ 		delete nmeaHelper;
+@@ -927,119 +931,144 @@
+ 	return true;
+ }
+ 
+-void StelLocationMgr::locationFromIpOldMethod()
++bool StelLocationMgr::isCurrentLocationLookup(const LocationLookupContext& request) const
+ {
++	const StelCore* core = StelApp::getInstance().getCore();
++	return ::isCurrentLocationLookup(request, locationLookupGeneration, core->getObserverTargetRevision());
++}
++
++void StelLocationMgr::cancelLocationFromIP()
++{
++	++locationLookupGeneration;
++	NetworkReplyCleanup::abortAndDeleteLater(locationLookupReply, this);
++	if (qGeoPositionInfoSource)
++	{
++		disconnect(qGeoPositionInfoSource, nullptr, this, nullptr);
++		qGeoPositionInfoSource->stopUpdates();
++		qGeoPositionInfoSource->deleteLater();
++		qGeoPositionInfoSource = nullptr;
++	}
++}
++
++void StelLocationMgr::locationFromIpOldMethod(const LocationLookupContext& request)
++{
++	if (!isCurrentLocationLookup(request))
++		return;
+ 	qCDebug(LocIP) << "permission not granted or no QGeoPositionInfoSource, doing freegeoIP service lookup for location";
+ 
+ 	QSettings* conf = StelApp::getInstance().getSettings();
+-	QNetworkRequest req( QUrl( conf->value("main/geoip_api_url", "https://freegeoip.stellarium.org/json/").toString() ) );
++	QNetworkRequest req(QUrl(conf->value("main/geoip_api_url", "https://freegeoip.stellarium.org/json/").toString()));
+ 	req.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::PreferCache);
+ 	req.setRawHeader("User-Agent", StelUtils::getUserAgentString().toLatin1());
+-	QNetworkReply* networkReply=StelApp::getInstance().getNetworkAccessManager()->get(req);
+-	connect(networkReply, &QNetworkReply::finished, this, &StelLocationMgr::changeLocationFromNetworkLookup);
++	locationLookupReply = StelApp::getInstance().getNetworkAccessManager()->get(req);
++	locationLookupReply->setProperty("locationLookupGeneration", QVariant::fromValue(request.generation));
++	locationLookupReply->setProperty("observerTargetRevision", QVariant::fromValue(request.observerRevision));
++	connect(locationLookupReply, &QNetworkReply::finished, this, &StelLocationMgr::changeLocationFromNetworkLookup);
+ }
+ 
+-void StelLocationMgr::doGetLocationFromIP()
++void StelLocationMgr::doGetLocationFromIP(const LocationLookupContext& request)
+ {
++	if (!isCurrentLocationLookup(request))
++		return;
++
++	qGeoPositionInfoSource = QGeoPositionInfoSource::createDefaultSource(this);
+ 	if (!qGeoPositionInfoSource)
+ 	{
+-		qGeoPositionInfoSource = QGeoPositionInfoSource::createDefaultSource(this);
+-		connect(qGeoPositionInfoSource, &QGeoPositionInfoSource::positionUpdated, this, &StelLocationMgr::positionUpdatedFromOS);
++		qWarning() << "No valid QPositionInfoSource. Using IP lookup.";
++		locationFromIpOldMethod(request);
++		return;
++	}
++
++	QGeoPositionInfoSource* source = qGeoPositionInfoSource;
++	connect(source, &QGeoPositionInfoSource::positionUpdated, this,
++		[this, source, request](const QGeoPositionInfo& info)
++		{
++			if (source == qGeoPositionInfoSource && isCurrentLocationLookup(request))
++				positionUpdatedFromOS(info, request);
++		});
+ #if QT_VERSION >= QT_VERSION_CHECK(6,0,0)
+-		connect(qGeoPositionInfoSource, &QGeoPositionInfoSource::errorOccurred, this,
++	connect(source, &QGeoPositionInfoSource::errorOccurred, this,
+ #else
+-		connect(qGeoPositionInfoSource, qOverload<QGeoPositionInfoSource::Error>(&QGeoPositionInfoSource::error), this,
++	connect(source, qOverload<QGeoPositionInfoSource::Error>(&QGeoPositionInfoSource::error), this,
+ #endif
+-			[this](QGeoPositionInfoSource::Error error)
+-			{
+-				qCWarning(LocIP) << "Failed to get location from the OS:" << error;
+-				if (qGeoPositionInfoSource)
+-				{
+-					qGeoPositionInfoSource->deleteLater();
+-					qGeoPositionInfoSource=nullptr;
+-				}
+-				locationFromIpOldMethod();
+-			});
+-
++		[this, source, request](QGeoPositionInfoSource::Error error)
++		{
++			if (source != qGeoPositionInfoSource || !isCurrentLocationLookup(request))
++				return;
++			qCWarning(LocIP) << "Failed to get location from the OS:" << error;
++			qGeoPositionInfoSource = nullptr;
++			source->deleteLater();
++			locationFromIpOldMethod(request);
++		});
+ #if QT_VERSION < QT_VERSION_CHECK(6,0,0)
+-		// Qt5 also emits a separate timeout error (Qt6 uses QGeoPositionInfoSource::Error::UpdateTimeoutError)
+-		connect(qGeoPositionInfoSource, &QGeoPositionInfoSource::updateTimeout, this,
+-			[this]()
+-			{
+-				qCWarning(LocIP) << "Failed to get location from the OS: update timeout";
+-				if (qGeoPositionInfoSource)
+-				{
+-					qGeoPositionInfoSource->deleteLater();
+-					qGeoPositionInfoSource=nullptr;
+-				}
+-				locationFromIpOldMethod();
+-			});
++	connect(source, &QGeoPositionInfoSource::updateTimeout, this,
++		[this, source, request]()
++		{
++			if (source != qGeoPositionInfoSource || !isCurrentLocationLookup(request))
++				return;
++			qCWarning(LocIP) << "Failed to get location from the OS: update timeout";
++			qGeoPositionInfoSource = nullptr;
++			source->deleteLater();
++			locationFromIpOldMethod(request);
++		});
+ #endif
+-	}
+-
+-	if (qGeoPositionInfoSource)
+-	{
+-		qCDebug(LocIP) << "Doing OS service lookup for location...";
+-		qCDebug(LocIP) << "Location provider:" << qGeoPositionInfoSource->sourceName();
+-		qCDebug(LocIP) << "Location provider supported caps (may be none initially for geoclue):"
+-		               << qGeoPositionInfoSource->supportedPositioningMethods();
+-		// Trigger the actual Qt Location lookup from OS
+-		qGeoPositionInfoSource->requestUpdate();
+-		qCDebug(LocIP) << "Doing OS service lookup for location... postRequest ";
+-	}
+-	else
+-	{
+-		qWarning() << "No valid QPositionInfoSource. Old IP queries should still work.";
+-		delete qGeoPositionInfoSource;
+-		qGeoPositionInfoSource=nullptr;
+-
+-		locationFromIpOldMethod();
+-	}
+ 
++	qCDebug(LocIP) << "Doing OS service lookup for location...";
++	qCDebug(LocIP) << "Location provider:" << source->sourceName();
++	qCDebug(LocIP) << "Location provider supported caps (may be none initially for geoclue):"
++	               << source->supportedPositioningMethods();
++	source->requestUpdate();
++	qCDebug(LocIP) << "Doing OS service lookup for location... postRequest ";
+ }
+ 
+ // lookup location from OS location service or IP address.
+ void StelLocationMgr::locationFromIP()
+ {
++	cancelLocationFromIP();
++	const LocationLookupContext request{locationLookupGeneration, StelApp::getInstance().getCore()->getObserverTargetRevision()};
+ # if QT_VERSION>=QT_VERSION_CHECK(6,6,0) // Qt<6.6 handles permissions by itself; since 6.6 user code is responsible for this
+ 	QLocationPermission locationPermission;
+ 	// Try to get high-precision location first
+ 	locationPermission.setAccuracy(QLocationPermission::Precise);
+ 	qCDebug(LocIP) << "Requesting permission to access precise location...";
+-	qApp->requestPermission(locationPermission, this, [this](const QPermission &permission)
++	QPointer<StelLocationMgr> self(this);
++	qApp->requestPermission(locationPermission, [self, request](const QPermission &permission)
+ 	{
++		if (!self || !self->isCurrentLocationLookup(request))
++			return;
+ 		if (permission.status() == Qt::PermissionStatus::Granted)
+ 		{
+ 			qCDebug(LocIP) << "Precise location permission GRANTED";
+-			doGetLocationFromIP();
++			self->doGetLocationFromIP(request);
+ 			return;
+ 		}
+ 
+-		// Fall back to configure low-precision
+ 		qCDebug(LocIP) << "Precise location permission DENIED, trying coarse location...";
+ 		QLocationPermission locationPermission;
+ 		locationPermission.setAccuracy(QLocationPermission::Approximate);
+-		qApp->requestPermission(locationPermission, this, [this](const QPermission &permission)
++		qApp->requestPermission(locationPermission, [self, request](const QPermission &permission)
+ 		{
++			if (!self || !self->isCurrentLocationLookup(request))
++				return;
+ 			if (permission.status() == Qt::PermissionStatus::Granted)
+ 			{
+ 				qCDebug(LocIP) << "Coarse location permission GRANTED";
+-				doGetLocationFromIP();
++				self->doGetLocationFromIP(request);
+ 			}
+ 			else
+-			{
+-				locationFromIpOldMethod();
+-			}
++				self->locationFromIpOldMethod(request);
+ 		});
+ 	});
+ # else
+-	doGetLocationFromIP();
++	doGetLocationFromIP(request);
+ # endif
+ }
+ 
+ // Private slot that is called when position info arrives
+-void StelLocationMgr::positionUpdatedFromOS(const QGeoPositionInfo &info)
++void StelLocationMgr::positionUpdatedFromOS(const QGeoPositionInfo& info, const LocationLookupContext& request)
+ {
++	if (!isCurrentLocationLookup(request))
++		return;
+ 	static StelCore *core=StelApp::getInstance().getCore();
+ 	qDebug() << "Position received from OS query:" << info;
+ 	QGeoCoordinate gCoord=info.coordinate();
+@@ -1082,6 +1111,11 @@
+ 		QColor color=getColorForCoordinates(loc.getLongitude(), loc.getLatitude());
+ 		landscapeAutoName=QString("ZeroColor(%1)").arg(Vec3f(color).toStr());
+ 	}
++	if (qGeoPositionInfoSource)
++	{
++		qGeoPositionInfoSource->deleteLater();
++		qGeoPositionInfoSource = nullptr;
++	}
+ 	core->moveObserverTo(loc, 0.0, 0.0, landscapeAutoName);
+ 
+ 	QSettings* conf = StelApp::getInstance().getSettings();
+@@ -1261,6 +1295,17 @@
+ 	QNetworkReply* networkReply = qobject_cast<QNetworkReply*>(sender());
+ 	if (!networkReply)
+ 	    return;
++	const LocationLookupContext request{
++		networkReply->property("locationLookupGeneration").toULongLong(),
++		networkReply->property("observerTargetRevision").toULongLong()};
++	if (networkReply != locationLookupReply || !isCurrentLocationLookup(request))
++	{
++		if (networkReply == locationLookupReply)
++			locationLookupReply = nullptr;
++		networkReply->deleteLater();
++		return;
++	}
++	locationLookupReply = nullptr;
+ 
+ 	if (networkReply->error() == QNetworkReply::NoError && networkReply->bytesAvailable()>0)
+ 	{
+--- a/src/core/StelLocationMgr.hpp
++++ b/src/core/StelLocationMgr.hpp
+@@ -20,6 +20,7 @@
+ #define STELLOCATIONMGR_HPP
+ 
+ #include "StelLocation.hpp"
++#include "LocationLookupContext.hpp"
+ #include <QString>
+ #include <QObject>
+ #include <QMetaType>
+@@ -42,6 +43,7 @@
+ } GeoRegion;
+ 
+ class GPSLookupHelper;
++class QNetworkReply;
+ 
+ 
+ //! @class StelLocationMgr
+@@ -144,6 +146,8 @@
+ 
+ 	//! Find location via online lookup of IP address
+ 	void locationFromIP();
++	//! Cancel a pending online or operating-system location lookup.
++	void cancelLocationFromIP();
+ 
+ 	//! return a QStringList of valid timezone names in Stellarium's location database.
+ 	QStringList getAllTimezoneNames() const;
+@@ -196,16 +200,14 @@
+ 	void positionUpdated(QGeoPositionInfo gpsPos);
+ 	//#endif
+ #endif
+-	/// MAYBE NOT NEEDED AFTER ALL:
+-	//! Use QLocation services to get location from OS (via IP, Wifi, ...)
+-	//! Needs permissions.
+-	void positionUpdatedFromOS(const QGeoPositionInfo &info);
+ 
+ private:
+ 	void loadRegions();
+ 	void loadCountries();
+-	void doGetLocationFromIP();
+-	void locationFromIpOldMethod();
++	void doGetLocationFromIP(const LocationLookupContext& request);
++	void locationFromIpOldMethod(const LocationLookupContext& request);
++	void positionUpdatedFromOS(const QGeoPositionInfo& info, const LocationLookupContext& request);
++	bool isCurrentLocationLookup(const LocationLookupContext& request) const;
+ 	void generateBinaryLocationFile(const QString& txtFile, bool isUserLocation, const QString& binFile) const;
+ 
+ 	//! Load cities from a file
+@@ -214,6 +216,8 @@
+ 
+ 	//! The list of all loaded locations
+ 	LocationMap locations;
++	quint64 locationLookupGeneration = 0;
++	QNetworkReply* locationLookupReply = Q_NULLPTR;
+ 	//! A Map which has to be used to replace, system- and Qt-version dependent,
+ 	//! timezone names from our location database to the code names currently used by Qt.
+ 	//! Required to avoid https://bugs.launchpad.net/stellarium/+bug/1662132,
+--- a/src/gui/LocationDialog.cpp
++++ b/src/gui/LocationDialog.cpp
+@@ -884,7 +884,10 @@
+ 	disconnectEditSignals();
+ 	resetLocationList(); // in case we are on Moon/Mars, we must get list back to show all (earth) locations...
+ 	StelLocationMgr &locMgr=StelApp::getInstance().getLocationMgr();
+-	if (state) locMgr.locationFromIP(); // This just triggers asynchronous lookup.
++	if (state)
++		locMgr.locationFromIP(); // This just triggers asynchronous lookup.
++	else
++		locMgr.cancelLocationFromIP();
+ 	// NOTE: These steps seem to assume IP lookup is successful!
+ 	ui->useAsDefaultLocationCheckBox->setChecked(false);
+ 	ui->useAsDefaultLocationCheckBox->setEnabled(!state);
+--- /dev/null
++++ b/src/tests/testLocationLookupContext.cpp
+@@ -0,0 +1,33 @@
++#include "core/LocationLookupContext.hpp"
++
++#include <QtTest>
++
++class TestLocationLookupContext : public QObject
++{
++	Q_OBJECT
++private slots:
++	void acceptsCurrentRequest();
++	void rejectsSupersededRequest();
++	void rejectsChangedObserverTarget();
++};
++
++void TestLocationLookupContext::acceptsCurrentRequest()
++{
++	const LocationLookupContext request{4, 8};
++	QVERIFY(isCurrentLocationLookup(request, 4, 8));
++}
++
++void TestLocationLookupContext::rejectsSupersededRequest()
++{
++	const LocationLookupContext request{4, 8};
++	QVERIFY(!isCurrentLocationLookup(request, 5, 8));
++}
++
++void TestLocationLookupContext::rejectsChangedObserverTarget()
++{
++	const LocationLookupContext request{4, 8};
++	QVERIFY(!isCurrentLocationLookup(request, 4, 9));
++}
++
++QTEST_APPLESS_MAIN(TestLocationLookupContext)
++#include "testLocationLookupContext.moc"

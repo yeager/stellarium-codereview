@@ -5341,6 +5341,23 @@
         "src/core/StelHips.cpp",
         "src/core/StelHips.hpp"
       ]
+    },
+    {
+      "id": "0439",
+      "title": "Reject stale automatic location results",
+      "patch": "patches/0439-reject-stale-ip-location-results.patch",
+      "report": "reports/0439-reject-stale-ip-location-results.md",
+      "sha256": "77fc04b6ead4c55d17ffcffd3614bb128431ee8f80cb628db94090b241199fbb",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/LocationLookupContext.hpp",
+        "src/core/StelCore.cpp",
+        "src/core/StelCore.hpp",
+        "src/core/StelLocationMgr.cpp",
+        "src/core/StelLocationMgr.hpp",
+        "src/gui/LocationDialog.cpp",
+        "src/tests/testLocationLookupContext.cpp"
+      ]
     }
   ]
 }
