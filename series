@@ -373,3 +373,4 @@ patches/0372-validate-lx200-position-frames.patch
 patches/0373-recreate-viewport-effect-on-resize.patch
 patches/0374-delete-finished-satellite-replies.patch
 patches/0375-cancel-hips-json-tile-replies.patch
+patches/0376-preserve-ascom-coordinates-on-read-failure.patch

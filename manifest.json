@@ -4551,6 +4551,19 @@
       "files": [
         "src/core/MultiLevelJsonBase.cpp"
       ]
+    },
+    {
+      "id": "0376",
+      "title": "Preserve ASCOM coordinates when a property read fails",
+      "patch": "patches/0376-preserve-ascom-coordinates-on-read-failure.patch",
+      "report": "reports/0376-preserve-ascom-coordinates-on-read-failure.md",
+      "sha256": "04ea5a49c02fc98cb19c8d1be5eb51aeb2068ed88d25f0b262de0d495e69e3b4",
+      "files": [
+        "plugins/TelescopeControl/src/ASCOM/ASCOMCoordinateRead.hpp",
+        "plugins/TelescopeControl/src/ASCOM/ASCOMDevice.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testASCOMCoordinateRead.cpp"
+      ]
     }
   ]
 }

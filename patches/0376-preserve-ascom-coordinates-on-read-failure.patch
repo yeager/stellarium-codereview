@@ -1,0 +1,161 @@
+diff --git a/plugins/TelescopeControl/src/ASCOM/ASCOMCoordinateRead.hpp b/plugins/TelescopeControl/src/ASCOM/ASCOMCoordinateRead.hpp
+new file mode 100644
+index 0000000..1599bdc
+--- /dev/null
++++ b/plugins/TelescopeControl/src/ASCOM/ASCOMCoordinateRead.hpp
+@@ -0,0 +1,19 @@
++#ifndef ASCOMCOORDINATEREAD_HPP
++#define ASCOMCOORDINATEREAD_HPP
++
++namespace ASCOMCoordinateRead
++{
++template<typename PropertyReader>
++bool readCoordinates(PropertyReader readProperty, double& rightAscension, double& declination)
++{
++	double newRightAscension = 0.0;
++	double newDeclination = 0.0;
++	if (!readProperty(true, newRightAscension) || !readProperty(false, newDeclination))
++		return false;
++	rightAscension = newRightAscension;
++	declination = newDeclination;
++	return true;
++}
++}
++
++#endif // ASCOMCOORDINATEREAD_HPP
+diff --git a/plugins/TelescopeControl/src/ASCOM/ASCOMDevice.cpp b/plugins/TelescopeControl/src/ASCOM/ASCOMDevice.cpp
+index fb91c07..c39deb6 100644
+--- a/plugins/TelescopeControl/src/ASCOM/ASCOMDevice.cpp
++++ b/plugins/TelescopeControl/src/ASCOM/ASCOMDevice.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "ASCOMDevice.hpp"
++#include "ASCOMCoordinateRead.hpp"
+ #include "TelescopeControl.hpp"
+ #include <comdef.h>
+ 
+@@ -223,24 +224,25 @@ bool ASCOMDevice::doesRefraction()
+ 
+ ASCOMDevice::ASCOMCoordinates ASCOMDevice::getCoordinates()
+ {
+-	ASCOMDevice::ASCOMCoordinates coords;
++	if (!mConnected) return mCoordinates;
+ 
+-	if (!mConnected) return coords;
+-
+-	VARIANT v1, v2;
+-	HRESULT hResult;
+-
+-	hResult = OlePropertyGet(pTelescopeDispatch, &v1, const_cast<wchar_t*>(LRightAscension));
+-	if (FAILED(hResult)) qCWarning(Telescopes) << "Could not get RightAscension for device: " << mAscomDeviceId;
+-
+-	hResult = OlePropertyGet(pTelescopeDispatch, &v2, const_cast<wchar_t*>(LDeclination));
+-	if (FAILED(hResult)) qCWarning(Telescopes) << "Could not get Declination for device: " << mAscomDeviceId;
+-
+-	coords.RA = v1.dblVal;
+-	coords.DEC = v2.dblVal;
+-	qCDebug(Telescopes) << "ASCOMDevice::getCoordinates(): RA/Dec:" << QString::number(coords.RA) << "/" << QString::number(coords.DEC);
++	ASCOMCoordinateRead::readCoordinates([this](bool rightAscension, double& coordinate)
++	{
++		VARIANT value;
++		const wchar_t* property = rightAscension ? LRightAscension : LDeclination;
++		const HRESULT hResult = OlePropertyGet(pTelescopeDispatch, &value, const_cast<wchar_t*>(property));
++		if (FAILED(hResult))
++		{
++			qCWarning(Telescopes) << "Could not get " << (rightAscension ? "RightAscension" : "Declination")
++			                     << " for device: " << mAscomDeviceId;
++			return false;
++		}
++		coordinate = value.dblVal;
++		return true;
++	}, mCoordinates.RA, mCoordinates.DEC);
+ 
+-	return coords;
++	qCDebug(Telescopes) << "ASCOMDevice::getCoordinates(): RA/Dec:" << QString::number(mCoordinates.RA) << "/" << QString::number(mCoordinates.DEC);
++	return mCoordinates;
+ }
+ 
+ QString ASCOMDevice::showDeviceChooser(QString previousDeviceId)
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index d6ba162..5b09578 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1567,6 +1567,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStelProjector testStelProjector)
+      SET_TARGET_PROPERTIES(testStelProjector PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testASCOMCoordinateRead tests/testASCOMCoordinateRead.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testASCOMCoordinateRead PRIVATE ${CMAKE_SOURCE_DIR}/plugins/TelescopeControl/src/ASCOM)
++     TARGET_LINK_LIBRARIES(testASCOMCoordinateRead Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testASCOMCoordinateRead)
++     ADD_TEST(testASCOMCoordinateRead testASCOMCoordinateRead)
++     SET_TARGET_PROPERTIES(testASCOMCoordinateRead PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testPrecession_SRCS
+           tests/testPrecession.hpp
+           tests/testPrecession.cpp
+diff --git a/src/tests/testASCOMCoordinateRead.cpp b/src/tests/testASCOMCoordinateRead.cpp
+new file mode 100644
+index 0000000..7012f57
+--- /dev/null
++++ b/src/tests/testASCOMCoordinateRead.cpp
+@@ -0,0 +1,58 @@
++#include "ASCOMCoordinateRead.hpp"
++
++#include <QtTest>
++
++class TestASCOMCoordinateRead : public QObject
++{
++	Q_OBJECT
++private slots:
++	void commitsCoordinatesAfterBothReadsSucceed();
++	void preservesCoordinatesWhenEitherReadFails();
++};
++
++void TestASCOMCoordinateRead::commitsCoordinatesAfterBothReadsSucceed()
++{
++	double ra = 1.5;
++	double dec = -2.0;
++	QVERIFY(ASCOMCoordinateRead::readCoordinates([](bool rightAscension, double& value)
++	{
++		value = rightAscension ? 10.25 : 35.5;
++		return true;
++	}, ra, dec));
++	QCOMPARE(ra, 10.25);
++	QCOMPARE(dec, 35.5);
++}
++
++void TestASCOMCoordinateRead::preservesCoordinatesWhenEitherReadFails()
++{
++	double ra = 12.0;
++	double dec = -45.0;
++	int reads = 0;
++	QVERIFY(!ASCOMCoordinateRead::readCoordinates([&reads](bool rightAscension, double& value)
++	{
++		++reads;
++		if (rightAscension)
++			return false;
++		value = 1.0;
++		return true;
++	}, ra, dec));
++	QCOMPARE(reads, 1);
++	QCOMPARE(ra, 12.0);
++	QCOMPARE(dec, -45.0);
++
++	reads = 0;
++	QVERIFY(!ASCOMCoordinateRead::readCoordinates([&reads](bool rightAscension, double& value)
++	{
++		++reads;
++		if (!rightAscension)
++			return false;
++		value = 2.0;
++		return true;
++	}, ra, dec));
++	QCOMPARE(reads, 2);
++	QCOMPARE(ra, 12.0);
++	QCOMPARE(dec, -45.0);
++}
++
++QTEST_APPLESS_MAIN(TestASCOMCoordinateRead)
++#include "testASCOMCoordinateRead.moc"
