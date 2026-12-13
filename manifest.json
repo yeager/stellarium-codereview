@@ -4128,6 +4128,19 @@
         "src/core/modules/SolarSystem.cpp",
         "src/tests/testEphemerisLineSegments.cpp"
       ]
+    },
+    {
+      "id": "0341",
+      "title": "Bound the ephemeris anti-clutter radius",
+      "patch": "patches/0341-bound-ephemeris-anticlutter-radius.patch",
+      "report": "reports/0341-bound-ephemeris-anticlutter-radius.md",
+      "sha256": "58edc0b20949c47ea1da9521516519ed7461a4bf58d4f08b382e661c7eb9b2af",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/EphemerisLabelAntiClutter.hpp",
+        "src/core/modules/SolarSystem.cpp",
+        "src/tests/testEphemerisLabelAntiClutter.cpp"
+      ]
     }
   ]
 }

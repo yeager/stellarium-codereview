@@ -1,0 +1,96 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 9841d59..6ffc41b 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -828,6 +828,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testEphemerisDataLimit testEphemerisDataLimit)
+      SET_TARGET_PROPERTIES(testEphemerisDataLimit PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testEphemerisLabelAntiClutter tests/testEphemerisLabelAntiClutter.cpp)
++     TARGET_LINK_LIBRARIES(testEphemerisLabelAntiClutter ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testEphemerisLabelAntiClutter)
++     ADD_TEST(testEphemerisLabelAntiClutter testEphemerisLabelAntiClutter)
++     SET_TARGET_PROPERTIES(testEphemerisLabelAntiClutter PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testStelFileMgr_SRCS
+           tests/testStelFileMgr.hpp
+           tests/testStelFileMgr.cpp
+diff --git a/src/core/modules/EphemerisLabelAntiClutter.hpp b/src/core/modules/EphemerisLabelAntiClutter.hpp
+new file mode 100644
+index 0000000..be5bd25
+--- /dev/null
++++ b/src/core/modules/EphemerisLabelAntiClutter.hpp
+@@ -0,0 +1,11 @@
++#ifndef STEL_EPHEMERIS_LABEL_ANTI_CLUTTER_HPP
++#define STEL_EPHEMERIS_LABEL_ANTI_CLUTTER_HPP
++
++#include <algorithm>
++
++inline int validatedEphemerisLabelAntiClutterPx(int pixels)
++{
++	return std::clamp(pixels, 5, 200);
++}
++
++#endif
+diff --git a/src/core/modules/SolarSystem.cpp b/src/core/modules/SolarSystem.cpp
+index 5fa191e..6e73764 100644
+--- a/src/core/modules/SolarSystem.cpp
++++ b/src/core/modules/SolarSystem.cpp
+@@ -27,6 +27,7 @@
+ #include "EphemerisDataStep.hpp"
+ #include "EphemerisLineSegments.hpp"
+ #include "EphemerisDataLimit.hpp"
++#include "EphemerisLabelAntiClutter.hpp"
+ #include "DisplayScale.hpp"
+ #include "MoonScaleFovRange.hpp"
+ #include "StelTexture.hpp"
+@@ -3436,6 +3437,7 @@ bool SolarSystem::getFlagEphemerisLabelAntiClutter() const
+ 
+ void SolarSystem::setEphemerisLabelAntiClutterPx(int v)
+ {
++	v = validatedEphemerisLabelAntiClutterPx(v);
+ 	if (v!=ephemerisLabelAntiClutterPx)
+ 	{
+ 		ephemerisLabelAntiClutterPx = v;
+diff --git a/src/tests/testEphemerisLabelAntiClutter.cpp b/src/tests/testEphemerisLabelAntiClutter.cpp
+new file mode 100644
+index 0000000..190a84d
+--- /dev/null
++++ b/src/tests/testEphemerisLabelAntiClutter.cpp
+@@ -0,0 +1,36 @@
++#include <QtTest>
++#include <limits>
++
++#include "core/modules/EphemerisLabelAntiClutter.hpp"
++
++class TestEphemerisLabelAntiClutter : public QObject
++{
++	Q_OBJECT
++private slots:
++	void clampsBelowDialogRange();
++	void clampsAboveDialogRange();
++	void preservesDialogRange();
++};
++
++void TestEphemerisLabelAntiClutter::clampsBelowDialogRange()
++{
++	QCOMPARE(validatedEphemerisLabelAntiClutterPx(std::numeric_limits<int>::min()), 5);
++	QCOMPARE(validatedEphemerisLabelAntiClutterPx(0), 5);
++	QCOMPARE(validatedEphemerisLabelAntiClutterPx(4), 5);
++}
++
++void TestEphemerisLabelAntiClutter::clampsAboveDialogRange()
++{
++	QCOMPARE(validatedEphemerisLabelAntiClutterPx(201), 200);
++	QCOMPARE(validatedEphemerisLabelAntiClutterPx(std::numeric_limits<int>::max()), 200);
++}
++
++void TestEphemerisLabelAntiClutter::preservesDialogRange()
++{
++	QCOMPARE(validatedEphemerisLabelAntiClutterPx(5), 5);
++	QCOMPARE(validatedEphemerisLabelAntiClutterPx(20), 20);
++	QCOMPARE(validatedEphemerisLabelAntiClutterPx(200), 200);
++}
++
++QTEST_GUILESS_MAIN(TestEphemerisLabelAntiClutter)
++#include "testEphemerisLabelAntiClutter.moc"

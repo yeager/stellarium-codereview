@@ -402,3 +402,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0338 | Medium | [Keep ephemeris paths grouped by object](reports/0338-group-ephemeris-paths-by-object.md) | [patch](patches/0338-group-ephemeris-paths-by-object.patch) |
 | 0339 | Medium | [Validate the ephemeris data limit](reports/0339-validate-ephemeris-data-limit.md) | [patch](patches/0339-validate-ephemeris-data-limit.patch) |
 | 0340 | Medium | [Select ephemeris now markers by object](reports/0340-select-ephemeris-now-markers-by-object.md) | [patch](patches/0340-select-ephemeris-now-markers-by-object.patch) |
+| 0341 | Medium | [Bound the ephemeris anti-clutter radius](reports/0341-bound-ephemeris-anticlutter-radius.md) | [patch](patches/0341-bound-ephemeris-anticlutter-radius.patch) |
