@@ -348,4 +348,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0285 | Medium | [Reject degenerate OBJ triangles](reports/0285-reject-degenerate-obj-triangles.md) | [patch](patches/0285-reject-degenerate-obj-triangles.patch) |
 | 0286 | Medium | [Keep generated OBJ tangents finite](reports/0286-keep-obj-tangents-finite.md) | [patch](patches/0286-keep-obj-tangents-finite.patch) |
 | 0287 | Medium | [Handle cancelled generated OBJ normals](reports/0287-fallback-for-cancelled-obj-normals.md) | [patch](patches/0287-fallback-for-cancelled-obj-normals.patch) |
+| 0288 | Low | [Clear OBJ state before file loading](reports/0288-clear-obj-state-before-file-load.md) | [patch](patches/0288-clear-obj-state-before-file-load.patch) |
 </details>

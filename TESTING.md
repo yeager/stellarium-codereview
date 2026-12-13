@@ -615,3 +615,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testStelOBJ
 "$STELLARIUM_BUILD_DIR/src/testStelOBJ" generatesFiniteNormalsForOppositeWinding
 "$STELLARIUM_BUILD_DIR/src/testStelOBJ"
 ```
+
+For stale OBJ state after a failed filename load, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelOBJ
+"$STELLARIUM_BUILD_DIR/src/testStelOBJ" failedFileLoadClearsPreviousObject
+"$STELLARIUM_BUILD_DIR/src/testStelOBJ"
+```

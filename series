@@ -285,3 +285,4 @@ patches/0284-clamp-satellite-phase-angle.patch
 patches/0285-reject-degenerate-obj-triangles.patch
 patches/0286-keep-obj-tangents-finite.patch
 patches/0287-fallback-for-cancelled-obj-normals.patch
+patches/0288-clear-obj-state-before-file-load.patch

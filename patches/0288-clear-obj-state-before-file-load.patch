@@ -1,0 +1,51 @@
+diff --git a/src/core/StelOBJ.cpp b/src/core/StelOBJ.cpp
+index b1b9662..67ac751 100644
+--- a/src/core/StelOBJ.cpp
++++ b/src/core/StelOBJ.cpp
+@@ -143,6 +143,7 @@ void StelOBJ::clear()
+ 
+ bool StelOBJ::load(const QString& filename, const VertexOrder vertexOrder, const bool forceCreateNormals)
+ {
++	clear();
+ 	qCDebug(stelOBJ)<<"Loading"<<filename;
+ 
+ 	QElapsedTimer timer;
+diff --git a/src/tests/testStelOBJ.cpp b/src/tests/testStelOBJ.cpp
+index 4e1fdcd..a2385d4 100644
+--- a/src/tests/testStelOBJ.cpp
++++ b/src/tests/testStelOBJ.cpp
+@@ -28,6 +28,7 @@ private slots:
+ 	void rejectsDegenerateTriangles();
+ 	void generatesFiniteTangentsWithoutTextureCoordinates();
+ 	void generatesFiniteNormalsForOppositeWinding();
++	void failedFileLoadClearsPreviousObject();
+ 	void rejectsMalformedNumbers_data();
+ 	void rejectsMalformedNumbers();
+ 	void rejectsFilesWithoutFaces_data();
+@@ -120,6 +121,26 @@ void TestStelOBJ::generatesFiniteNormalsForOppositeWinding()
+ 	}
+ }
+ 
++void TestStelOBJ::failedFileLoadClearsPreviousObject()
++{
++	QTemporaryDir directory;
++	QVERIFY(directory.isValid());
++	const QString validPath = directory.filePath("valid.obj");
++	QFile validFile(validPath);
++	QVERIFY(validFile.open(QIODevice::WriteOnly));
++	QCOMPARE(validFile.write("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n"), qint64(32));
++	validFile.close();
++
++	StelOBJ obj;
++	QVERIFY(obj.load(validPath));
++	QVERIFY(obj.isLoaded());
++	QCOMPARE(obj.getFaceCount(), 1u);
++
++	QVERIFY(!obj.load(directory.filePath("missing.obj")));
++	QVERIFY(!obj.isLoaded());
++	QCOMPARE(obj.getFaceCount(), 0u);
++}
++
+ void TestStelOBJ::rejectsMalformedNumbers_data()
+ {
+ 	QTest::addColumn<QByteArray>("data");

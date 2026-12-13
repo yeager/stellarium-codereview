@@ -3490,6 +3490,17 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0288",
+      "title": "Clear OBJ state before file loading",
+      "patch": "patches/0288-clear-obj-state-before-file-load.patch",
+      "report": "reports/0288-clear-obj-state-before-file-load.md",
+      "sha256": "6d38ad76c533f53b2c04651c32dff46190c8295c002f30d23ad49cdcaab573e9",
+      "files": [
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }
