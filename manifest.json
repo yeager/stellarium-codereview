@@ -4778,6 +4778,18 @@
       "files": [
         "src/core/StelLocationMgr.cpp"
       ]
+    },
+    {
+      "id": "0394",
+      "title": "Reject angle measurement points outside the projection",
+      "patch": "patches/0394-reject-angle-measurement-points-outside-projection.patch",
+      "report": "reports/0394-reject-angle-measurement-points-outside-projection.md",
+      "sha256": "36212144b6b04600ddc768ed41070487d2a8e044427c1f719d260254dd1e4296",
+      "files": [
+        "plugins/AngleMeasure/src/AngleMeasure.cpp",
+        "plugins/AngleMeasure/src/AngleMeasureGeometry.hpp",
+        "plugins/AngleMeasure/src/test/testAngleMeasureGeometry.cpp"
+      ]
     }
   ]
 }

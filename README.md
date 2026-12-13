@@ -455,3 +455,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0391 | Low | [Validate preset sky time before timezone conversion](reports/0391-validate-preset-sky-time-before-timezone-conversion.md) | [patch](patches/0391-validate-preset-sky-time-before-timezone-conversion.patch) |
 | 0392 | High | [Remove dangling constellation style callbacks](reports/0392-remove-dangling-constellation-style-callbacks.md) | [patch](patches/0392-remove-dangling-constellation-style-callbacks.patch) |
 | 0393 | High | [Bind location permission callbacks to the manager lifetime](reports/0393-bind-location-permission-callbacks-to-manager-lifetime.md) | [patch](patches/0393-bind-location-permission-callbacks-to-manager-lifetime.patch) |
+| 0394 | Medium | [Reject angle measurement points outside the projection](reports/0394-reject-angle-measurement-points-outside-projection.md) | [patch](patches/0394-reject-angle-measurement-points-outside-projection.patch) |
