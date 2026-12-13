@@ -8,8 +8,8 @@ The DMS parser determined direction by comparing the parsed degree value with ze
 
 ## Fix
 
-Use the parsed degree value's sign bit when applying minutes and seconds.
+Use the explicit sign in the degree token when applying minutes and seconds. `QString::toFloat()` may parse `-0` as positive zero, so inspecting the resulting float sign bit is insufficient.
 
 ## Validation
 
-The regression failed before the fix for `-0°30'`. Built `testLocationDistance`; all 15 tests passed after the fix.
+A Qt 6 harness reproduced `-0°30'` as `+0.5°` with the previous patch. After this correction, the harness returned `-0.5°` for `-0°30'` and `+0.5°` for `+0°30'`. `testLocationDistance` could not be rebuilt because the existing `SearchDialog.cpp` compilation error prevents rebuilding `stelMain`.

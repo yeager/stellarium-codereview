@@ -1,0 +1,5 @@
+PASS: old loop stopped after -90.38 s correction; magnitude loop converged in 2 iterations
+
+Reproduction inputs: latitude=59.3 deg, declination=+23.4 deg, solar RA rate=0.9856 deg/day,
+rotation period=0.99726957 days, horizon altitude=-0.83 deg, initial estimate 90.72 s after
+analytic rise. First correction=-90.382565 s; next correction=-0.337465 s.

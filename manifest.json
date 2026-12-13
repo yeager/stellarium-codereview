@@ -4016,7 +4016,7 @@
       "title": "Preserve the sign of zero in DMS coordinates",
       "patch": "patches/0331-preserve-sign-of-zero-in-dms-coordinates.patch",
       "report": "reports/0331-preserve-sign-of-zero-in-dms-coordinates.md",
-      "sha256": "85bff091aab3db01dfe66ae063970c495c31210bff675151a91fd8dfba10918e",
+      "sha256": "bcbf5c77f78c926b1d2f8c4cf23c8022e467a3f56b4cc2c7368c8bd3bad3be82",
       "files": [
         "src/core/LocationCoordinateParser.hpp",
         "src/tests/testLocationDistance.cpp"
@@ -5273,6 +5273,16 @@
       "files": [
         "src/core/SphericMirrorDistortionCoordinates.hpp",
         "src/core/StelViewportEffect.cpp"
+      ]
+    },
+    {
+      "id": "0433",
+      "title": "Converge planet rise and set corrections by magnitude",
+      "patch": "patches/0433-converge-planet-rise-set-corrections-by-magnitude.patch",
+      "report": "reports/0433-converge-planet-rise-set-corrections-by-magnitude.md",
+      "sha256": "6e1d0bf520d646f74a3198a8e9124d068b13da7bb8d34de6eed44cb44fad73c9",
+      "files": [
+        "src/core/modules/Planet.cpp"
       ]
     }
   ]

@@ -1,0 +1,24 @@
+From: Stellarium code review
+Subject: [PATCH 0433] Converge planet rise/set corrections by magnitude
+
+---
+--- a/src/core/modules/Planet.cpp
++++ b/src/core/modules/Planet.cpp
+@@ -6494,7 +6494,7 @@
+ 			// RISE
+ 			int iterations=0; // add this to limit the loops, just in case.
+ 			double Delta_mr=1.;
+-			while (Delta_mr > 1./8640.) // Do that until accurate to 10 seconds
++			while (fabs(Delta_mr) > 1./8640.) // Do that until accurate to 10 seconds
+ 			{
+ 				const double theta_mr=obsPlanet->getSiderealTime(currentJD+mr, currentJDE+mr) * (M_PI/180.) + L;  // [radians]; // radians
+ 				const double ra_mr=StelUtils::interpolate3(mr, ra1, ra2, ra3);
+@@ -6519,7 +6519,7 @@
+ 			// SET
+ 			iterations=0; // add this to limit the loops, just in case.
+ 			double Delta_ms=1.;
+-			while (Delta_ms > 1./8640.) // Do that until accurate to 10 seconds
++			while (fabs(Delta_ms) > 1./8640.) // Do that until accurate to 10 seconds
+ 			{
+ 				const double theta_ms=obsPlanet->getSiderealTime(currentJD+ms, currentJDE+ms) * (M_PI/180.) + L;  // [radians]; // radians
+ 				const double ra_ms=StelUtils::interpolate3(ms, ra1, ra2, ra3);

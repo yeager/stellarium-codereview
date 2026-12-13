@@ -2,14 +2,15 @@ diff --git a/src/core/LocationCoordinateParser.hpp b/src/core/LocationCoordinate
 index a2a4f15..cce6f3d 100644
 --- a/src/core/LocationCoordinateParser.hpp
 +++ b/src/core/LocationCoordinateParser.hpp
-@@ -53,8 +53,8 @@ inline float parseAngle(const QString& text, bool* ok)
+@@ -53,8 +53,9 @@ inline float parseAngle(const QString& text, bool* ok)
  	if (!*ok)
  		return 0.f;
  
 -	return degrees < 0.f ? degrees - minutes / 60.f - seconds / 3600.f
 -	                     : degrees + minutes / 60.f + seconds / 3600.f;
-+	return std::signbit(degrees) ? degrees - minutes / 60.f - seconds / 3600.f
-+	                             : degrees + minutes / 60.f + seconds / 3600.f;
++	const bool negative = match.captured(1).startsWith(QLatin1Char('-'));
++	return negative ? degrees - minutes / 60.f - seconds / 3600.f
++	                : degrees + minutes / 60.f + seconds / 3600.f;
  }
  }
  
