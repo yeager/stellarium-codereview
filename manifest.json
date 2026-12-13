@@ -5075,6 +5075,20 @@
         "src/core/StelLocation.cpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0417",
+      "title": "Reject invalid telescope focal lengths",
+      "patch": "patches/0417-reject-invalid-telescope-focal-length.patch",
+      "report": "reports/0417-reject-invalid-telescope-focal-length.md",
+      "sha256": "baae9d67beab29831b4060827043d30b2e1f2d9b132d9b447e01c3c9904a279f",
+      "files": [
+        "plugins/Oculars/src/CMakeLists.txt",
+        "plugins/Oculars/src/Telescope.cpp",
+        "plugins/Oculars/src/TelescopeValidation.hpp",
+        "plugins/Oculars/src/test/CMakeLists.txt",
+        "plugins/Oculars/src/test/testTelescopeValidation.cpp"
+      ]
     }
   ]
 }

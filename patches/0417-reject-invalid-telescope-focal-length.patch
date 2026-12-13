@@ -1,0 +1,135 @@
+diff --git a/plugins/Oculars/src/CMakeLists.txt b/plugins/Oculars/src/CMakeLists.txt
+index 653a98e..e7f1ce1 100644
+--- a/plugins/Oculars/src/CMakeLists.txt
++++ b/plugins/Oculars/src/CMakeLists.txt
+@@ -17,6 +17,7 @@ SET(Oculars_SRCS
+      Oculars.hpp
+      Oculars.cpp
+      Telescope.hpp
++     TelescopeValidation.hpp
+      Telescope.cpp
+ )
+ 
+diff --git a/plugins/Oculars/src/Telescope.cpp b/plugins/Oculars/src/Telescope.cpp
+index e1615e2..10cb14d 100644
+--- a/plugins/Oculars/src/Telescope.cpp
++++ b/plugins/Oculars/src/Telescope.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "Telescope.hpp"
++#include "TelescopeValidation.hpp"
+ 
+ #include <QDebug>
+ #include <QSettings>
+@@ -134,7 +135,14 @@ Telescope* Telescope::telescopeFromSettings(QSettings* theSettings, int telescop
+ 	QString prefix = "telescope/" + QVariant(telescopeIndex).toString() + "/";
+ 	
+ 	telescope->setName(theSettings->value(prefix + "name", "").toString());
+-	telescope->setFocalLength(theSettings->value(prefix + "focalLength", 500.0).toDouble());
++	const double focalLength = theSettings->value(prefix + "focalLength", 500.0).toDouble();
++	if (!isValidTelescopeFocalLength(focalLength))
++	{
++		qWarning() << "Invalid telescope focal length:" << focalLength << "This telescope will be ignored.";
++		delete telescope;
++		return Q_NULLPTR;
++	}
++	telescope->setFocalLength(focalLength);
+ 	telescope->setDiameter(theSettings->value(prefix + "diameter", 80.0).toDouble());
+ 	telescope->setHFlipped(theSettings->value(prefix + "hFlip", true).toBool());
+ 	telescope->setVFlipped(theSettings->value(prefix + "vFlip", true).toBool());
+diff --git a/plugins/Oculars/src/TelescopeValidation.hpp b/plugins/Oculars/src/TelescopeValidation.hpp
+new file mode 100644
+index 0000000..8c57dea
+--- /dev/null
++++ b/plugins/Oculars/src/TelescopeValidation.hpp
+@@ -0,0 +1,16 @@
++/*
++ * Stellarium Oculars plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef TELESCOPE_VALIDATION_HPP
++#define TELESCOPE_VALIDATION_HPP
++
++#include <cmath>
++
++inline bool isValidTelescopeFocalLength(double focalLength)
++{
++	return std::isfinite(focalLength) && focalLength > 0.0;
++}
++
++#endif // TELESCOPE_VALIDATION_HPP
+diff --git a/plugins/Oculars/src/test/CMakeLists.txt b/plugins/Oculars/src/test/CMakeLists.txt
+index 58c1158..7e02e50 100644
+--- a/plugins/Oculars/src/test/CMakeLists.txt
++++ b/plugins/Oculars/src/test/CMakeLists.txt
+@@ -4,3 +4,8 @@ ADD_EXECUTABLE(testCCDBinning testCCDBinning.cpp)
+ TARGET_LINK_LIBRARIES(testCCDBinning Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+ ADD_TEST(testCCDBinning testCCDBinning)
+ SET_TARGET_PROPERTIES(testCCDBinning PROPERTIES FOLDER "plugins/Oculars/test")
++
++ADD_EXECUTABLE(testTelescopeValidation testTelescopeValidation.cpp ../Telescope.cpp)
++TARGET_LINK_LIBRARIES(testTelescopeValidation Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testTelescopeValidation testTelescopeValidation)
++SET_TARGET_PROPERTIES(testTelescopeValidation PROPERTIES FOLDER "plugins/Oculars/test")
+diff --git a/plugins/Oculars/src/test/testTelescopeValidation.cpp b/plugins/Oculars/src/test/testTelescopeValidation.cpp
+new file mode 100644
+index 0000000..27c3704
+--- /dev/null
++++ b/plugins/Oculars/src/test/testTelescopeValidation.cpp
+@@ -0,0 +1,54 @@
++/*
++ * Stellarium Oculars plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++#include <QSettings>
++#include <QTemporaryDir>
++#include <limits>
++
++#include "../Telescope.hpp"
++
++class TestTelescopeValidation : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsFinitePositiveFocalLength()
++	{
++		QTemporaryDir dir;
++		QVERIFY(dir.isValid());
++		QSettings settings(dir.filePath("oculars.ini"), QSettings::IniFormat);
++		settings.setValue("telescope/0/focalLength", 500.0);
++
++		Telescope *telescope = Telescope::telescopeFromSettings(&settings, 0);
++		QVERIFY(telescope);
++		QCOMPARE(telescope->focalLength(), 500.0);
++		delete telescope;
++	}
++
++	void rejectsInvalidFocalLength_data()
++	{
++		QTest::addColumn<double>("focalLength");
++		QTest::newRow("zero") << 0.0;
++		QTest::newRow("negative") << -1.0;
++		QTest::newRow("positive-infinity") << std::numeric_limits<double>::infinity();
++		QTest::newRow("negative-infinity") << -std::numeric_limits<double>::infinity();
++		QTest::newRow("nan") << std::numeric_limits<double>::quiet_NaN();
++	}
++
++	void rejectsInvalidFocalLength()
++	{
++		QFETCH(double, focalLength);
++		QTemporaryDir dir;
++		QVERIFY(dir.isValid());
++		QSettings settings(dir.filePath("oculars.ini"), QSettings::IniFormat);
++		settings.setValue("telescope/0/focalLength", focalLength);
++
++		QVERIFY(!Telescope::telescopeFromSettings(&settings, 0));
++	}
++};
++
++QTEST_APPLESS_MAIN(TestTelescopeValidation)
++#include "testTelescopeValidation.moc"
