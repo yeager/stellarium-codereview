@@ -3909,6 +3909,17 @@
         "src/core/modules/StarCatalogChecksum.hpp",
         "src/tests/testStarCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0322",
+      "title": "Release rejected star catalog files",
+      "patch": "patches/0322-release-rejected-star-catalog-files.patch",
+      "report": "reports/0322-release-rejected-star-catalog-files.md",
+      "sha256": "fa2299e5193bffd918fbad25203743accc34ca38fa7edbe5047786defa84b9fd",
+      "files": [
+        "src/core/modules/ZoneArray.cpp",
+        "src/tests/testStarCatalogRecords.cpp"
+      ]
     }
   ]
 }

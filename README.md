@@ -382,4 +382,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0319 | High | [Validate star catalog zone tables](reports/0319-validate-star-catalog-zone-tables.md) | [patch](patches/0319-validate-star-catalog-zone-tables.patch) |
 | 0320 | High | [Validate star catalog zone sizes](reports/0320-validate-star-catalog-zone-sizes.md) | [patch](patches/0320-validate-star-catalog-zone-sizes.patch) |
 | 0321 | Medium | [Hash large star catalogs safely](reports/0321-hash-large-star-catalogs-safely.md) | [patch](patches/0321-hash-large-star-catalogs-safely.patch) |
+| 0322 | Low | [Release rejected star catalog files](reports/0322-release-rejected-star-catalog-files.md) | [patch](patches/0322-release-rejected-star-catalog-files.patch) |
 </details>

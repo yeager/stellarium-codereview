@@ -891,3 +891,10 @@ For star catalog checksum chunking, build and run:
 TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testStarCatalogRecords stellarium
 TMPDIR="$PWD/.build-tmp" "$STELLARIUM_BUILD_DIR/src/testStarCatalogRecords" hashesCatalogDataInBoundedChunks
 ```
+
+For rejected star catalog file cleanup, build and run under Valgrind:
+
+```bash
+TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testStarCatalogRecords stellarium
+TMPDIR="$PWD/.build-tmp" valgrind --quiet --leak-check=full --errors-for-leak-kinds=definite --error-exitcode=99 "$STELLARIUM_BUILD_DIR/src/testStarCatalogRecords" rejectsTruncatedStarCatalogHeader
+```

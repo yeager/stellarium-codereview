@@ -1,0 +1,123 @@
+diff --git a/src/core/modules/ZoneArray.cpp b/src/core/modules/ZoneArray.cpp
+index 0fac41a..b6c78bd 100644
+--- a/src/core/modules/ZoneArray.cpp
++++ b/src/core/modules/ZoneArray.cpp
+@@ -27,6 +27,7 @@
+ #include <QDebug>
+ #include <QFile>
+ #include <QDir>
++#include <memory>
+ #ifdef Q_OS_WIN
+ #include <io.h>
+ #include <Windows.h>
+@@ -111,7 +112,7 @@ static inline int ReadFloat(QFile& file, float &x)
+ ZoneArray* ZoneArray::create(const QString& catalogFilePath, bool use_mmap)
+ {
+ 	QString dbStr; // for debugging output.
+-	QFile* file = new QFile(catalogFilePath);
++	std::unique_ptr<QFile> file = std::make_unique<QFile>(catalogFilePath);
+ 	if (!file->open(QIODevice::ReadOnly))
+ 	{
+ 		qWarning().noquote() << "Error while loading" << QDir::toNativeSeparators(catalogFilePath) << ": failed to open file.";
+@@ -183,7 +184,6 @@ ZoneArray* ZoneArray::create(const QString& catalogFilePath, bool use_mmap)
+ 	{
+ 		dbStr += "error - invalid zone level or truncated zone table.";
+ 		qWarning().noquote() << dbStr;
+-		delete file;
+ 		return Q_NULLPTR;
+ 	}
+ 	if (epochJD != STAR_CATALOG_JDEPOCH)
+@@ -205,7 +205,7 @@ ZoneArray* ZoneArray::create(const QString& catalogFilePath, bool use_mmap)
+ 			}
+ 			else
+ 			{
+-				rval = new HipZoneArray(file, byte_swap, use_mmap, static_cast<int>(level), static_cast<int>(mag_min));
++				rval = new HipZoneArray(file.get(), byte_swap, use_mmap, static_cast<int>(level), static_cast<int>(mag_min));
+ 			}
+ 			break;
+ 		case 1:
+@@ -215,7 +215,7 @@ ZoneArray* ZoneArray::create(const QString& catalogFilePath, bool use_mmap)
+ 			}
+ 			else
+ 			{
+-				rval = new SpecialZoneArray<Star2>(file, byte_swap, use_mmap, static_cast<int>(level), static_cast<int>(mag_min));
++				rval = new SpecialZoneArray<Star2>(file.get(), byte_swap, use_mmap, static_cast<int>(level), static_cast<int>(mag_min));
+ 			}
+ 			break;
+ 		case 2:
+@@ -225,13 +225,15 @@ ZoneArray* ZoneArray::create(const QString& catalogFilePath, bool use_mmap)
+ 			}
+ 			else
+ 			{
+-				rval = new SpecialZoneArray<Star3>(file, byte_swap, use_mmap, static_cast<int>(level), static_cast<int>(mag_min));
++				rval = new SpecialZoneArray<Star3>(file.get(), byte_swap, use_mmap, static_cast<int>(level), static_cast<int>(mag_min));
+ 			}
+ 			break;
+ 		default:
+ 			dbStr += "error - bad file type ";
+ 			break;
+ 	}
++	if (rval)
++		file.release();
+ 	if (rval && rval->isInitialized())
+ 	{
+ 		dbStr += QString("%1 entries").arg(rval->getNrOfStars());
+@@ -431,7 +433,6 @@ SpecialZoneArray<Star>::~SpecialZoneArray(void)
+ 		{
+ 			delete[] stars;
+ 		}
+-		delete file;
+ 		stars = Q_NULLPTR;
+ 	}
+ 	if (zones)
+@@ -439,6 +440,8 @@ SpecialZoneArray<Star>::~SpecialZoneArray(void)
+ 		delete[] getZones();
+ 		zones = Q_NULLPTR;
+ 	}
++	delete file;
++	file = Q_NULLPTR;
+ 	nr_of_zones = 0;
+ 	nr_of_stars = 0;
+ }
+diff --git a/src/tests/testStarCatalogRecords.cpp b/src/tests/testStarCatalogRecords.cpp
+index bf5a8c4..69aecbd 100644
+--- a/src/tests/testStarCatalogRecords.cpp
++++ b/src/tests/testStarCatalogRecords.cpp
+@@ -1,10 +1,13 @@
+ #include <QtTest>
++#include <QFile>
++#include <QTemporaryDir>
+ #include <limits>
+ 
+ #include "core/modules/StarMgr.hpp"
+ #include "core/modules/StarMgrSearchRegion.hpp"
+ #include "core/modules/StarCatalogZoneTable.hpp"
+ #include "core/modules/StarCatalogChecksum.hpp"
++#include "core/modules/ZoneArray.hpp"
+ 
+ class TestStarCatalogRecords : public QObject
+ {
+@@ -21,6 +24,7 @@ private slots:
+ 	void validatesStarCatalogZoneTable();
+ 	void validatesStarCatalogZoneSizes();
+ 	void hashesCatalogDataInBoundedChunks();
++	void rejectsTruncatedStarCatalogHeader();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestStarCatalogRecords)
+@@ -176,4 +180,15 @@ void TestStarCatalogRecords::hashesCatalogDataInBoundedChunks()
+ 	QCOMPARE(chunked.result(), expected.result());
+ }
+ 
++void TestStarCatalogRecords::rejectsTruncatedStarCatalogHeader()
++{
++	QTemporaryDir directory;
++	QVERIFY(directory.isValid());
++	QFile catalog(directory.filePath("truncated.cat"));
++	QVERIFY(catalog.open(QIODevice::WriteOnly));
++	QCOMPARE(catalog.write("short", 5), qint64(5));
++	catalog.close();
++	QVERIFY(ZoneArray::create(catalog.fileName(), false) == nullptr);
++}
++
+ #include "testStarCatalogRecords.moc"

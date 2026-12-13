@@ -319,3 +319,4 @@ patches/0318-include-all-star-search-directions.patch
 patches/0319-validate-star-catalog-zone-tables.patch
 patches/0320-validate-star-catalog-zone-sizes.patch
 patches/0321-hash-large-star-catalogs-safely.patch
+patches/0322-release-rejected-star-catalog-files.patch
