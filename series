@@ -336,3 +336,4 @@ patches/0335-load-multiple-obj-material-libraries.patch
 patches/0336-skip-degenerate-obj-faces.patch
 patches/0337-clamp-ephemeris-data-step.patch
 patches/0338-group-ephemeris-paths-by-object.patch
+patches/0339-validate-ephemeris-data-limit.patch

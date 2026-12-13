@@ -1,0 +1,99 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 22c2ca6..9841d59 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -822,6 +822,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testEphemerisLineSegments testEphemerisLineSegments)
+      SET_TARGET_PROPERTIES(testEphemerisLineSegments PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testEphemerisDataLimit tests/testEphemerisDataLimit.cpp)
++     TARGET_LINK_LIBRARIES(testEphemerisDataLimit ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testEphemerisDataLimit)
++     ADD_TEST(testEphemerisDataLimit testEphemerisDataLimit)
++     SET_TARGET_PROPERTIES(testEphemerisDataLimit PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testStelFileMgr_SRCS
+           tests/testStelFileMgr.hpp
+           tests/testStelFileMgr.cpp
+diff --git a/src/core/modules/EphemerisDataLimit.hpp b/src/core/modules/EphemerisDataLimit.hpp
+new file mode 100644
+index 0000000..3568252
+--- /dev/null
++++ b/src/core/modules/EphemerisDataLimit.hpp
+@@ -0,0 +1,11 @@
++#ifndef STEL_EPHEMERIS_DATA_LIMIT_HPP
++#define STEL_EPHEMERIS_DATA_LIMIT_HPP
++
++#include <algorithm>
++
++inline int validatedEphemerisDataLimit(int limit)
++{
++	return std::clamp(limit, 1, 5);
++}
++
++#endif
+diff --git a/src/core/modules/SolarSystem.cpp b/src/core/modules/SolarSystem.cpp
+index db594c1..66cd5ca 100644
+--- a/src/core/modules/SolarSystem.cpp
++++ b/src/core/modules/SolarSystem.cpp
+@@ -26,6 +26,7 @@
+ #include "SolarSystem.hpp"
+ #include "EphemerisDataStep.hpp"
+ #include "EphemerisLineSegments.hpp"
++#include "EphemerisDataLimit.hpp"
+ #include "DisplayScale.hpp"
+ #include "MoonScaleFovRange.hpp"
+ #include "StelTexture.hpp"
+@@ -3459,8 +3460,8 @@ int SolarSystem::getEphemerisDataStep() const
+ 
+ void SolarSystem::setEphemerisDataLimit(int limit)
+ {
+-	ephemerisDataLimit = limit;
+-	emit ephemerisDataLimitChanged(limit);
++	ephemerisDataLimit = validatedEphemerisDataLimit(limit);
++	emit ephemerisDataLimitChanged(ephemerisDataLimit);
+ }
+ 
+ int SolarSystem::getEphemerisDataLimit() const
+diff --git a/src/tests/testEphemerisDataLimit.cpp b/src/tests/testEphemerisDataLimit.cpp
+new file mode 100644
+index 0000000..0ec8901
+--- /dev/null
++++ b/src/tests/testEphemerisDataLimit.cpp
+@@ -0,0 +1,36 @@
++#include <QtTest>
++#include <limits>
++
++#include "core/modules/EphemerisDataLimit.hpp"
++
++class TestEphemerisDataLimit : public QObject
++{
++	Q_OBJECT
++private slots:
++	void clampsNonPositiveLimits();
++	void capsLimitsAtMaximumSupportedObjectCount();
++	void preservesSupportedCounts();
++};
++
++void TestEphemerisDataLimit::clampsNonPositiveLimits()
++{
++	QCOMPARE(validatedEphemerisDataLimit(0), 1);
++	QCOMPARE(validatedEphemerisDataLimit(-1), 1);
++	QCOMPARE(validatedEphemerisDataLimit(std::numeric_limits<int>::min()), 1);
++}
++
++void TestEphemerisDataLimit::capsLimitsAtMaximumSupportedObjectCount()
++{
++	QCOMPARE(validatedEphemerisDataLimit(6), 5);
++	QCOMPARE(validatedEphemerisDataLimit(std::numeric_limits<int>::max()), 5);
++}
++
++void TestEphemerisDataLimit::preservesSupportedCounts()
++{
++	QCOMPARE(validatedEphemerisDataLimit(1), 1);
++	QCOMPARE(validatedEphemerisDataLimit(2), 2);
++	QCOMPARE(validatedEphemerisDataLimit(5), 5);
++}
++
++QTEST_GUILESS_MAIN(TestEphemerisDataLimit)
++#include "testEphemerisDataLimit.moc"

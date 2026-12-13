@@ -4103,6 +4103,19 @@
         "src/core/modules/SolarSystem.cpp",
         "src/tests/testEphemerisLineSegments.cpp"
       ]
+    },
+    {
+      "id": "0339",
+      "title": "Validate the ephemeris data limit",
+      "patch": "patches/0339-validate-ephemeris-data-limit.patch",
+      "report": "reports/0339-validate-ephemeris-data-limit.md",
+      "sha256": "4c2cd55ee0440fd88ba8b24fa0bc62b58105cdf84f3658d5c989dcb9be66a2f5",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/EphemerisDataLimit.hpp",
+        "src/core/modules/SolarSystem.cpp",
+        "src/tests/testEphemerisDataLimit.cpp"
+      ]
     }
   ]
 }

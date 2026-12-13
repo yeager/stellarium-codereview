@@ -400,3 +400,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0336 | Medium | [Skip degenerate OBJ faces](reports/0336-skip-degenerate-obj-faces.md) | [patch](patches/0336-skip-degenerate-obj-faces.patch) |
 | 0337 | Medium | [Clamp ephemeris marker step](reports/0337-clamp-ephemeris-data-step.md) | [patch](patches/0337-clamp-ephemeris-data-step.patch) |
 | 0338 | Medium | [Keep ephemeris paths grouped by object](reports/0338-group-ephemeris-paths-by-object.md) | [patch](patches/0338-group-ephemeris-paths-by-object.patch) |
+| 0339 | Medium | [Validate the ephemeris data limit](reports/0339-validate-ephemeris-data-limit.md) | [patch](patches/0339-validate-ephemeris-data-limit.patch) |
