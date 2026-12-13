@@ -1,0 +1,149 @@
+diff --git a/plugins/ObjectVisibility/src/CMakeLists.txt b/plugins/ObjectVisibility/src/CMakeLists.txt
+index 7f9d1ac..82f8747 100644
+--- a/plugins/ObjectVisibility/src/CMakeLists.txt
++++ b/plugins/ObjectVisibility/src/CMakeLists.txt
+@@ -4,6 +4,7 @@ LINK_DIRECTORIES(${CMAKE_BINARY_DIR}/src)
+ SET(ObjectVisibility_SRCS
+      ObjectVisibility.hpp
+      ObjectVisibility.cpp
++     PlaceLabelPopulation.hpp
+ )
+ IF (STELLARIUM_GUI_MODE STREQUAL "Standard")
+ LIST(APPEND ObjectVisibility_SRCS
+@@ -50,3 +51,7 @@ ADD_DEPENDENCIES(AllStaticPlugins ObjectVisibility-static)
+ 
+ SET_TARGET_PROPERTIES(ObjectVisibility-static PROPERTIES
+                       FOLDER "plugins/ObjectVisibility")
++
++IF(ENABLE_TESTING)
++     ADD_SUBDIRECTORY(test)
++ENDIF(ENABLE_TESTING)
+diff --git a/plugins/ObjectVisibility/src/ObjectVisibility.cpp b/plugins/ObjectVisibility/src/ObjectVisibility.cpp
+index 77a00ba..6dc1105 100644
+--- a/plugins/ObjectVisibility/src/ObjectVisibility.cpp
++++ b/plugins/ObjectVisibility/src/ObjectVisibility.cpp
+@@ -23,6 +23,7 @@
+  */
+ 
+ #include "ObjectVisibility.hpp"
++#include "PlaceLabelPopulation.hpp"
+ #include "gui/ObjectVisibilityDialog.hpp"
+ 
+ #include "StelApp.hpp"
+@@ -40,25 +41,6 @@
+ #include <cstdlib>
+ #include <stdexcept>
+ 
+-namespace
+-{
+-int normalizePlaceLabelsMinimumPopulation(int population)
+-{
+-	static const int values[] = {100000, 500000, 1000000, 5000000};
+-	int best = values[0];
+-	int bestDistance = std::abs(population - best);
+-	for (int value : values)
+-	{
+-		const int distance = std::abs(population - value);
+-		if (distance < bestDistance)
+-		{
+-			best = value;
+-			bestDistance = distance;
+-		}
+-	}
+-	return best;
+-}
+-}
+ 
+ //
+ // =================== Plug-in interface (Qt plug-in system) ===================
+diff --git a/plugins/ObjectVisibility/src/PlaceLabelPopulation.hpp b/plugins/ObjectVisibility/src/PlaceLabelPopulation.hpp
+new file mode 100644
+index 0000000..479e240
+--- /dev/null
++++ b/plugins/ObjectVisibility/src/PlaceLabelPopulation.hpp
+@@ -0,0 +1,32 @@
++/*
++ * Stellarium Object Visibility plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef PLACE_LABEL_POPULATION_HPP
++#define PLACE_LABEL_POPULATION_HPP
++
++#include <cstdlib>
++
++inline int normalizePlaceLabelsMinimumPopulation(int population)
++{
++	static const int values[] = {100000, 500000, 1000000, 5000000};
++	auto distance = [](int left, int right) -> long long {
++		return std::llabs(static_cast<long long>(left) - static_cast<long long>(right));
++	};
++
++	int best = values[0];
++	long long bestDistance = distance(population, best);
++	for (int value : values)
++	{
++		const long long currentDistance = distance(population, value);
++		if (currentDistance < bestDistance)
++		{
++			best = value;
++			bestDistance = currentDistance;
++		}
++	}
++	return best;
++}
++
++#endif // PLACE_LABEL_POPULATION_HPP
+diff --git a/plugins/ObjectVisibility/src/test/CMakeLists.txt b/plugins/ObjectVisibility/src/test/CMakeLists.txt
+new file mode 100644
+index 0000000..1731dea
+--- /dev/null
++++ b/plugins/ObjectVisibility/src/test/CMakeLists.txt
+@@ -0,0 +1,10 @@
++set(CMAKE_INCLUDE_CURRENT_DIR ON)
++set(CMAKE_AUTOMOC ON)
++
++FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++
++ADD_EXECUTABLE(testPlaceLabelPopulation testPlaceLabelPopulation.cpp)
++TARGET_INCLUDE_DIRECTORIES(testPlaceLabelPopulation PRIVATE ${CMAKE_SOURCE_DIR}/plugins/ObjectVisibility/src)
++TARGET_LINK_LIBRARIES(testPlaceLabelPopulation Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testPlaceLabelPopulation testPlaceLabelPopulation)
++SET_TARGET_PROPERTIES(testPlaceLabelPopulation PROPERTIES FOLDER "plugins/ObjectVisibility/test")
+diff --git a/plugins/ObjectVisibility/src/test/testPlaceLabelPopulation.cpp b/plugins/ObjectVisibility/src/test/testPlaceLabelPopulation.cpp
+new file mode 100644
+index 0000000..b99213c
+--- /dev/null
++++ b/plugins/ObjectVisibility/src/test/testPlaceLabelPopulation.cpp
+@@ -0,0 +1,31 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "PlaceLabelPopulation.hpp"
++
++#include <limits>
++
++class TestPlaceLabelPopulation : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void selectsNearestThreshold()
++	{
++		QCOMPARE(normalizePlaceLabelsMinimumPopulation(1000000), 1000000);
++		QCOMPARE(normalizePlaceLabelsMinimumPopulation(300000), 100000);
++		QCOMPARE(normalizePlaceLabelsMinimumPopulation(std::numeric_limits<int>::max()), 5000000);
++	}
++
++	void handlesMinimumInteger()
++	{
++		QCOMPARE(normalizePlaceLabelsMinimumPopulation(std::numeric_limits<int>::min()), 100000);
++	}
++};
++
++QTEST_APPLESS_MAIN(TestPlaceLabelPopulation)
++#include "testPlaceLabelPopulation.moc"

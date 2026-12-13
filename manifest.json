@@ -5145,6 +5145,20 @@
         "plugins/SkyCultureMaker/src/test/CMakeLists.txt",
         "plugins/SkyCultureMaker/src/test/testScmArchiveExtractionPath.cpp"
       ]
+    },
+    {
+      "id": "0422",
+      "title": "Handle extreme place population settings",
+      "patch": "patches/0422-handle-extreme-place-population-settings.patch",
+      "report": "reports/0422-handle-extreme-place-population-settings.md",
+      "sha256": "700b27f31a845d9c9d2ec87e7e62041ccf705027717f4ab2778a4fdf7b312fe5",
+      "files": [
+        "plugins/ObjectVisibility/src/CMakeLists.txt",
+        "plugins/ObjectVisibility/src/ObjectVisibility.cpp",
+        "plugins/ObjectVisibility/src/PlaceLabelPopulation.hpp",
+        "plugins/ObjectVisibility/src/test/CMakeLists.txt",
+        "plugins/ObjectVisibility/src/test/testPlaceLabelPopulation.cpp"
+      ]
     }
   ]
 }

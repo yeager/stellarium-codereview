@@ -419,3 +419,4 @@ patches/0418-validate-supernova-peak-dates.patch
 patches/0419-reject-invalid-meteor-shower-years.patch
 patches/0420-reject-collinear-skculture-artwork-anchors.patch
 patches/0421-confine-skyculture-archive-extraction.patch
+patches/0422-handle-extreme-place-population-settings.patch
