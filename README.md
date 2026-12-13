@@ -443,3 +443,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0379 | Medium | [Validate texture decimation and output dimensions](reports/0379-validate-texture-decimation-and-size.md) | [patch](patches/0379-validate-texture-decimation-and-size.patch) |
 | 0380 | Low | [Reject out-of-range RemoteControl time requests](reports/0380-reject-out-of-range-remote-time.md) | [patch](patches/0380-reject-out-of-range-remote-time.patch) |
 | 0381 | Medium | [Normalize RemoteControl direction vectors safely](reports/0381-normalize-remote-view-vectors-safely.md) | [patch](patches/0381-normalize-remote-view-vectors-safely.patch) |
+| 0382 | Low | [Reject invalid custom-object directions](reports/0382-reject-invalid-custom-object-directions.md) | [patch](patches/0382-reject-invalid-custom-object-directions.patch) |

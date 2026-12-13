@@ -379,3 +379,4 @@ patches/0378-reject-gregorian-cutover-gap.patch
 patches/0379-validate-texture-decimation-and-size.patch
 patches/0380-reject-out-of-range-remote-time.patch
 patches/0381-normalize-remote-view-vectors-safely.patch
+patches/0382-reject-invalid-custom-object-directions.patch

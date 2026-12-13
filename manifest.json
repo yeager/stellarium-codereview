@@ -4626,6 +4626,20 @@
         "plugins/RemoteControl/include/RemoteControlVector.hpp",
         "plugins/RemoteControl/src/test/testRemoteControl.cpp"
       ]
+    },
+    {
+      "id": "0382",
+      "title": "Reject invalid custom-object directions",
+      "patch": "patches/0382-reject-invalid-custom-object-directions.patch",
+      "report": "reports/0382-reject-invalid-custom-object-directions.md",
+      "sha256": "6f2e84aeb73d71c3da749ec61b5b09d06530423b9cadabccd07aa89c2abfc90d",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/CustomObject.cpp",
+        "src/core/modules/CustomObjectDirection.hpp",
+        "src/core/modules/CustomObjectMgr.cpp",
+        "src/tests/testCustomObjectDirection.cpp"
+      ]
     }
   ]
 }

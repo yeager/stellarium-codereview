@@ -1,0 +1,159 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index c7b3ae4..8007c50 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -211,6 +211,7 @@ SET(stellarium_lib_SRCS
+      core/modules/CoordObject.cpp
+      core/modules/CoordObject.hpp
+      core/modules/CustomObject.cpp
++     core/modules/CustomObjectDirection.hpp
+      core/modules/CustomObject.hpp
+      core/modules/CustomObjectMgr.cpp
+      core/modules/CustomObjectMgr.hpp
+@@ -1221,6 +1222,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testCustomObjectJsonParser testCustomObjectJsonParser)
+      SET_TARGET_PROPERTIES(testCustomObjectJsonParser PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testCustomObjectDirection tests/testCustomObjectDirection.cpp)
++     TARGET_LINK_LIBRARIES(testCustomObjectDirection ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testCustomObjectDirection)
++     ADD_TEST(testCustomObjectDirection testCustomObjectDirection)
++     SET_TARGET_PROPERTIES(testCustomObjectDirection PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testObsListJsonParser tests/testObsListJsonParser.cpp)
+      TARGET_LINK_LIBRARIES(testObsListJsonParser ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testObsListJsonParser)
+diff --git a/src/core/modules/CustomObject.cpp b/src/core/modules/CustomObject.cpp
+index 291b8e8..db1cb86 100644
+--- a/src/core/modules/CustomObject.cpp
++++ b/src/core/modules/CustomObject.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "CustomObject.hpp"
++#include "CustomObjectDirection.hpp"
+ #include "Planet.hpp"
+ #include "StelObject.hpp"
+ #include "StelPainter.hpp"
+@@ -41,7 +42,11 @@ CustomObject::CustomObject(const QString& codesignation, const Vec3d& coordJ2000
+ 	, isMarker(isaMarker)
+ 	, objectType(isaMarker ? N_("custom marker") : N_("custom object"))
+ {
+-	XYZ.normalize();
++	if (!CustomObjectDirection::normalize(XYZ))
++	{
++		qWarning() << "CustomObject: rejected invalid coordinates for" << designation;
++		return;
++	}
+ 	initialized = true;
+ }
+ 
+diff --git a/src/core/modules/CustomObjectDirection.hpp b/src/core/modules/CustomObjectDirection.hpp
+new file mode 100644
+index 0000000..58b54fe
+--- /dev/null
++++ b/src/core/modules/CustomObjectDirection.hpp
+@@ -0,0 +1,30 @@
++#ifndef CUSTOMOBJECTDIRECTION_HPP
++#define CUSTOMOBJECTDIRECTION_HPP
++
++#include "VecMath.hpp"
++
++#include <algorithm>
++#include <cmath>
++
++namespace CustomObjectDirection
++{
++inline bool normalize(Vec3d& direction) noexcept
++{
++	if (!std::isfinite(direction[0]) || !std::isfinite(direction[1]) || !std::isfinite(direction[2]))
++		return false;
++
++	const double scale = std::max(std::abs(direction[0]), std::max(std::abs(direction[1]), std::abs(direction[2])));
++	if (scale == 0.0)
++		return false;
++
++	Vec3d normalized(direction[0] / scale, direction[1] / scale, direction[2] / scale);
++	const double norm = std::sqrt(normalized[0] * normalized[0] + normalized[1] * normalized[1] + normalized[2] * normalized[2]);
++	normalized[0] /= norm;
++	normalized[1] /= norm;
++	normalized[2] /= norm;
++	direction = normalized;
++	return true;
++}
++}
++
++#endif // CUSTOMOBJECTDIRECTION_HPP
+diff --git a/src/core/modules/CustomObjectMgr.cpp b/src/core/modules/CustomObjectMgr.cpp
+index af125e9..b44792e 100644
+--- a/src/core/modules/CustomObjectMgr.cpp
++++ b/src/core/modules/CustomObjectMgr.cpp
+@@ -302,10 +302,11 @@ void CustomObjectMgr::addCustomObject(const QString& designation, Vec3d coordina
+ 	{
+ 		CustomObjectP custObj(new CustomObject(designation, coordinates, isVisible));
+ 		if (custObj->initialized)
++		{
+ 			customObjects.append(custObj);
+-
+-		if (isVisible)
+-			countMarkers++;
++			if (isVisible)
++				countMarkers++;
++		}
+ 
+ 		emit StelApp::getInstance().getCore()->updateSearchLists();
+ 	}
+diff --git a/src/tests/testCustomObjectDirection.cpp b/src/tests/testCustomObjectDirection.cpp
+new file mode 100644
+index 0000000..701d23b
+--- /dev/null
++++ b/src/tests/testCustomObjectDirection.cpp
+@@ -0,0 +1,48 @@
++#include <QtTest>
++#include <limits>
++
++#include "core/modules/CustomObjectDirection.hpp"
++
++class TestCustomObjectDirection : public QObject
++{
++	Q_OBJECT
++private slots:
++	void normalizesLargeDirection();
++	void normalizesSubnormalDirection();
++	void rejectsInvalidDirections();
++};
++
++void TestCustomObjectDirection::normalizesLargeDirection()
++{
++	Vec3d direction(std::numeric_limits<double>::max(), -std::numeric_limits<double>::max(), std::numeric_limits<double>::max());
++	QVERIFY(CustomObjectDirection::normalize(direction));
++	QVERIFY(std::abs(direction.norm() - 1.0) < 1e-12);
++	QVERIFY(direction[0] > 0.0);
++	QVERIFY(direction[1] < 0.0);
++	QVERIFY(direction[2] > 0.0);
++}
++
++void TestCustomObjectDirection::normalizesSubnormalDirection()
++{
++	Vec3d direction(std::numeric_limits<double>::denorm_min(), 0.0, 0.0);
++	QVERIFY(CustomObjectDirection::normalize(direction));
++	QCOMPARE(direction[0], 1.0);
++	QCOMPARE(direction[1], 0.0);
++	QCOMPARE(direction[2], 0.0);
++}
++
++void TestCustomObjectDirection::rejectsInvalidDirections()
++{
++	Vec3d zero(0.0, 0.0, 0.0);
++	QVERIFY(!CustomObjectDirection::normalize(zero));
++	QCOMPARE(zero[0], 0.0);
++	QCOMPARE(zero[1], 0.0);
++	QCOMPARE(zero[2], 0.0);
++
++	Vec3d nonFinite(std::numeric_limits<double>::quiet_NaN(), 1.0, 0.0);
++	QVERIFY(!CustomObjectDirection::normalize(nonFinite));
++	QVERIFY(std::isnan(nonFinite[0]));
++}
++
++QTEST_GUILESS_MAIN(TestCustomObjectDirection)
++#include "testCustomObjectDirection.moc"
