@@ -392,3 +392,4 @@ patches/0391-validate-preset-sky-time-before-timezone-conversion.patch
 patches/0392-remove-dangling-constellation-style-callbacks.patch
 patches/0393-bind-location-permission-callbacks-to-manager-lifetime.patch
 patches/0394-reject-angle-measurement-points-outside-projection.patch
+patches/0395-compare-hips-versions-without-overflow.patch

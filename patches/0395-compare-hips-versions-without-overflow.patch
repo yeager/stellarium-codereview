@@ -1,0 +1,93 @@
+diff --git a/src/core/HipsVersion.hpp b/src/core/HipsVersion.hpp
+new file mode 100644
+index 0000000..58c132a
+--- /dev/null
++++ b/src/core/HipsVersion.hpp
+@@ -0,0 +1,31 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef HIPSVERSION_HPP
++#define HIPSVERSION_HPP
++
++#include <QString>
++#include <QStringList>
++
++inline bool isHipsAllskyDeprecated(const QString& versionString)
++{
++	const QStringList version = versionString.split('.');
++	if (version.size() < 2) return false;
++
++	bool majorOk = false;
++	bool minorOk = false;
++	const qlonglong major = version[0].toLongLong(&majorOk);
++	const qlonglong minor = version[1].toLongLong(&minorOk);
++	if (!majorOk || !minorOk || major < 0 || minor < 0) return false;
++
++	return major > 1 || (major == 1 && minor >= 4);
++}
++
++#endif // HIPSVERSION_HPP
+diff --git a/src/core/StelHips.cpp b/src/core/StelHips.cpp
+index 6106f21..52b01b9 100644
+--- a/src/core/StelHips.cpp
++++ b/src/core/StelHips.cpp
+@@ -37,6 +37,7 @@
+ #include "HipsTileFormat.hpp"
+ #include "HipsPropertyLine.hpp"
+ #include "HipsReleaseVersion.hpp"
++#include "HipsVersion.hpp"
+ 
+ #include <QNetworkReply>
+ #include <QTimeLine>
+@@ -314,12 +315,9 @@ bool HipsSurvey::getAllsky()
+ 	if (properties.isEmpty()) return false;
+ 
+ 	// Allsky is deprecated after version 1.4.
+-	if (properties.contains("hips_version")) {
+-		QStringList version = properties["hips_version"].toString().split(".");
+-		if ((version.size() >= 2) && (version[0].toInt() * 100 + version[1].toInt() >= 104)) {
+-			noAllsky = true;
+-			return true;
+-		}
++	if (properties.contains("hips_version") && isHipsAllskyDeprecated(properties["hips_version"].toString())) {
++		noAllsky = true;
++		return true;
+ 	}
+ 
+ 	if (!networkReply)
+diff --git a/src/tests/testHipsPropertyLine.cpp b/src/tests/testHipsPropertyLine.cpp
+index ff3a907..242775a 100644
+--- a/src/tests/testHipsPropertyLine.cpp
++++ b/src/tests/testHipsPropertyLine.cpp
+@@ -1,5 +1,6 @@
+ #include "core/HipsPropertyLine.hpp"
+ #include "core/HipsReleaseVersion.hpp"
++#include "core/HipsVersion.hpp"
+ 
+ #include <QtTest/QtTest>
+ 
+@@ -40,6 +41,16 @@ private slots:
+ 		QCOMPARE(static_cast<int>(firstRelease), static_cast<int>(secondRelease));
+ 		QVERIFY(hipsReleaseCacheVersion(firstRelease) != hipsReleaseCacheVersion(secondRelease));
+ 	}
++
++	void detectsDeprecatedHipsVersionsWithoutOverflow()
++	{
++		QVERIFY(!isHipsAllskyDeprecated("1.3"));
++		QVERIFY(isHipsAllskyDeprecated("1.4"));
++		QVERIFY(isHipsAllskyDeprecated("2.0"));
++		QVERIFY(isHipsAllskyDeprecated("21474837.0"));
++		QVERIFY(!isHipsAllskyDeprecated("invalid.4"));
++		QVERIFY(!isHipsAllskyDeprecated("1.-4"));
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestHipsPropertyLine)

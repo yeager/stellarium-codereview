@@ -4790,6 +4790,18 @@
         "plugins/AngleMeasure/src/AngleMeasureGeometry.hpp",
         "plugins/AngleMeasure/src/test/testAngleMeasureGeometry.cpp"
       ]
+    },
+    {
+      "id": "0395",
+      "title": "Compare HiPS versions without overflow",
+      "patch": "patches/0395-compare-hips-versions-without-overflow.patch",
+      "report": "reports/0395-compare-hips-versions-without-overflow.md",
+      "sha256": "7982ce2bd1c15ace8b4098395ce3f111e4699a9b40c38b2ea3d418a032ef918d",
+      "files": [
+        "src/core/HipsVersion.hpp",
+        "src/core/StelHips.cpp",
+        "src/tests/testHipsPropertyLine.cpp"
+      ]
     }
   ]
 }
