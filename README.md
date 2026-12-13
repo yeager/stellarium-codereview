@@ -379,4 +379,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0316 | High | [Ignore empty great-circle loops](reports/0316-ignore-empty-great-circle-loops.md) | [patch](patches/0316-ignore-empty-great-circle-loops.patch) |
 | 0317 | High | [Handle empty convex polygon operations](reports/0317-handle-empty-convex-polygon-operations.md) | [patch](patches/0317-handle-empty-convex-polygon-operations.patch) |
 | 0318 | Medium | [Include all directions in star search bounds](reports/0318-include-all-star-search-directions.md) | [patch](patches/0318-include-all-star-search-directions.patch) |
+| 0319 | High | [Validate star catalog zone tables](reports/0319-validate-star-catalog-zone-tables.md) | [patch](patches/0319-validate-star-catalog-zone-tables.patch) |
 </details>

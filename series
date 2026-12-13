@@ -316,3 +316,4 @@ patches/0315-ignore-short-painter-paths.patch
 patches/0316-ignore-empty-great-circle-loops.patch
 patches/0317-handle-empty-convex-polygon-operations.patch
 patches/0318-include-all-star-search-directions.patch
+patches/0319-validate-star-catalog-zone-tables.patch

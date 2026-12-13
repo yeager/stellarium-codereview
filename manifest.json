@@ -3873,6 +3873,18 @@
         "src/core/modules/StarMgrSearchRegion.hpp",
         "src/tests/testStarCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0319",
+      "title": "Validate star catalog zone tables",
+      "patch": "patches/0319-validate-star-catalog-zone-tables.patch",
+      "report": "reports/0319-validate-star-catalog-zone-tables.md",
+      "sha256": "3046f647586a42b069e7d0010cea1f66182f5ab804cb8b00e94848f4f62397fb",
+      "files": [
+        "src/core/modules/StarCatalogZoneTable.hpp",
+        "src/core/modules/ZoneArray.cpp",
+        "src/tests/testStarCatalogRecords.cpp"
+      ]
     }
   ]
 }
