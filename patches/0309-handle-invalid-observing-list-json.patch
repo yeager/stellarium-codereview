@@ -1,0 +1,173 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index c8114df..36d873f 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1143,6 +1143,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testAsteroidElementsParser testAsteroidElementsParser)
+      SET_TARGET_PROPERTIES(testAsteroidElementsParser PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testObsListJsonParser tests/testObsListJsonParser.cpp)
++     TARGET_LINK_LIBRARIES(testObsListJsonParser ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testObsListJsonParser)
++     ADD_TEST(testObsListJsonParser testObsListJsonParser)
++     SET_TARGET_PROPERTIES(testObsListJsonParser PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testCatalogUpdateFrequency tests/testCatalogUpdateFrequency.cpp)
+      TARGET_LINK_LIBRARIES(testCatalogUpdateFrequency ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testCatalogUpdateFrequency)
+diff --git a/src/gui/ObsListDialog.cpp b/src/gui/ObsListDialog.cpp
+index 8149e7a..0c7c796 100644
+--- a/src/gui/ObsListDialog.cpp
++++ b/src/gui/ObsListDialog.cpp
+@@ -39,6 +39,7 @@
+ #include "StelJsonParser.hpp"
+ #include "StelUtils.hpp"
+ #include "ObsListDialog.hpp"
++#include "ObsListJsonParser.hpp"
+ #include "LabelMgr.hpp"
+ 
+ #include "ui_obsListDialog.h"
+@@ -155,24 +156,32 @@ void ObsListDialog::createDialogContent()
+ 			   << QDir::toNativeSeparators(observingListJsonPath);
+ 		return;
+ 	}
+-	if (jsonFile.size() > 0) {
+-		jsonMap = StelJsonParser::parse(jsonFile.readAll()).toMap();
+-		observingLists = jsonMap.value(KEY_OBSERVING_LISTS).toMap();
++	bool initializeNewList = jsonFile.size() == 0;
++	bool validStoredList = true;
++	if (!initializeNewList)
++	{
++		QString parseError;
++		if (ObsListJsonParser::parse(jsonFile.readAll(), jsonMap, parseError))
++			observingLists = jsonMap.value(KEY_OBSERVING_LISTS).toMap();
++		else
++		{
++			validStoredList = false;
++			initializeNewList = true;
++			qCWarning(ObsLists) << "[ObservingList] Invalid list file; using an in-memory empty list:" << parseError;
++		}
+ 	}
+-	else
++	if (initializeNewList)
+ 	{
+-		// begin with empty maps
++		// Use a temporary empty list. A malformed existing file is left untouched
++		// until the user explicitly saves a list.
+ 		const QString olud=QUuid::createUuid().toString();
+ 		jsonMap = { {KEY_SHORT_NAME       , SHORT_NAME_VALUE},
+ 			    {KEY_VERSION          , FILE_VERSION},
+ 			    {KEY_DEFAULT_LIST_OLUD, olud}};
+ 		observingLists = QMap<QString, QVariant>();
+-		// Create one default empty list
+-		// Creation date
+ 		const double JD = StelUtils::getJDFromSystem();
+ 		const QString listCreationDate = StelUtils::julianDayToISO8601String(JD + core->getUTCOffset(JD) / 24.).replace("T", " ");
+ 		QVariantMap emptyList = {
+-			// Name, description, current date for the list, current sorting
+ 			{KEY_NAME,          qc_("new list", "default name for observing list if none is available")},
+ 			{KEY_DESCRIPTION,   QString()},
+ 			{KEY_SORTING,       QString()},
+@@ -187,7 +196,7 @@ void ObsListDialog::createDialogContent()
+ 
+ 	// For no regression we must take into account the legacy bookmarks file
+ 	QFile jsonBookmarksFile(bookmarksJsonPath);
+-	if (jsonBookmarksFile.exists())
++	if (jsonBookmarksFile.exists() && validStoredList)
+ 	{
+ 		//qCDebug(ObsLists) << "Old Bookmarks found: Try if we need to process/import them";
+ 		if (!checkIfBookmarksListExists())
+diff --git a/src/gui/ObsListJsonParser.hpp b/src/gui/ObsListJsonParser.hpp
+new file mode 100644
+index 0000000..53cb98a
+--- /dev/null
++++ b/src/gui/ObsListJsonParser.hpp
+@@ -0,0 +1,41 @@
++#ifndef OBSLISTJSONPARSER_HPP
++#define OBSLISTJSONPARSER_HPP
++
++#include "StelJsonParser.hpp"
++
++#include <QString>
++#include <QVariantMap>
++#include <stdexcept>
++
++namespace ObsListJsonParser
++{
++inline bool parse(const QByteArray& data, QVariantMap& root, QString& error)
++{
++	try
++	{
++		const QVariant parsed = StelJsonParser::parse(data);
++		if (!parsed.canConvert<QVariantMap>())
++		{
++			error = QStringLiteral("root value is not an object");
++			return false;
++		}
++
++		const QVariantMap parsedRoot = parsed.toMap();
++		if (!parsedRoot.value(QStringLiteral("observingLists")).canConvert<QVariantMap>())
++		{
++			error = QStringLiteral("observingLists is missing or is not an object");
++			return false;
++		}
++
++		root = parsedRoot;
++		return true;
++	}
++	catch (const std::runtime_error& exception)
++	{
++		error = QString::fromLocal8Bit(exception.what());
++		return false;
++	}
++}
++}
++
++#endif
+diff --git a/src/tests/testObsListJsonParser.cpp b/src/tests/testObsListJsonParser.cpp
+new file mode 100644
+index 0000000..5a068f4
+--- /dev/null
++++ b/src/tests/testObsListJsonParser.cpp
+@@ -0,0 +1,41 @@
++#include "gui/ObsListJsonParser.hpp"
++
++#include <QtTest>
++
++class TestObsListJsonParser : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void parsesAnObservingListDocument();
++	void rejectsMalformedAndUnexpectedDocuments();
++};
++
++void TestObsListJsonParser::parsesAnObservingListDocument()
++{
++	QVariantMap root;
++	QString error;
++	QVERIFY(ObsListJsonParser::parse(R"({"observingLists":{"id":{"name":"Favorites"}}})", root, error));
++	QCOMPARE(root.value(QStringLiteral("observingLists")).toMap().size(), 1);
++}
++
++void TestObsListJsonParser::rejectsMalformedAndUnexpectedDocuments()
++{
++	const QList<QByteArray> invalid = {
++		QByteArrayLiteral("{"),
++		QByteArrayLiteral("[]"),
++		QByteArrayLiteral("{}"),
++		QByteArrayLiteral(R"({"observingLists":[]})")
++	};
++	for (const QByteArray& data : invalid)
++	{
++		QVariantMap root{{QStringLiteral("preserved"), true}};
++		QString error;
++		QVERIFY(!ObsListJsonParser::parse(data, root, error));
++		QVERIFY(!error.isEmpty());
++		QVERIFY(root.value(QStringLiteral("preserved")).toBool());
++	}
++}
++
++QTEST_GUILESS_MAIN(TestObsListJsonParser)
++#include "testObsListJsonParser.moc"

@@ -3754,6 +3754,19 @@
         "src/core/modules/SolarSystem.cpp",
         "src/tests/testAsteroidElementsParser.cpp"
       ]
+    },
+    {
+      "id": "0309",
+      "title": "Handle invalid observing list JSON",
+      "patch": "patches/0309-handle-invalid-observing-list-json.patch",
+      "report": "reports/0309-handle-invalid-observing-list-json.md",
+      "sha256": "d104266045a88f35441b76c6b16a61c3fbb4d211543a71d7c20f0d41263fcb91",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/gui/ObsListDialog.cpp",
+        "src/gui/ObsListJsonParser.hpp",
+        "src/tests/testObsListJsonParser.cpp"
+      ]
     }
   ]
 }

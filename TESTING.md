@@ -786,3 +786,11 @@ For asteroid epoch table validation, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testAsteroidElementsParser stellarium
 "$STELLARIUM_BUILD_DIR/src/testAsteroidElementsParser"
 ```
+
+
+For observing list JSON validation, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testObsListJsonParser stellarium
+"$STELLARIUM_BUILD_DIR/src/testObsListJsonParser"
+```
