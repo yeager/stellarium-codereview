@@ -511,3 +511,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0447 | Medium | [Normalize invalid movement durations](reports/0447-normalize-invalid-movement-durations.md) | [patch](patches/0447-normalize-invalid-movement-durations.patch) |
 | 0448 | Medium | [Fix old-style landscape opacity sampling](reports/0448-fix-landscape-opacity-pixel-sampling.md) | [patch](patches/0448-fix-landscape-opacity-pixel-sampling.patch) |
 | 0449 | Medium | [Preserve digits in MPC minor-planet names](reports/0449-preserve-mpc-minor-planet-name-digits.md) | [patch](patches/0449-preserve-mpc-minor-planet-name-digits.patch) |
+| 0450 | Medium | [Reject non-finite angle conversions](reports/0450-reject-nonfinite-angle-parsing.md) | [patch](patches/0450-reject-nonfinite-angle-parsing.patch) |
+| 0451 | Medium | [Cap MPC comet orbit validity before conversion](reports/0451-cap-mpc-comet-orbit-validity.md) | [patch](patches/0451-cap-mpc-comet-orbit-validity.patch) |

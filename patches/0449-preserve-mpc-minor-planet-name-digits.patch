@@ -56,11 +56,11 @@
  	double value = 42.0;
 --- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
 +++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
-@@ -40,6 +40,7 @@
- 	void testMpcQueryCountdownResets();
+@@ -40,3 +40,4 @@
  	void testMpcPerihelionDateValidation();
  	void testMpcOrbitalNumbersMustBeFinite();
 +	void testMpcImportPreservesDigitsInNames();
+ 	void testManualImportColorRejectsNonFiniteChannels();
  };
  
  #endif // TESTSOLARSYSTEMEDITOR_HPP

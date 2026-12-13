@@ -1,0 +1,91 @@
+--- a/src/core/StelUtils.cpp
++++ b/src/core/StelUtils.cpp
+@@ -696,25 +696,37 @@
+ 		double d = 0;
+ 		double m = 0;
+ 		double s = 0;
++		const auto parseFinite = [](const QString& text, double& value)
++		{
++			bool conversionOk = false;
++			const double parsedValue = text.toDouble(&conversionOk);
++			if (!conversionOk || !std::isfinite(parsedValue))
++				return false;
++			value = parsedValue;
++			return true;
++		};
+ 		ushort hd = caps.at(5).isEmpty() ? 'd' : caps.at(5).toLower().at(0).unicode();
+ 		QString pointStr = caps.at(9).toUpper() + " ";
+ 		if( caps.at(7) != "" )
+ 		{
+ 			// [dh, degs], [m] and s entries at 4, 5, 6, 7
+-			d = caps.at(4).toDouble();
+-			m = caps.at(6).toDouble();
+-			s = caps.at(7).toDouble();
++			if ((!caps.at(4).isEmpty() && !parseFinite(caps.at(4), d)) ||
++			    (!caps.at(6).isEmpty() && !parseFinite(caps.at(6), m)) ||
++			    !parseFinite(caps.at(7), s))
++				return -0.0;
+ 		}
+ 		else if( caps.at(8) != "" )
+ 		{
+ 			// [dh, degs] and m entries at 4, 5, 8
+-			d = caps.at(4).toDouble();
+-			m = caps.at(8).toDouble();
++			if ((!caps.at(4).isEmpty() && !parseFinite(caps.at(4), d)) || !parseFinite(caps.at(8), m))
++				return -0.0;
+ 		}
+ 		else if( caps.at(2) != "" )
+ 		{
+ 			// some value at 2, dh|m|s at 3
+-			double x = caps.at(2).toDouble();
++			double x = 0.0;
++			if (!parseFinite(caps.at(2), x))
++				return -0.0;
+ 			QString sS = caps.at(3) + caps.at(9);
+ 			switch( sS.length() )
+ 			{
+@@ -799,9 +811,12 @@
+ 			h2d = 15;
+ 		}
+ 		double deg = (d + (m/60) + (s/3600))*h2d*sgn;
++		const double radians = deg * (M_PI / 180.0);
++		if (!std::isfinite(deg) || !std::isfinite(radians))
++			return -0.0;
+ 		if (ok)
+ 			*ok = true;
+-		return deg * 2 * M_PI / 360.;
++		return radians;
+ 	}
+ 
+ 	qDebug() << "getDecAngle failed to parse angle string: " << str;
+--- a/src/tests/testConversions.cpp
++++ b/src/tests/testConversions.cpp
+@@ -24,6 +24,7 @@
+ #include <QtGlobal>
+ #include <QVariantList>
+ #include <QMap>
++#include <cmath>
+ 
+ #include "StelUtils.hpp"
+ 
+@@ -806,6 +807,20 @@
+ 	ok = true;
+ 	QCOMPARE(StelUtils::getDecAngle("12hN", &ok), 0.0);
+ 	QVERIFY(!ok);
++
++	const QString hugeDigits(400, QLatin1Char('9'));
++	for (const QString& coordinate : {hugeDigits + "d", hugeDigits + "h", "12d " + hugeDigits + "m", "12d " + hugeDigits + "s"})
++	{
++		ok = true;
++		const double angle = StelUtils::getDecAngle(coordinate, &ok);
++		QVERIFY2(!ok, qPrintable(coordinate.left(24)));
++		QVERIFY(std::isfinite(angle));
++	}
++
++	ok = false;
++	const double finiteLargeAngle = StelUtils::getDecAngle(QString(300, QLatin1Char('9')) + "d", &ok);
++	QVERIFY(ok);
++	QVERIFY(std::isfinite(finiteLargeAngle));
+ }
+ 
+ void TestConversions::testHMSToHours()

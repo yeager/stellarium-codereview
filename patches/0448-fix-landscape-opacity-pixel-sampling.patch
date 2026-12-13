@@ -1,11 +1,9 @@
 --- a/src/core/modules/Landscape.cpp
 +++ b/src/core/modules/Landscape.cpp
-@@ -42,6 +42,8 @@
- #include <QOpenGLShaderProgram>
- #include <QOpenGLVertexArrayObject>
+@@ -45,5 +45,6 @@
  #include <limits>
 +#include <algorithm>
-+#include <cmath>
+ #include <cmath>
  
  namespace
  {
@@ -48,14 +46,11 @@
  	// This makes polygons stick in all directions on large FoV in some projections.
 --- a/src/tests/testLandscapeOldStyle.cpp
 +++ b/src/tests/testLandscapeOldStyle.cpp
-@@ -19,6 +19,7 @@
- 
+@@ -20,3 +20,4 @@
  private slots:
  	void testSideRepeatCount();
 +	void testSideTexturePixelX();
  	void testSideDefinition();
- };
- 
 @@ -49,3 +50,13 @@
  }
  

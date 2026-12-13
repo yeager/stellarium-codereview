@@ -25,18 +25,13 @@
  	// Classical Kuiper belt objects [https://en.wikipedia.org/wiki/Classical_Kuiper_belt_object]
 --- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
 +++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
-@@ -27,6 +27,7 @@
- #include "MpcNumberValidation.hpp"
- 
+@@ -31,2 +31,3 @@
  #include <limits>
 +#include <cmath>
- 
- QTEST_GUILESS_MAIN(TestSolarSystemEditor)
- 
-@@ -185,4 +186,11 @@
+ #include <QFile>
+@@ -189,3 +189,10 @@
  		QCOMPARE(value, 42.0);
  	}
- 
 +	QVERIFY(isMpcPlutinoSemiMajorAxis(39.0));
 +	QVERIFY(isMpcPlutinoSemiMajorAxis(39.5));
 +	QVERIFY(isMpcPlutinoSemiMajorAxis(std::nextafter(40.0, 39.0)));

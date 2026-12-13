@@ -1,0 +1,86 @@
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -21,6 +21,7 @@
+ #include "SolarSystemEditor.hpp"
+ #include "MpcOrbitDate.hpp"
+ #include "MpcNumberValidation.hpp"
++#include "MpcCometOrbitValidity.hpp"
+ #include "SolarSystemManagerWindow.hpp"
+ 
+ #include "StelUtils.hpp"
+@@ -972,11 +973,7 @@
+ 	if (eccentricity < 1.0)
+ 	{
+ 		// Heafner, Fundamental Ephemeris Computations, p.71
+-		const double mu=(0.01720209895*0.01720209895); // GAUSS_GRAV_CONST^2
+-		const double a=perihelionDistance/(1.-eccentricity); // semimajor axis.
+-		const double meanMotion=std::sqrt(mu/(a*a*a)); // radians/day
+-		double period=M_PI*2.0 / meanMotion; // period, days
+-		result.insert("orbit_good", qMin(1000, static_cast<int>(std::floor(0.5*period)))); // validity for elliptical osculating elements, days. Goes from aphel to next aphel or max 1000 days.
++		result.insert("orbit_good", mpcCometOrbitValidityDays(perihelionDistance, eccentricity)); // validity for elliptical osculating elements, days.
+ 	}
+ 	else
+ 		result.insert("orbit_good", 1000); // default validity for osculating elements, days
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -26,4 +26,5 @@
+ #include "MpcOrbitDate.hpp"
+ #include "MpcNumberValidation.hpp"
++#include "MpcCometOrbitValidity.hpp"
+ #include "ManualImportColor.hpp"
+ #include "SolarSystemFileCopy.hpp"
+@@ -179,6 +180,12 @@
+ 	QCOMPARE(SolarSystemEditor::normalizeMpcMinorPlanetName("Cruithne   20100822"), QString("Cruithne"));
+ }
+ 
++void TestSolarSystemEditor::testMpcCometOrbitValidityCapsExtremePeriods()
++{
++	QCOMPARE(mpcCometOrbitValidityDays(1.0, 0.5), 516);
++	QCOMPARE(mpcCometOrbitValidityDays(99.0, 0.999999), 1000);
++}
++
+ void TestSolarSystemEditor::testMpcOrbitalNumbersMustBeFinite()
+ {
+ 	double value = 42.0;
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+@@ -41,4 +41,5 @@
+ 	void testMpcPerihelionDateValidation();
+ 	void testMpcOrbitalNumbersMustBeFinite();
+ 	void testMpcImportPreservesDigitsInNames();
++	void testMpcCometOrbitValidityCapsExtremePeriods();
+ 	void testManualImportColorRejectsNonFiniteChannels();
+ };
+ 
+--- /dev/null
++++ b/plugins/SolarSystemEditor/src/MpcCometOrbitValidity.hpp
+@@ -0,0 +1,29 @@
++/*
++ * Stellarium Solar System Editor plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef MPCCOMETORBITVALIDITY_HPP
++#define MPCCOMETORBITVALIDITY_HPP
++
++#include <algorithm>
++#include <cmath>
++
++inline int mpcCometOrbitValidityDays(double perihelionDistance, double eccentricity)
++{
++	constexpr int maximumValidityDays = 1000;
++	constexpr double gaussianGravitationalConstantSquared = 0.01720209895 * 0.01720209895;
++	const double semiMajorAxis = perihelionDistance / (1.0 - eccentricity);
++	const double maximumSemiMajorAxis = std::cbrt(gaussianGravitationalConstantSquared *
++												 (maximumValidityDays / M_PI) * (maximumValidityDays / M_PI));
++	if (!std::isfinite(semiMajorAxis) || semiMajorAxis >= maximumSemiMajorAxis)
++		return maximumValidityDays;
++
++	const double halfPeriod = M_PI * std::sqrt((semiMajorAxis * semiMajorAxis * semiMajorAxis) /
++											 gaussianGravitationalConstantSquared);
++	if (!std::isfinite(halfPeriod))
++		return maximumValidityDays;
++	return std::min(maximumValidityDays, static_cast<int>(std::floor(halfPeriod)));
++}
++
++#endif // MPCCOMETORBITVALIDITY_HPP

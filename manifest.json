@@ -1939,7 +1939,7 @@
       "title": "Prevent Exoplanet update interval overflow",
       "patch": "patches/0162-prevent-exoplanet-update-interval-overflow.patch",
       "report": "reports/0162-prevent-exoplanet-update-interval-overflow.md",
-      "sha256": "a71de5818a682e16d0fd453811de5c74d094e3bc3b64e998f36c0a390baa4db5",
+      "sha256": "5b9cefc2971f361aa8c6386c16996298a991e9ac1191490881291f89e75c6590",
       "files": [
         "plugins/Exoplanets/src/CMakeLists.txt",
         "plugins/Exoplanets/src/ExoplanetUpdateSchedule.hpp",
@@ -5416,7 +5416,7 @@
       "title": "Avoid overflow in MPC semimajor-axis classification",
       "patch": "patches/0445-avoid-mpc-semimajor-axis-cast-overflow.patch",
       "report": "reports/0445-avoid-mpc-semimajor-axis-cast-overflow.md",
-      "sha256": "bf5783d910de2734cd65ec5ec492dcf1227037a38621c5108f50a2567aacc4f2",
+      "sha256": "ed3153bcc149eaf13e39b470f77d83adc28357856b23530f1e63e7b00554a5a8",
       "files": [
         "plugins/SolarSystemEditor/src/MpcNumberValidation.hpp",
         "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
@@ -5449,7 +5449,7 @@
       "title": "Fix old-style landscape opacity sampling",
       "patch": "patches/0448-fix-landscape-opacity-pixel-sampling.patch",
       "report": "reports/0448-fix-landscape-opacity-pixel-sampling.md",
-      "sha256": "5570d8806f321abdff9b4360b06441167087af9a9f558d6c535c9e3c601075dd",
+      "sha256": "1f74c8b4ff274d660b4f485e2e5928961e37180257f56dd7fe27b8ee4e7c4b75",
       "files": [
         "src/core/modules/Landscape.cpp",
         "src/core/modules/Landscape.hpp",
@@ -5461,12 +5461,36 @@
       "title": "Preserve digits in MPC minor-planet names",
       "patch": "patches/0449-preserve-mpc-minor-planet-name-digits.patch",
       "report": "reports/0449-preserve-mpc-minor-planet-name-digits.md",
-      "sha256": "6893e1d5d06dc24159f9568f00cd7bb4f6723ce34c66d93c396173e346293280",
+      "sha256": "a6200e7f5d7c71cd6c01bbc3cdb63fe3cb679a9429ae542a7787ac1b5347e5b0",
       "files": [
         "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
         "plugins/SolarSystemEditor/src/SolarSystemEditor.hpp",
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
+      ]
+    },
+    {
+      "id": "0450",
+      "title": "Reject non-finite angle conversions",
+      "patch": "patches/0450-reject-nonfinite-angle-parsing.patch",
+      "report": "reports/0450-reject-nonfinite-angle-parsing.md",
+      "sha256": "ab8ecde8cd5d07096edee147dec7602ea7c19ec5edfad81907192616e3b95520",
+      "files": [
+        "src/core/StelUtils.cpp",
+        "src/tests/testConversions.cpp"
+      ]
+    },
+    {
+      "id": "0451",
+      "title": "Cap MPC comet orbit validity before conversion",
+      "patch": "patches/0451-cap-mpc-comet-orbit-validity.patch",
+      "report": "reports/0451-cap-mpc-comet-orbit-validity.md",
+      "sha256": "ecba30398caa17b89d3be1ff0aad3181519868695ef9171788fc57f70db8548b",
+      "files": [
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp",
+        "plugins/SolarSystemEditor/src/MpcCometOrbitValidity.hpp"
       ]
     }
   ]

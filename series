@@ -447,3 +447,5 @@ patches/0446-ignore-cancelled-satellite-file-selection.patch
 patches/0447-normalize-invalid-movement-durations.patch
 patches/0448-fix-landscape-opacity-pixel-sampling.patch
 patches/0449-preserve-mpc-minor-planet-name-digits.patch
+patches/0450-reject-nonfinite-angle-parsing.patch
+patches/0451-cap-mpc-comet-orbit-validity.patch

@@ -2,14 +2,14 @@ diff --git a/plugins/Exoplanets/src/CMakeLists.txt b/plugins/Exoplanets/src/CMak
 index 9cb76f8af640e9b6e7cfc900f66c1db4fa4b3bfc..7719b52acb13cdbe5d5caf307429abd5f9db821b 100644
 --- a/plugins/Exoplanets/src/CMakeLists.txt
 +++ b/plugins/Exoplanets/src/CMakeLists.txt
-@@ -46,3 +46,7 @@ ADD_DEPENDENCIES(AllStaticPlugins Exoplanets-static)
+@@ -46,3 +46,6 @@ ADD_DEPENDENCIES(AllStaticPlugins Exoplanets-static)
  
  SET_TARGET_PROPERTIES(Exoplanets-static PROPERTIES FOLDER "plugins/Exoplanets")
  
 +IF(ENABLE_TESTING)
 +     ADD_SUBDIRECTORY(test)
 +ENDIF(ENABLE_TESTING)
-+
+
 diff --git a/plugins/Exoplanets/src/ExoplanetUpdateSchedule.hpp b/plugins/Exoplanets/src/ExoplanetUpdateSchedule.hpp
 new file mode 100644
 index 0000000000000000000000000000000000000000..d77701f32e1974061301a543b414d222283c2fe7
