@@ -4285,6 +4285,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0354",
+      "title": "Validate serialized convex polygons",
+      "patch": "patches/0354-validate-serialized-convex-polygons.patch",
+      "report": "reports/0354-validate-serialized-convex-polygons.md",
+      "sha256": "a0578d6dad3c2264c01d6eb5e5532b433ecaa26b8647dc0240203c20346c8236",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

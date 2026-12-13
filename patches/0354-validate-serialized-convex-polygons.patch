@@ -1,0 +1,85 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index 7d60b82..efbb3ac 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -1139,6 +1139,20 @@ SphericalRegionP SphericalConvexPolygon::deserialize(QDataStream& in)
+ 		in.setStatus(QDataStream::ReadCorruptData);
+ 		return SphericalRegionP();
+ 	}
++	for (const Vec3d& vertex : contour)
++	{
++		if (!std::isfinite(vertex[0]) || !std::isfinite(vertex[1]) || !std::isfinite(vertex[2]) ||
++		    !qFuzzyCompare(vertex.normSquared(), 1.0))
++		{
++			in.setStatus(QDataStream::ReadCorruptData);
++			return SphericalRegionP();
++		}
++	}
++	if (!SphericalConvexPolygon::checkValidContour(contour))
++	{
++		in.setStatus(QDataStream::ReadCorruptData);
++		return SphericalRegionP();
++	}
+ 	return SphericalRegionP(new SphericalConvexPolygon(contour));
+ }
+ 
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index 57fb4d1..f3fe187 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -647,6 +647,42 @@ void TestStelSphericalGeometry::testEmptyConvexPolygonStreamRoundTrip()
+ 	QVERIFY(malformedRegion.isNull());
+ }
+ 
++void TestStelSphericalGeometry::testInvalidSerializedConvexPolygonIsRejected()
++{
++	QByteArray data;
++	QDataStream output(&data, QIODevice::WriteOnly);
++	output << static_cast<quint8>(SphericalRegion::ConvexPolygon)
++	       << QVector<Vec3d>{Vec3d(0.0, 0.0, 0.0), Vec3d(1.0, 0.0, 0.0), Vec3d(0.0, 1.0, 0.0)};
++
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++	QDataStream input(&buffer);
++	SphericalRegionP region = AllSkySphericalRegion::staticInstance;
++	input >> region;
++
++	QCOMPARE(input.status(), QDataStream::ReadCorruptData);
++	QVERIFY(region.isNull());
++}
++
++void TestStelSphericalGeometry::testValidConvexPolygonStreamRoundTrip()
++{
++	const SphericalRegionP original(new SphericalConvexPolygon(bigSquareConvex));
++	QByteArray data;
++	QDataStream output(&data, QIODevice::WriteOnly);
++	output << original;
++
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++	QDataStream input(&buffer);
++	SphericalRegionP restored;
++	input >> restored;
++
++	QCOMPARE(input.status(), QDataStream::Ok);
++	QVERIFY(!restored.isNull());
++	QCOMPARE(restored->getType(), SphericalRegion::ConvexPolygon);
++	QCOMPARE(restored->getArea(), original->getArea());
++}
++
+ void TestStelSphericalGeometry::testLoadingRejectsInvalidTextureCoordinateComponents()
+ {
+ 	const QByteArray invalidX = "{\"worldCoords\":[[[0,0],[10,0],[10,10]]],\"textureCoords\":[[[\"bad\",0],[1,0],[1,1]]]}";
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index 9026be6..c2e5c1f 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -63,6 +63,8 @@ private slots:
+ 	void testInvalidSerializedPointsAreRejected();
+ 	void testInvalidSerializedCapsAreRejected();
+ 	void testEmptyConvexPolygonStreamRoundTrip();
++	void testInvalidSerializedConvexPolygonIsRejected();
++	void testValidConvexPolygonStreamRoundTrip();
+ 	void testLoadingRejectsNonFiniteTextureCoordinates();
+ 	void testUnsupportedRegionOperatorsAreRejectedOnQt6();
+ 	void testLoadingRejectsInvalidTextureCoordinateComponents();
