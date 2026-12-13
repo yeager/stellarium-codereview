@@ -3965,6 +3965,17 @@
         "plugins/TextUserInterface/src/TuiNodeDateTime.cpp",
         "plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp"
       ]
+    },
+    {
+      "id": "0327",
+      "title": "Allow numeric entry for all TUI date fields",
+      "patch": "patches/0327-allow-numeric-entry-for-all-tui-date-fields.patch",
+      "report": "reports/0327-allow-numeric-entry-for-all-tui-date-fields.md",
+      "sha256": "ac881e536d38af0d99235a9daa3f0e7d0875e74f3c3f7d8b763390398f19403c",
+      "files": [
+        "plugins/TextUserInterface/src/TuiNodeDateTime.cpp",
+        "plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp"
+      ]
     }
   ]
 }

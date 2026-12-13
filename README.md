@@ -388,3 +388,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0324 | Medium | [Handle short triangle fans](reports/0324-handle-short-triangle-fans.md) | [patch](patches/0324-handle-short-triangle-fans.patch) |
 | 0325 | Medium | [Keep search selection in range](reports/0325-keep-search-selection-in-range.md) | [patch](patches/0325-keep-search-selection-in-range.patch) |
 | 0326 | Medium | [Advance TUI months across year boundaries](reports/0326-advance-tui-month-across-year-boundary.md) | [patch](patches/0326-advance-tui-month-across-year-boundary.patch) |
+| 0327 | Medium | [Allow numeric entry for all TUI date fields](reports/0327-allow-numeric-entry-for-all-tui-date-fields.md) | [patch](patches/0327-allow-numeric-entry-for-all-tui-date-fields.patch) |

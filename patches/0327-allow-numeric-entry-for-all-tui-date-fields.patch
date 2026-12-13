@@ -1,0 +1,49 @@
+diff --git a/plugins/TextUserInterface/src/TuiNodeDateTime.cpp b/plugins/TextUserInterface/src/TuiNodeDateTime.cpp
+index 631168e..3095099 100644
+--- a/plugins/TextUserInterface/src/TuiNodeDateTime.cpp
++++ b/plugins/TextUserInterface/src/TuiNodeDateTime.cpp
+@@ -83,7 +83,7 @@ TuiNodeResponse TuiNodeDateTime::handleEditingKey(int key)
+ 		emit setValue(value);
+ 		return response;
+ 	}
+-	if (key>=Qt::Key_0 && key<=Qt::Key_9 && editingPart==0)
++	if (key>=Qt::Key_0 && key<=Qt::Key_9)
+ 	{
+ 		QString s;
+ 		if (!typing)
+diff --git a/plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp b/plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp
+index 0d93a98..20e7ef1 100644
+--- a/plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp
++++ b/plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp
+@@ -11,6 +11,7 @@ class TestTuiNodeDateTime : public QObject
+ private slots:
+ 	void yearStepAtUpperLimitKeepsDateInRange();
+ 	void monthStepChangesYearAtBoundary();
++	void numericInputEditsSelectedMonth();
+ };
+ 
+ void TestTuiNodeDateTime::yearStepAtUpperLimitKeepsDateInRange()
+@@ -53,5 +54,23 @@ void TestTuiNodeDateTime::monthStepChangesYearAtBoundary()
+ 	QCOMPARE(month, 12);
+ }
+ 
++void TestTuiNodeDateTime::numericInputEditsSelectedMonth()
++{
++	double date = 0.0;
++	QVERIFY(StelUtils::getJDFromDate(&date, 2025, 1, 15, 12, 34, 56));
++	QObject receiver;
++	TuiNodeDateTime node("date", &receiver, [](double) {}, date);
++	QSignalSpy valueSpy(&node, &TuiNodeDateTime::setValue);
++	QVERIFY(node.handleKey(Qt::Key_Right).accepted);
++	QVERIFY(node.handleEditingKey(Qt::Key_Right).accepted);
++	QVERIFY(node.handleEditingKey(Qt::Key_2).accepted);
++	QCOMPARE(valueSpy.count(), 1);
++
++	int year, month, day;
++	StelUtils::getDateFromJulianDay(valueSpy.takeFirst().at(0).toDouble(), &year, &month, &day);
++	QCOMPARE(year, 2025);
++	QCOMPARE(month, 2);
++}
++
+ QTEST_GUILESS_MAIN(TestTuiNodeDateTime)
+ #include "testTuiNodeDateTime.moc"
