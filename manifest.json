@@ -3525,6 +3525,19 @@
         "src/core/StelHips.cpp",
         "src/tests/testHipsOrder.cpp"
       ]
+    },
+    {
+      "id": "0291",
+      "title": "Reject invalid initial view positions",
+      "patch": "patches/0291-reject-invalid-initial-view-position.patch",
+      "report": "reports/0291-reject-invalid-initial-view-position.md",
+      "sha256": "9ea13ac4ce36af36da68a273bd9eed289542618fabb4d68c7546c3eb10c369ab",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/InitialViewPosition.hpp",
+        "src/core/StelMovementMgr.cpp",
+        "src/tests/testInitialViewPosition.cpp"
+      ]
     }
   ]
 }

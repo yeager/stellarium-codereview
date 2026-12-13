@@ -351,4 +351,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0288 | Low | [Clear OBJ state before file loading](reports/0288-clear-obj-state-before-file-load.md) | [patch](patches/0288-clear-obj-state-before-file-load.patch) |
 | 0289 | Low | [Guard malformed MTL illumination values](reports/0289-guard-invalid-mtl-illumination.md) | [patch](patches/0289-guard-invalid-mtl-illumination.patch) |
 | 0290 | Medium | [Reject unsupported HiPS orders](reports/0290-reject-unsupported-hips-orders.md) | [patch](patches/0290-reject-unsupported-hips-orders.patch) |
+| 0291 | Medium | [Reject invalid initial view positions](reports/0291-reject-invalid-initial-view-position.md) | [patch](patches/0291-reject-invalid-initial-view-position.patch) |
 </details>

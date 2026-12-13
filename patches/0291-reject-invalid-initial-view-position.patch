@@ -1,0 +1,101 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index f325a0d..1b9c6b1 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -141,6 +141,7 @@ SET(stellarium_lib_SRCS
+      core/StelOpenGLArray.hpp
+      core/StelOpenGLArray.cpp
+      core/StelHips.hpp
++     core/InitialViewPosition.hpp
+      core/HipsTileFormat.hpp
+      core/HipsStatus.hpp
+      core/HipsPropertyLine.hpp
+@@ -934,6 +935,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testHipsOrder testHipsOrder)
+      SET_TARGET_PROPERTIES(testHipsOrder PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testInitialViewPosition tests/testInitialViewPosition.cpp)
++     TARGET_LINK_LIBRARIES(testInitialViewPosition ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testInitialViewPosition)
++     ADD_TEST(testInitialViewPosition testInitialViewPosition)
++     SET_TARGET_PROPERTIES(testInitialViewPosition PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testSearchResultSorting tests/testSearchResultSorting.cpp)
+      TARGET_LINK_LIBRARIES(testSearchResultSorting ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testSearchResultSorting)
+diff --git a/src/core/InitialViewPosition.hpp b/src/core/InitialViewPosition.hpp
+new file mode 100644
+index 0000000..cc70c34
+--- /dev/null
++++ b/src/core/InitialViewPosition.hpp
+@@ -0,0 +1,14 @@
++#ifndef INITIALVIEWPOSITION_HPP
++#define INITIALVIEWPOSITION_HPP
++
++#include "VecMath.hpp"
++#include <cmath>
++
++//! Return whether a configured initial view direction can be normalized.
++inline bool isValidInitialViewPosition(const Vec3f& position)
++{
++	return std::isfinite(position[0]) && std::isfinite(position[1]) && std::isfinite(position[2]) &&
++	       (position[0] != 0.f || position[1] != 0.f || position[2] != 0.f);
++}
++
++#endif // INITIALVIEWPOSITION_HPP
+diff --git a/src/core/StelMovementMgr.cpp b/src/core/StelMovementMgr.cpp
+index 8ede3c7..4ee7f00 100644
+--- a/src/core/StelMovementMgr.cpp
++++ b/src/core/StelMovementMgr.cpp
+@@ -24,6 +24,7 @@
+ */
+ 
+ #include "StelMovementMgr.hpp"
++#include "InitialViewPosition.hpp"
+ #include "StelObjectMgr.hpp"
+ #include "StelModuleMgr.hpp"
+ #include "StelApp.hpp"
+@@ -227,6 +228,11 @@ void StelMovementMgr::resetInitViewPos()
+ 	//            0/-1  -> 90   EAST is bottom
+ 	//            0/1   ->270   WEST is bottom
+ 	Vec3f tmp(conf->value("navigation/init_view_pos", "1,0,0").toString());
++	if (!isValidInitialViewPosition(tmp))
++	{
++		qWarning() << "Invalid initial view position; using the default direction.";
++		tmp = Vec3f(1.f, 0.f, 0.f);
++	}
+ 	//qDebug() << "initViewPos" << tmp[0] << "/" << tmp[1] << "/" << tmp[2];
+ 	if (tmp[2]>=1)
+ 	{
+diff --git a/src/tests/testInitialViewPosition.cpp b/src/tests/testInitialViewPosition.cpp
+new file mode 100644
+index 0000000..89cc9f5
+--- /dev/null
++++ b/src/tests/testInitialViewPosition.cpp
+@@ -0,0 +1,26 @@
++#include <QtTest>
++#include <limits>
++
++#include "core/InitialViewPosition.hpp"
++
++class TestInitialViewPosition : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsFiniteNonzeroDirections()
++	{
++		QVERIFY(isValidInitialViewPosition(Vec3f(1.f, 0.f, 0.f)));
++		QVERIFY(isValidInitialViewPosition(Vec3f(0.f, 0.f, 1.f)));
++	}
++
++	void rejectsZeroAndNonfiniteDirections()
++	{
++		QVERIFY(!isValidInitialViewPosition(Vec3f(0.f, 0.f, 0.f)));
++		QVERIFY(!isValidInitialViewPosition(Vec3f(std::numeric_limits<float>::quiet_NaN(), 0.f, 1.f)));
++		QVERIFY(!isValidInitialViewPosition(Vec3f(0.f, std::numeric_limits<float>::infinity(), 1.f)));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestInitialViewPosition)
++#include "testInitialViewPosition.moc"

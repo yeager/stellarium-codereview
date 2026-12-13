@@ -639,3 +639,10 @@ For unsupported HiPS order metadata, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testHipsOrder
 "$STELLARIUM_BUILD_DIR/src/testHipsOrder"
 ```
+
+For invalid configured initial view directions, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testInitialViewPosition
+"$STELLARIUM_BUILD_DIR/src/testInitialViewPosition"
+```
