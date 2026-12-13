@@ -353,4 +353,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0290 | Medium | [Reject unsupported HiPS orders](reports/0290-reject-unsupported-hips-orders.md) | [patch](patches/0290-reject-unsupported-hips-orders.patch) |
 | 0291 | Medium | [Reject invalid initial view positions](reports/0291-reject-invalid-initial-view-position.md) | [patch](patches/0291-reject-invalid-initial-view-position.patch) |
 | 0292 | Medium | [Validate saved field-of-view settings](reports/0292-validate-saved-field-of-view-settings.md) | [patch](patches/0292-validate-saved-field-of-view-settings.patch) |
+| 0293 | Medium | [Reject out-of-range telescope TCP ports](reports/0293-reject-out-of-range-telescope-tcp-ports.md) | [patch](patches/0293-reject-out-of-range-telescope-tcp-ports.patch) |
 </details>

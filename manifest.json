@@ -3551,6 +3551,18 @@
         "src/core/StelMovementMgr.cpp",
         "src/tests/testMovementFovSettings.cpp"
       ]
+    },
+    {
+      "id": "0293",
+      "title": "Reject out-of-range telescope TCP ports",
+      "patch": "patches/0293-reject-out-of-range-telescope-tcp-ports.patch",
+      "report": "reports/0293-reject-out-of-range-telescope-tcp-ports.md",
+      "sha256": "cfc63009244c9618093c5c1baf38d338f693724ebf9f78a491924d5506045671",
+      "files": [
+        "plugins/TelescopeControl/src/TelescopeClient.cpp",
+        "plugins/TelescopeControl/src/TelescopeTcpPort.hpp",
+        "plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp"
+      ]
     }
   ]
 }

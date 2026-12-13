@@ -290,3 +290,4 @@ patches/0289-guard-invalid-mtl-illumination.patch
 patches/0290-reject-unsupported-hips-orders.patch
 patches/0291-reject-invalid-initial-view-position.patch
 patches/0292-validate-saved-field-of-view-settings.patch
+patches/0293-reject-out-of-range-telescope-tcp-ports.patch

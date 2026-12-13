@@ -1,0 +1,86 @@
+diff --git a/plugins/TelescopeControl/src/TelescopeClient.cpp b/plugins/TelescopeControl/src/TelescopeClient.cpp
+index e368b03..3350bcb 100644
+--- a/plugins/TelescopeControl/src/TelescopeClient.cpp
++++ b/plugins/TelescopeControl/src/TelescopeClient.cpp
+@@ -25,6 +25,7 @@
+ 
+ #include "TelescopeControl.hpp"
+ #include "TelescopeClient.hpp"
++#include "TelescopeTcpPort.hpp"
+ #include "Rts2/TelescopeClientJsonRts2.hpp"
+ #include "Lx200/TelescopeClientDirectLx200.hpp"
+ #include "NexStar/TelescopeClientDirectNexStar.hpp"
+@@ -217,7 +218,11 @@ TelescopeTCP::TelescopeTCP(const QString& name, const QString& params, Telescope
+ 	if (paramMatch.hasMatch())
+ 	{
+ 		host		= paramMatch.captured(1).trimmed();
+-		port		= static_cast<quint16>(paramMatch.captured(2).toUInt());
++		if (host.isEmpty() || !parseTelescopeTcpPort(paramMatch.captured(2), port))
++		{
++			qCWarning(Telescopes) << getLogPrefix() << "Incorrect TelescopeTCP host or port";
++			return;
++		}
+ 		time_delay	= paramMatch.captured(3).toInt();
+ 	}
+ 	else
+diff --git a/plugins/TelescopeControl/src/TelescopeTcpPort.hpp b/plugins/TelescopeControl/src/TelescopeTcpPort.hpp
+new file mode 100644
+index 0000000..4252bce
+--- /dev/null
++++ b/plugins/TelescopeControl/src/TelescopeTcpPort.hpp
+@@ -0,0 +1,18 @@
++#ifndef TELESCOPE_TCP_PORT_HPP
++#define TELESCOPE_TCP_PORT_HPP
++
++#include <QString>
++#include <QtGlobal>
++
++//! Parse a TCP port without allowing an out-of-range value to wrap on cast.
++inline bool parseTelescopeTcpPort(const QString& text, quint16& port)
++{
++	bool ok = false;
++	const uint parsedPort = text.toUInt(&ok);
++	if (!ok || parsedPort == 0 || parsedPort > 65535)
++		return false;
++	port = static_cast<quint16>(parsedPort);
++	return true;
++}
++
++#endif // TELESCOPE_TCP_PORT_HPP
+diff --git a/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp b/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp
+index 3a0b396..2d66667 100644
+--- a/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp
++++ b/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp
+@@ -6,12 +6,32 @@
+ #include <QtTest>
+ 
+ #include "TelescopeControl.hpp"
++#include "TelescopeTcpPort.hpp"
+ 
+ class TestTelescopeConfigurationValidation : public QObject
+ {
+ 	Q_OBJECT
+ 
+ private slots:
++	void acceptsValidTcpPorts()
++	{
++		quint16 port = 0;
++		QVERIFY(parseTelescopeTcpPort(QStringLiteral("1"), port));
++		QCOMPARE(port, quint16(1));
++		QVERIFY(parseTelescopeTcpPort(QStringLiteral("65535"), port));
++		QCOMPARE(port, quint16(65535));
++	}
++
++	void rejectsInvalidTcpPortsWithoutChangingOutput()
++	{
++		quint16 port = 1234;
++		QVERIFY(!parseTelescopeTcpPort(QStringLiteral("0"), port));
++		QVERIFY(!parseTelescopeTcpPort(QStringLiteral("65536"), port));
++		QVERIFY(!parseTelescopeTcpPort(QStringLiteral("65537"), port));
++		QVERIFY(!parseTelescopeTcpPort(QStringLiteral("999999999999999999999"), port));
++		QCOMPARE(port, quint16(1234));
++	}
++
+ 	void rejectsRts2ConfigurationWithoutUrl()
+ 	{
+ 		TelescopeControl manager;

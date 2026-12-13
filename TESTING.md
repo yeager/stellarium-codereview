@@ -653,3 +653,10 @@ For saved FOV settings, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testMovementFovSettings
 "$STELLARIUM_BUILD_DIR/src/testMovementFovSettings"
 ```
+
+For Telescope TCP port parsing, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testTelescopeConfigurationValidation
+"$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation"
+```
