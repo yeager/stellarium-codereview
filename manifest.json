@@ -3352,6 +3352,17 @@
         "src/tests/testComputations.cpp",
         "src/tests/testComputations.hpp"
       ]
+    },
+    {
+      "id": "0276",
+      "title": "Clamp the Observability angular separation cosine",
+      "patch": "patches/0276-clamp-observability-angular-separation.patch",
+      "report": "reports/0276-clamp-observability-angular-separation.md",
+      "sha256": "d0a272c3ac3f0cd056c8060525cf5c9997f9bbf62213cf9690e5df1a533537a4",
+      "files": [
+        "plugins/Observability/src/Observability.cpp",
+        "src/tests/testComputations.cpp"
+      ]
     }
   ]
 }

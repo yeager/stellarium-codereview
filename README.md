@@ -336,4 +336,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0273 | Medium | [Reject undersized lens-calibration images](reports/0273-reject-too-small-lens-images.md) | [patch](patches/0273-reject-too-small-lens-images.patch) |
 | 0274 | Medium | [Handle the equal-area antipode singularity](reports/0274-handle-equal-area-antipode-singularity.md) | [patch](patches/0274-handle-equal-area-antipode-singularity.patch) |
 | 0275 | Medium | [Clamp eclipse angle cosines before acos](reports/0275-clamp-eclipse-angle-cosines.md) | [patch](patches/0275-clamp-eclipse-angle-cosines.patch) |
+| 0276 | Medium | [Clamp the Observability angular separation cosine](reports/0276-clamp-observability-angular-separation.md) | [patch](patches/0276-clamp-observability-angular-separation.patch) |
 </details>

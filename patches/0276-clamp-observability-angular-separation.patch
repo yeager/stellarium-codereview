@@ -1,0 +1,27 @@
+--- a/plugins/Observability/src/Observability.cpp
++++ b/plugins/Observability/src/Observability.cpp
+@@ -647,7 +647,7 @@
+ // RA is given in hours and Dec in radians.
+ double Observability::Lambda(double RA1, double Dec1, double RA2, double Dec2)
+ {
+-	return std::acos(std::sin(Dec1)*std::sin(Dec2)+std::cos(Dec1)*std::cos(Dec2)*std::cos((RA1-RA2)/Rad2Hr));
++	return StelUtils::clampedAcos(std::sin(Dec1)*std::sin(Dec2)+std::cos(Dec1)*std::cos(Dec2)*std::cos((RA1-RA2)/Rad2Hr));
+ }
+ ////////////////////////////////////
+ 
+--- a/src/tests/testComputations.cpp
++++ b/src/tests/testComputations.cpp
+@@ -1037,6 +1037,13 @@
+ 	const double cosine = direction.dot(direction);
+ 	QVERIFY(cosine > 1.0);
+ 	QCOMPARE(StelUtils::clampedAcos(cosine), 0.0);
++
++	const double declination = 0.16567150846411405;
++	const double samePositionCosine = std::sin(declination) * std::sin(declination) +
++		std::cos(declination) * std::cos(declination) * std::cos(0.0);
++	QVERIFY(samePositionCosine > 1.0);
++	QVERIFY(std::isnan(std::acos(samePositionCosine)));
++	QCOMPARE(StelUtils::clampedAcos(samePositionCosine), 0.0);
+ }
+ 
+ void TestComputations::testTelescopeOcularFovValidation()

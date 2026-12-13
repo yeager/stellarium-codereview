@@ -519,3 +519,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testComputations
 "$STELLARIUM_BUILD_DIR/src/testComputations" testClampedAcos
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testComputations$' --output-on-failure
 ```
+
+For the Observability angular-separation rounding case, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target Observability-static testComputations
+"$STELLARIUM_BUILD_DIR/src/testComputations" testClampedAcos
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testComputations$' --output-on-failure
+```

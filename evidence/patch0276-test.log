@@ -1,0 +1,8 @@
+Build command: cmake --build /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation --target Observability-static testComputations -j2
+Result: passed.
+
+Command: testComputations testClampedAcos
+Result: PASS; 3 passed, 0 failed, 0 skipped. The regression includes declination 0.16567150846411405 radians, whose same-position cosine rounds to 1.0000000000000002.
+
+Command: ctest --test-dir /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation -R '^testComputations$' --output-on-failure
+Result: 1/1 passed.
