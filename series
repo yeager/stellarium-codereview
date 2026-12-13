@@ -426,3 +426,4 @@ patches/0425-fallback-for-invalid-spheric-mirror-projectors.patch
 patches/0426-detect-regional-rtl-locales.patch
 patches/0427-calculate-hour-angle-before-refraction.patch
 patches/0428-cancel-previous-aavso-query.patch
+patches/0429-hold-newest-telescope-position.patch

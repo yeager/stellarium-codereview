@@ -1,0 +1,89 @@
+diff --git a/plugins/TelescopeControl/src/common/CMakeLists.txt b/plugins/TelescopeControl/src/common/CMakeLists.txt
+index e4da91b..442ee78 100644
+--- a/plugins/TelescopeControl/src/common/CMakeLists.txt
++++ b/plugins/TelescopeControl/src/common/CMakeLists.txt
+@@ -41,3 +41,7 @@ IF(${QT_VERSION_MAJOR} EQUAL 5 AND ${CMAKE_SYSTEM_NAME} STREQUAL "SunOS")
+ ENDIF()
+ 
+ SET_TARGET_PROPERTIES(TelescopeControl_common PROPERTIES FOLDER "plugins/TelescopeControl")
++
++IF(ENABLE_TESTING)
++    add_subdirectory(test)
++ENDIF()
+diff --git a/plugins/TelescopeControl/src/common/InterpolatedPosition.cpp b/plugins/TelescopeControl/src/common/InterpolatedPosition.cpp
+index cba1695..4dfd42d 100644
+--- a/plugins/TelescopeControl/src/common/InterpolatedPosition.cpp
++++ b/plugins/TelescopeControl/src/common/InterpolatedPosition.cpp
+@@ -69,6 +69,10 @@ Vec3d InterpolatedPosition::get(qint64 now) const
+ 	{
+ 		return Vec3d(0,0,0);
+ 	}
++	if (now >= position_pointer->client_micros)
++	{
++		return Vec3d(position_pointer->pos);
++	}
+ 
+ 	const Position *p = position_pointer;
+ 	do
+diff --git a/plugins/TelescopeControl/src/common/test/CMakeLists.txt b/plugins/TelescopeControl/src/common/test/CMakeLists.txt
+new file mode 100644
+index 0000000..cf7d6b8
+--- /dev/null
++++ b/plugins/TelescopeControl/src/common/test/CMakeLists.txt
+@@ -0,0 +1,10 @@
++set(CMAKE_INCLUDE_CURRENT_DIR ON)
++set(CMAKE_AUTOMOC ON)
++
++find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++
++add_executable(testInterpolatedPosition testInterpolatedPosition.cpp)
++target_include_directories(testInterpolatedPosition PRIVATE ..)
++target_link_libraries(testInterpolatedPosition Qt${QT_VERSION_MAJOR}::Test TelescopeControl_common)
++add_test(testInterpolatedPosition testInterpolatedPosition)
++set_target_properties(testInterpolatedPosition PROPERTIES FOLDER "plugins/TelescopeControl/test")
+diff --git a/plugins/TelescopeControl/src/common/test/testInterpolatedPosition.cpp b/plugins/TelescopeControl/src/common/test/testInterpolatedPosition.cpp
+new file mode 100644
+index 0000000..aa28e15
+--- /dev/null
++++ b/plugins/TelescopeControl/src/common/test/testInterpolatedPosition.cpp
+@@ -0,0 +1,40 @@
++/*
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "InterpolatedPosition.hpp"
++#include <QtTest>
++
++class TestInterpolatedPosition : public QObject
++{
++	Q_OBJECT
++private slots:
++	void holdsNewestPositionAfterLatestSample()
++	{
++		InterpolatedPosition history;
++		Vec3d first(1.0, 0.0, 0.0);
++		Vec3d second(0.0, 1.0, 0.0);
++		history.add(first, 100, 100);
++		history.add(second, 200, 200);
++
++		QVERIFY(history.get(201).fuzzyEquals(second));
++	}
++
++	void interpolatesBetweenSamples()
++	{
++		InterpolatedPosition history;
++		Vec3d first(1.0, 0.0, 0.0);
++		Vec3d second(0.0, 1.0, 0.0);
++		history.add(first, 100, 100);
++		history.add(second, 200, 200);
++
++		const Vec3d midpoint = history.get(150);
++		Vec3d expected(1.0, 1.0, 0.0);
++		expected.normalize();
++		QVERIFY(midpoint.fuzzyEquals(expected));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestInterpolatedPosition)
++#include "testInterpolatedPosition.moc"

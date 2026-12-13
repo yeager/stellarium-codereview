@@ -5228,6 +5228,19 @@
       "files": [
         "plugins/OnlineQueries/src/OnlineQueries.cpp"
       ]
+    },
+    {
+      "id": "0429",
+      "title": "Hold the newest telescope position for future query times",
+      "patch": "patches/0429-hold-newest-telescope-position.patch",
+      "report": "reports/0429-hold-newest-telescope-position.md",
+      "sha256": "597c2ca3125196479ccb19abf3cb6b231ae79ae34ef844002f2fb309ff30befe",
+      "files": [
+        "plugins/TelescopeControl/src/common/CMakeLists.txt",
+        "plugins/TelescopeControl/src/common/InterpolatedPosition.cpp",
+        "plugins/TelescopeControl/src/common/test/CMakeLists.txt",
+        "plugins/TelescopeControl/src/common/test/testInterpolatedPosition.cpp"
+      ]
     }
   ]
 }

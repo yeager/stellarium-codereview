@@ -1,0 +1,3 @@
+Build: testInterpolatedPosition passed.
+CTest: 1/1 test passed.
+Regression cases: query after newest sample holds newest position; query between samples still interpolates.
