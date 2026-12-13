@@ -5422,6 +5422,16 @@
         "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp"
       ]
+    },
+    {
+      "id": "0446",
+      "title": "Ignore cancelled satellite file selection",
+      "patch": "patches/0446-ignore-cancelled-satellite-file-selection.patch",
+      "report": "reports/0446-ignore-cancelled-satellite-file-selection.md",
+      "sha256": "7b953f51b37e8e7c545cf78076cb026d87a97e9d565af29fd96edde254214bcc",
+      "files": [
+        "plugins/Satellites/src/gui/SatellitesDialog.cpp"
+      ]
     }
   ]
 }

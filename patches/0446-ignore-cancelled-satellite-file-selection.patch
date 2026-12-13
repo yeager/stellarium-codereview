@@ -1,0 +1,11 @@
+--- a/plugins/Satellites/src/gui/SatellitesDialog.cpp
++++ b/plugins/Satellites/src/gui/SatellitesDialog.cpp
+@@ -1518,6 +1518,8 @@
+ 									q_("Select TLE Update File"),
+ 									StelFileMgr::getDesktopDir(),
+ 									"*.*");
++		if (updateFiles.isEmpty())
++			return;
+ 		GETSTELMODULE(Satellites)->updateFromFiles(updateFiles, false);
+ 	}
+ }
