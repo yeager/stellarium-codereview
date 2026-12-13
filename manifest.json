@@ -4237,6 +4237,18 @@
         "src/tests/testStelVertexArray.cpp",
         "src/tests/testStelVertexArray.hpp"
       ]
+    },
+    {
+      "id": "0350",
+      "title": "Validate serialized vertex-array data",
+      "patch": "patches/0350-validate-serialized-vertex-array-data.patch",
+      "report": "reports/0350-validate-serialized-vertex-array-data.md",
+      "sha256": "ddf7e91127d5f84e98db89f264de6884e215f48865cf61c7cacab185e378f8a7",
+      "files": [
+        "src/core/StelVertexArray.cpp",
+        "src/tests/testStelVertexArray.cpp",
+        "src/tests/testStelVertexArray.hpp"
+      ]
     }
   ]
 }

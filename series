@@ -347,3 +347,4 @@ patches/0346-reject-nonnumeric-spherical-region-operators.patch
 patches/0347-reject-unknown-spherical-region-stream-types.patch
 patches/0348-preserve-location-on-failed-stream-read.patch
 patches/0349-reject-invalid-vertex-array-primitives.patch
+patches/0350-validate-serialized-vertex-array-data.patch
