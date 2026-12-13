@@ -1,0 +1,230 @@
+diff --git a/src/core/StarCatalogDownloadWriter.hpp b/src/core/StarCatalogDownloadWriter.hpp
+new file mode 100644
+index 0000000..d4b3956
+--- /dev/null
++++ b/src/core/StarCatalogDownloadWriter.hpp
+@@ -0,0 +1,26 @@
++#ifndef STELLARIUM_STARCATALOGDOWNLOADWRITER_HPP
++#define STELLARIUM_STARCATALOGDOWNLOADWRITER_HPP
++
++#include <QByteArray>
++#include <QCryptographicHash>
++#include <QIODevice>
++
++inline bool writeStarCatalogChunk(QIODevice& output, const QByteArray& data)
++{
++	qint64 written = 0;
++	while (written < data.size())
++	{
++		const qint64 count = output.write(data.constData() + written, data.size() - written);
++		if (count <= 0)
++			return false;
++		written += count;
++	}
++	return true;
++}
++
++inline bool matchesStarCatalogChecksum(const QCryptographicHash& hash, const QByteArray& expected)
++{
++	return !expected.isEmpty() && hash.result().toHex() == expected;
++}
++
++#endif
+diff --git a/src/gui/ConfigurationDialog.cpp b/src/gui/ConfigurationDialog.cpp
+index b29db1b..2ab83fc 100644
+--- a/src/gui/ConfigurationDialog.cpp
++++ b/src/gui/ConfigurationDialog.cpp
+@@ -21,6 +21,7 @@
+ 
+ #include "Dialog.hpp"
+ #include "ConfigurationDialog.hpp"
++#include "core/StarCatalogDownloadWriter.hpp"
+ #include "CustomDeltaTEquationDialog.hpp"
+ #include "ConfigureScreenshotsDialog.hpp"
+ #include "StelMainView.hpp"
+@@ -1878,9 +1879,15 @@ void ConfigurationDialog::newStarCatalogData()
+ 	// Ignore data from redirection.  (Not needed after Qt 5.6)
+ 	if (!starCatalogDownloadReply->attribute(QNetworkRequest::RedirectionTargetAttribute).isNull())
+ 		return;
+-	qint64 size = starCatalogDownloadReply->bytesAvailable();
+-	progressBar->setValue(progressBar->getValue()+static_cast<int>(size/1024));
+-	currentDownloadFile->write(starCatalogDownloadReply->read(size));
++	const QByteArray data = starCatalogDownloadReply->readAll();
++	if (!writeStarCatalogChunk(*currentDownloadFile, data))
++	{
++		qWarning() << "Unable to write downloaded star catalog data:" << currentDownloadFile->errorString();
++		starCatalogDownloadReply->abort();
++		return;
++	}
++	starCatalogDownloadHash.addData(data);
++	progressBar->setValue(progressBar->getValue()+static_cast<int>(data.size()/1024));
+ }
+ 
+ void ConfigurationDialog::downloadStars()
+@@ -1892,7 +1899,7 @@ void ConfigurationDialog::downloadStars()
+ 	Q_ASSERT(progressBar==Q_NULLPTR);
+ 
+ 	QString path = StelFileMgr::getUserDir()+QString("/stars/hip_gaia3/")+nextStarCatalogToDownload.value("fileName").toString();
+-	currentDownloadFile = new QFile(path);
++	currentDownloadFile = new QSaveFile(path);
+ 	if (!currentDownloadFile->open(QIODevice::WriteOnly))
+ 	{
+ 		qWarning() << "Can't open a writable file for storing new star catalog: " << QDir::toNativeSeparators(path);
+@@ -1903,6 +1910,7 @@ void ConfigurationDialog::downloadStars()
+ 		return;
+ 	}
+ 
++	starCatalogDownloadHash.reset();
+ 	isDownloadingStarCatalog = true;
+ 	updateStarCatalogControlsText();
+ 	ui->downloadCancelButton->setVisible(true);
+@@ -1956,7 +1964,7 @@ void ConfigurationDialog::downloadFinished()
+ 	{
+ 		starCatalogDownloadReply->deleteLater();
+ 		starCatalogDownloadReply = Q_NULLPTR;
+-		currentDownloadFile->close();
++		currentDownloadFile->cancelWriting();
+ 		currentDownloadFile->deleteLater();
+ 		currentDownloadFile = Q_NULLPTR;
+ 		StelApp::getInstance().removeProgressBar(progressBar);
+@@ -1988,13 +1996,42 @@ void ConfigurationDialog::downloadFinished()
+ 	Q_ASSERT(starCatalogDownloadReply->bytesAvailable()==0);
+ 
+ 	isDownloadingStarCatalog = false;
+-	currentDownloadFile->close();
++	if (!matchesStarCatalogChecksum(starCatalogDownloadHash, nextStarCatalogToDownload.value("checksum").toByteArray()))
++	{
++		currentDownloadFile->cancelWriting();
++		currentDownloadFile->deleteLater();
++		currentDownloadFile = Q_NULLPTR;
++		starCatalogDownloadReply->deleteLater();
++		starCatalogDownloadReply = Q_NULLPTR;
++		StelApp::getInstance().removeProgressBar(progressBar);
++		progressBar = Q_NULLPTR;
++		qWarning() << "Downloaded star catalog checksum does not match" << nextStarCatalogToDownload.value("id").toString();
++		ui->getStarsButton->setVisible(false);
++		ui->downloadLabel->setText(q_("Error downloading %1:\nFile is corrupted.").arg(nextStarCatalogToDownload.value("id").toString()));
++		ui->downloadCancelButton->setVisible(false);
++		ui->downloadRetryButton->setVisible(true);
++		ui->getStarsButton->setEnabled(true);
++		return;
++	}
++
++	const bool committed = currentDownloadFile->commit();
++	const QString commitError = currentDownloadFile->errorString();
+ 	currentDownloadFile->deleteLater();
+ 	currentDownloadFile = Q_NULLPTR;
+ 	starCatalogDownloadReply->deleteLater();
+ 	starCatalogDownloadReply = Q_NULLPTR;
+ 	StelApp::getInstance().removeProgressBar(progressBar);
+ 	progressBar=Q_NULLPTR;
++	if (!committed)
++	{
++		qWarning() << "Unable to commit downloaded star catalog:" << commitError;
++		ui->downloadLabel->setText(q_("Error downloading %1:\n%2").arg(nextStarCatalogToDownload.value("id").toString(), commitError));
++		ui->downloadCancelButton->setVisible(false);
++		ui->downloadRetryButton->setVisible(true);
++		ui->getStarsButton->setVisible(false);
++		ui->getStarsButton->setEnabled(true);
++		return;
++	}
+ 
+ 	ui->downloadLabel->setText(q_("Verifying file integrity..."));
+ 	if (GETSTELMODULE(StarMgr)->checkAndLoadCatalog(nextStarCatalogToDownload, true)==false)
+diff --git a/src/gui/ConfigurationDialog.hpp b/src/gui/ConfigurationDialog.hpp
+index 42c2be0..ea9cfa8 100644
+--- a/src/gui/ConfigurationDialog.hpp
++++ b/src/gui/ConfigurationDialog.hpp
+@@ -23,6 +23,8 @@
+ #include <QObject>
+ #include <QNetworkReply>
+ #include <QFile>
++#include <QCryptographicHash>
++#include <QSaveFile>
+ #include "StelDialog.hpp"
+ 
+ class Ui_configurationDialogForm;
+@@ -68,7 +70,8 @@ private:
+ 	//! True when at least one star catalog has been downloaded successfully this session
+ 	bool hasDownloadedStarCatalog;
+ 	QNetworkReply* starCatalogDownloadReply;
+-	QFile* currentDownloadFile;
++	QCryptographicHash starCatalogDownloadHash{QCryptographicHash::Md5};
++	QSaveFile* currentDownloadFile;
+ 	class StelProgressController* progressBar;
+ 
+ private slots:
+diff --git a/src/tests/testCatalogDownload.cpp b/src/tests/testCatalogDownload.cpp
+index 571b4af..6c21346 100644
+--- a/src/tests/testCatalogDownload.cpp
++++ b/src/tests/testCatalogDownload.cpp
+@@ -1,13 +1,69 @@
+ #include <QtTest>
+ #include <QTemporaryDir>
++#include <QSaveFile>
+ 
+ #include "core/CatalogDownload.hpp"
++#include "core/StarCatalogDownloadWriter.hpp"
+ 
+ class TestCatalogDownload : public QObject
+ {
+ 	Q_OBJECT
+ 
+ private slots:
++
++	void writesStarCatalogChunksCompletely()
++	{
++		class LimitedWriteDevice : public QIODevice
++		{
++		public:
++			QByteArray data;
++			bool openDevice() { return open(QIODevice::WriteOnly); }
++		protected:
++			qint64 readData(char*, qint64) override { return -1; }
++			qint64 writeData(const char* input, qint64 size) override
++			{
++				const qint64 count = qMin(size, qint64(2));
++				data.append(input, static_cast<int>(count));
++				return count;
++			}
++		};
++		LimitedWriteDevice device;
++		QVERIFY(device.openDevice());
++		const QByteArray expected("complete star catalog chunk");
++		QVERIFY(writeStarCatalogChunk(device, expected));
++		QCOMPARE(device.data, expected);
++	}
++
++	void discardsUncommittedStarCatalogAndPreservesExistingFile()
++	{
++		QTemporaryDir directory;
++		QVERIFY(directory.isValid());
++		const QString path = directory.filePath("stars.cat");
++		const QByteArray oldData("previous catalog");
++		QFile original(path);
++		QVERIFY(original.open(QIODevice::WriteOnly));
++		QCOMPARE(original.write(oldData), qint64(oldData.size()));
++		original.close();
++
++		QSaveFile replacement(path);
++		QVERIFY(replacement.open(QIODevice::WriteOnly));
++		QVERIFY(writeStarCatalogChunk(replacement, QByteArray("incomplete replacement")));
++		replacement.cancelWriting();
++
++		QFile preserved(path);
++		QVERIFY(preserved.open(QIODevice::ReadOnly));
++		QCOMPARE(preserved.readAll(), oldData);
++	}
++
++	void validatesStarCatalogChecksum()
++	{
++		QCryptographicHash hash(QCryptographicHash::Md5);
++		hash.addData("catalog bytes");
++		QVERIFY(matchesStarCatalogChecksum(hash, hash.result().toHex()));
++		QVERIFY(!matchesStarCatalogChecksum(hash, QByteArray("wrong checksum")));
++		QVERIFY(!matchesStarCatalogChecksum(hash, QByteArray()));
++	}
++
+ 	void replacesExistingCatalogueAfterValidation()
+ 	{
+ 		QTemporaryDir directory;

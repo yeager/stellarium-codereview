@@ -366,4 +366,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0303 | Medium | [Escape AstroCalc CSV fields](reports/0303-escape-astrocatalog-csv-fields.md) | [patch](patches/0303-escape-astrocatalog-csv-fields.patch) |
 | 0304 | Medium | [Escape Satellite flare CSV fields](reports/0304-escape-satellite-flare-csv-fields.md) | [patch](patches/0304-escape-satellite-flare-csv-fields.patch) |
 | 0305 | Medium | [Write persistent JSON atomically](reports/0305-write-persistent-json-atomically.md) | [patch](patches/0305-write-persistent-json-atomically.patch) |
+| 0306 | Medium | [Preserve installed star catalogs during downloads](reports/0306-preserve-star-catalog-downloads.md) | [patch](patches/0306-preserve-star-catalog-downloads.patch) |
 </details>

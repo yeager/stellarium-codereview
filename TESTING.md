@@ -762,3 +762,11 @@ For persistent JSON write paths, build the application and run the JSON parser t
 cmake --build "$STELLARIUM_BUILD_DIR" --target testStelJsonParser stellarium
 "$STELLARIUM_BUILD_DIR/src/testStelJsonParser"
 ```
+
+
+For streamed star catalog downloads, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testCatalogDownload stellarium
+"$STELLARIUM_BUILD_DIR/src/testCatalogDownload"
+```

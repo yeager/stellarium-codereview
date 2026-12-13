@@ -3714,6 +3714,19 @@
         "src/core/modules/StarMgr.cpp",
         "src/gui/AstroCalcDialog.cpp"
       ]
+    },
+    {
+      "id": "0306",
+      "title": "Preserve installed star catalogs during downloads",
+      "patch": "patches/0306-preserve-star-catalog-downloads.patch",
+      "report": "reports/0306-preserve-star-catalog-downloads.md",
+      "sha256": "16252e515500721b6b019724ef7c2158d741d87d8f4b7216af737c3f79802a28",
+      "files": [
+        "src/core/StarCatalogDownloadWriter.hpp",
+        "src/gui/ConfigurationDialog.cpp",
+        "src/gui/ConfigurationDialog.hpp",
+        "src/tests/testCatalogDownload.cpp"
+      ]
     }
   ]
 }
