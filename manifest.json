@@ -4225,6 +4225,18 @@
         "src/core/StelLocation.cpp",
         "src/tests/testLocationDistance.cpp"
       ]
+    },
+    {
+      "id": "0349",
+      "title": "Reject invalid vertex-array primitive types",
+      "patch": "patches/0349-reject-invalid-vertex-array-primitives.patch",
+      "report": "reports/0349-reject-invalid-vertex-array-primitives.md",
+      "sha256": "22926449594629f63b40792b7d1f99a9822287bd194deab30742807604a75be2",
+      "files": [
+        "src/core/StelVertexArray.cpp",
+        "src/tests/testStelVertexArray.cpp",
+        "src/tests/testStelVertexArray.hpp"
+      ]
     }
   ]
 }

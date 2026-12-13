@@ -1,0 +1,69 @@
+diff --git a/src/core/StelVertexArray.cpp b/src/core/StelVertexArray.cpp
+index 15c373f..d60e12d 100644
+--- a/src/core/StelVertexArray.cpp
++++ b/src/core/StelVertexArray.cpp
+@@ -152,8 +152,15 @@ QDataStream& operator>>(QDataStream& in, StelVertexArray& p)
+ 	in >> p.texCoords;
+ 	in >> p.colors;
+ 	in >> p.indices;
+-	unsigned int t;
++	unsigned int t = 0;
+ 	in >> t;
++	if (in.status() != QDataStream::Ok)
++		return in;
++	if (t > StelVertexArray::TriangleFan)
++	{
++		in.setStatus(QDataStream::ReadCorruptData);
++		return in;
++	}
+ 	p.primitiveType=static_cast<StelVertexArray::StelPrimitiveType>(t);
+ 	return in;
+ }
+diff --git a/src/tests/testStelVertexArray.cpp b/src/tests/testStelVertexArray.cpp
+index f20b17a..f9aa56b 100644
+--- a/src/tests/testStelVertexArray.cpp
++++ b/src/tests/testStelVertexArray.cpp
+@@ -19,6 +19,8 @@
+ 
+ #include "tests/testStelVertexArray.hpp"
+ #include <QSignalSpy>
++#include <QBuffer>
++#include <QDataStream>
+ 
+ 
+ QTEST_GUILESS_MAIN(TestStelVertexArray)
+@@ -61,6 +63,22 @@ void TestStelVertexArray::testShortTriangleFans()
+ 	}
+ }
+ 
++void TestStelVertexArray::testUnknownSerializedPrimitiveType()
++{
++	QByteArray data;
++	QDataStream output(&data, QIODevice::WriteOnly);
++	output << QVector<Vec3d>() << QVector<Vec2f>() << QVector<Vec3f>() << QVector<unsigned short>() << quint32(255);
++
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++	QDataStream input(&buffer);
++	StelVertexArray array(StelVertexArray::Lines);
++	input >> array;
++
++	QVERIFY(input.status() != QDataStream::Ok);
++	QCOMPARE(array.primitiveType, StelVertexArray::Lines);
++}
++
+ void TestStelVertexArray::testShortLineArrays()
+ {
+ 	for (const auto primitive : {StelVertexArray::LineLoop, StelVertexArray::LineStrip})
+diff --git a/src/tests/testStelVertexArray.hpp b/src/tests/testStelVertexArray.hpp
+index 49e1746..399b8d0 100644
+--- a/src/tests/testStelVertexArray.hpp
++++ b/src/tests/testStelVertexArray.hpp
+@@ -32,6 +32,7 @@ private slots:
+ 	void testIndexedTriangleCounts();
+ 	void testShortTriangleFans();
+ 	void testShortLineArrays();
++	void testUnknownSerializedPrimitiveType();
+ 	void initTestCase();
+ 	void benchmarkForeachTriangleNoOp();
+ 	void benchmarkForeachTriangle();
