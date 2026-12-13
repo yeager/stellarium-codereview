@@ -446,3 +446,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0382 | Low | [Reject invalid custom-object directions](reports/0382-reject-invalid-custom-object-directions.md) | [patch](patches/0382-reject-invalid-custom-object-directions.patch) |
 | 0383 | Medium | [Abort multipart requests on temporary-file errors](reports/0383-abort-multipart-requests-on-temp-file-errors.md) | [patch](patches/0383-abort-multipart-requests-on-temp-file-errors.patch) |
 | 0384 | Low | [Reject unknown planet names in location updates](reports/0384-reject-unknown-location-planets.md) | [patch](patches/0384-reject-unknown-location-planets.patch) |
+| 0385 | Medium | [Finish updates with invalid satellite sources](reports/0385-finish-updates-with-invalid-satellite-sources.md) | [patch](patches/0385-finish-updates-with-invalid-satellite-sources.patch) |

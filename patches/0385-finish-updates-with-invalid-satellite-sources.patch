@@ -1,0 +1,180 @@
+diff --git a/plugins/Satellites/src/CMakeLists.txt b/plugins/Satellites/src/CMakeLists.txt
+index bba5bcc..9458ec4 100644
+--- a/plugins/Satellites/src/CMakeLists.txt
++++ b/plugins/Satellites/src/CMakeLists.txt
+@@ -28,6 +28,7 @@ SET(Satellites_SRCS
+      gSatWrapper.cpp
+      Satellite.hpp
+      SatelliteUpdateSchedule.hpp
++     SatelliteUpdateSources.hpp
+      Satellite.cpp
+      Satellites.hpp
+      Satellites.cpp
+diff --git a/plugins/Satellites/src/SatelliteUpdateSources.hpp b/plugins/Satellites/src/SatelliteUpdateSources.hpp
+new file mode 100644
+index 0000000..78d48b3
+--- /dev/null
++++ b/plugins/Satellites/src/SatelliteUpdateSources.hpp
+@@ -0,0 +1,35 @@
++#ifndef SATELLITEUPDATESOURCES_HPP
++#define SATELLITEUPDATESOURCES_HPP
++
++#include <QList>
++#include <QStringList>
++#include <QUrl>
++
++struct SatelliteUpdateSourceRequest
++{
++	QUrl url;
++	bool addNew = false;
++};
++
++inline QList<SatelliteUpdateSourceRequest> satelliteUpdateSourceRequests(const QStringList& configuredUrls, bool autoAddEnabled)
++{
++	QList<SatelliteUpdateSourceRequest> requests;
++	for (QString url : configuredUrls)
++	{
++		SatelliteUpdateSourceRequest request;
++		if (url.startsWith("1,"))
++		{
++			request.addNew = autoAddEnabled;
++			url.remove(0, 2);
++		}
++		else if (url.startsWith("0,"))
++			url.remove(0, 2);
++
++		request.url.setUrl(url);
++		if (request.url.isValid())
++			requests.append(request);
++	}
++	return requests;
++}
++
++#endif // SATELLITEUPDATESOURCES_HPP
+diff --git a/plugins/Satellites/src/Satellites.cpp b/plugins/Satellites/src/Satellites.cpp
+index 3ebb64f..9a94330 100644
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -33,6 +33,7 @@
+ #include "SatelliteOrbitSettings.hpp"
+ #include "SatelliteFileWrite.hpp"
+ #include "SatelliteTleEpoch.hpp"
++#include "SatelliteUpdateSources.hpp"
+ #include "SatellitesListModel.hpp"
+ #include "Planet.hpp"
+ #include "SolarSystem.hpp"
+@@ -2713,30 +2714,40 @@ void Satellites::updateFromOnlineSources()
+ 	// Setting lastUpdate should be done only when the update is finished. -BM
+ 
+ 	// TODO: Perhaps tie the emptiness of updateUrls to updatesEnabled... --BM
+-	if (updateUrls.isEmpty())
++	const QList<SatelliteUpdateSourceRequest> validSources = satelliteUpdateSourceRequests(updateUrls, autoAddEnabled);
++	if (validSources.isEmpty())
+ 	{
+ 		qWarning() << "[Satellites] update failed."
+-		           << "No update sources are defined!";
+-		
++		           << (updateUrls.isEmpty() ? "No update sources are defined!" : "No valid update sources are defined!");
++
+ 		// Prevent from re-entering this method on the next check:
+ 		markLastUpdate();
+-		// TODO: Do something saner, such as disabling internet updates,
+-		// or stopping the timer. --BM
+-		emit updateStateChanged(OtherError);
++		updateState = OtherError;
++		emit updateStateChanged(updateState);
+ 		emit tleUpdateComplete(0, satellites.count(), 0, 0, 0);
+ 		return;
+ 	}
++	if (validSources.size() != updateUrls.size())
++		qWarning() << "[Satellites] ignoring invalid update source URLs";
+ 
+ 	updateState = Satellites::Updating;
+ 	emit updateStateChanged(updateState);
+ 	updateSources.clear();
++	for (const SatelliteUpdateSourceRequest& request : validSources)
++	{
++		TleSource source;
++		source.url = request.url;
++		source.file = nullptr;
++		source.addNew = request.addNew;
++		updateSources.append(source);
++	}
+ 	numberDownloadsComplete = 0;
+ 
+ 	if (progressBar==nullptr)
+ 		progressBar = StelApp::getInstance().addProgressBar();
+ 
+ 	progressBar->setValue(0);
+-	progressBar->setRange(0, updateUrls.size());
++	progressBar->setRange(0, updateSources.size());
+ 	// TRANSLATORS: The full phrase is 'Loading TLE %VALUE%/%MAX%' in progress bar
+ 	progressBar->setFormat(QString("%1 %v/%m").arg(q_("Loading TLE")));
+ 
+@@ -2746,28 +2757,10 @@ void Satellites::updateFromOnlineSources()
+ 	request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, true);
+ 	#endif
+ 
+-	for (auto url : std::as_const(updateUrls))
++	for (const TleSource& source : std::as_const(updateSources))
+ 	{
+-		TleSource source;
+-		source.file = nullptr;
+-		source.addNew = false;
+-		if (url.startsWith("1,"))
+-		{
+-			// Also prevents inconsistent behaviour if the user toggles the flag
+-			// while an update is in progress.
+-			source.addNew = autoAddEnabled;
+-			url.remove(0, 2);
+-		}
+-		else if (url.startsWith("0,"))
+-			url.remove(0, 2);
+-		
+-		source.url.setUrl(url);
+-		if (source.url.isValid())
+-		{
+-			updateSources.append(source);
+-			request.setUrl(source.url);
+-			downloadMgr->get(request);
+-		}
++		request.setUrl(source.url);
++		downloadMgr->get(request);
+ 	}
+ }
+ 
+diff --git a/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp b/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp
+index 3ec8f55..e9745e8 100644
+--- a/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp
++++ b/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp
+@@ -5,6 +5,7 @@
+ 
+ #include <QtTest>
+ #include "../SatelliteUpdateSchedule.hpp"
++#include "../SatelliteUpdateSources.hpp"
+ #include <limits>
+ 
+ class TestSatelliteUpdateSchedule : public QObject
+@@ -24,6 +25,22 @@ private slots:
+ 		QCOMPARE(satelliteUpdateIntervalSeconds(72), qint64(259200));
+ 		QCOMPARE(satelliteUpdateIntervalSeconds(std::numeric_limits<int>::max()), qint64(9999) * 3600);
+ 	}
++	void discardsInvalidUpdateSources()
++	{
++		QVERIFY(satelliteUpdateSourceRequests({QStringLiteral("http://[")}, true).isEmpty());
++	}
++	void preservesAddNewFlagsForValidSources()
++	{
++		const auto sources = satelliteUpdateSourceRequests({
++			QStringLiteral("http://["),
++			QStringLiteral("https://example.com/current.tle"),
++			QStringLiteral("1,https://example.com/new.tle"),
++			QStringLiteral("0,https://example.com/updates.tle")}, true);
++		QCOMPARE(sources.size(), 3);
++		QVERIFY(!sources.at(0).addNew);
++		QVERIFY(sources.at(1).addNew);
++		QVERIFY(!sources.at(2).addNew);
++	}
+ };
+ QTEST_GUILESS_MAIN(TestSatelliteUpdateSchedule)
+ #include "testSatelliteUpdateSchedule.moc"
