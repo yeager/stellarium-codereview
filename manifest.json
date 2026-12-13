@@ -5389,6 +5389,16 @@
         "src/scripting/StelMainScriptAPI.cpp",
         "src/scripting/StelMainScriptAPI.hpp"
       ]
+    },
+    {
+      "id": "0443",
+      "title": "Return failure for invalid CLI options",
+      "patch": "patches/0443-return-failure-for-invalid-cli-options.patch",
+      "report": "reports/0443-return-failure-for-invalid-cli-options.md",
+      "sha256": "9c009d38a76deb96e20d4cb597b6c5466e399d63901e42f04b17c5da2b61bcd8",
+      "files": [
+        "src/CLIProcessor.cpp"
+      ]
     }
   ]
 }

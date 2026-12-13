@@ -1,0 +1,11 @@
+--- a/src/CLIProcessor.cpp
++++ b/src/CLIProcessor.cpp
+@@ -223,7 +223,7 @@
+ 	catch (std::runtime_error& e)
+ 	{
+ 		qCritical() << "ERROR while checking command line options: " << e.what();
+-		exit(0);
++		exit(1);
+ 	}
+ 
+ 	// Will be -1 if option is not found, in which case we don't change anything.

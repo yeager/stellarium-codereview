@@ -305,6 +305,15 @@ STELLARIUM_BUILD_DIR=/path/to/stellarium-build \
 python3 tests/runtime/cli-invalid-coordinates.py
 ```
 
+For invalid CLI option exit status, run with the source and build paths set as above:
+
+```bash
+TMPDIR=/path/to/stellarium/.build-tmp \
+STELLARIUM_SOURCE_DIR=/path/to/stellarium \
+STELLARIUM_BUILD_DIR=/path/to/stellarium-build \
+python3 tests/runtime/cli-invalid-option-exit.py
+```
+
 For `moveToAltAzi` with equatorial mount mode selected, run with the same environment variables as above:
 
 ```bash
