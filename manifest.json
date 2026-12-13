@@ -5308,6 +5308,18 @@
         "src/core/SimbadSearcher.cpp",
         "src/tests/testSimbadResponse.cpp"
       ]
+    },
+    {
+      "id": "0436",
+      "title": "Bound hyperbolic eccentric anomaly iterations",
+      "patch": "patches/0436-bound-hyperbolic-eccentric-anomaly-iterations.patch",
+      "report": "reports/0436-bound-hyperbolic-eccentric-anomaly-iterations.md",
+      "sha256": "6882d527fbb3b3a8b2de5ce0f633a759ab62634f8f7359fbbe88c2bff7b3122b",
+      "files": [
+        "src/core/modules/Orbit.cpp",
+        "src/tests/testSiderealTime.cpp",
+        "src/tests/testSiderealTime.hpp"
+      ]
     }
   ]
 }

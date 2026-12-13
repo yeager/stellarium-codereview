@@ -1,0 +1,59 @@
+From: Stellarium code review
+Subject: [PATCH 0436] Bound hyperbolic eccentric anomaly iterations
+
+---
+--- a/src/core/modules/Orbit.cpp
++++ b/src/core/modules/Orbit.cpp
+@@ -239,14 +239,16 @@
+ 		//const double a = q/(e-1.0);
+ 		//Q_ASSERT(a>0.0);
+ 		//	Heafner, ch.5.4
+-		double E=StelUtils::sign(M)*log(2.0*fabs(M)/e + 1.85);
+-		for (;;)
++		double E=std::asinh(M/e);
++		for (int iteration=0; iteration<50; ++iteration)
+ 		{
+ 			const double Ep=E;
+ 			const double f2=e*sinh(E);
+ 			const double f=f2-E-M;
+ 			const double f1=e*cosh(E)-1.0;
+-			E+= (-5.0*f)/(f1+StelUtils::sign(f1)*std::sqrt(fabs(16.0*f1*f1-20.0*f*f2)));
++			const double nextE=E+(-5.0*f)/(f1+StelUtils::sign(f1)*std::sqrt(fabs(16.0*f1*f1-20.0*f*f2)));
++			if (!std::isfinite(nextE)) break;
++			E=nextE;
+ 			if (fabs(E-Ep) < EPSILON) break;
+ 		}
+ 		return E;
+--- a/src/tests/testSiderealTime.hpp
++++ b/src/tests/testSiderealTime.hpp
+@@ -34,6 +34,7 @@
+ 	void testGreenwichApparentSiderealTime();
+ 	void testSiderealPeriodComputations();
+ 	void testUnboundedOrbitValidityIncludesNegativeDates();
++	void hyperbolicAnomalyHandlesLargeFiniteMeanAnomaly();
+ };
+ 
+ #endif // TESTSIDEREALTIME_HPP
+--- a/src/tests/testSiderealTime.cpp
++++ b/src/tests/testSiderealTime.cpp
+@@ -20,6 +20,7 @@
+ #include <QObject>
+ #include <QtDebug>
+ #include <QVariantList>
++#include <cmath>
+ 
+ #include "tests/testSiderealTime.hpp"
+ #include "StelUtils.hpp"
+@@ -162,3 +163,12 @@
+ 	QVERIFY(range[0] < -70000000.0);
+ 	QVERIFY(range[1] > 70000000.0);
+ }
++
++void TestSiderealTime::hyperbolicAnomalyHandlesLargeFiniteMeanAnomaly()
++{
++	constexpr double epoch = 2451545.0;
++	KeplerOrbit orbit(epoch, 1.0, 1.5, 0.0, 0.0, 0.0, epoch, 0.0, 0.017, 0.0, 0.0, 0.0);
++	const double anomaly = orbit.eccentricAnomaly(1e308);
++	QVERIFY(std::isfinite(anomaly));
++	QVERIFY(std::abs(anomaly - std::asinh(1e308 / 1.5)) < 1e-8);
++}

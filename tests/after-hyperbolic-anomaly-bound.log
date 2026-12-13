@@ -1,0 +1,4 @@
+testSiderealTime
+Totals: 7 passed, 0 failed.
+hyperbolicAnomalyHandlesLargeFiniteMeanAnomaly returned a finite value for e=1.5, M=1e308.
+The previous implementation did not return within 2 seconds for the same input.
