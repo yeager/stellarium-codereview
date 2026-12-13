@@ -1,0 +1,42 @@
+diff --git a/src/core/StelProjectorClasses.cpp b/src/core/StelProjectorClasses.cpp
+index a2a486e..a3ebed7 100644
+--- a/src/core/StelProjectorClasses.cpp
++++ b/src/core/StelProjectorClasses.cpp
+@@ -952,6 +952,13 @@ QString StelProjectorOrthographic::getDescriptionI18() const
+ bool StelProjectorOrthographic::forward(Vec3f &v) const
+ {
+ 	const float r = std::sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
++	if (!(r > 0.f) || !std::isfinite(r))
++	{
++		v[0] = 0.f;
++		v[1] = 0.f;
++		v[2] = -std::numeric_limits<float>::max();
++		return false;
++	}
+ 	const float h = 1.f/r;
+ 	v[0] *= h *static_cast<float>(widthStretch);
+ 	v[1] *= h;
+@@ -996,6 +1003,8 @@ highp vec3 projectorForwardTransform(highp vec3 v)
+ 	highp float widthStretch = PROJECTOR_FWD_widthStretch;
+ 
+ 	highp float r = length(v);
++	if (!(r > 0.))
++		return vec3(0., 0., -3.4028235e38);
+ 	highp float h = 1./r;
+ 	v[0] *= h * widthStretch;
+ 	v[1] *= h;
+diff --git a/src/tests/testStelProjector.cpp b/src/tests/testStelProjector.cpp
+index 688365f..ae15bb1 100644
+--- a/src/tests/testStelProjector.cpp
++++ b/src/tests/testStelProjector.cpp
+@@ -618,7 +618,9 @@ void TestStelProjector::testStelProjectorOrthographic()
+ 						.toUtf8());
+ 
+ 	Vec3f a = Vec3f(0.f,0.f,0.f);
+-	QVERIFY(projection->forward(a));
++	QVERIFY(!projection->forward(a));
++	QVERIFY(std::isfinite(a[0]) && std::isfinite(a[1]) && std::isfinite(a[2]));
++	QVERIFY(a[2] < 0.f);
+ 	a.set(1.f,1.f,1.f);
+ 	QVERIFY(!projection->forward(a));
+ 	a.set(-1.f,-1.f,-1.f);
