@@ -3538,6 +3538,19 @@
         "src/core/StelMovementMgr.cpp",
         "src/tests/testInitialViewPosition.cpp"
       ]
+    },
+    {
+      "id": "0292",
+      "title": "Validate saved field-of-view settings",
+      "patch": "patches/0292-validate-saved-field-of-view-settings.patch",
+      "report": "reports/0292-validate-saved-field-of-view-settings.md",
+      "sha256": "4de87ac670b68c2fe214b17fdb454afd284e00d72647a1e40153eb52ba6c54fb",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/MovementFovSettings.hpp",
+        "src/core/StelMovementMgr.cpp",
+        "src/tests/testMovementFovSettings.cpp"
+      ]
     }
   ]
 }

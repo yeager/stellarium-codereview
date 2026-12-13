@@ -1,0 +1,149 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 1b9c6b1..d2473d4 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -142,6 +142,7 @@ SET(stellarium_lib_SRCS
+      core/StelOpenGLArray.cpp
+      core/StelHips.hpp
+      core/InitialViewPosition.hpp
++     core/MovementFovSettings.hpp
+      core/HipsTileFormat.hpp
+      core/HipsStatus.hpp
+      core/HipsPropertyLine.hpp
+@@ -941,6 +942,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testInitialViewPosition testInitialViewPosition)
+      SET_TARGET_PROPERTIES(testInitialViewPosition PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testMovementFovSettings tests/testMovementFovSettings.cpp)
++     TARGET_LINK_LIBRARIES(testMovementFovSettings ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testMovementFovSettings)
++     ADD_TEST(testMovementFovSettings testMovementFovSettings)
++     SET_TARGET_PROPERTIES(testMovementFovSettings PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testSearchResultSorting tests/testSearchResultSorting.cpp)
+      TARGET_LINK_LIBRARIES(testSearchResultSorting ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testSearchResultSorting)
+diff --git a/src/core/MovementFovSettings.hpp b/src/core/MovementFovSettings.hpp
+new file mode 100644
+index 0000000..32d9c06
+--- /dev/null
++++ b/src/core/MovementFovSettings.hpp
+@@ -0,0 +1,37 @@
++#ifndef MOVEMENTFOVSETTINGS_HPP
++#define MOVEMENTFOVSETTINGS_HPP
++
++#include <algorithm>
++#include <cmath>
++
++struct MovementFovSettings
++{
++	double minimum;
++	double maximum;
++	double initial;
++};
++
++//! Replace invalid saved FOV limits and keep the initial FOV inside them.
++inline MovementFovSettings validatedMovementFovSettings(double minimum, double maximum, double initial)
++{
++	constexpr double defaultMinimum = 0.001389;
++	constexpr double defaultMaximum = 360.0;
++	constexpr double defaultInitial = 60.0;
++
++	if (!std::isfinite(minimum) || minimum <= 0.0 || minimum > defaultMaximum)
++		minimum = defaultMinimum;
++	if (!std::isfinite(maximum) || maximum < minimum || maximum <= 0.0)
++		maximum = defaultMaximum;
++	maximum = std::min(maximum, defaultMaximum);
++	if (maximum < minimum)
++	{
++		minimum = defaultMinimum;
++		maximum = defaultMaximum;
++	}
++	if (!std::isfinite(initial) || initial <= 0.0)
++		initial = defaultInitial;
++	initial = std::clamp(initial, minimum, maximum);
++	return {minimum, maximum, initial};
++}
++
++#endif // MOVEMENTFOVSETTINGS_HPP
+diff --git a/src/core/StelMovementMgr.cpp b/src/core/StelMovementMgr.cpp
+index 4ee7f00..f3704af 100644
+--- a/src/core/StelMovementMgr.cpp
++++ b/src/core/StelMovementMgr.cpp
+@@ -25,6 +25,7 @@
+ 
+ #include "StelMovementMgr.hpp"
+ #include "InitialViewPosition.hpp"
++#include "MovementFovSettings.hpp"
+ #include "StelObjectMgr.hpp"
+ #include "StelModuleMgr.hpp"
+ #include "StelApp.hpp"
+@@ -171,9 +172,13 @@ void StelMovementMgr::init()
+ 	flagEnableMouseZooming = conf->value("navigation/flag_enable_mouse_zooming",true).toBool();
+ 	flagIndicationMountMode = conf->value("gui/flag_indication_mount_mode", false).toBool();
+ 
+-	minFov = conf->value("navigation/min_fov",0.001389).toDouble(); // default: minimal FOV = 5"
+-	userMaxFov = conf->value("navigation/max_fov",360.).toDouble(); // default: 360°=no real limit. maxFov then depends on projection only.
+-	initFov = conf->value("navigation/init_fov",60.0).toDouble();
++	const MovementFovSettings fovSettings = validatedMovementFovSettings(
++	    conf->value("navigation/min_fov", 0.001389).toDouble(),
++	    conf->value("navigation/max_fov", 360.).toDouble(),
++	    conf->value("navigation/init_fov", 60.0).toDouble());
++	minFov = fovSettings.minimum; // default: minimal FOV = 5"
++	userMaxFov = fovSettings.maximum; // default: 360°=no real limit. maxFov then depends on projection only.
++	initFov = fovSettings.initial;
+ 	currentFov = initFov;
+ 
+ 	// we must set mount mode before potentially loading zenith views etc.
+diff --git a/src/tests/testMovementFovSettings.cpp b/src/tests/testMovementFovSettings.cpp
+new file mode 100644
+index 0000000..afcd45a
+--- /dev/null
++++ b/src/tests/testMovementFovSettings.cpp
+@@ -0,0 +1,46 @@
++#include <QtTest>
++#include <limits>
++
++#include "core/MovementFovSettings.hpp"
++
++class TestMovementFovSettings : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void preservesValidSettings()
++	{
++		const auto settings = validatedMovementFovSettings(0.01, 240.0, 60.0);
++		QCOMPARE(settings.minimum, 0.01);
++		QCOMPARE(settings.maximum, 240.0);
++		QCOMPARE(settings.initial, 60.0);
++	}
++
++	void repairsInvalidLimits()
++	{
++		const auto settings = validatedMovementFovSettings(0.0, 0.0, 0.0);
++		QCOMPARE(settings.minimum, 0.001389);
++		QCOMPARE(settings.maximum, 360.0);
++		QCOMPARE(settings.initial, 60.0);
++	}
++
++	void clampsInitialFovToLimits()
++	{
++		QCOMPARE(validatedMovementFovSettings(1.0, 90.0, 0.5).initial, 1.0);
++		QCOMPARE(validatedMovementFovSettings(1.0, 90.0, 120.0).initial, 90.0);
++	}
++
++	void replacesNonfiniteValues()
++	{
++		const auto settings = validatedMovementFovSettings(
++		    std::numeric_limits<double>::quiet_NaN(),
++		    std::numeric_limits<double>::infinity(),
++		    std::numeric_limits<double>::quiet_NaN());
++		QCOMPARE(settings.minimum, 0.001389);
++		QCOMPARE(settings.maximum, 360.0);
++		QCOMPARE(settings.initial, 60.0);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestMovementFovSettings)
++#include "testMovementFovSettings.moc"

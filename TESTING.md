@@ -646,3 +646,10 @@ For invalid configured initial view directions, run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testInitialViewPosition
 "$STELLARIUM_BUILD_DIR/src/testInitialViewPosition"
 ```
+
+For saved FOV settings, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testMovementFovSettings
+"$STELLARIUM_BUILD_DIR/src/testMovementFovSettings"
+```
