@@ -1,0 +1,130 @@
+diff --git a/plugins/Oculars/src/CCD.cpp b/plugins/Oculars/src/CCD.cpp
+index 3981f61..f4d180b 100644
+--- a/plugins/Oculars/src/CCD.cpp
++++ b/plugins/Oculars/src/CCD.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "CCD.hpp"
++#include "CCDBinning.hpp"
+ #include "Telescope.hpp"
+ #include "Lens.hpp"
+ 
+@@ -51,8 +52,8 @@ CCD::CCD(const QObject& other)
+ 	, m_chipWidth(other.property("chipWidth").toDouble())
+ 	, m_chipHeight(other.property("chipHeight").toDouble())
+ 	, m_chipRotAngle(other.property("chipRotAngle").toDouble())
+-	, m_binningX(other.property("binningX").toInt())
+-	, m_binningY(other.property("binningY").toInt())
++	, m_binningX(normalizeCcdBinning(other.property("binningX").toInt()))
++	, m_binningY(normalizeCcdBinning(other.property("binningY").toInt()))
+ 	, m_has_oag(other.property("hasOAG").toBool())
+ 	, m_oag_prismHeight(other.property("prismHeight").toDouble())
+ 	, m_oag_prismWidth(other.property("prismWidth").toDouble())
+@@ -202,7 +203,7 @@ int CCD::binningX() const
+ 
+ void CCD::setBinningX(int binning)
+ {
+-	m_binningX = binning;
++	m_binningX = normalizeCcdBinning(binning);
+ }
+ 
+ int CCD::binningY() const
+@@ -212,7 +213,7 @@ int CCD::binningY() const
+ 
+ void CCD::setBinningY(int binning)
+ {
+-	m_binningY = binning;
++	m_binningY = normalizeCcdBinning(binning);
+ }
+ 
+ double CCD::getInnerOAGRadius(const Telescope *telescope, const Lens *lens) const
+diff --git a/plugins/Oculars/src/CCDBinning.hpp b/plugins/Oculars/src/CCDBinning.hpp
+new file mode 100644
+index 0000000..b002811
+--- /dev/null
++++ b/plugins/Oculars/src/CCDBinning.hpp
+@@ -0,0 +1,16 @@
++/*
++ * Stellarium Oculars plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef CCD_BINNING_HPP
++#define CCD_BINNING_HPP
++
++#include <algorithm>
++
++inline int normalizeCcdBinning(int binning)
++{
++	return std::max(1, binning);
++}
++
++#endif // CCD_BINNING_HPP
+diff --git a/plugins/Oculars/src/CMakeLists.txt b/plugins/Oculars/src/CMakeLists.txt
+index 03a5701..653a98e 100644
+--- a/plugins/Oculars/src/CMakeLists.txt
++++ b/plugins/Oculars/src/CMakeLists.txt
+@@ -8,6 +8,7 @@ LINK_DIRECTORIES(${CMAKE_BINARY_DIR}/src)
+ 
+ SET(Oculars_SRCS
+      CCD.hpp
++     CCDBinning.hpp
+      CCD.cpp
+      Lens.hpp
+      Lens.cpp
+@@ -56,3 +57,7 @@ SET_TARGET_PROPERTIES(Oculars-static PROPERTIES COMPILE_FLAGS "-DQT_STATICPLUGIN
+ ADD_DEPENDENCIES(AllStaticPlugins Oculars-static)
+ 
+ SET_TARGET_PROPERTIES(Oculars-static PROPERTIES FOLDER "plugins/Oculars")
++
++IF(ENABLE_TESTING)
++     ADD_SUBDIRECTORY(test)
++ENDIF()
+diff --git a/plugins/Oculars/src/test/CMakeLists.txt b/plugins/Oculars/src/test/CMakeLists.txt
+new file mode 100644
+index 0000000..58c1158
+--- /dev/null
++++ b/plugins/Oculars/src/test/CMakeLists.txt
+@@ -0,0 +1,6 @@
++FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++
++ADD_EXECUTABLE(testCCDBinning testCCDBinning.cpp)
++TARGET_LINK_LIBRARIES(testCCDBinning Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testCCDBinning testCCDBinning)
++SET_TARGET_PROPERTIES(testCCDBinning PROPERTIES FOLDER "plugins/Oculars/test")
+diff --git a/plugins/Oculars/src/test/testCCDBinning.cpp b/plugins/Oculars/src/test/testCCDBinning.cpp
+new file mode 100644
+index 0000000..506fa22
+--- /dev/null
++++ b/plugins/Oculars/src/test/testCCDBinning.cpp
+@@ -0,0 +1,29 @@
++/*
++ * Stellarium Oculars plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++#include <limits>
++
++#include "../CCDBinning.hpp"
++
++class TestCCDBinning : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void enforcesPositiveBinning()
++	{
++		QCOMPARE(normalizeCcdBinning(std::numeric_limits<int>::min()), 1);
++		QCOMPARE(normalizeCcdBinning(-1), 1);
++		QCOMPARE(normalizeCcdBinning(0), 1);
++		QCOMPARE(normalizeCcdBinning(1), 1);
++		QCOMPARE(normalizeCcdBinning(2), 2);
++		QCOMPARE(normalizeCcdBinning(std::numeric_limits<int>::max()),
++		         std::numeric_limits<int>::max());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestCCDBinning)
++#include "testCCDBinning.moc"

@@ -5007,6 +5007,20 @@
         "plugins/Exoplanets/src/test/CMakeLists.txt",
         "plugins/Exoplanets/src/test/testExoplanetChartData.cpp"
       ]
+    },
+    {
+      "id": "0412",
+      "title": "Reject nonpositive CCD binning",
+      "patch": "patches/0412-reject-nonpositive-ccd-binning.patch",
+      "report": "reports/0412-reject-nonpositive-ccd-binning.md",
+      "sha256": "423980e6c642a24924fe5e9c9c8d89f32a2b4a215f567ae6add0e51e44d3d07f",
+      "files": [
+        "plugins/Oculars/src/CCD.cpp",
+        "plugins/Oculars/src/CCDBinning.hpp",
+        "plugins/Oculars/src/CMakeLists.txt",
+        "plugins/Oculars/src/test/CMakeLists.txt",
+        "plugins/Oculars/src/test/testCCDBinning.cpp"
+      ]
     }
   ]
 }
