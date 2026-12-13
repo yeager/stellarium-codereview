@@ -921,3 +921,11 @@ TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testSear
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testSearchResultSorting" emptySelectionRecoversWhenResultsArrive
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testSearchResultSorting"
 ```
+
+For TUI date month steps across year boundaries, build and run:
+
+```bash
+TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testTuiNodeDateTime
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/testTuiNodeDateTime" monthStepChangesYearAtBoundary
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/testTuiNodeDateTime"
+```

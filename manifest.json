@@ -3954,6 +3954,17 @@
         "src/gui/SearchDialog.cpp",
         "src/tests/testSearchResultSorting.cpp"
       ]
+    },
+    {
+      "id": "0326",
+      "title": "Advance TUI months across year boundaries",
+      "patch": "patches/0326-advance-tui-month-across-year-boundary.patch",
+      "report": "reports/0326-advance-tui-month-across-year-boundary.md",
+      "sha256": "d157ccf33614332b7d65d89f050d6ba60a377f98f4c560be3a95a0838965799d",
+      "files": [
+        "plugins/TextUserInterface/src/TuiNodeDateTime.cpp",
+        "plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp"
+      ]
     }
   ]
 }

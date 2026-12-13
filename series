@@ -323,3 +323,4 @@ patches/0322-release-rejected-star-catalog-files.patch
 patches/0323-avoid-unallocated-geodesic-leaf-triangles.patch
 patches/0324-handle-short-triangle-fans.patch
 patches/0325-keep-search-selection-in-range.patch
+patches/0326-advance-tui-month-across-year-boundary.patch
