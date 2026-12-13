@@ -1,0 +1,87 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -805,6 +805,12 @@
+      ADD_TEST(testDates testDates)
+      SET_TARGET_PROPERTIES(testDates PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testEphemerisDataStep tests/testEphemerisDataStep.cpp)
++     TARGET_LINK_LIBRARIES(testEphemerisDataStep ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testEphemerisDataStep)
++     ADD_TEST(testEphemerisDataStep testEphemerisDataStep)
++     SET_TARGET_PROPERTIES(testEphemerisDataStep PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testStelFileMgr_SRCS
+           tests/testStelFileMgr.hpp
+           tests/testStelFileMgr.cpp
+diff --git a/src/core/modules/SolarSystem.cpp b/src/core/modules/SolarSystem.cpp
+--- a/src/core/modules/SolarSystem.cpp
++++ b/src/core/modules/SolarSystem.cpp
+@@ -24,6 +24,7 @@
+ #endif
+ 
+ #include "SolarSystem.hpp"
++#include "EphemerisDataStep.hpp"
+ #include "DisplayScale.hpp"
+ #include "MoonScaleFovRange.hpp"
+ #include "StelTexture.hpp"
+@@ -3441,10 +3442,10 @@
+ 
+ void SolarSystem::setEphemerisDataStep(int step)
+ {
+-	ephemerisDataStep = step;
++	ephemerisDataStep = validatedEphemerisDataStep(step);
+ 	// automatic saving of the setting
+-	conf->setValue("astrocalc/ephemeris_data_step", step);
+-	emit ephemerisDataStepChanged(step);
++	conf->setValue("astrocalc/ephemeris_data_step", ephemerisDataStep);
++	emit ephemerisDataStepChanged(ephemerisDataStep);
+ }
+ 
+ int SolarSystem::getEphemerisDataStep() const
+--- /dev/null
++++ b/src/core/modules/EphemerisDataStep.hpp
+@@ -0,0 +1,11 @@
++#ifndef STEL_EPHEMERIS_DATA_STEP_HPP
++#define STEL_EPHEMERIS_DATA_STEP_HPP
++
++#include <algorithm>
++
++inline int validatedEphemerisDataStep(int step)
++{
++	return std::max(1, step);
++}
++
++#endif
+--- /dev/null
++++ b/src/tests/testEphemerisDataStep.cpp
+@@ -0,0 +1,29 @@
++#include <QtTest>
++#include <limits>
++
++#include "core/modules/EphemerisDataStep.hpp"
++
++class TestEphemerisDataStep : public QObject
++{
++	Q_OBJECT
++private slots:
++	void rejectsNonPositiveSteps();
++	void preservesPositiveSteps();
++};
++
++void TestEphemerisDataStep::rejectsNonPositiveSteps()
++{
++	QCOMPARE(validatedEphemerisDataStep(0), 1);
++	QCOMPARE(validatedEphemerisDataStep(-1), 1);
++	QCOMPARE(validatedEphemerisDataStep(std::numeric_limits<int>::min()), 1);
++}
++
++void TestEphemerisDataStep::preservesPositiveSteps()
++{
++	QCOMPARE(validatedEphemerisDataStep(1), 1);
++	QCOMPARE(validatedEphemerisDataStep(5), 5);
++	QCOMPARE(validatedEphemerisDataStep(std::numeric_limits<int>::max()), std::numeric_limits<int>::max());
++}
++
++QTEST_GUILESS_MAIN(TestEphemerisDataStep)
++#include "testEphemerisDataStep.moc"

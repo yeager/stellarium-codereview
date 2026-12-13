@@ -4077,6 +4077,19 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0337",
+      "title": "Clamp ephemeris marker step",
+      "patch": "patches/0337-clamp-ephemeris-data-step.patch",
+      "report": "reports/0337-clamp-ephemeris-data-step.md",
+      "sha256": "df47add1cff3bb8e4bd90654ea914285380fdebec2ce5e6b329320ed018ffc78",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/EphemerisDataStep.hpp",
+        "src/core/modules/SolarSystem.cpp",
+        "src/tests/testEphemerisDataStep.cpp"
+      ]
     }
   ]
 }
