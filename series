@@ -366,3 +366,4 @@ patches/0365-atomic-solar-system-config-replacement.patch
 patches/0366-validate-atmosphere-resolution-config.patch
 patches/0367-reject-invalid-rts2-positions.patch
 patches/0368-delete-finished-rts2-replies.patch
+patches/0369-prevent-zero-atmosphere-target-dimensions.patch

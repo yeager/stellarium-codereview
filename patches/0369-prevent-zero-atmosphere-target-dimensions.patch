@@ -1,0 +1,68 @@
+diff --git a/src/core/modules/AtmosphereResolution.hpp b/src/core/modules/AtmosphereResolution.hpp
+index 8ac5338..59efb51 100644
+--- a/src/core/modules/AtmosphereResolution.hpp
++++ b/src/core/modules/AtmosphereResolution.hpp
+@@ -1,9 +1,18 @@
+ #ifndef ATMOSPHERERESOLUTION_HPP
+ #define ATMOSPHERERESOLUTION_HPP
+ 
++#include <algorithm>
++
+ inline int validAtmosphereResolutionReduction(int configuredValue)
+ {
+ 	return configuredValue > 0 ? configuredValue : 1;
+ }
+ 
++inline int atmosphereRenderDimension(int viewportDimension, int reduction)
++{
++	if (viewportDimension <= 0)
++		return 0;
++	return std::max(1, viewportDimension / std::max(1, reduction));
++}
++
+ #endif // ATMOSPHERERESOLUTION_HPP
+diff --git a/src/core/modules/AtmosphereShowMySky.cpp b/src/core/modules/AtmosphereShowMySky.cpp
+index a4eb1c7..f720a71 100644
+--- a/src/core/modules/AtmosphereShowMySky.cpp
++++ b/src/core/modules/AtmosphereShowMySky.cpp
+@@ -280,8 +280,8 @@ void main()
+ 
+ void AtmosphereShowMySky::resizeRenderTarget(int width, int height)
+ {
+-	const int physWidth = width/atmoRes;
+-	const int physHeight = height/atmoRes;
++	const int physWidth = atmosphereRenderDimension(width, atmoRes);
++	const int physHeight = atmosphereRenderDimension(height, atmoRes);
+ 	renderer_->resizeEvent(physWidth, physHeight);
+ 	textureAverager_.reset(new TextureAverageComputer(StelOpenGL::highGraphicsFunctions(),
+ 	                                                  physWidth, physHeight, GL_RGBA32F, true));
+@@ -404,7 +404,8 @@ AtmosphereShowMySky::AtmosphereShowMySky(const double initialAltitude)
+ 
+ 			auto& gl = *StelOpenGL::highGraphicsFunctions();
+ 
+-			GL(gl.glViewport(viewport[0], viewport[1], viewport[2]/atmoRes, viewport[3]/atmoRes));
++			GL(gl.glViewport(viewport[0], viewport[1], atmosphereRenderDimension(viewport[2], atmoRes),
++			                 atmosphereRenderDimension(viewport[3], atmoRes)));
+ 			GL(gl.glBindVertexArray(mainVAO_));
+ 			GL(gl.glDrawArrays(GL_TRIANGLE_STRIP, 0, 4));
+ 			GL(gl.glBindVertexArray(0));
+diff --git a/src/tests/testAtmosphereResolution.cpp b/src/tests/testAtmosphereResolution.cpp
+index 2f491da..3116ddb 100644
+--- a/src/tests/testAtmosphereResolution.cpp
++++ b/src/tests/testAtmosphereResolution.cpp
+@@ -19,6 +19,15 @@ private slots:
+ 		QCOMPARE(validAtmosphereResolutionReduction(0), 1);
+ 		QCOMPARE(validAtmosphereResolutionReduction(-1), 1);
+ 	}
++
++	void reducedDimensionsStayNonZeroForPositiveViewports()
++	{
++		QCOMPARE(atmosphereRenderDimension(100, 2), 50);
++		QCOMPARE(atmosphereRenderDimension(3, 4), 1);
++		QCOMPARE(atmosphereRenderDimension(100, 1000000), 1);
++		QCOMPARE(atmosphereRenderDimension(100, 0), 100);
++		QCOMPARE(atmosphereRenderDimension(0, 4), 0);
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestAtmosphereResolution)

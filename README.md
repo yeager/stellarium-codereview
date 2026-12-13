@@ -430,3 +430,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0366 | Medium | [Validate the ShowMySky resolution setting](reports/0366-validate-atmosphere-resolution-config.md) | [patch](patches/0366-validate-atmosphere-resolution-config.patch) |
 | 0367 | Medium | [Reject invalid RTS2 positions](reports/0367-reject-invalid-rts2-positions.md) | [patch](patches/0367-reject-invalid-rts2-positions.patch) |
 | 0368 | Low | [Delete finished RTS2 replies](reports/0368-delete-finished-rts2-replies.md) | [patch](patches/0368-delete-finished-rts2-replies.patch) |
+| 0369 | Medium | [Prevent zero-sized ShowMySky render targets](reports/0369-prevent-zero-atmosphere-target-dimensions.md) | [patch](patches/0369-prevent-zero-atmosphere-target-dimensions.patch) |

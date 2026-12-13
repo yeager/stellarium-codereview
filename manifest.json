@@ -4473,6 +4473,18 @@
         "plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp",
         "plugins/TelescopeControl/src/Rts2/test/testRts2Response.cpp"
       ]
+    },
+    {
+      "id": "0369",
+      "title": "Prevent zero-sized ShowMySky render targets",
+      "patch": "patches/0369-prevent-zero-atmosphere-target-dimensions.patch",
+      "report": "reports/0369-prevent-zero-atmosphere-target-dimensions.md",
+      "sha256": "c98c83c377ffe1b34b7f8aa1caa142adde867ff934f1d1f07242d074770aaf65",
+      "files": [
+        "src/core/modules/AtmosphereResolution.hpp",
+        "src/core/modules/AtmosphereShowMySky.cpp",
+        "src/tests/testAtmosphereResolution.cpp"
+      ]
     }
   ]
 }
