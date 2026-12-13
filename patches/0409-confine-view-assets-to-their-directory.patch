@@ -1,0 +1,142 @@
+diff --git a/plugins/RemoteControl/include/RemoteControlAssetPath.hpp b/plugins/RemoteControl/include/RemoteControlAssetPath.hpp
+new file mode 100644
+index 0000000..4c10f89
+--- /dev/null
++++ b/plugins/RemoteControl/include/RemoteControlAssetPath.hpp
+@@ -0,0 +1,40 @@
++/*
++ * Stellarium Remote Control plugin
++ * Copyright (C) 2026 Stellarium contributors
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef REMOTECONTROLASSETPATH_HPP
++#define REMOTECONTROLASSETPATH_HPP
++
++#include <QDir>
++#include <QFileInfo>
++#include <QString>
++
++namespace RemoteControlAssetPath
++{
++inline QString existingFileWithinDirectory(const QString& directory, const QString& requestedPath)
++{
++	const QString canonicalDirectory = QFileInfo(directory).canonicalFilePath();
++	if (canonicalDirectory.isEmpty() || requestedPath.isEmpty())
++		return QString();
++
++	const QString canonicalFile = QFileInfo(QDir(canonicalDirectory).filePath(requestedPath)).canonicalFilePath();
++	if (canonicalFile.isEmpty())
++		return QString();
++
++	const QString relativePath = QDir(canonicalDirectory).relativeFilePath(canonicalFile);
++	if (relativePath.isEmpty() || relativePath == QLatin1String(".") || QDir::isAbsolutePath(relativePath)
++	    || relativePath == QLatin1String("..") || relativePath.startsWith(QLatin1String("../"))
++	    || relativePath.startsWith(QLatin1String("..\\")))
++		return QString();
++
++	return canonicalFile;
++}
++}
++
++#endif
+diff --git a/plugins/RemoteControl/src/ViewService.cpp b/plugins/RemoteControl/src/ViewService.cpp
+index 63e758d..3cae9cc 100644
+--- a/plugins/RemoteControl/src/ViewService.cpp
++++ b/plugins/RemoteControl/src/ViewService.cpp
+@@ -25,6 +25,7 @@
+ #include "StelModuleMgr.hpp"
+ #include "StelSkyCultureMgr.hpp"
+ #include "StelTranslator.hpp"
++#include "RemoteControlAssetPath.hpp"
+ #include "LandscapeMgr.hpp"
+ 
+ #include <QFile>
+@@ -86,8 +87,7 @@ void ViewService::get(const QByteArray &operation, const APIParameters &paramete
+ 		{
+ 			//map path to landscape dir and return files
+ 			QString baseFolder = StelFileMgr::findFile("landscapes/" + lsMgr->getCurrentLandscapeID());
+-			QString pathString = baseFolder + '/' + QString::fromUtf8(path);
+-
++			const QString pathString = RemoteControlAssetPath::existingFileWithinDirectory(baseFolder, QString::fromUtf8(path));
+ 			response.writeFile(pathString);
+ 		}
+ 	}
+@@ -132,8 +132,7 @@ void ViewService::get(const QByteArray &operation, const APIParameters &paramete
+ 		{
+ 			//map path to sky cultures dir and return files
+ 			QString baseFolder = StelFileMgr::findFile("skycultures/" + skyCulMgr->getCurrentSkyCultureID());
+-			QString pathString = baseFolder + '/' + QString::fromUtf8(path);
+-
++			const QString pathString = RemoteControlAssetPath::existingFileWithinDirectory(baseFolder, QString::fromUtf8(path));
+ 			response.writeFile(pathString);
+ 		}
+ 	}
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+index ea39046..e193167 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -20,6 +20,7 @@
+ #include "testRemoteControl.hpp"
+ #include <QDir>
+ #include <QFile>
++#include <QFileInfo>
+ #include <QJsonDocument>
+ #include <QScopedPointer>
+ #include <QTcpServer>
+@@ -35,6 +36,7 @@
+ #include "RemoteControlNumeric.hpp"
+ #include "RemoteControlVector.hpp"
+ #include "LocationPlanet.hpp"
++#include "RemoteControlAssetPath.hpp"
+ #include "LocationSearchRequest.hpp"
+ #include "JulianDayValidation.hpp"
+ 
+@@ -60,6 +62,31 @@ void TestRemoteControl::initTestCase()
+     QVERIFY(writeFile(tempDir.path() + "/webrootsecret.txt", "sibling"));
+ }
+ 
++void TestRemoteControl::testAssetPaths()
++{
++    const QString assets = tempDir.path() + "/assets";
++    QVERIFY(QDir().mkpath(assets + "/nested"));
++    QFile assetFile(assets + "/nested/info.txt");
++    QVERIFY(assetFile.open(QIODevice::WriteOnly));
++    QCOMPARE(assetFile.write("asset"), qint64(5));
++    assetFile.close();
++
++    QFile secretFile(tempDir.path() + "/secret.txt");
++    QVERIFY(secretFile.open(QIODevice::WriteOnly));
++    QCOMPARE(secretFile.write("secret"), qint64(6));
++    secretFile.close();
++
++    QCOMPARE(RemoteControlAssetPath::existingFileWithinDirectory(assets, "nested/info.txt"),
++             QFileInfo(assets + "/nested/info.txt").canonicalFilePath());
++    QVERIFY(RemoteControlAssetPath::existingFileWithinDirectory(assets, "../secret.txt").isEmpty());
++    QVERIFY(RemoteControlAssetPath::existingFileWithinDirectory(assets, tempDir.path() + "/secret.txt").isEmpty());
++    QVERIFY(RemoteControlAssetPath::existingFileWithinDirectory(assets, "missing.txt").isEmpty());
++
++    const QString linkPath = assets + "/outside-link.txt";
++    if (QFile::link(tempDir.path() + "/secret.txt", linkPath))
++        QVERIFY(RemoteControlAssetPath::existingFileWithinDirectory(assets, "outside-link.txt").isEmpty());
++}
++
+ void TestRemoteControl::testPaths_data()
+ {
+     QTest::addColumn<QByteArray>("url");
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.hpp b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+index 5f869ac..94ffc10 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -30,6 +30,7 @@ class TestRemoteControl : public QObject
+ 
+ private slots:
+     void initTestCase();
++    void testAssetPaths();
+     void testPaths_data();
+     void testPaths();
+     void testMultipartFile_data();

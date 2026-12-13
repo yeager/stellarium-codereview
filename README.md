@@ -470,3 +470,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0406 | Medium | [Validate the Scenery3d shadow split weight](reports/0406-validate-shadow-split-weight.md) | [patch](patches/0406-validate-shadow-split-weight.patch) |
 | 0407 | High | [Guard return home against missing planets](reports/0407-guard-return-home-against-missing-planets.md) | [patch](patches/0407-guard-return-home-against-missing-planets.patch) |
 | 0408 | High | [Avoid stale references during solar-eclipse refinement](reports/0408-avoid-stale-solar-eclipse-references.md) | [patch](patches/0408-avoid-stale-solar-eclipse-references.patch) |
+| 0409 | High | [Confine view asset requests to their directory](reports/0409-confine-view-assets-to-their-directory.md) | [patch](patches/0409-confine-view-assets-to-their-directory.patch) |

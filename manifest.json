@@ -4968,6 +4968,19 @@
         "src/core/SolarEclipseRefinement.hpp",
         "src/tests/testSolarEclipseRefinement.cpp"
       ]
+    },
+    {
+      "id": "0409",
+      "title": "Confine view asset requests to their directory",
+      "patch": "patches/0409-confine-view-assets-to-their-directory.patch",
+      "report": "reports/0409-confine-view-assets-to-their-directory.md",
+      "sha256": "1c26a7991eedb9e21620b47e78bb679b1ebc317fac794a17899b924d524ece58",
+      "files": [
+        "plugins/RemoteControl/include/RemoteControlAssetPath.hpp",
+        "plugins/RemoteControl/src/ViewService.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }
