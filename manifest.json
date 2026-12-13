@@ -4297,6 +4297,17 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0355",
+      "title": "Reject non-finite landscape texture coordinates",
+      "patch": "patches/0355-reject-nonfinite-landscape-texture-coordinates.patch",
+      "report": "reports/0355-reject-nonfinite-landscape-texture-coordinates.md",
+      "sha256": "56c08de923971ae8b2643ff4f98338b36441f798ff16b27e2318f30208830bf9",
+      "files": [
+        "src/core/modules/Landscape.cpp",
+        "src/tests/testLandscapeOldStyle.cpp"
+      ]
     }
   ]
 }

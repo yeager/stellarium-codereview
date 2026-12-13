@@ -1,0 +1,52 @@
+diff --git a/src/core/modules/Landscape.cpp b/src/core/modules/Landscape.cpp
+index c89013f..8ec86d2 100644
+--- a/src/core/modules/Landscape.cpp
++++ b/src/core/modules/Landscape.cpp
+@@ -43,6 +43,7 @@
+ #include <QOpenGLShaderProgram>
+ #include <QOpenGLVertexArrayObject>
+ #include <limits>
++#include <cmath>
+ 
+ namespace
+ {
+@@ -535,7 +536,7 @@ bool LandscapeOldStyle::parseSideDefinition(const QString& definition, unsigned
+ 	{
+ 		bool coordinateOk = false;
+ 		parsedCoordinates[static_cast<size_t>(i)] = parameters.at(i + 1).toFloat(&coordinateOk);
+-		if (!coordinateOk)
++		if (!coordinateOk || !std::isfinite(parsedCoordinates[static_cast<size_t>(i)]))
+ 			return false;
+ 	}
+ 
+diff --git a/src/tests/testLandscapeOldStyle.cpp b/src/tests/testLandscapeOldStyle.cpp
+index 3591b74..8d10046 100644
+--- a/src/tests/testLandscapeOldStyle.cpp
++++ b/src/tests/testLandscapeOldStyle.cpp
+@@ -20,6 +20,7 @@ class TestLandscapeOldStyle : public QObject
+ private slots:
+ 	void testSideRepeatCount();
+ 	void testSideDefinition();
++	void testRejectsNonFiniteCoordinates();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestLandscapeOldStyle)
+@@ -40,6 +41,18 @@ void TestLandscapeOldStyle::testSideDefinition()
+ 	QCOMPARE((coordinates), (std::array<float, 4>{0.f, 0.25f, 0.75f, 1.f}));
+ }
+ 
++void TestLandscapeOldStyle::testRejectsNonFiniteCoordinates()
++{
++	for (const QString& value : {QStringLiteral("nan"), QStringLiteral("inf"), QStringLiteral("-inf")})
++	{
++		unsigned int textureIndex = 99;
++		std::array<float, 4> coordinates{9.f, 9.f, 9.f, 9.f};
++		QVERIFY(!LandscapeOldStyle::parseSideDefinition("tex0:" + value + ":0:1:1", 1, textureIndex, coordinates));
++		QCOMPARE(textureIndex, 99u);
++		QCOMPARE((coordinates), (std::array<float, 4>{9.f, 9.f, 9.f, 9.f}));
++	}
++}
++
+ void TestLandscapeOldStyle::testSideRepeatCount()
+ {
+ 	QVERIFY(!LandscapeOldStyle::isValidSideRepeatCount(0, 1));

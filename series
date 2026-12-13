@@ -352,3 +352,4 @@ patches/0351-reject-invalid-serialized-spherical-points.patch
 patches/0352-validate-serialized-spherical-caps.patch
 patches/0353-round-trip-empty-convex-polygons.patch
 patches/0354-validate-serialized-convex-polygons.patch
+patches/0355-reject-nonfinite-landscape-texture-coordinates.patch
