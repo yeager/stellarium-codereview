@@ -1,0 +1,52 @@
+diff --git a/src/core/SphericMirrorCalculator.cpp b/src/core/SphericMirrorCalculator.cpp
+index 0abd653..43f4749 100644
+--- a/src/core/SphericMirrorCalculator.cpp
++++ b/src/core/SphericMirrorCalculator.cpp
+@@ -40,6 +40,12 @@ SphericMirrorCalculator::SphericMirrorCalculator(const QSettings& conf)
+ 				conf.value("spheric_mirror/projector_position_z",-0.2).toFloat());
+ 	P = (projector_position - mirror_position) * (1.0f/mirror_radius);
+ 	PP = P.normSquared();
++	if (!std::isfinite(PP) || PP <= 1.0f)
++	{
++		qWarning() << "Invalid spheric mirror projector position; using a fallback position.";
++		P = Vec3f(0.0f, -2.0f, 0.0f);
++		PP = P.normSquared();
++	}
+ 	lP = std::sqrt(PP);
+ 	p = P * (1.0f/lP);
+ 	float image_distance_div_height = conf.value("spheric_mirror/image_distance_div_height",-1e38f).toFloat();
+diff --git a/src/tests/testSphericMirrorCalculator.cpp b/src/tests/testSphericMirrorCalculator.cpp
+index 06b8660..db32f28 100644
+--- a/src/tests/testSphericMirrorCalculator.cpp
++++ b/src/tests/testSphericMirrorCalculator.cpp
+@@ -36,6 +36,30 @@ private slots:
+ 			QVERIFY(std::isfinite(position[i]));
+ 	}
+ 
++	void coincidentProjectorAndMirrorUseFiniteFallback()
++	{
++		QTemporaryDir directory;
++		QVERIFY(directory.isValid());
++		QSettings settings(directory.filePath("mirror.ini"), QSettings::IniFormat);
++		settings.setValue("spheric_mirror/mirror_position_x", 0.0);
++		settings.setValue("spheric_mirror/mirror_position_y", 0.0);
++		settings.setValue("spheric_mirror/mirror_position_z", 0.0);
++		settings.setValue("spheric_mirror/projector_position_x", 0.0);
++		settings.setValue("spheric_mirror/projector_position_y", 0.0);
++		settings.setValue("spheric_mirror/projector_position_z", 0.0);
++		settings.setValue("spheric_mirror/image_distance_div_height", 1.0);
++		settings.setValue("spheric_mirror/flip_horz", false);
++		settings.setValue("spheric_mirror/flip_vert", false);
++		settings.setValue("spheric_mirror/projector_delta", 0.0);
++
++		const SphericMirrorCalculator calculator(settings);
++		float x = 0.0f;
++		float y = 0.0f;
++		calculator.transform(Vec3f(0.0f, 0.0f, 1.0f), x, y);
++		QVERIFY(std::isfinite(x));
++		QVERIFY(std::isfinite(y));
++	}
++
+ 	void tangentRayDoesNotProduceNonFiniteDerivatives()
+ 	{
+ 		QTemporaryDir directory;

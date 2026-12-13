@@ -486,3 +486,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0422 | Low | [Handle extreme place population settings](reports/0422-handle-extreme-place-population-settings.md) | [patch](patches/0422-handle-extreme-place-population-settings.patch) |
 | 0423 | Medium | [Reject invalid Oculars lens multipliers](reports/0423-reject-invalid-lens-multipliers.md) | [patch](patches/0423-reject-invalid-lens-multipliers.patch) |
 | 0424 | High | [Bound aircraft angle normalization](reports/0424-bound-aircraft-angle-normalization.md) | [patch](patches/0424-bound-aircraft-angle-normalization.patch) |
+| 0425 | Medium | [Fall back from invalid spherical mirror projector positions](reports/0425-fallback-for-invalid-spheric-mirror-projectors.md) | [patch](patches/0425-fallback-for-invalid-spheric-mirror-projectors.patch) |

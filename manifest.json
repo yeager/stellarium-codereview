@@ -5187,6 +5187,17 @@
         "src/CMakeLists.txt",
         "src/tests/testAircraftAngleNormalization.cpp"
       ]
+    },
+    {
+      "id": "0425",
+      "title": "Fall back from invalid spherical mirror projector positions",
+      "patch": "patches/0425-fallback-for-invalid-spheric-mirror-projectors.patch",
+      "report": "reports/0425-fallback-for-invalid-spheric-mirror-projectors.md",
+      "sha256": "5ae93f6ef59483a152f0c677a5cb00496b8fbb3ea8b2507f3c7dd450bbb8ae31",
+      "files": [
+        "src/core/SphericMirrorCalculator.cpp",
+        "src/tests/testSphericMirrorCalculator.cpp"
+      ]
     }
   ]
 }

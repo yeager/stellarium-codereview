@@ -422,3 +422,4 @@ patches/0421-confine-skyculture-archive-extraction.patch
 patches/0422-handle-extreme-place-population-settings.patch
 patches/0423-reject-invalid-lens-multipliers.patch
 patches/0424-bound-aircraft-angle-normalization.patch
+patches/0425-fallback-for-invalid-spheric-mirror-projectors.patch
