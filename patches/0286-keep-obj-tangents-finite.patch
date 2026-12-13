@@ -1,0 +1,119 @@
+diff --git a/src/core/StelOBJ.cpp b/src/core/StelOBJ.cpp
+index c91c79a..d7ea9b8 100644
+--- a/src/core/StelOBJ.cpp
++++ b/src/core/StelOBJ.cpp
+@@ -1387,13 +1387,8 @@ void StelOBJ::generateTangents()
+ 
+ 		if (fabs(det) < 1e-6f)
+ 		{
+-			tangent[0] = 1.0f;
+-			tangent[1] = 0.0f;
+-			tangent[2] = 0.0f;
+-
+-			bitangent[0] = 0.0f;
+-			bitangent[1] = 1.0f;
+-			bitangent[2] = 0.0f;
++			std::copy(edge1, edge1 + 3, tangent);
++			std::copy(edge2, edge2 + 3, bitangent);
+ 		}
+ 		else
+ 		{
+@@ -1449,13 +1444,46 @@ void StelOBJ::generateTangents()
+ 
+ 		// Normalize the tangent.
+ 
+-		float invlength = 1.0f / sqrtf(pVertex0->tangent[0]*pVertex0->tangent[0] +
+-					       pVertex0->tangent[1]*pVertex0->tangent[1] +
+-					       pVertex0->tangent[2]*pVertex0->tangent[2]);
+-
+-		pVertex0->tangent[0] *= invlength;
+-		pVertex0->tangent[1] *= invlength;
+-		pVertex0->tangent[2] *= invlength;
++		double tangentLength = std::hypot(static_cast<double>(pVertex0->tangent[0]),
++		                                 static_cast<double>(pVertex0->tangent[1]),
++		                                 static_cast<double>(pVertex0->tangent[2]));
++		if (!(tangentLength > 0.0) || !std::isfinite(tangentLength))
++		{
++			const float nx = pVertex0->normal[0];
++			const float ny = pVertex0->normal[1];
++			const float nz = pVertex0->normal[2];
++			if (std::abs(nx) <= std::abs(ny) && std::abs(nx) <= std::abs(nz))
++			{
++				pVertex0->tangent[0] = 0.0f;
++				pVertex0->tangent[1] = nz;
++				pVertex0->tangent[2] = -ny;
++			}
++			else if (std::abs(ny) <= std::abs(nz))
++			{
++				pVertex0->tangent[0] = -nz;
++				pVertex0->tangent[1] = 0.0f;
++				pVertex0->tangent[2] = nx;
++			}
++			else
++			{
++				pVertex0->tangent[0] = ny;
++				pVertex0->tangent[1] = -nx;
++				pVertex0->tangent[2] = 0.0f;
++			}
++			tangentLength = std::hypot(static_cast<double>(pVertex0->tangent[0]),
++			                           static_cast<double>(pVertex0->tangent[1]),
++			                           static_cast<double>(pVertex0->tangent[2]));
++			if (!(tangentLength > 0.0) || !std::isfinite(tangentLength))
++			{
++				pVertex0->tangent[0] = 1.0f;
++				pVertex0->tangent[1] = 0.0f;
++				pVertex0->tangent[2] = 0.0f;
++				tangentLength = 1.0;
++			}
++		}
++		pVertex0->tangent[0] = static_cast<float>(pVertex0->tangent[0] / tangentLength);
++		pVertex0->tangent[1] = static_cast<float>(pVertex0->tangent[1] / tangentLength);
++		pVertex0->tangent[2] = static_cast<float>(pVertex0->tangent[2] / tangentLength);
+ 
+ 		// Calculate the handedness of the local tangent space.
+ 		// The bitangent vector is the cross product between the triangle face
+diff --git a/src/tests/testStelOBJ.cpp b/src/tests/testStelOBJ.cpp
+index 728a645..a854a54 100644
+--- a/src/tests/testStelOBJ.cpp
++++ b/src/tests/testStelOBJ.cpp
+@@ -15,6 +15,8 @@
+ #include <QTemporaryDir>
+ #include <QtTest>
+ 
++#include <cmath>
++
+ class TestStelOBJ : public QObject
+ {
+ 	Q_OBJECT
+@@ -24,6 +26,7 @@ private slots:
+ 	void rejectsInvalidFaceIndices();
+ 	void rejectsDegenerateTriangles_data();
+ 	void rejectsDegenerateTriangles();
++	void generatesFiniteTangentsWithoutTextureCoordinates();
+ 	void rejectsMalformedNumbers_data();
+ 	void rejectsMalformedNumbers();
+ 	void rejectsFilesWithoutFaces_data();
+@@ -83,6 +86,23 @@ void TestStelOBJ::rejectsDegenerateTriangles()
+ 	QVERIFY(!obj.load(buffer, QString()));
+ }
+ 
++void TestStelOBJ::generatesFiniteTangentsWithoutTextureCoordinates()
++{
++	QByteArray data("v 0 0 0\nv 0 1 0\nv 0 0 1\nf 1 2 3\n");
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++
++	StelOBJ obj;
++	QVERIFY(obj.load(buffer, QString()));
++	for (const auto& vertex : obj.getVertexList())
++	{
++		for (const float value : vertex.tangent)
++			QVERIFY(std::isfinite(value));
++		for (const float value : vertex.bitangent)
++			QVERIFY(std::isfinite(value));
++	}
++}
++
+ void TestStelOBJ::rejectsMalformedNumbers_data()
+ {
+ 	QTest::addColumn<QByteArray>("data");

@@ -599,3 +599,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testStelOBJ
 "$STELLARIUM_BUILD_DIR/src/testStelOBJ" rejectsDegenerateTriangles
 "$STELLARIUM_BUILD_DIR/src/testStelOBJ"
 ```
+
+For finite tangent generation on untextured OBJ faces, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelOBJ
+"$STELLARIUM_BUILD_DIR/src/testStelOBJ" generatesFiniteTangentsWithoutTextureCoordinates
+"$STELLARIUM_BUILD_DIR/src/testStelOBJ"
+```

@@ -3468,6 +3468,17 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0286",
+      "title": "Keep generated OBJ tangents finite",
+      "patch": "patches/0286-keep-obj-tangents-finite.patch",
+      "report": "reports/0286-keep-obj-tangents-finite.md",
+      "sha256": "58c2dd8922ec2b35fceef2067df4cf9348ef1aefac9ce0c31518fee828f74cb4",
+      "files": [
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }
