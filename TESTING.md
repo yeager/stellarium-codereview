@@ -551,3 +551,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testStelSphereGeometry
 "$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry" testClosedConvexPolygonIntersectsContainedCap
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testStelSphereGeometry$' --output-on-failure
 ```
+
+For spherical-cap relative area overlap, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelSphereGeometry
+"$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry" testSphericalCapRelativeAreaOverlap
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testStelSphereGeometry$' --output-on-failure
+```

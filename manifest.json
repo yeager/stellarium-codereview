@@ -3397,6 +3397,19 @@
         "src/tests/testStelSphereGeometry.hpp",
         "src/tests/testStelSphereGeometry.cpp"
       ]
+    },
+    {
+      "id": "0280",
+      "title": "Fix spherical-cap area overlap results",
+      "patch": "patches/0280-fix-spherical-cap-area-overlap.patch",
+      "report": "reports/0280-fix-spherical-cap-area-overlap.md",
+      "sha256": "455a1239166b9f73d20c08d0185437f54072568bbe1779c75549898d24972b9e",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/core/StelSphereGeometry.hpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

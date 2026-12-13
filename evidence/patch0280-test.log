@@ -1,0 +1,10 @@
+Patch 0280 validation
+
+Before fix:
+Release QtTest regression `testSphericalCapRelativeAreaOverlap` failed for perpendicular hemispheres; expected relative area overlap 0.5. The previous implementation also contained an unconditional Q_ASSERT(0) for partial overlaps in debug builds.
+
+After fix:
+Build: cmake --build /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation --target testStelSphereGeometry -j2 (passed)
+Focused: testStelSphereGeometry testSphericalCapRelativeAreaOverlap (3 passed, 0 failed)
+Full executable: testStelSphereGeometry (38 passed, 0 failed)
+CTest: ctest --test-dir /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation -R '^testStelSphereGeometry$' --output-on-failure (1/1 passed)
