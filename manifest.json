@@ -3780,6 +3780,19 @@
         "src/core/modules/CustomObjectMgr.cpp",
         "src/tests/testCustomObjectJsonParser.cpp"
       ]
+    },
+    {
+      "id": "0311",
+      "title": "Fall back from invalid star catalog configuration",
+      "patch": "patches/0311-fallback-from-invalid-star-catalog-config.patch",
+      "report": "reports/0311-fallback-from-invalid-star-catalog-config.md",
+      "sha256": "1f7917695f3b2783272f8d52ed3ed4790f40abb86e56a15de1ada03815691a70",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/StarCatalogConfigParser.hpp",
+        "src/core/modules/StarMgr.cpp",
+        "src/tests/testStarCatalogConfigParser.cpp"
+      ]
     }
   ]
 }

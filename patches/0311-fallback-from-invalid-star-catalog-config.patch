@@ -1,0 +1,166 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 1100477..35d951c 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1143,6 +1143,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testAsteroidElementsParser testAsteroidElementsParser)
+      SET_TARGET_PROPERTIES(testAsteroidElementsParser PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testStarCatalogConfigParser tests/testStarCatalogConfigParser.cpp)
++     TARGET_LINK_LIBRARIES(testStarCatalogConfigParser ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testStarCatalogConfigParser)
++     ADD_TEST(testStarCatalogConfigParser testStarCatalogConfigParser)
++     SET_TARGET_PROPERTIES(testStarCatalogConfigParser PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testCustomObjectJsonParser tests/testCustomObjectJsonParser.cpp)
+      TARGET_LINK_LIBRARIES(testCustomObjectJsonParser ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testCustomObjectJsonParser)
+diff --git a/src/core/modules/StarCatalogConfigParser.hpp b/src/core/modules/StarCatalogConfigParser.hpp
+new file mode 100644
+index 0000000..33ade38
+--- /dev/null
++++ b/src/core/modules/StarCatalogConfigParser.hpp
+@@ -0,0 +1,44 @@
++#ifndef STARCATALOGCONFIGPARSER_HPP
++#define STARCATALOGCONFIGPARSER_HPP
++
++#include "StelJsonParser.hpp"
++
++#include <QString>
++#include <QVariantList>
++#include <QVariantMap>
++#include <stdexcept>
++
++namespace StarCatalogConfigParser
++{
++inline bool parse(const QByteArray& data, QVariantMap& config, QString& error)
++{
++	try
++	{
++		const QVariant parsed = StelJsonParser::parse(data);
++		if (!parsed.canConvert<QVariantMap>())
++		{
++			error = QStringLiteral("root value is not an object");
++			return false;
++		}
++
++		const QVariantMap parsedConfig = parsed.toMap();
++		bool versionOk = false;
++		parsedConfig.value(QStringLiteral("version")).toInt(&versionOk);
++		if (!versionOk || !parsedConfig.value(QStringLiteral("catalogs")).canConvert<QVariantList>())
++		{
++			error = QStringLiteral("version or catalogs member is missing or invalid");
++			return false;
++		}
++
++		config = parsedConfig;
++		return true;
++	}
++	catch (const std::runtime_error& exception)
++	{
++		error = QString::fromLocal8Bit(exception.what());
++		return false;
++	}
++}
++}
++
++#endif
+diff --git a/src/core/modules/StarMgr.cpp b/src/core/modules/StarMgr.cpp
+index 23898fd..1baf931 100644
+--- a/src/core/modules/StarMgr.cpp
++++ b/src/core/modules/StarMgr.cpp
+@@ -23,6 +23,7 @@
+ 
+ #include "StelProjector.hpp"
+ #include "StarMgr.hpp"
++#include "StarCatalogConfigParser.hpp"
+ #include "StelObject.hpp"
+ #include "StelTexture.hpp"
+ 
+@@ -364,10 +365,18 @@ void StarMgr::init()
+ 	}
+ 
+ 	QFile fic(starConfigFileFullPath);
+-	if(fic.open(QIODevice::ReadOnly))
++	QString parseError;
++	bool loadedSettings = fic.open(QIODevice::ReadOnly) &&
++	                      StarCatalogConfigParser::parse(fic.readAll(), starSettings, parseError);
++	fic.close();
++	if (!loadedSettings)
+ 	{
+-		starSettings = StelJsonParser::parse(&fic).toMap();
+-		fic.close();
++		qWarning().noquote() << "Star catalog: invalid configuration; using the installed defaults:"
++		                    << QDir::toNativeSeparators(starConfigFileFullPath) << parseError;
++		QFile defaultConfig(StelFileMgr::getInstallationDir()+"/stars/hip_gaia3/defaultStarsConfig.json");
++		if (!defaultConfig.open(QIODevice::ReadOnly) ||
++		    !StarCatalogConfigParser::parse(defaultConfig.readAll(), starSettings, parseError))
++			qFatal("Could not load the installed default star catalog configuration");
+ 	}
+ 
+ 	// Increment the 1 each time any star catalog file change
+@@ -377,11 +386,11 @@ void StarMgr::init()
+ 		fic.remove();
+ 		copyDefaultConfigFile();
+ 		QFile fic2(starConfigFileFullPath);
+-		if(fic2.open(QIODevice::ReadOnly))
+-		{
+-			starSettings = StelJsonParser::parse(&fic2).toMap();
+-			fic2.close();
+-		}
++		QString reloadError;
++		if (!fic2.open(QIODevice::ReadOnly) ||
++		    !StarCatalogConfigParser::parse(fic2.readAll(), starSettings, reloadError))
++			qFatal("Could not reload the default star catalog configuration");
++		fic2.close();
+ 	}
+ 
+ 	loadData(starSettings);
+diff --git a/src/tests/testStarCatalogConfigParser.cpp b/src/tests/testStarCatalogConfigParser.cpp
+new file mode 100644
+index 0000000..439eddb
+--- /dev/null
++++ b/src/tests/testStarCatalogConfigParser.cpp
+@@ -0,0 +1,42 @@
++#include "core/modules/StarCatalogConfigParser.hpp"
++
++#include <QtTest>
++
++class TestStarCatalogConfigParser : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void parsesCatalogConfiguration();
++	void rejectsInvalidConfigurationWithoutChangingResult();
++};
++
++void TestStarCatalogConfigParser::parsesCatalogConfiguration()
++{
++	QVariantMap config;
++	QString error;
++	QVERIFY(StarCatalogConfigParser::parse(R"({"version":27,"catalogs":[]})", config, error));
++	QCOMPARE(config.value(QStringLiteral("version")).toInt(), 27);
++}
++
++void TestStarCatalogConfigParser::rejectsInvalidConfigurationWithoutChangingResult()
++{
++	const QList<QByteArray> invalid = {
++		QByteArrayLiteral("{"),
++		QByteArrayLiteral("[]"),
++		QByteArrayLiteral(R"({"version":27})"),
++		QByteArrayLiteral(R"({"version":"invalid","catalogs":[]})"),
++		QByteArrayLiteral(R"({"version":27,"catalogs":{}})")
++	};
++	for (const QByteArray& data : invalid)
++	{
++		QVariantMap config{{QStringLiteral("preserved"), true}};
++		QString error;
++		QVERIFY(!StarCatalogConfigParser::parse(data, config, error));
++		QVERIFY(!error.isEmpty());
++		QVERIFY(config.value(QStringLiteral("preserved")).toBool());
++	}
++}
++
++QTEST_GUILESS_MAIN(TestStarCatalogConfigParser)
++#include "testStarCatalogConfigParser.moc"

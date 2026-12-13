@@ -308,3 +308,4 @@ patches/0307-validate-saved-dialog-geometry.patch
 patches/0308-reject-invalid-asteroid-epoch-tables.patch
 patches/0309-handle-invalid-observing-list-json.patch
 patches/0310-handle-invalid-custom-object-json.patch
+patches/0311-fallback-from-invalid-star-catalog-config.patch

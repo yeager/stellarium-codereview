@@ -802,3 +802,11 @@ For persistent custom object JSON parsing, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testCustomObjectJsonParser stellarium
 "$STELLARIUM_BUILD_DIR/src/testCustomObjectJsonParser"
 ```
+
+
+For star catalog configuration parsing, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStarCatalogConfigParser stellarium
+"$STELLARIUM_BUILD_DIR/src/testStarCatalogConfigParser"
+```
