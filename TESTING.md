@@ -693,3 +693,12 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testComputations
 "$STELLARIUM_BUILD_DIR/src/testComputations" testAtmosphereGridFitsUnsignedShortIndices
 "$STELLARIUM_BUILD_DIR/src/testComputations"
 ```
+
+
+For Satellite orbit setting validation, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testSatellites
+"$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites" testSatelliteOrbitSettingsBounds
+"$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites"
+```

@@ -1,0 +1,150 @@
+diff --git a/plugins/Satellites/src/SatelliteOrbitSettings.hpp b/plugins/Satellites/src/SatelliteOrbitSettings.hpp
+new file mode 100644
+index 0000000..742095f
+--- /dev/null
++++ b/plugins/Satellites/src/SatelliteOrbitSettings.hpp
+@@ -0,0 +1,39 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef STEL_SATELLITE_ORBIT_SETTINGS_HPP
++#define STEL_SATELLITE_ORBIT_SETTINGS_HPP
++
++#include <QtGlobal>
++
++namespace SatelliteOrbitSettings
++{
++inline int segmentCount(int value)
++{
++	return qBound(3, value, 9000);
++}
++
++inline int fadeSegmentCount(int value)
++{
++	return qBound(0, value, 50);
++}
++
++inline int segmentDurationSeconds(int value)
++{
++	return qBound(1, value, 120);
++}
++
++inline int lineThickness(int value)
++{
++	return qBound(1, value, 5);
++}
++}
++
++#endif // STEL_SATELLITE_ORBIT_SETTINGS_HPP
+diff --git a/plugins/Satellites/src/Satellites.cpp b/plugins/Satellites/src/Satellites.cpp
+index bce46af..616972e 100644
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -30,6 +30,7 @@
+ #include "StelTextureMgr.hpp"
+ #include "Satellites.hpp"
+ #include "Satellite.hpp"
++#include "SatelliteOrbitSettings.hpp"
+ #include "SatelliteFileWrite.hpp"
+ #include "SatelliteTleEpoch.hpp"
+ #include "SatellitesListModel.hpp"
+@@ -1233,10 +1234,10 @@ void Satellites::loadSettings()
+ 
+ 	// orbit drawing params
+ 	Satellite::orbitLinesFlag = conf->value("orbit_line_flag", false).toBool();
+-	Satellite::orbitLineSegments = conf->value("orbit_line_segments", 180).toInt();
+-	Satellite::orbitLineFadeSegments = conf->value("orbit_fade_segments", 5).toInt();
+-	Satellite::orbitLineSegmentDuration = conf->value("orbit_segment_duration", 5).toInt();
+-	Satellite::orbitLineThickness = conf->value("orbit_line_thickness", 1).toInt();
++	Satellite::orbitLineSegments = SatelliteOrbitSettings::segmentCount(conf->value("orbit_line_segments", 180).toInt());
++	Satellite::orbitLineFadeSegments = SatelliteOrbitSettings::fadeSegmentCount(conf->value("orbit_fade_segments", 5).toInt());
++	Satellite::orbitLineSegmentDuration = SatelliteOrbitSettings::segmentDurationSeconds(conf->value("orbit_segment_duration", 5).toInt());
++	Satellite::orbitLineThickness = SatelliteOrbitSettings::lineThickness(conf->value("orbit_line_thickness", 1).toInt());
+ 	setInvisibleSatelliteColor(Vec3f(conf->value("invisible_satellite_color", "0.2,0.2,0.2").toString()));
+ 	setTransitSatelliteColor(Vec3f(conf->value("transit_satellite_color", "0.0,0.0,0.0").toString()));
+ 	Satellite::timeRateLimit = conf->value("time_rate_limit", 0.1).toDouble();
+@@ -2621,6 +2622,7 @@ void Satellites::setLabelFontSize(int size)
+ 
+ void Satellites::setOrbitLineSegments(int s)
+ {
++	s = SatelliteOrbitSettings::segmentCount(s);
+ 	if (s != Satellite::orbitLineSegments)
+ 	{
+ 		Satellite::orbitLineSegments=s;
+@@ -2631,6 +2633,7 @@ void Satellites::setOrbitLineSegments(int s)
+ 
+ void Satellites::setOrbitLineFadeSegments(int s)
+ {
++	s = SatelliteOrbitSettings::fadeSegmentCount(s);
+ 	if (s != Satellite::orbitLineFadeSegments)
+ 	{
+ 		Satellite::orbitLineFadeSegments=s;
+@@ -2641,6 +2644,7 @@ void Satellites::setOrbitLineFadeSegments(int s)
+ 
+ void Satellites::setOrbitLineThickness(int s)
+ {
++	s = SatelliteOrbitSettings::lineThickness(s);
+ 	if (s != Satellite::orbitLineThickness)
+ 	{
+ 		Satellite::orbitLineThickness=s;
+@@ -2651,6 +2655,7 @@ void Satellites::setOrbitLineThickness(int s)
+ 
+ void Satellites::setOrbitLineSegmentDuration(int s)
+ {
++	s = SatelliteOrbitSettings::segmentDurationSeconds(s);
+ 	if (s != Satellite::orbitLineSegmentDuration)
+ 	{
+ 		Satellite::orbitLineSegmentDuration=s;
+diff --git a/plugins/Satellites/src/test/testSatellites.cpp b/plugins/Satellites/src/test/testSatellites.cpp
+index d913551..e119649 100644
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -19,6 +19,7 @@
+ #include <QString>
+ #include <QTemporaryFile>
+ #include "testSatellites.hpp"
++#include "../SatelliteOrbitSettings.hpp"
+ #include "SatelliteIdentity.hpp"
+ #include "SatelliteDesignator.hpp"
+ #include "TleLineBuffer.hpp"
+@@ -32,6 +33,21 @@
+ 
+ QTEST_GUILESS_MAIN(TestSatellites)
+ 
++void TestSatellites::testSatelliteOrbitSettingsBounds()
++{
++    QCOMPARE(SatelliteOrbitSettings::segmentCount(0), 3);
++    QCOMPARE(SatelliteOrbitSettings::segmentCount(180), 180);
++    QCOMPARE(SatelliteOrbitSettings::segmentCount(9001), 9000);
++    QCOMPARE(SatelliteOrbitSettings::fadeSegmentCount(-1), 0);
++    QCOMPARE(SatelliteOrbitSettings::fadeSegmentCount(5), 5);
++    QCOMPARE(SatelliteOrbitSettings::fadeSegmentCount(51), 50);
++    QCOMPARE(SatelliteOrbitSettings::segmentDurationSeconds(0), 1);
++    QCOMPARE(SatelliteOrbitSettings::segmentDurationSeconds(5), 5);
++    QCOMPARE(SatelliteOrbitSettings::segmentDurationSeconds(121), 120);
++    QCOMPARE(SatelliteOrbitSettings::lineThickness(0), 1);
++    QCOMPARE(SatelliteOrbitSettings::lineThickness(6), 5);
++}
++
+ void TestSatellites::testInternationalSpaceStationIdentification()
+ {
+ 	QVERIFY(isInternationalSpaceStationId(QStringLiteral("25544")));
+diff --git a/plugins/Satellites/src/test/testSatellites.hpp b/plugins/Satellites/src/test/testSatellites.hpp
+index 1ae9fd9..b990b99 100644
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -45,6 +45,7 @@ private slots:
+     void testEarthSunAngleAtSatellite();
+     void testSatellitePhaseAngleClampsRoundoff();
+     void testCompleteSatelliteFileWrite();
++    void testSatelliteOrbitSettingsBounds();
+     void testTleEpochOrdering();
+ };
+ 

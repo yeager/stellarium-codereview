@@ -3613,6 +3613,19 @@
         "src/tests/testComputations.cpp",
         "src/tests/testComputations.hpp"
       ]
+    },
+    {
+      "id": "0298",
+      "title": "Bound satellite orbit settings",
+      "patch": "patches/0298-bound-satellite-orbit-settings.patch",
+      "report": "reports/0298-bound-satellite-orbit-settings.md",
+      "sha256": "f1ff96fc8c715ec421fc25d5c04dfde918b707fa839bca61a68b8b51cdf7f0ca",
+      "files": [
+        "plugins/Satellites/src/SatelliteOrbitSettings.hpp",
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
     }
   ]
 }

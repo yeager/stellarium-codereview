@@ -295,3 +295,4 @@ patches/0294-validate-indi-and-lx200-tcp-ports.patch
 patches/0295-prevent-http-request-limit-overflow.patch
 patches/0296-default-nonpositive-http-request-limits.patch
 patches/0297-bound-preetham-atmosphere-grid-indices.patch
+patches/0298-bound-satellite-orbit-settings.patch
