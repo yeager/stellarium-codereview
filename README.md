@@ -386,3 +386,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0323 | Medium | [Avoid unallocated geodesic leaf triangles](reports/0323-avoid-unallocated-geodesic-leaf-triangles.md) | [patch](patches/0323-avoid-unallocated-geodesic-leaf-triangles.patch) |
 </details>
 | 0324 | Medium | [Handle short triangle fans](reports/0324-handle-short-triangle-fans.md) | [patch](patches/0324-handle-short-triangle-fans.patch) |
+| 0325 | Medium | [Keep search selection in range](reports/0325-keep-search-selection-in-range.md) | [patch](patches/0325-keep-search-selection-in-range.patch) |

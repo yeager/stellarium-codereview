@@ -1,0 +1,78 @@
+diff --git a/src/gui/SearchDialog.cpp b/src/gui/SearchDialog.cpp
+index 9c9883e..cb75ac3 100644
+--- a/src/gui/SearchDialog.cpp
++++ b/src/gui/SearchDialog.cpp
+@@ -96,6 +96,7 @@ void CompletionListModel::setValues(const QVector<ObjectFound>& v, const QVector
+ {
+ 	values=v;
+ 	recentValues=rv;
++	selectedIdx=0;
+ 	updateText();
+ }
+ 
+@@ -106,6 +107,8 @@ void CompletionListModel::appendRecentValues(const QVector<ObjectFound>& v)
+ 
+ void CompletionListModel::appendValues(const QVector<ObjectFound>& v)
+ {
++	if (values.isEmpty() || selectedIdx < 0 || selectedIdx >= values.size())
++		selectedIdx=0;
+ 	values+=v;
+ 	updateText();
+ }
+@@ -121,12 +124,17 @@ void CompletionListModel::clearValues()
+ 
+ ObjectFound CompletionListModel::getSelected() const
+ {
+-	if (values.isEmpty()) return {};
++	if (selectedIdx < 0 || selectedIdx >= values.size()) return {};
+ 	return values.at(selectedIdx);
+ }
+ 
+ void CompletionListModel::selectNext()
+ {
++	if (values.isEmpty())
++	{
++		selectedIdx=0;
++		return;
++	}
+ 	++selectedIdx;
+ 	if (selectedIdx>=values.size())
+ 		selectedIdx=0;
+@@ -135,6 +143,11 @@ void CompletionListModel::selectNext()
+ 
+ void CompletionListModel::selectPrevious()
+ {
++	if (values.isEmpty())
++	{
++		selectedIdx=0;
++		return;
++	}
+ 	--selectedIdx;
+ 	if (selectedIdx<0)
+ 		selectedIdx = values.size()-1;
+diff --git a/src/tests/testSearchResultSorting.cpp b/src/tests/testSearchResultSorting.cpp
+index 0656528..e6a8267 100644
+--- a/src/tests/testSearchResultSorting.cpp
++++ b/src/tests/testSearchResultSorting.cpp
+@@ -1,5 +1,6 @@
+ #include <QtTest>
+ 
++#include "gui/SearchDialog.hpp"
+ #include "gui/SearchResultSorting.hpp"
+ 
+ struct SearchMatch
+@@ -40,6 +41,14 @@ private slots:
+ 		QCOMPARE(recent.at(1).name, QString("Moon"));
+ 		QCOMPARE(recent.at(2).name, QString("Mars"));
+ 	}
++
++	void emptySelectionRecoversWhenResultsArrive()
++	{
++		CompletionListModel model;
++		model.selectPrevious();
++		model.appendValues({ObjectFound{"Mars", "", ""}});
++		QCOMPARE(model.getSelected().name, QString("Mars"));
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestSearchResultSorting)

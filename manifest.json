@@ -3943,6 +3943,17 @@
         "src/tests/testStelVertexArray.cpp",
         "src/tests/testStelVertexArray.hpp"
       ]
+    },
+    {
+      "id": "0325",
+      "title": "Keep search selection in range",
+      "patch": "patches/0325-keep-search-selection-in-range.patch",
+      "report": "reports/0325-keep-search-selection-in-range.md",
+      "sha256": "5827c7b776fa5ada9a2fa7264b49d7ca916452581c3c4d95c8970fd4f8c11ed9",
+      "files": [
+        "src/gui/SearchDialog.cpp",
+        "src/tests/testSearchResultSorting.cpp"
+      ]
     }
   ]
 }

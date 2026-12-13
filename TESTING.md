@@ -913,3 +913,11 @@ TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testStel
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelVertexArray" testShortTriangleFans
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelVertexArray"
 ```
+
+For search result selection bounds, build and run:
+
+```bash
+TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testSearchResultSorting
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testSearchResultSorting" emptySelectionRecoversWhenResultsArrive
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testSearchResultSorting"
+```
