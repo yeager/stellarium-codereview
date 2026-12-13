@@ -5089,6 +5089,21 @@
         "plugins/Oculars/src/test/CMakeLists.txt",
         "plugins/Oculars/src/test/testTelescopeValidation.cpp"
       ]
+    },
+    {
+      "id": "0418",
+      "title": "Validate supernova peak dates",
+      "patch": "patches/0418-validate-supernova-peak-dates.patch",
+      "report": "reports/0418-validate-supernova-peak-dates.md",
+      "sha256": "78884fbbeb256256e93be12cab0f4d0c8cf43f1df8afc82346384695e9c08e5d",
+      "files": [
+        "plugins/Supernovae/src/CMakeLists.txt",
+        "plugins/Supernovae/src/Supernova.cpp",
+        "plugins/Supernovae/src/SupernovaPeakDate.hpp",
+        "plugins/Supernovae/src/Supernovae.cpp",
+        "plugins/Supernovae/src/test/CMakeLists.txt",
+        "plugins/Supernovae/src/test/testSupernovaPeakDate.cpp"
+      ]
     }
   ]
 }

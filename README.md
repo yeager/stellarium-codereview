@@ -479,3 +479,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0415 | Medium | [Guard invalid sky-culture partitions before use](reports/0415-guard-invalid-sky-culture-partitions.md) | [patch](patches/0415-guard-invalid-sky-culture-partitions.patch) |
 | 0416 | Medium | [Apply the south-azimuth reference once](reports/0416-apply-south-azimuth-reference-once.md) | [patch](patches/0416-apply-south-azimuth-reference-once.patch) |
 | 0417 | Medium | [Reject invalid telescope focal lengths](reports/0417-reject-invalid-telescope-focal-length.md) | [patch](patches/0417-reject-invalid-telescope-focal-length.patch) |
+| 0418 | Medium | [Validate supernova peak dates](reports/0418-validate-supernova-peak-dates.md) | [patch](patches/0418-validate-supernova-peak-dates.patch) |

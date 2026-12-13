@@ -415,3 +415,4 @@ patches/0414-scale-pulsar-proper-motion-correctly.patch
 patches/0415-guard-invalid-sky-culture-partitions.patch
 patches/0416-apply-south-azimuth-reference-once.patch
 patches/0417-reject-invalid-telescope-focal-length.patch
+patches/0418-validate-supernova-peak-dates.patch

@@ -1,0 +1,154 @@
+diff --git a/plugins/Supernovae/src/CMakeLists.txt b/plugins/Supernovae/src/CMakeLists.txt
+index ca71cf3..4612a30 100644
+--- a/plugins/Supernovae/src/CMakeLists.txt
++++ b/plugins/Supernovae/src/CMakeLists.txt
+@@ -11,6 +11,7 @@ SET(Supernovae_SRCS
+      Supernovae.hpp
+      Supernovae.cpp
+      Supernova.hpp
++     SupernovaPeakDate.hpp
+      Supernova.cpp
+ )
+ 
+diff --git a/plugins/Supernovae/src/Supernova.cpp b/plugins/Supernovae/src/Supernova.cpp
+index 537c7ba..869b6e5 100644
+--- a/plugins/Supernovae/src/Supernova.cpp
++++ b/plugins/Supernovae/src/Supernova.cpp
+@@ -22,6 +22,7 @@
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+ #include "StelUtils.hpp"
++#include "SupernovaPeakDate.hpp"
+ #include "StelTranslator.hpp"
+ #include "StelModuleMgr.hpp"
+ #include "StelSkyDrawer.hpp"
+@@ -60,7 +61,13 @@ Supernova::Supernova(const QVariantMap& map)
+ 	designation  = map.value("designation").toString();
+ 	sntype = map.value("type").toString();
+ 	maxMagnitude = map.value("maxMagnitude").toDouble();
+-	peakJD = map.value("peakJD").toDouble();
++	double parsedPeakJD = 0.0;
++	if (!parseSupernovaPeakJD(map.value("peakJD"), parsedPeakJD))
++	{
++		qWarning() << "Supernova: INVALID peak date for" << designation;
++		return;
++	}
++	peakJD = parsedPeakJD;
+ 	bool raOk = false;
+ 	bool decOk = false;
+ 	snra = StelUtils::getDecAngle(map.value("alpha").toString(), &raOk);
+diff --git a/plugins/Supernovae/src/SupernovaPeakDate.hpp b/plugins/Supernovae/src/SupernovaPeakDate.hpp
+new file mode 100644
+index 0000000..32ad0a1
+--- /dev/null
++++ b/plugins/Supernovae/src/SupernovaPeakDate.hpp
+@@ -0,0 +1,23 @@
++/*
++ * Stellarium Supernovae plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SUPERNOVA_PEAK_DATE_HPP
++#define SUPERNOVA_PEAK_DATE_HPP
++
++#include "core/JulianDayValidation.hpp"
++
++#include <QVariant>
++
++inline bool parseSupernovaPeakJD(const QVariant& value, double& julianDay)
++{
++	bool ok = false;
++	const double parsed = value.toDouble(&ok);
++	if (!ok || !isValidJulianDay(parsed))
++		return false;
++	julianDay = parsed;
++	return true;
++}
++
++#endif // SUPERNOVA_PEAK_DATE_HPP
+diff --git a/plugins/Supernovae/src/Supernovae.cpp b/plugins/Supernovae/src/Supernovae.cpp
+index 0429bb4..85c93f4 100644
+--- a/plugins/Supernovae/src/Supernovae.cpp
++++ b/plugins/Supernovae/src/Supernovae.cpp
+@@ -424,12 +424,13 @@ void Supernovae::setSNeMap(const QVariantMap& map)
+ 		QVariantMap sneData = sneMap.value(sneKey).toMap();
+ 		sneData["designation"] = QString("SN %1").arg(sneKey);
+ 
+-		snlist.insert(sneData.value("designation").toString(), sneData.value("peakJD").toDouble());
+-		SNCount++;
+-
+ 		SupernovaP sn(new Supernova(sneData));
+ 		if (sn->initialized)
++		{
++			snlist.insert(sn->designation, sn->peakJD);
++			++SNCount;
+ 			snstar.append(sn);
++		}
+ 	}
+ }
+ 
+diff --git a/plugins/Supernovae/src/test/CMakeLists.txt b/plugins/Supernovae/src/test/CMakeLists.txt
+index a49f575..b4db89d 100644
+--- a/plugins/Supernovae/src/test/CMakeLists.txt
++++ b/plugins/Supernovae/src/test/CMakeLists.txt
+@@ -8,3 +8,9 @@ TARGET_LINK_LIBRARIES(testHistoricalSupernovae Qt${QT_VERSION_MAJOR}::Test Super
+ ADD_TEST(testHistoricalSupernovae testHistoricalSupernovae)
+ SET_TARGET_PROPERTIES(testHistoricalSupernovae PROPERTIES FOLDER "plugins/Supernovae/test")
+ 
++
++ADD_EXECUTABLE(testSupernovaPeakDate testSupernovaPeakDate.cpp)
++TARGET_INCLUDE_DIRECTORIES(testSupernovaPeakDate PRIVATE ${CMAKE_SOURCE_DIR}/src)
++TARGET_LINK_LIBRARIES(testSupernovaPeakDate Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testSupernovaPeakDate testSupernovaPeakDate)
++SET_TARGET_PROPERTIES(testSupernovaPeakDate PROPERTIES FOLDER "plugins/Supernovae/test")
+diff --git a/plugins/Supernovae/src/test/testSupernovaPeakDate.cpp b/plugins/Supernovae/src/test/testSupernovaPeakDate.cpp
+new file mode 100644
+index 0000000..0f751dc
+--- /dev/null
++++ b/plugins/Supernovae/src/test/testSupernovaPeakDate.cpp
+@@ -0,0 +1,45 @@
++/*
++ * Stellarium Supernovae plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <limits>
++
++#include "SupernovaPeakDate.hpp"
++
++class TestSupernovaPeakDate : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsSupportedDate()
++	{
++		double julianDay = 0.0;
++		QVERIFY(parseSupernovaPeakJD(QVariant(2457389.0), julianDay));
++		QCOMPARE(julianDay, 2457389.0);
++	}
++
++	void rejectsInvalidDates_data()
++	{
++		QTest::addColumn<QVariant>("value");
++		QTest::newRow("out-of-range-json") << QJsonDocument::fromJson("{\"peakJD\":1e308}").object().value("peakJD").toVariant();
++		QTest::newRow("nan") << QVariant(std::numeric_limits<double>::quiet_NaN());
++		QTest::newRow("positive-infinity") << QVariant(std::numeric_limits<double>::infinity());
++		QTest::newRow("negative-infinity") << QVariant(-std::numeric_limits<double>::infinity());
++		QTest::newRow("not-a-number") << QVariant(QStringLiteral("not a date"));
++		QTest::newRow("missing") << QVariant();
++	}
++
++	void rejectsInvalidDates()
++	{
++		QFETCH(QVariant, value);
++		double julianDay = 0.0;
++		QVERIFY(!parseSupernovaPeakJD(value, julianDay));
++	}
++};
++
++QTEST_APPLESS_MAIN(TestSupernovaPeakDate)
++#include "testSupernovaPeakDate.moc"
