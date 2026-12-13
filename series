@@ -310,3 +310,4 @@ patches/0309-handle-invalid-observing-list-json.patch
 patches/0310-handle-invalid-custom-object-json.patch
 patches/0311-fallback-from-invalid-star-catalog-config.patch
 patches/0312-handle-invalid-slew-points-json.patch
+patches/0313-handle-invalid-telescope-control-json.patch

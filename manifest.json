@@ -3806,6 +3806,18 @@
         "plugins/TelescopeControl/src/gui/test/CMakeLists.txt",
         "plugins/TelescopeControl/src/gui/test/testStoredPointsJsonParser.cpp"
       ]
+    },
+    {
+      "id": "0313",
+      "title": "Handle invalid Telescope Control JSON",
+      "patch": "patches/0313-handle-invalid-telescope-control-json.patch",
+      "report": "reports/0313-handle-invalid-telescope-control-json.md",
+      "sha256": "ffda48e0db5494925627717d17ddda70ad002f8626d360a35073b04b49507928",
+      "files": [
+        "plugins/TelescopeControl/src/TelescopeControl.cpp",
+        "plugins/TelescopeControl/src/TelescopeJsonParser.hpp",
+        "plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp"
+      ]
     }
   ]
 }

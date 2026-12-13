@@ -818,3 +818,11 @@ For saved telescope slew points parsing, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testStoredPointsJsonParser stellarium
 "$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/gui/test/testStoredPointsJsonParser"
 ```
+
+
+For Telescope Control configuration JSON, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testTelescopeConfigurationValidation stellarium
+"$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation"
+```

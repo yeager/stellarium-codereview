@@ -1,0 +1,146 @@
+diff --git a/plugins/TelescopeControl/src/TelescopeControl.cpp b/plugins/TelescopeControl/src/TelescopeControl.cpp
+index 53ba4e3..179b3f6 100644
+--- a/plugins/TelescopeControl/src/TelescopeControl.cpp
++++ b/plugins/TelescopeControl/src/TelescopeControl.cpp
+@@ -28,6 +28,7 @@
+ #include "StelUtils.hpp"
+ #include "StelVersion.hpp"
+ #include "TelescopeControl.hpp"
++#include "TelescopeJsonParser.hpp"
+ #include "TelescopeOcularFov.hpp"
+ #include "TelescopeClient.hpp"
+ #include "TelescopeClientAlpaca.hpp"
+@@ -744,7 +745,14 @@ void TelescopeControl::loadTelescopes()
+ 	}
+ 	else
+ 	{
+-		map = StelJsonParser::parse(&telescopesJsonFile).toMap();
++		QString parseError;
++		if (!TelescopeJsonParser::parseMap(telescopesJsonFile.readAll(), map, parseError))
++		{
++			qCWarning(Telescopes) << "Invalid telescopes.json; no telescope configurations were loaded:" << parseError;
++			telescopesJsonFile.close();
++			telescopeDescriptions = result;
++			return;
++		}
+ 		telescopesJsonFile.close();
+ 	}
+ 
+@@ -1584,7 +1592,15 @@ void TelescopeControl::loadDeviceModels()
+ 		{
+ 			//Check the version and move the old file if necessary
+ 			QVariantMap deviceModelsJsonMap;
+-			deviceModelsJsonMap = StelJsonParser::parse(&deviceModelsJsonFile).toMap();
++			QString parseError;
++			if (!TelescopeJsonParser::parseMap(deviceModelsJsonFile.readAll(), deviceModelsJsonMap, parseError))
++			{
++				qCWarning(Telescopes) << "Invalid device_models.json; using embedded models:" << parseError;
++				deviceModelsJsonFile.close();
++				useDefaultList = true;
++			}
++			else
++			{
+ 			QString version = deviceModelsJsonMap.value("version", "0.0.0").toString();
+ 			if(StelUtils::compareVersions(version, QString(TELESCOPE_CONTROL_CONFIG_VERSION))!=0)
+ 			{
+@@ -1607,6 +1623,7 @@ void TelescopeControl::loadDeviceModels()
+ 			}
+ 			else
+ 				deviceModelsJsonFile.close();
++			}
+ 		}
+ 	}
+ 
+@@ -1621,7 +1638,15 @@ void TelescopeControl::loadDeviceModels()
+ 	QFile deviceModelsJsonFile(deviceModelsJsonPath);
+ 	if(deviceModelsJsonFile.open(QFile::ReadOnly))
+ 	{
+-		deviceModelsList = (StelJsonParser::parse(&deviceModelsJsonFile).toMap()).value("list").toList();
++		QVariantMap deviceModelsMap;
++		QString parseError;
++		if (!TelescopeJsonParser::parseMap(deviceModelsJsonFile.readAll(), deviceModelsMap, parseError))
++		{
++			qCWarning(Telescopes) << "Invalid embedded device models list:" << parseError;
++			deviceModelsJsonFile.close();
++			return;
++		}
++		deviceModelsList = deviceModelsMap.value("list").toList();
+ 		deviceModelsJsonFile.close();
+ 	}
+ 	else
+diff --git a/plugins/TelescopeControl/src/TelescopeJsonParser.hpp b/plugins/TelescopeControl/src/TelescopeJsonParser.hpp
+new file mode 100644
+index 0000000..71de7b9
+--- /dev/null
++++ b/plugins/TelescopeControl/src/TelescopeJsonParser.hpp
+@@ -0,0 +1,34 @@
++#ifndef TELESCOPEJSONPARSER_HPP
++#define TELESCOPEJSONPARSER_HPP
++
++#include "StelJsonParser.hpp"
++
++#include <QString>
++#include <QVariantMap>
++#include <stdexcept>
++
++namespace TelescopeJsonParser
++{
++inline bool parseMap(const QByteArray& data, QVariantMap& map, QString& error)
++{
++	try
++	{
++		const QVariant parsed = StelJsonParser::parse(data);
++		if (!parsed.canConvert<QVariantMap>())
++		{
++			error = QStringLiteral("root value is not an object");
++			return false;
++		}
++
++		map = parsed.toMap();
++		return true;
++	}
++	catch (const std::runtime_error& exception)
++	{
++		error = QString::fromLocal8Bit(exception.what());
++		return false;
++	}
++}
++}
++
++#endif
+diff --git a/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp b/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp
+index f5731af..ff7fa1f 100644
+--- a/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp
++++ b/plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp
+@@ -6,6 +6,7 @@
+ #include <QtTest>
+ 
+ #include "TelescopeControl.hpp"
++#include "TelescopeJsonParser.hpp"
+ #include "TelescopeTcpPort.hpp"
+ 
+ class TestTelescopeConfigurationValidation : public QObject
+@@ -13,6 +14,23 @@ class TestTelescopeConfigurationValidation : public QObject
+ 	Q_OBJECT
+ 
+ private slots:
++	void parsesTelescopeConfigurationJson()
++	{
++		QVariantMap map;
++		QString error;
++		QVERIFY(TelescopeJsonParser::parseMap(QByteArrayLiteral("{\"version\":\"1.0.0\"}"), map, error));
++		QCOMPARE(map.value(QStringLiteral("version")).toString(), QStringLiteral("1.0.0"));
++	}
++
++	void rejectsInvalidTelescopeConfigurationJson()
++	{
++		QVariantMap map{{QStringLiteral("preserved"), true}};
++		QString error;
++		QVERIFY(!TelescopeJsonParser::parseMap(QByteArrayLiteral("{"), map, error));
++		QVERIFY(!error.isEmpty());
++		QVERIFY(map.value(QStringLiteral("preserved")).toBool());
++	}
++
+ 	void acceptsValidTcpPorts()
+ 	{
+ 		quint16 port = 0;
