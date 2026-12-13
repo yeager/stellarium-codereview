@@ -1,0 +1,99 @@
+--- a/src/core/StelOBJ.cpp
++++ b/src/core/StelOBJ.cpp
+@@ -1129,17 +1129,25 @@
+ 				ok = !fileName.isEmpty();
+ 				if(ok)
+ 				{
+-					//load external material file
+-					const MaterialList newMaterials = Material::loadFromFile(baseDir.absoluteFilePath(fileName));
+-					for (const auto& m : newMaterials)
+-					{
+-						m_materials.append(m);
+-						//the map has the index of the material
+-						//because pointers may change during parsing
+-						//because of list resizeing
+-						m_materialMap.insert(m.name,m_materials.size()-1);
++					QStringList materialFiles;
++					if (QFileInfo::exists(baseDir.absoluteFilePath(fileName)))
++						materialFiles.append(fileName);
++					else
++						materialFiles = fileName.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
++
++					for (const QString& materialFile : std::as_const(materialFiles))					{
++						// Load each external material file named by this statement.
++						const MaterialList newMaterials = Material::loadFromFile(baseDir.absoluteFilePath(materialFile));
++						for (const auto& m : newMaterials)
++						{
++							m_materials.append(m);
++							//the map has the index of the material
++							//because pointers may change during parsing
++							//because of list resizeing
++							m_materialMap.insert(m.name,m_materials.size()-1);
++						}
++						qCDebug(stelOBJ)<<newMaterials.size()<<"materials loaded from MTL file"<<materialFile;
+ 					}
+-					qCDebug(stelOBJ)<<newMaterials.size()<<"materials loaded from MTL file"<<fileName;
+ 				}
+ 				else
+ 					qCCritical(stelOBJ)<<"No material file name given";
+--- a/src/tests/testStelOBJ.cpp
++++ b/src/tests/testStelOBJ.cpp
+@@ -37,6 +37,8 @@
+ 	void loadsTabSeparatedStatements();
+ 	void loadsInlineComments();
+ 	void loadsInlineMTLComments();
++	void loadsMultipleMaterialLibraries();
++	void loadsMaterialLibraryWithSpacesInName();
+ 	void inlineCommentDoesNotContinueRecord();
+ 	void loadsContinuedStatements();
+ 	void triangulatesConcaveFacesWithoutReversedTriangles();
+@@ -241,6 +243,49 @@
+ 	StelOBJ obj;
+ 	QVERIFY(obj.load(buffer, directory.path()));
+ 	QCOMPARE(obj.getFaceCount(), 1);
++}
++
++void TestStelOBJ::loadsMultipleMaterialLibraries()
++{
++	QTemporaryDir directory;
++	QVERIFY(directory.isValid());
++	for (const QString& name : {QStringLiteral("first.mtl"), QStringLiteral("second.mtl")})
++	{
++		QFile materialFile(directory.filePath(name));
++		QVERIFY(materialFile.open(QIODevice::WriteOnly));
++		const QByteArray material = "newmtl " + name.toUtf8() + "_material\nKd 1 1 1\n";
++		QCOMPARE(materialFile.write(material), static_cast<qint64>(material.size()));
++	}
++
++	QByteArray data("mtllib first.mtl second.mtl\n"
++	                "v 0 0 0\nv 1 0 0\nv 0 1 0\n"
++	                "usemtl second.mtl_material\nf 1 2 3\n");
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++
++	StelOBJ obj;
++	QVERIFY(obj.load(buffer, directory.path()));
++	QCOMPARE(obj.getFaceCount(), 1u);
++}
++
++void TestStelOBJ::loadsMaterialLibraryWithSpacesInName()
++{
++	QTemporaryDir directory;
++	QVERIFY(directory.isValid());
++	QFile materialFile(directory.filePath("material library.mtl"));
++	QVERIFY(materialFile.open(QIODevice::WriteOnly));
++	QVERIFY(materialFile.write("newmtl material\nKd 1 1 1\n") > 0);
++	materialFile.close();
++
++	QByteArray data("mtllib material library.mtl\n"
++	                "v 0 0 0\nv 1 0 0\nv 0 1 0\n"
++	                "usemtl material\nf 1 2 3\n");
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++
++	StelOBJ obj;
++	QVERIFY(obj.load(buffer, directory.path()));
++	QCOMPARE(obj.getFaceCount(), 1u);
+ }
+ 
+ void TestStelOBJ::inlineCommentDoesNotContinueRecord()

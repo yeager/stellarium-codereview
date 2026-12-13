@@ -4055,6 +4055,17 @@
         "src/core/CLIDate.hpp",
         "src/tests/testCLIDate.cpp"
       ]
+    },
+    {
+      "id": "0335",
+      "title": "Load multiple OBJ material libraries",
+      "patch": "patches/0335-load-multiple-obj-material-libraries.patch",
+      "report": "reports/0335-load-multiple-obj-material-libraries.md",
+      "sha256": "d8c1fa71e4437be6374b10db2647223c80268d249ad28bb7990514913e40382b",
+      "files": [
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }
