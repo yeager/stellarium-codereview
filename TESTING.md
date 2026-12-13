@@ -937,3 +937,11 @@ TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testTuiN
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/testTuiNodeDateTime" numericInputEditsSelectedMonth
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/testTuiNodeDateTime"
 ```
+
+For TUI double entry, build and run:
+
+```bash
+TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testTuiNodeNumeric
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/testTuiNodeNumeric" doubleDigitReplacesInitialValue
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/testTuiNodeNumeric"
+```

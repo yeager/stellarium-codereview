@@ -1,0 +1,35 @@
+diff --git a/plugins/TextUserInterface/src/TuiNodeDouble.cpp b/plugins/TextUserInterface/src/TuiNodeDouble.cpp
+index a8dd55f..0de2f44 100644
+--- a/plugins/TextUserInterface/src/TuiNodeDouble.cpp
++++ b/plugins/TextUserInterface/src/TuiNodeDouble.cpp
+@@ -81,7 +81,10 @@ TuiNodeResponse TuiNodeDouble::handleEditingKey(int key)
+ 	else if (key>=Qt::Key_0 && key<=Qt::Key_9)
+ 	{
+ 		if (!typing)
++		{
+ 			typing = true;
++			stringValue.clear();
++		}
+ 		if (typedDecimal && stringValue.isEmpty())
+ 			stringValue = QStringLiteral("0.");
+ 		stringValue.append(QString::number(key - Qt::Key_0));
+diff --git a/plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp b/plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp
+index 749f151..21ef056 100644
+--- a/plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp
++++ b/plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp
+@@ -35,6 +35,15 @@ private slots:
+ 		QCOMPARE(valueSpy.takeLast().at(0).toDouble(), 0.5);
+ 	}
+ 
++	void doubleDigitReplacesInitialValue()
++	{
++		QObject receiver;
++		TuiNodeDouble node("double", &receiver, [](double) {}, 1.5, 0., 5., 0.1);
++		QSignalSpy valueSpy(&node, &TuiNodeDouble::setValue);
++		QVERIFY(node.handleEditingKey(Qt::Key_3).accepted);
++		QCOMPARE(valueSpy.takeLast().at(0).toDouble(), 3.0);
++	}
++
+ 	void doubleMinusPreservesFractionalValue()
+ 	{
+ 		QObject receiver;

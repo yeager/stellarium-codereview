@@ -3976,6 +3976,17 @@
         "plugins/TextUserInterface/src/TuiNodeDateTime.cpp",
         "plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp"
       ]
+    },
+    {
+      "id": "0328",
+      "title": "Replace initial TUI double on digit entry",
+      "patch": "patches/0328-replace-initial-tui-double-on-digit-entry.patch",
+      "report": "reports/0328-replace-initial-tui-double-on-digit-entry.md",
+      "sha256": "02787f67bb9cf61e3064252434974252ca26de8f84cdd7035cf98ae8d4f7b783",
+      "files": [
+        "plugins/TextUserInterface/src/TuiNodeDouble.cpp",
+        "plugins/TextUserInterface/src/test/testTuiNodeNumeric.cpp"
+      ]
     }
   ]
 }
