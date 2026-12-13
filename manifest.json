@@ -4541,6 +4541,16 @@
       "files": [
         "plugins/Satellites/src/Satellites.cpp"
       ]
+    },
+    {
+      "id": "0375",
+      "title": "Cancel replies when HiPS JSON tiles are destroyed",
+      "patch": "patches/0375-cancel-hips-json-tile-replies.patch",
+      "report": "reports/0375-cancel-hips-json-tile-replies.md",
+      "sha256": "85277cd493355cf36cf7670ed06ee23b352c16e7ec1cd6b78d4547ca65f0b5e1",
+      "files": [
+        "src/core/MultiLevelJsonBase.cpp"
+      ]
     }
   ]
 }

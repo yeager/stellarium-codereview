@@ -436,3 +436,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0372 | Medium | [Validate LX200 position frames](reports/0372-validate-lx200-position-frames.md) | [patch](patches/0372-validate-lx200-position-frames.patch) |
 | 0373 | Medium | [Recreate viewport effects after window resize](reports/0373-recreate-viewport-effect-on-resize.md) | [patch](patches/0373-recreate-viewport-effect-on-resize.patch) |
 | 0374 | Low | [Delete finished satellite download replies](reports/0374-delete-finished-satellite-replies.md) | [patch](patches/0374-delete-finished-satellite-replies.patch) |
+| 0375 | Medium | [Cancel replies when HiPS JSON tiles are destroyed](reports/0375-cancel-hips-json-tile-replies.md) | [patch](patches/0375-cancel-hips-json-tile-replies.patch) |

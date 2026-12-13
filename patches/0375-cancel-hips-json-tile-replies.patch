@@ -1,0 +1,21 @@
+diff --git a/src/core/MultiLevelJsonBase.cpp b/src/core/MultiLevelJsonBase.cpp
+index 1cae23d..45db1f4 100644
+--- a/src/core/MultiLevelJsonBase.cpp
++++ b/src/core/MultiLevelJsonBase.cpp
+@@ -211,13 +211,9 @@ MultiLevelJsonBase::~MultiLevelJsonBase()
+ {
+ 	if (httpReply)
+ 	{
+-		//qDebug() << "Abort: " << httpReply->request().url().path();
+-		//httpReply->abort();
+-
+-		// TODO: This line should not be commented, but I have to keep it because of a Qt bug.
+-		// It should be fixed with Qt 4.5.1
+-		// It causes a nasty memory leak, but prevents an even more nasty
+-		//httpReply->deleteLater();
++		disconnect(httpReply, nullptr, this, nullptr);
++		httpReply->abort();
++		httpReply->deleteLater();
+ 		httpReply = Q_NULLPTR;
+ 	}
+ 	if (loadThread && loadThread->isRunning())
