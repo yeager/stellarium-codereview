@@ -4745,6 +4745,18 @@
         "plugins/Satellites/src/gui/SatellitesImportDialog.cpp",
         "plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp"
       ]
+    },
+    {
+      "id": "0391",
+      "title": "Validate preset sky time before timezone conversion",
+      "patch": "patches/0391-validate-preset-sky-time-before-timezone-conversion.patch",
+      "report": "reports/0391-validate-preset-sky-time-before-timezone-conversion.md",
+      "sha256": "c69a9dca7b83b0e54749928e3414c66b8fa2b66f489d8940441ab1bce477f28f",
+      "files": [
+        "src/core/JulianDayValidation.hpp",
+        "src/core/StelCore.cpp",
+        "src/tests/testJulianDayValidation.cpp"
+      ]
     }
   ]
 }

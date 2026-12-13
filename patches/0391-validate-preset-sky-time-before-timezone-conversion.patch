@@ -1,0 +1,69 @@
+diff --git a/src/core/JulianDayValidation.hpp b/src/core/JulianDayValidation.hpp
+index 50095b2..c60764c 100644
+--- a/src/core/JulianDayValidation.hpp
++++ b/src/core/JulianDayValidation.hpp
+@@ -11,4 +11,9 @@ inline bool isValidJulianDay(double julianDay) noexcept
+ 	return std::isfinite(julianDay) && julianDay >= MinimumJulianDay && julianDay <= MaximumJulianDay;
+ }
+ 
++inline double validJulianDayOrFallback(double julianDay, double fallback) noexcept
++{
++	return isValidJulianDay(julianDay) ? julianDay : fallback;
++}
++
+ #endif // JULIANDAYVALIDATION_HPP
+diff --git a/src/core/StelCore.cpp b/src/core/StelCore.cpp
+index 4487254..f1094e1 100644
+--- a/src/core/StelCore.cpp
++++ b/src/core/StelCore.cpp
+@@ -276,6 +276,11 @@ void StelCore::init()
+ 		qWarning().noquote() << "navigation/preset_sky_time was not a double, treating as string date:" << presetTimeStr;
+ 		presetSkyTime = StelUtils::qDateTimeToJd(QDateTime::fromString(presetTimeStr));
+ 	}
++	if (!isValidJulianDay(presetSkyTime))
++	{
++		qWarning() << "StelCore: ignoring invalid preset sky time" << presetSkyTime;
++		presetSkyTime = validJulianDayOrFallback(presetSkyTime, StelUtils::getJDFromSystem());
++	}
+ 	setInitTodayTime(QTime::fromString(conf->value("navigation/today_time", "22:00").toString()));
+ 	startupTimeMode = conf->value("navigation/startup_time_mode", "actual").toString().toLower();
+ 	if (startupTimeMode=="preset")	
+@@ -1407,6 +1412,11 @@ double StelCore::getPresetSkyTime() const
+ 
+ void StelCore::setPresetSkyTime(double d)
+ {
++	if (!isValidJulianDay(d))
++	{
++		qWarning() << "StelCore: ignoring invalid preset sky time" << d;
++		return;
++	}
+ 	StelApp::immediateSave("navigation/preset_sky_time", d);
+ 	presetSkyTime=d;
+ }
+diff --git a/src/tests/testJulianDayValidation.cpp b/src/tests/testJulianDayValidation.cpp
+index 04a8a23..52027bd 100644
+--- a/src/tests/testJulianDayValidation.cpp
++++ b/src/tests/testJulianDayValidation.cpp
+@@ -9,6 +9,7 @@ class TestJulianDayValidation : public QObject
+ private slots:
+ 	void acceptsSupportedRange();
+ 	void rejectsOutsideRangeAndNonFiniteValues();
++	void usesFallbackForInvalidPresetTimes();
+ };
+ 
+ void TestJulianDayValidation::acceptsSupportedRange()
+@@ -27,5 +28,14 @@ void TestJulianDayValidation::rejectsOutsideRangeAndNonFiniteValues()
+ 	QVERIFY(!isValidJulianDay(-std::numeric_limits<double>::infinity()));
+ }
+ 
++void TestJulianDayValidation::usesFallbackForInvalidPresetTimes()
++{
++	const double fallback = 2451545.0;
++	QCOMPARE(validJulianDayOrFallback(2451546.0, fallback), 2451546.0);
++	QCOMPARE(validJulianDayOrFallback(std::numeric_limits<double>::quiet_NaN(), fallback), fallback);
++	QCOMPARE(validJulianDayOrFallback(std::numeric_limits<double>::infinity(), fallback), fallback);
++	QCOMPARE(validJulianDayOrFallback(MaximumJulianDay + 1.0, fallback), fallback);
++}
++
+ QTEST_GUILESS_MAIN(TestJulianDayValidation)
+ #include "testJulianDayValidation.moc"
