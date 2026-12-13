@@ -5263,6 +5263,17 @@
         "plugins/SkyCultureMaker/src/ScmSkyCulture.cpp",
         "plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp"
       ]
+    },
+    {
+      "id": "0432",
+      "title": "Clamp pointer coordinates before spherical-mirror grid lookup",
+      "patch": "patches/0432-clamp-spherical-mirror-pointer-coordinates.patch",
+      "report": "reports/0432-clamp-spherical-mirror-pointer-coordinates.md",
+      "sha256": "d58bf516586a1c2ef532cfdbd6a9a89217bf467d68c9e66dfcc2c424d88b4021",
+      "files": [
+        "src/core/SphericMirrorDistortionCoordinates.hpp",
+        "src/core/StelViewportEffect.cpp"
+      ]
     }
   ]
 }

@@ -1,0 +1,3 @@
+StelViewportEffect.cpp: compiled by the configured stelMain build before its unrelated SearchDialog.cpp failure.
+Standalone Qt 6 harness: PASS across 50,000+ pointer positions spanning two viewport widths/heights, including positions outside all edges.
+Assertion: computed distortion-grid row and column remain within [0,maxY) and [0,maxX).

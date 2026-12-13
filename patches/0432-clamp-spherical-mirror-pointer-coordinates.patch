@@ -1,0 +1,54 @@
+--- a/src/core/StelViewportEffect.cpp
++++ b/src/core/StelViewportEffect.cpp
+@@ -25,6 +25,7 @@
+ #include "StelFileMgr.hpp"
+ #include "StelMovementMgr.hpp"
+ #include "StelUtils.hpp"
++#include "SphericMirrorDistortionCoordinates.hpp"
+ #include "SphericMirrorDistortionGrid.hpp"
+ 
+ #include <QOpenGLFramebufferObject>
+@@ -389,10 +390,10 @@
+ {
+ 	float texture_x,texture_y;
+ 
+-	// Input positions are not scaled, so we do it here
+-	// Since the effect fbo uses pixel coordinates.
+-	x *= originalProjectorParams.devicePixelsPerPixel;
+-	y *= originalProjectorParams.devicePixelsPerPixel;
++	// Keep pointer positions inside the distortion grid when a grabbed mouse
++	// moves or is released beyond the viewport.
++	SphericMirrorDistortionCoordinates::clampToViewport(
++		x, y, screen_w, screen_h, originalProjectorParams.devicePixelsPerPixel);
+ 
+ 	// find the triangle and interpolate accordingly:
+ 	float dy = static_cast<float>(y) / step_y;
+diff --git a/src/core/SphericMirrorDistortionCoordinates.hpp b/src/core/SphericMirrorDistortionCoordinates.hpp
+new file mode 100644
+--- /dev/null
++++ b/src/core/SphericMirrorDistortionCoordinates.hpp
+@@ -0,0 +1,24 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef STEL_SPHERIC_MIRROR_DISTORTION_COORDINATES_HPP
++#define STEL_SPHERIC_MIRROR_DISTORTION_COORDINATES_HPP
++
++#include <algorithm>
++#include <QtGlobal>
++
++namespace SphericMirrorDistortionCoordinates
++{
++inline void clampToViewport(qreal& x, qreal& y, int width, int height, qreal devicePixelRatio)
++{
++	const qreal maxX = std::max(qreal(0), static_cast<qreal>(width) * devicePixelRatio - qreal(0.5));
++	const qreal maxY = std::max(qreal(0), static_cast<qreal>(height) * devicePixelRatio - qreal(0.5));
++	x = std::clamp(x * devicePixelRatio, qreal(0), maxX);
++	y = std::clamp(y * devicePixelRatio, qreal(0), maxY);
++}
++}
++
++#endif // STEL_SPHERIC_MIRROR_DISTORTION_COORDINATES_HPP

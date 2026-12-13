@@ -493,3 +493,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0429 | Medium | [Hold the newest telescope position for future query times](reports/0429-hold-newest-telescope-position.md) | [patch](patches/0429-hold-newest-telescope-position.patch) |
 | 0430 | Medium | [Reject invalid Sky Culture Maker territory coordinates](reports/0430-reject-invalid-sky-culture-territory-coordinates.md) | [patch](patches/0430-reject-invalid-sky-culture-territory-coordinates.patch) |
 | 0431 | Medium | [Avoid overflow in Sky Culture Maker time-range merges](reports/0431-avoid-overflow-in-sky-culture-merge.md) | [patch](patches/0431-avoid-overflow-in-sky-culture-merge.patch) |
+| 0432 | Medium | [Clamp pointer coordinates before spherical-mirror grid lookup](reports/0432-clamp-spherical-mirror-pointer-coordinates.md) | [patch](patches/0432-clamp-spherical-mirror-pointer-coordinates.patch) |

@@ -429,3 +429,4 @@ patches/0428-cancel-previous-aavso-query.patch
 patches/0429-hold-newest-telescope-position.patch
 patches/0430-reject-invalid-sky-culture-territory-coordinates.patch
 patches/0431-avoid-overflow-in-sky-culture-merge.patch
+patches/0432-clamp-spherical-mirror-pointer-coordinates.patch
