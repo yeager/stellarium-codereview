@@ -1,0 +1,91 @@
+diff --git a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+index 38171d2..fdb6df3 100644
+--- a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
++++ b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+@@ -32,7 +32,7 @@ void HttpRequest::readRequest(QTcpSocket* socket)
+ #ifdef SUPERVERBOSE
+ 	qDebug("HttpRequest: read request");
+ #endif
+-	int toRead=maxSize-currentSize+1; // allow one byte more to be able to detect overflow
++	const qint64 toRead = static_cast<qint64>(maxSize) - currentSize + 1; // allow one byte more to detect overflow
+ 	const QByteArray incomingData = socket->readLine(toRead);
+ 	currentSize += incomingData.size();
+ 	lineBuffer.append(incomingData);
+@@ -68,7 +68,7 @@ void HttpRequest::readHeader(QTcpSocket* socket)
+ #ifdef SUPERVERBOSE
+ 	qDebug("HttpRequest: read header");
+ #endif
+-	int toRead=maxSize-currentSize+1; // allow one byte more to be able to detect overflow
++	const qint64 toRead = static_cast<qint64>(maxSize) - currentSize + 1; // allow one byte more to detect overflow
+ 	const QByteArray incomingData = socket->readLine(toRead);
+ 	currentSize += incomingData.size();
+ 	lineBuffer.append(incomingData);
+diff --git a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.h b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.h
+index 818e3d8..58a2f36 100644
+--- a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.h
++++ b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.h
+@@ -193,7 +193,7 @@ private:
+     int maxMultiPartSize;
+ 
+     /** Current size */
+-    int currentSize;
++    qint64 currentSize;
+ 
+     /** Expected size of body */
+     int expectedBodySize;
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+index 99c49f1..930dffc 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -26,6 +26,7 @@
+ 
+ #include <array>
+ #include <cmath>
++#include <limits>
+ 
+ #include "qtwebapp/httpserver/httprequest.h"
+ #include "qtwebapp/httpserver/httpresponse.h"
+@@ -112,6 +113,31 @@ void TestRemoteControl::testPaths()
+     QCOMPARE(response.getStatusCode(), expectedStatus);
+ }
+ 
++void TestRemoteControl::testMaximumRequestSizeParsesOrdinaryRequest()
++{
++    QTcpServer server;
++    QVERIFY(server.listen(QHostAddress::LocalHost));
++    QTcpSocket client;
++    client.connectToHost(QHostAddress::LocalHost, server.serverPort());
++    QVERIFY(client.waitForConnected());
++    QVERIFY(server.waitForNewConnection(2000));
++    QScopedPointer<QTcpSocket> peer(server.nextPendingConnection());
++    QVERIFY(peer);
++
++    const QByteArray rawRequest = "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n";
++    QCOMPARE(client.write(rawRequest), qint64(rawRequest.size()));
++    QVERIFY(client.waitForBytesWritten());
++
++    HttpRequest request(std::numeric_limits<int>::max(), 4096);
++    while (request.getStatus() != HttpRequest::complete && request.getStatus() != HttpRequest::abort)
++    {
++        if (!peer->canReadLine())
++            QVERIFY(peer->waitForReadyRead());
++        request.readFromSocket(peer.data());
++    }
++    QCOMPARE(request.getStatus(), HttpRequest::complete);
++}
++
+ void TestRemoteControl::testMultipartFile_data()
+ {
+     QTest::addColumn<QByteArray>("fileData");
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.hpp b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+index d8f66f9..1a18198 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -39,6 +39,7 @@ private slots:
+     void testConflictingContentLengthsRejected();
+     void testContentLengthIntegerLimitRejected();
+     void testFragmentedRequestFitsRequestLimit();
++    void testMaximumRequestSizeParsesOrdinaryRequest();
+     void testCaseInsensitiveHeaders_data();
+     void testCaseInsensitiveHeaders();
+     void testPlusInPathAndQuery();

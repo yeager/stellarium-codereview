@@ -3575,6 +3575,19 @@
         "plugins/TelescopeControl/src/Lx200/TelescopeClientDirectLx200.cpp",
         "plugins/TelescopeControl/src/gui/test/testTelescopeConfigurationValidation.cpp"
       ]
+    },
+    {
+      "id": "0295",
+      "title": "Prevent HTTP request limit overflow",
+      "patch": "patches/0295-prevent-http-request-limit-overflow.patch",
+      "report": "reports/0295-prevent-http-request-limit-overflow.md",
+      "sha256": "9646bd43ca0ceffba53c05dfa8f613903bace0ceb8b3a887be3d5390b09ac08f",
+      "files": [
+        "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp",
+        "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.h",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }
