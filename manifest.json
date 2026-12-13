@@ -4603,6 +4603,18 @@
         "src/core/TextureDimensions.hpp",
         "src/tests/testTextureDimensions.cpp"
       ]
+    },
+    {
+      "id": "0380",
+      "title": "Reject out-of-range RemoteControl time requests",
+      "patch": "patches/0380-reject-out-of-range-remote-time.patch",
+      "report": "reports/0380-reject-out-of-range-remote-time.md",
+      "sha256": "14e1678c377013c34cb8bbdbd1dff3cfd53d64fd71a6004ca1558417214a287c",
+      "files": [
+        "plugins/RemoteControl/src/MainService.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }

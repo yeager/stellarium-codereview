@@ -1,0 +1,61 @@
+diff --git a/plugins/RemoteControl/src/MainService.cpp b/plugins/RemoteControl/src/MainService.cpp
+index 92f2cf3..6822b29 100644
+--- a/plugins/RemoteControl/src/MainService.cpp
++++ b/plugins/RemoteControl/src/MainService.cpp
+@@ -33,6 +33,7 @@
+ #include "StelPropertyMgr.hpp"
+ //#include "StelSkyCultureMgr.hpp"
+ #include "StelUtils.hpp"
++#include "JulianDayValidation.hpp"
+ 
+ #include <QJsonDocument>
+ #include <QJsonObject>
+@@ -299,10 +300,10 @@ void MainService::post(const QByteArray& operation, const APIParameters &paramet
+ 				{
+ 					//check for invalid double (NaN, inf...)
+ 					//this will crash the app if it is allowed
+-					if(qIsNaN(jday) || qIsInf(jday))
++					if (!isValidJulianDay(jday))
+ 					{
+-						qWarning()<<"[RemoteControl] Prevented setting invalid time"<<jday<<", does the web interface have a bug?";
+-						response.setData("error: invalid time value");
++						qWarning() << "[RemoteControl] Prevented setting invalid time" << jday;
++						response.writeRequestError("time value is outside the supported Julian Day range");
+ 						return;
+ 					}
+ 
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+index 1ed2c52..7162291 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -35,6 +35,7 @@
+ #include "RemoteControlNumeric.hpp"
+ #include "RemoteControlVector.hpp"
+ #include "LocationSearchRequest.hpp"
++#include "JulianDayValidation.hpp"
+ 
+ QTEST_GUILESS_MAIN(TestRemoteControl)
+ 
+@@ -614,3 +615,10 @@ void TestRemoteControl::testNearbyLocationParameters()
+ 		QCOMPARE(result.radius, 14.f);
+ 	}
+ }
++
++void TestRemoteControl::testJulianDayRange()
++{
++	QVERIFY(isValidJulianDay(MinimumJulianDay));
++	QVERIFY(isValidJulianDay(MaximumJulianDay));
++	QVERIFY(!isValidJulianDay(MaximumJulianDay + 0.000012));
++}
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.hpp b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+index 98939cc..e5274eb 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -53,6 +53,7 @@ private slots:
+     void testFiniteDouble();
+     void testFiniteJsonVector3_data();
+     void testFiniteJsonVector3();
++    void testJulianDayRange();
+     void testNearbyLocationParameters_data();
+     void testNearbyLocationParameters();
+ 

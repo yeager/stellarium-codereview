@@ -377,3 +377,4 @@ patches/0376-preserve-ascom-coordinates-on-read-failure.patch
 patches/0377-test-hips-reply-cleanup.patch
 patches/0378-reject-gregorian-cutover-gap.patch
 patches/0379-validate-texture-decimation-and-size.patch
+patches/0380-reject-out-of-range-remote-time.patch

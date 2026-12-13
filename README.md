@@ -441,3 +441,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0377 | Medium | [Test HiPS reply cleanup](reports/0377-test-hips-reply-cleanup.md) | [patch](patches/0377-test-hips-reply-cleanup.patch) |
 | 0378 | Medium | [Reject dates in the Gregorian cutover gap](reports/0378-reject-gregorian-cutover-gap.md) | [patch](patches/0378-reject-gregorian-cutover-gap.patch) |
 | 0379 | Medium | [Validate texture decimation and output dimensions](reports/0379-validate-texture-decimation-and-size.md) | [patch](patches/0379-validate-texture-decimation-and-size.patch) |
+| 0380 | Low | [Reject out-of-range RemoteControl time requests](reports/0380-reject-out-of-range-remote-time.md) | [patch](patches/0380-reject-out-of-range-remote-time.patch) |
