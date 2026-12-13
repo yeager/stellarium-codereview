@@ -1,0 +1,113 @@
+diff --git a/plugins/Scenery3d/src/CMakeLists.txt b/plugins/Scenery3d/src/CMakeLists.txt
+index 76d4063..867cb57 100644
+--- a/plugins/Scenery3d/src/CMakeLists.txt
++++ b/plugins/Scenery3d/src/CMakeLists.txt
+@@ -20,6 +20,7 @@ SET(Scenery3d_SRCS
+      S3DEnum.hpp
+      SceneInfo.hpp
+      SceneInfo.cpp
++     SceneShadowSplitWeight.hpp
+      S3DScene.hpp
+      S3DScene.cpp
+      Scenery3d.hpp
+@@ -82,3 +83,7 @@ SET_TARGET_PROPERTIES(Scenery3d-static PROPERTIES COMPILE_FLAGS "-DQT_STATICPLUG
+ ADD_DEPENDENCIES(AllStaticPlugins Scenery3d-static)
+ 
+ SET_TARGET_PROPERTIES(Scenery3d-static PROPERTIES FOLDER "plugins/Scenery3d")
++
++IF(ENABLE_TESTING)
++    add_subdirectory(test)
++ENDIF()
+diff --git a/plugins/Scenery3d/src/SceneInfo.cpp b/plugins/Scenery3d/src/SceneInfo.cpp
+index cc6c149..06a6964 100644
+--- a/plugins/Scenery3d/src/SceneInfo.cpp
++++ b/plugins/Scenery3d/src/SceneInfo.cpp
+@@ -19,6 +19,7 @@
+  */
+ 
+ #include "SceneInfo.hpp"
++#include "SceneShadowSplitWeight.hpp"
+ 
+ #include "Scenery3d.hpp"
+ #include "StelApp.hpp"
+@@ -98,7 +99,7 @@ bool SceneInfo::loadByID(const QString &id,SceneInfo& info)
+ 	info.camNearZ = clipPlanes.nearPlane;
+ 	info.camFarZ = clipPlanes.farPlane;
+ 	info.shadowFarZ = clipPlanes.shadowFarPlane;
+-	info.shadowSplitWeight = ini.value("shadowSplitWeight",-1.0f).toFloat();
++	info.shadowSplitWeight = normalizeSceneShadowSplitWeight(ini.value("shadowSplitWeight",-1.0f).toFloat());
+ 
+ 	// In case we don't have an axis-aligned OBJ model, this is the chance to correct it.
+ 	if (ini.contains("obj2grid_trafo"))
+diff --git a/plugins/Scenery3d/src/SceneShadowSplitWeight.hpp b/plugins/Scenery3d/src/SceneShadowSplitWeight.hpp
+new file mode 100644
+index 0000000..4c4525d
+--- /dev/null
++++ b/plugins/Scenery3d/src/SceneShadowSplitWeight.hpp
+@@ -0,0 +1,18 @@
++/*
++ * Stellarium Scenery3d Plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SCENESHADOWSPLITWEIGHT_HPP
++#define SCENESHADOWSPLITWEIGHT_HPP
++
++#include <cmath>
++
++inline float normalizeSceneShadowSplitWeight(float weight)
++{
++	if (!std::isfinite(weight) || weight < 0.f || weight > 1.f)
++		return -1.f;
++	return weight;
++}
++
++#endif // SCENESHADOWSPLITWEIGHT_HPP
+diff --git a/plugins/Scenery3d/src/test/CMakeLists.txt b/plugins/Scenery3d/src/test/CMakeLists.txt
+new file mode 100644
+index 0000000..0f999b8
+--- /dev/null
++++ b/plugins/Scenery3d/src/test/CMakeLists.txt
+@@ -0,0 +1,4 @@
++ADD_EXECUTABLE(testSceneShadowSplitWeight testSceneShadowSplitWeight.cpp)
++TARGET_LINK_LIBRARIES(testSceneShadowSplitWeight Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testSceneShadowSplitWeight testSceneShadowSplitWeight)
++SET_TARGET_PROPERTIES(testSceneShadowSplitWeight PROPERTIES FOLDER "plugins/Scenery3d/test")
+diff --git a/plugins/Scenery3d/src/test/testSceneShadowSplitWeight.cpp b/plugins/Scenery3d/src/test/testSceneShadowSplitWeight.cpp
+new file mode 100644
+index 0000000..2124878
+--- /dev/null
++++ b/plugins/Scenery3d/src/test/testSceneShadowSplitWeight.cpp
+@@ -0,0 +1,32 @@
++#include <QtTest>
++
++#include <limits>
++
++#include "SceneShadowSplitWeight.hpp"
++
++class TestSceneShadowSplitWeight : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsDocumentedEndpoints()
++	{
++		QCOMPARE(normalizeSceneShadowSplitWeight(0.f), 0.f);
++		QCOMPARE(normalizeSceneShadowSplitWeight(1.f), 1.f);
++	}
++
++	void rejectsWeightsOutsideRange()
++	{
++		QCOMPARE(normalizeSceneShadowSplitWeight(-0.1f), -1.f);
++		QCOMPARE(normalizeSceneShadowSplitWeight(1.1f), -1.f);
++	}
++
++	void rejectsNonFiniteWeights()
++	{
++		QCOMPARE(normalizeSceneShadowSplitWeight(std::numeric_limits<float>::quiet_NaN()), -1.f);
++		QCOMPARE(normalizeSceneShadowSplitWeight(std::numeric_limits<float>::infinity()), -1.f);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestSceneShadowSplitWeight)
++#include "testSceneShadowSplitWeight.moc"

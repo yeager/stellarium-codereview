@@ -4928,6 +4928,20 @@
         "plugins/Observability/src/test/CMakeLists.txt",
         "plugins/Observability/src/test/testObservabilityEventDay.cpp"
       ]
+    },
+    {
+      "id": "0406",
+      "title": "Validate the Scenery3d shadow split weight",
+      "patch": "patches/0406-validate-shadow-split-weight.patch",
+      "report": "reports/0406-validate-shadow-split-weight.md",
+      "sha256": "ebba612b378a70f13752f0218c375c19bcfacca846d03cf45cfb4e6e55ee54a8",
+      "files": [
+        "plugins/Scenery3d/src/CMakeLists.txt",
+        "plugins/Scenery3d/src/SceneInfo.cpp",
+        "plugins/Scenery3d/src/SceneShadowSplitWeight.hpp",
+        "plugins/Scenery3d/src/test/CMakeLists.txt",
+        "plugins/Scenery3d/src/test/testSceneShadowSplitWeight.cpp"
+      ]
     }
   ]
 }
