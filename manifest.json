@@ -3829,6 +3829,16 @@
         "src/core/OctahedronPolygon.cpp",
         "src/tests/testStelSphereGeometry.cpp"
       ]
+    },
+    {
+      "id": "0315",
+      "title": "Ignore paths with fewer than two points",
+      "patch": "patches/0315-ignore-short-painter-paths.patch",
+      "report": "reports/0315-ignore-short-painter-paths.md",
+      "sha256": "a6564286ad63462bbf02bda908de3a629bac721c1ed245cdcd79f206db94adfc",
+      "files": [
+        "src/core/StelPainter.cpp"
+      ]
     }
   ]
 }

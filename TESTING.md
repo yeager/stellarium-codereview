@@ -834,3 +834,12 @@ For empty spherical polygon contours, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testStelSphereGeometry stellarium
 "$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry" testOctahedronPolygon
 ```
+
+
+For paths with fewer than two points, build the application target:
+
+```bash
+TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target stellarium
+```
+
+`StelPainter` requires an active OpenGL context, so this patch has no focused headless runtime test.

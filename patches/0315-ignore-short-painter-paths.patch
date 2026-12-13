@@ -1,0 +1,14 @@
+diff --git a/src/core/StelPainter.cpp b/src/core/StelPainter.cpp
+index 3fdea2f..481096e 100644
+--- a/src/core/StelPainter.cpp
++++ b/src/core/StelPainter.cpp
+@@ -1058,6 +1058,9 @@ void StelPainter::drawSmallCircleArc(const Vec3d& start, const Vec3d& stop, cons
+ 
+ void StelPainter::drawPath(const QVector<Vec3d> &points, const QVector<Vec4f> &colors)
+ {
++	if (points.size() < 2)
++		return;
++
+ 	// Because the path may intersect a viewport discontinuity, we cannot render
+ 	// it in one OpenGL drawing call.
+ 	Q_ASSERT(smallCircleVertexArray.isEmpty());
