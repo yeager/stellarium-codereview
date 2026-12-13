@@ -459,3 +459,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0395 | Low | [Compare HiPS versions without overflow](reports/0395-compare-hips-versions-without-overflow.md) | [patch](patches/0395-compare-hips-versions-without-overflow.patch) |
 | 0396 | Medium | [Schedule failed multi-level JSON tiles for cleanup](reports/0396-schedule-failed-multilevel-json-tiles-for-cleanup.md) | [patch](patches/0396-schedule-failed-multilevel-json-tiles-for-cleanup.patch) |
 | 0397 | Low | [Delete completed HiPS source replies](reports/0397-delete-completed-hips-source-replies.md) | [patch](patches/0397-delete-completed-hips-source-replies.patch) |
+| 0398 | Medium | [Snapshot satellite replies before aborting](reports/0398-snapshot-satellite-replies-before-abort.md) | [patch](patches/0398-snapshot-satellite-replies-before-abort.patch) |

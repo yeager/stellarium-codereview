@@ -1,0 +1,166 @@
+diff --git a/plugins/Satellites/src/CMakeLists.txt b/plugins/Satellites/src/CMakeLists.txt
+index 9458ec4..34ba18b 100644
+--- a/plugins/Satellites/src/CMakeLists.txt
++++ b/plugins/Satellites/src/CMakeLists.txt
+@@ -28,6 +28,7 @@ SET(Satellites_SRCS
+      gSatWrapper.cpp
+      Satellite.hpp
+      SatelliteUpdateSchedule.hpp
++     SatelliteDownloadCancellation.hpp
+      SatelliteUpdateSources.hpp
+      Satellite.cpp
+      Satellites.hpp
+diff --git a/plugins/Satellites/src/SatelliteDownloadCancellation.hpp b/plugins/Satellites/src/SatelliteDownloadCancellation.hpp
+new file mode 100644
+index 0000000..a7b6896
+--- /dev/null
++++ b/plugins/Satellites/src/SatelliteDownloadCancellation.hpp
+@@ -0,0 +1,33 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef SATELLITEDOWNLOADCANCELLATION_HPP
++#define SATELLITEDOWNLOADCANCELLATION_HPP
++
++#include <QList>
++#include <QNetworkReply>
++
++namespace SatelliteDownloadCancellation
++{
++inline void abortAndDeleteLater(QList<QNetworkReply*>& activeDownloads)
++{
++	QList<QNetworkReply*> pendingDownloads;
++	pendingDownloads.swap(activeDownloads);
++	for (QNetworkReply* reply : pendingDownloads)
++	{
++		if (!reply)
++			continue;
++		reply->abort();
++		reply->deleteLater();
++	}
++}
++}
++
++#endif // SATELLITEDOWNLOADCANCELLATION_HPP
+diff --git a/plugins/Satellites/src/gui/SatellitesImportDialog.cpp b/plugins/Satellites/src/gui/SatellitesImportDialog.cpp
+index e53cad2..b6ae7cf 100644
+--- a/plugins/Satellites/src/gui/SatellitesImportDialog.cpp
++++ b/plugins/Satellites/src/gui/SatellitesImportDialog.cpp
+@@ -18,6 +18,7 @@
+ */
+ 
+ #include "SatellitesImportDialog.hpp"
++#include "SatelliteDownloadCancellation.hpp"
+ #include "SatelliteDownloadWriter.hpp"
+ #include "SatelliteUpdateSources.hpp"
+ #include "ui_satellitesImportDialog.h"
+@@ -261,11 +262,7 @@ void SatellitesImportDialog::receiveDownload(QNetworkReply* networkReply)
+ 
+ void SatellitesImportDialog::abortDownloads()
+ {
+-	for (int i = 0; i < activeDownloads.count(); i++)
+-	{
+-		activeDownloads[i]->abort();
+-		activeDownloads[i]->deleteLater();
+-	}
++	SatelliteDownloadCancellation::abortAndDeleteLater(activeDownloads);
+ 	reset();
+ 	displayMessage(q_("Download aborted."));
+ }
+diff --git a/plugins/Satellites/src/test/CMakeLists.txt b/plugins/Satellites/src/test/CMakeLists.txt
+index d05bb53..dc8495f 100644
+--- a/plugins/Satellites/src/test/CMakeLists.txt
++++ b/plugins/Satellites/src/test/CMakeLists.txt
+@@ -18,3 +18,8 @@ ADD_EXECUTABLE(testSatelliteDownloadWriter testSatelliteDownloadWriter.cpp)
+ TARGET_LINK_LIBRARIES(testSatelliteDownloadWriter Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+ ADD_TEST(testSatelliteDownloadWriter testSatelliteDownloadWriter)
+ SET_TARGET_PROPERTIES(testSatelliteDownloadWriter PROPERTIES FOLDER "plugins/Satellites/test")
++
++ADD_EXECUTABLE(testSatelliteDownloadCancellation testSatelliteDownloadCancellation.cpp)
++TARGET_LINK_LIBRARIES(testSatelliteDownloadCancellation Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Network Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testSatelliteDownloadCancellation testSatelliteDownloadCancellation)
++SET_TARGET_PROPERTIES(testSatelliteDownloadCancellation PROPERTIES FOLDER "plugins/Satellites/test")
+diff --git a/plugins/Satellites/src/test/testSatelliteDownloadCancellation.cpp b/plugins/Satellites/src/test/testSatelliteDownloadCancellation.cpp
+new file mode 100644
+index 0000000..ce46777
+--- /dev/null
++++ b/plugins/Satellites/src/test/testSatelliteDownloadCancellation.cpp
+@@ -0,0 +1,71 @@
++#include "SatelliteDownloadCancellation.hpp"
++
++#include <QCoreApplication>
++#include <QEvent>
++#include <QPointer>
++#include <QtTest>
++
++class FakeReply : public QNetworkReply
++{
++public:
++	explicit FakeReply(QObject* parent) : QNetworkReply(parent)
++	{
++		setRequest(QNetworkRequest(QUrl("http://localhost/test")));
++		setUrl(QUrl("http://localhost/test"));
++		setOperation(QNetworkAccessManager::GetOperation);
++		open(QIODevice::ReadOnly);
++	}
++
++	int abortCount = 0;
++	void abort() override
++	{
++		++abortCount;
++		setFinished(true);
++		emit finished();
++	}
++
++	qint64 bytesAvailable() const override { return 0; }
++	bool isSequential() const override { return true; }
++
++protected:
++	qint64 readData(char*, qint64) override { return -1; }
++	qint64 writeData(const char*, qint64) override { return -1; }
++};
++
++class TestSatelliteDownloadCancellation : public QObject
++{
++	Q_OBJECT
++private slots:
++	void clearsActiveListBeforeAbortCallbacks();
++};
++
++void TestSatelliteDownloadCancellation::clearsActiveListBeforeAbortCallbacks()
++{
++	QNetworkAccessManager manager;
++	QList<QNetworkReply*> activeDownloads;
++	QList<QPointer<FakeReply>> replies;
++	for (int i = 0; i < 3; ++i)
++	{
++		auto* const reply = new FakeReply(&manager);
++		activeDownloads.append(reply);
++		replies.append(reply);
++		connect(reply, &QNetworkReply::finished, this, [&activeDownloads, reply]() {
++			activeDownloads.removeAll(reply);
++		});
++	}
++
++	SatelliteDownloadCancellation::abortAndDeleteLater(activeDownloads);
++
++	QVERIFY(activeDownloads.isEmpty());
++	for (const auto& reply : replies)
++	{
++		QVERIFY(!reply.isNull());
++		QCOMPARE(reply->abortCount, 1);
++	}
++	QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
++	for (const auto& reply : replies)
++		QVERIFY(reply.isNull());
++}
++
++QTEST_GUILESS_MAIN(TestSatelliteDownloadCancellation)
++#include "testSatelliteDownloadCancellation.moc"

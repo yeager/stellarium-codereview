@@ -4827,6 +4827,20 @@
         "src/core/modules/HipsMgr.cpp",
         "src/tests/testNetworkReplyCleanup.cpp"
       ]
+    },
+    {
+      "id": "0398",
+      "title": "Snapshot satellite replies before aborting",
+      "patch": "patches/0398-snapshot-satellite-replies-before-abort.patch",
+      "report": "reports/0398-snapshot-satellite-replies-before-abort.md",
+      "sha256": "3cc5e07666c4f5619422d03cf18f883621ff2783c1e4a4126f18d460752dabf0",
+      "files": [
+        "plugins/Satellites/src/CMakeLists.txt",
+        "plugins/Satellites/src/SatelliteDownloadCancellation.hpp",
+        "plugins/Satellites/src/gui/SatellitesImportDialog.cpp",
+        "plugins/Satellites/src/test/CMakeLists.txt",
+        "plugins/Satellites/src/test/testSatelliteDownloadCancellation.cpp"
+      ]
     }
   ]
 }
