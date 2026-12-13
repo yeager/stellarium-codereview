@@ -1,0 +1,192 @@
+diff --git a/plugins/TelescopeControl/src/NexStar/CMakeLists.txt b/plugins/TelescopeControl/src/NexStar/CMakeLists.txt
+index 2dae999..f6f8e58 100644
+--- a/plugins/TelescopeControl/src/NexStar/CMakeLists.txt
++++ b/plugins/TelescopeControl/src/NexStar/CMakeLists.txt
+@@ -19,3 +19,12 @@ target_link_libraries(TelescopeControl_NexStar
+     )
+ 
+ SET_TARGET_PROPERTIES(TelescopeControl_NexStar PROPERTIES FOLDER "plugins/TelescopeControl")
++
++IF(ENABLE_TESTING)
++    FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++    add_executable(testNexStarResponse test/testNexStarResponse.cpp)
++    target_link_libraries(testNexStarResponse Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++    add_dependencies(buildTests testNexStarResponse)
++    add_test(testNexStarResponse testNexStarResponse)
++    SET_TARGET_PROPERTIES(testNexStarResponse PROPERTIES FOLDER "plugins/TelescopeControl/test")
++ENDIF(ENABLE_TESTING)
+diff --git a/plugins/TelescopeControl/src/NexStar/NexStarCommand.cpp b/plugins/TelescopeControl/src/NexStar/NexStarCommand.cpp
+index 519c9c4..0b0f428 100644
+--- a/plugins/TelescopeControl/src/NexStar/NexStarCommand.cpp
++++ b/plugins/TelescopeControl/src/NexStar/NexStarCommand.cpp
+@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin Street, Suite 500, Boston, MA  02110-1335, USA.
+ */
+ 
+ #include "NexStarCommand.hpp"
++#include "NexStarResponse.hpp"
+ #include "TelescopeClientDirectNexStar.hpp"
+ #include "common/TelescopeLogging.hpp"
+ 
+@@ -39,7 +40,6 @@ NexStarCommandGotoPosition::NexStarCommandGotoPosition(Server &server, unsigned
+ }
+ 
+ #define NIBTOASCII(x) (((x)<10)?('0'+(x)):('A'+(x)-10))
+-#define ASCIITONIB(x) (((x)<'A')?((x)-'0'):((x)-'A'+10))
+ 
+ bool NexStarCommandGotoPosition::writeCommandToBuffer(char *&p,char *end)
+ {
+@@ -226,52 +226,24 @@ int NexStarCommandGetRaDec::readAnswerFromBuffer(const char *&buff, const char *
+ 	if (end-buff < 18)
+ 		return 0;
+ 
+-	int ra, dec;
+ 	const char *p = buff;
+-
+-	// Next 8 bytes are RA.
+-	ra = 0;
+-	ra += ASCIITONIB(*p); ra <<= 4; p++;
+-	ra += ASCIITONIB(*p); ra <<= 4; p++;
+-	ra += ASCIITONIB(*p); ra <<= 4; p++;
+-	ra += ASCIITONIB(*p); ra <<= 4; p++; 
+-	ra += ASCIITONIB(*p); ra <<= 4; p++;
+-	ra += ASCIITONIB(*p); ra <<= 4; p++;
+-	ra += ASCIITONIB(*p); ra <<= 4; p++;
+-	ra += ASCIITONIB(*p); p++;
+-
+-	if (*p++ != ',')
+-	{
+-		qCWarning(Telescopes) << server.getLogPrefix()
+-		                      << "NexStarCommandGetRaDec::readAnswerFromBuffer: error: ',' expected";
+-		return -1;
+-	}
+-
+-	// Next 8 bytes are DEC.
+-	dec = 0;
+-	dec += ASCIITONIB(*p); dec <<= 4; p++;
+-	dec += ASCIITONIB(*p); dec <<= 4; p++;
+-	dec += ASCIITONIB(*p); dec <<= 4; p++;
+-	dec += ASCIITONIB(*p); dec <<= 4; p++;
+-	dec += ASCIITONIB(*p); dec <<= 4; p++;
+-	dec += ASCIITONIB(*p); dec <<= 4; p++;
+-	dec += ASCIITONIB(*p); dec <<= 4; p++;
+-	dec += ASCIITONIB(*p); p++;
+-
+-	if (*p++ != '#')
++	quint32 ra = 0;
++	quint32 dec = 0;
++	if (!NexStar::decodeRaDecFrame(p, static_cast<int>(end - p), ra, dec))
+ 	{
+ 		qCWarning(Telescopes) << server.getLogPrefix()
+-		                      << "NexStarCommandGetRaDec::readAnswerFromBuffer: error: '#' expected";
++		                      << "NexStarCommandGetRaDec::readAnswerFromBuffer: invalid RA/DEC frame";
+ 		return -1;
+ 	}
++	p += 18;
+ 
+ 	qCDebug(Telescopes).nospace() << server.getLogPrefix()
+ 	                              << "NexStarCommandGetRaDec::readAnswerFromBuffer: ra = "
+ 	                              << ra << ", dec = " << dec;
+ 	buff = p;
+ 
+-	server.raReceived(static_cast<unsigned int>(ra));
+-	server.decReceived(static_cast<unsigned int>(dec));
++	server.raReceived(ra);
++	server.decReceived(dec);
+ 	return 1;
+ }
+ 
+diff --git a/plugins/TelescopeControl/src/NexStar/NexStarResponse.hpp b/plugins/TelescopeControl/src/NexStar/NexStarResponse.hpp
+new file mode 100644
+index 0000000..bb2b702
+--- /dev/null
++++ b/plugins/TelescopeControl/src/NexStar/NexStarResponse.hpp
+@@ -0,0 +1,40 @@
++#ifndef NEXSTARRESPONSE_HPP
++#define NEXSTARRESPONSE_HPP
++
++#include <QtGlobal>
++
++namespace NexStar
++{
++inline int decodeHexNibble(unsigned char value)
++{
++	if (value >= '0' && value <= '9')
++		return value - '0';
++	if (value >= 'A' && value <= 'F')
++		return value - 'A' + 10;
++	return -1;
++}
++
++inline bool decodeRaDecFrame(const char* frame, int size, quint32& ra, quint32& dec)
++{
++	if (!frame || size < 18 || frame[8] != ',' || frame[17] != '#')
++		return false;
++
++	quint32 parsedRa = 0;
++	quint32 parsedDec = 0;
++	for (int i = 0; i < 8; ++i)
++	{
++		const int raNibble = decodeHexNibble(static_cast<unsigned char>(frame[i]));
++		const int decNibble = decodeHexNibble(static_cast<unsigned char>(frame[9 + i]));
++		if (raNibble < 0 || decNibble < 0)
++			return false;
++		parsedRa = (parsedRa << 4) | static_cast<quint32>(raNibble);
++		parsedDec = (parsedDec << 4) | static_cast<quint32>(decNibble);
++	}
++
++	ra = parsedRa;
++	dec = parsedDec;
++	return true;
++}
++}
++
++#endif // NEXSTARRESPONSE_HPP
+diff --git a/plugins/TelescopeControl/src/NexStar/test/testNexStarResponse.cpp b/plugins/TelescopeControl/src/NexStar/test/testNexStarResponse.cpp
+new file mode 100644
+index 0000000..2cb0a32
+--- /dev/null
++++ b/plugins/TelescopeControl/src/NexStar/test/testNexStarResponse.cpp
+@@ -0,0 +1,43 @@
++#include "../NexStarResponse.hpp"
++
++#include <QtTest>
++
++class TestNexStarResponse : public QObject
++{
++	Q_OBJECT
++private slots:
++	void acceptsHexFrames()
++	{
++		quint32 ra = 0;
++		quint32 dec = 0;
++		QVERIFY(NexStar::decodeRaDecFrame("01234567,89ABCDEF#", 18, ra, dec));
++		QCOMPARE(ra, quint32(0x01234567));
++		QCOMPARE(dec, quint32(0x89ABCDEF));
++		QVERIFY(NexStar::decodeRaDecFrame("FFFFFFFF,FFFFFFFF#", 18, ra, dec));
++		QCOMPARE(ra, quint32(0xFFFFFFFF));
++		QCOMPARE(dec, quint32(0xFFFFFFFF));
++	}
++
++	void rejectsMalformedFramesWithoutChangingOutputs()
++	{
++		const QList<QByteArray> frames{
++			"GG000000,00000000#",
++			"ZZZZZZZZ,ZZZZZZZZ#",
++			"/0000000,00000000#",
++			"00000000;00000000#",
++			"00000000,00000000!",
++			"00000000,0000000"
++		};
++		for (const QByteArray& frame : frames)
++		{
++			quint32 ra = 17;
++			quint32 dec = 29;
++			QVERIFY2(!NexStar::decodeRaDecFrame(frame.constData(), frame.size(), ra, dec), frame.constData());
++			QCOMPARE(ra, quint32(17));
++			QCOMPARE(dec, quint32(29));
++		}
++	}
++};
++
++QTEST_GUILESS_MAIN(TestNexStarResponse)
++#include "testNexStarResponse.moc"

@@ -4485,6 +4485,19 @@
         "src/core/modules/AtmosphereShowMySky.cpp",
         "src/tests/testAtmosphereResolution.cpp"
       ]
+    },
+    {
+      "id": "0370",
+      "title": "Validate NexStar position frames",
+      "patch": "patches/0370-validate-nexstar-position-frames.patch",
+      "report": "reports/0370-validate-nexstar-position-frames.md",
+      "sha256": "874ca0ff17e514bb4861b7f99ae222a66a14ff9e6a1b320785e910f2cef4d703",
+      "files": [
+        "plugins/TelescopeControl/src/NexStar/CMakeLists.txt",
+        "plugins/TelescopeControl/src/NexStar/NexStarCommand.cpp",
+        "plugins/TelescopeControl/src/NexStar/NexStarResponse.hpp",
+        "plugins/TelescopeControl/src/NexStar/test/testNexStarResponse.cpp"
+      ]
     }
   ]
 }
