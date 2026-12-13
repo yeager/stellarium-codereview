@@ -1,0 +1,123 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 36d873f..1100477 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1143,6 +1143,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testAsteroidElementsParser testAsteroidElementsParser)
+      SET_TARGET_PROPERTIES(testAsteroidElementsParser PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testCustomObjectJsonParser tests/testCustomObjectJsonParser.cpp)
++     TARGET_LINK_LIBRARIES(testCustomObjectJsonParser ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testCustomObjectJsonParser)
++     ADD_TEST(testCustomObjectJsonParser testCustomObjectJsonParser)
++     SET_TARGET_PROPERTIES(testCustomObjectJsonParser PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testObsListJsonParser tests/testObsListJsonParser.cpp)
+      TARGET_LINK_LIBRARIES(testObsListJsonParser ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testObsListJsonParser)
+diff --git a/src/core/modules/CustomObjectJsonParser.hpp b/src/core/modules/CustomObjectJsonParser.hpp
+new file mode 100644
+index 0000000..c1232e6
+--- /dev/null
++++ b/src/core/modules/CustomObjectJsonParser.hpp
+@@ -0,0 +1,34 @@
++#ifndef CUSTOMOBJECTJSONPARSER_HPP
++#define CUSTOMOBJECTJSONPARSER_HPP
++
++#include "StelJsonParser.hpp"
++
++#include <QString>
++#include <QVariantMap>
++#include <stdexcept>
++
++namespace CustomObjectJsonParser
++{
++inline bool parse(const QByteArray& data, QVariantMap& root, QString& error)
++{
++	try
++	{
++		const QVariant parsed = StelJsonParser::parse(data);
++		if (!parsed.canConvert<QVariantMap>())
++		{
++			error = QStringLiteral("root value is not an object");
++			return false;
++		}
++
++		root = parsed.toMap();
++		return true;
++	}
++	catch (const std::runtime_error& exception)
++	{
++		error = QString::fromLocal8Bit(exception.what());
++		return false;
++	}
++}
++}
++
++#endif
+diff --git a/src/core/modules/CustomObjectMgr.cpp b/src/core/modules/CustomObjectMgr.cpp
+index 4e0353a..af125e9 100644
+--- a/src/core/modules/CustomObjectMgr.cpp
++++ b/src/core/modules/CustomObjectMgr.cpp
+@@ -26,6 +26,7 @@
+ #include "StelUtils.hpp"
+ #include "StelTranslator.hpp"
+ #include "CustomObjectMgr.hpp"
++#include "CustomObjectJsonParser.hpp"
+ #include "StelJsonParser.hpp"
+ 
+ #include <QDir>
+@@ -170,7 +171,14 @@ void CustomObjectMgr::loadPersistentObjects()
+ 	dataFile.setFileName(persistentCOFile);
+ 	if (dataFile.open(QIODevice::ReadOnly | QIODevice::Text))
+ 	{
+-		QVariantMap map = StelJsonParser::parse(dataFile.readAll()).toMap();
++		QVariantMap map;
++		QString parseError;
++		if (!CustomObjectJsonParser::parse(dataFile.readAll(), map, parseError))
++		{
++			qWarning().noquote() << "CustomObjectMgr: invalid persistent custom object file:"
++			                    << QDir::toNativeSeparators(persistentCOFile) << parseError;
++			return;
++		}
+ 		dataFile.close();
+ 
+ 		QVariantMap pcoMap = map.value("customObjects").toMap();
+diff --git a/src/tests/testCustomObjectJsonParser.cpp b/src/tests/testCustomObjectJsonParser.cpp
+new file mode 100644
+index 0000000..3e8b0f9
+--- /dev/null
++++ b/src/tests/testCustomObjectJsonParser.cpp
+@@ -0,0 +1,32 @@
++#include "core/modules/CustomObjectJsonParser.hpp"
++
++#include <QtTest>
++
++class TestCustomObjectJsonParser : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void parsesPersistentObjects();
++	void rejectsMalformedJsonWithoutChangingResult();
++};
++
++void TestCustomObjectJsonParser::parsesPersistentObjects()
++{
++	QVariantMap root;
++	QString error;
++	QVERIFY(CustomObjectJsonParser::parse(R"({"customObjects":{"M31":"1,2,3"}})", root, error));
++	QCOMPARE(root.value(QStringLiteral("customObjects")).toMap().size(), 1);
++}
++
++void TestCustomObjectJsonParser::rejectsMalformedJsonWithoutChangingResult()
++{
++	QVariantMap root{{QStringLiteral("preserved"), true}};
++	QString error;
++	QVERIFY(!CustomObjectJsonParser::parse(QByteArrayLiteral("{"), root, error));
++	QVERIFY(!error.isEmpty());
++	QVERIFY(root.value(QStringLiteral("preserved")).toBool());
++}
++
++QTEST_GUILESS_MAIN(TestCustomObjectJsonParser)
++#include "testCustomObjectJsonParser.moc"

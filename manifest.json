@@ -3767,6 +3767,19 @@
         "src/gui/ObsListJsonParser.hpp",
         "src/tests/testObsListJsonParser.cpp"
       ]
+    },
+    {
+      "id": "0310",
+      "title": "Handle invalid persistent custom object JSON",
+      "patch": "patches/0310-handle-invalid-custom-object-json.patch",
+      "report": "reports/0310-handle-invalid-custom-object-json.md",
+      "sha256": "3b92d4e6a548cb41f7cf4d54653756297f3d4999f81e0a492b09e0b748a68416",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/CustomObjectJsonParser.hpp",
+        "src/core/modules/CustomObjectMgr.cpp",
+        "src/tests/testCustomObjectJsonParser.cpp"
+      ]
     }
   ]
 }

@@ -370,4 +370,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0307 | Low | [Validate saved dialog geometry](reports/0307-validate-saved-dialog-geometry.md) | [patch](patches/0307-validate-saved-dialog-geometry.patch) |
 | 0308 | Low | [Reject invalid asteroid epoch tables](reports/0308-reject-invalid-asteroid-epoch-tables.md) | [patch](patches/0308-reject-invalid-asteroid-epoch-tables.patch) |
 | 0309 | Medium | [Handle invalid observing list JSON](reports/0309-handle-invalid-observing-list-json.md) | [patch](patches/0309-handle-invalid-observing-list-json.patch) |
+| 0310 | Medium | [Handle invalid persistent custom object JSON](reports/0310-handle-invalid-custom-object-json.md) | [patch](patches/0310-handle-invalid-custom-object-json.patch) |
 </details>

@@ -794,3 +794,11 @@ For observing list JSON validation, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testObsListJsonParser stellarium
 "$STELLARIUM_BUILD_DIR/src/testObsListJsonParser"
 ```
+
+
+For persistent custom object JSON parsing, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testCustomObjectJsonParser stellarium
+"$STELLARIUM_BUILD_DIR/src/testCustomObjectJsonParser"
+```
