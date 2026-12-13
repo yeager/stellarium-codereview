@@ -428,3 +428,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0364 | Medium | [Preserve Solar System configuration exports](reports/0364-preserve-solar-system-config-exports.md) | [patch](patches/0364-preserve-solar-system-config-exports.patch) |
 | 0365 | Medium | [Replace Solar System configuration files atomically](reports/0365-atomic-solar-system-config-replacement.md) | [patch](patches/0365-atomic-solar-system-config-replacement.patch) |
 | 0366 | Medium | [Validate the ShowMySky resolution setting](reports/0366-validate-atmosphere-resolution-config.md) | [patch](patches/0366-validate-atmosphere-resolution-config.patch) |
+| 0367 | Medium | [Reject invalid RTS2 positions](reports/0367-reject-invalid-rts2-positions.md) | [patch](patches/0367-reject-invalid-rts2-positions.patch) |

@@ -1,0 +1,145 @@
+diff --git a/plugins/TelescopeControl/src/Rts2/CMakeLists.txt b/plugins/TelescopeControl/src/Rts2/CMakeLists.txt
+index 5606a52..795017e 100644
+--- a/plugins/TelescopeControl/src/Rts2/CMakeLists.txt
++++ b/plugins/TelescopeControl/src/Rts2/CMakeLists.txt
+@@ -15,3 +15,12 @@ target_link_libraries(TelescopeControl_Rts2
+     )
+ 
+ SET_TARGET_PROPERTIES(TelescopeControl_Rts2 PROPERTIES FOLDER "plugins/TelescopeControl")
++
++IF(ENABLE_TESTING)
++    FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++    add_executable(testRts2Response test/testRts2Response.cpp)
++    target_link_libraries(testRts2Response Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++    add_dependencies(buildTests testRts2Response)
++    add_test(testRts2Response testRts2Response)
++    SET_TARGET_PROPERTIES(testRts2Response PROPERTIES FOLDER "plugins/TelescopeControl/test")
++ENDIF(ENABLE_TESTING)
+diff --git a/plugins/TelescopeControl/src/Rts2/Rts2Response.hpp b/plugins/TelescopeControl/src/Rts2/Rts2Response.hpp
+new file mode 100644
+index 0000000..f08f75e
+--- /dev/null
++++ b/plugins/TelescopeControl/src/Rts2/Rts2Response.hpp
+@@ -0,0 +1,33 @@
++#ifndef RTS2RESPONSE_HPP
++#define RTS2RESPONSE_HPP
++
++#include <QJsonDocument>
++#include <QJsonObject>
++#include <cmath>
++
++namespace Rts2
++{
++inline bool parseCoordinates(const QJsonDocument& document, double& raDegrees, double& decDegrees)
++{
++	if (!document.isObject())
++		return false;
++	const QJsonObject data = document.object().value("d").toObject();
++	const QJsonObject telescope = data.value("TEL").toObject();
++	const QJsonValue raValue = telescope.value("ra");
++	const QJsonValue decValue = telescope.value("dec");
++	if (!raValue.isDouble() || !decValue.isDouble())
++		return false;
++
++	const double parsedRa = raValue.toDouble();
++	const double parsedDec = decValue.toDouble();
++	if (!std::isfinite(parsedRa) || !std::isfinite(parsedDec) ||
++	    parsedRa < 0. || parsedRa > 360. || parsedDec < -90. || parsedDec > 90.)
++		return false;
++
++	raDegrees = parsedRa;
++	decDegrees = parsedDec;
++	return true;
++}
++}
++
++#endif // RTS2RESPONSE_HPP
+diff --git a/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp b/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp
+index 57af311..944469c 100644
+--- a/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp
++++ b/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp
+@@ -33,6 +33,7 @@
+ #include "QTimerEvent"
+ 
+ #include "TelescopeClientJsonRts2.hpp"
++#include "Rts2Response.hpp"
+ 
+ TelescopeClientJsonRts2::TelescopeClientJsonRts2(const QString &name, const QString &params,
+                                                  TelescopeControl::Equinox eq, int slot)
+@@ -172,17 +173,25 @@ void TelescopeClientJsonRts2::replyFinished(QNetworkReply *reply)
+ 	}
+ 	else if (reply->url().path().endsWith("/api/get"))
+ 	{
++		double raDegrees = 0.;
++		double decDegrees = 0.;
++		if (!Rts2::parseCoordinates(doc, raDegrees, decDegrees))
++		{
++			qCWarning(Telescopes) << getLogPrefix() << "TelescopeRTS2(" << name
++			                      << ")::replyFinished: invalid telescope coordinates";
++			QTimer::singleShot(refresh_delay, this, &TelescopeClientJsonRts2::refreshTimer);
++			return;
++		}
+ 		QJsonObject docObject = doc.object();
+ 		QJsonObject dObject = docObject["d"].toObject();
+-		QJsonObject telObject = dObject["TEL"].toObject();
+ 
+ 		telLongitude = dObject["LONGITUD"].toDouble() * M_PI / 180.0;
+ 		telLatitude = dObject["LATITUDE"].toDouble() * M_PI / 180.0;
+ 		telAltitude = dObject["ALTITUDE"].toDouble();
+ 		telTargetDist = dObject["target_distance"].toDouble() * M_PI / 180.0;
+ 
+-		const double ra = telObject["ra"].toDouble() * M_PI / 180.0;
+-		const double dec = telObject["dec"].toDouble() * M_PI / 180.0;
++		const double ra = raDegrees * M_PI / 180.0;
++		const double dec = decDegrees * M_PI / 180.0;
+ 		const double cdec = cos(dec);
+ 
+ 		qCDebug(Telescopes) << getLogPrefix() << "TelescopeRTS2(" << name << ")::replyFinished: RADEC" << ra
+diff --git a/plugins/TelescopeControl/src/Rts2/test/testRts2Response.cpp b/plugins/TelescopeControl/src/Rts2/test/testRts2Response.cpp
+new file mode 100644
+index 0000000..cbbc154
+--- /dev/null
++++ b/plugins/TelescopeControl/src/Rts2/test/testRts2Response.cpp
+@@ -0,0 +1,42 @@
++#include "../Rts2Response.hpp"
++
++#include <QtTest>
++
++class TestRts2Response : public QObject
++{
++	Q_OBJECT
++private slots:
++	void parsesValidCoordinates()
++	{
++		const auto document = QJsonDocument::fromJson(R"({"d":{"TEL":{"ra":180.5,"dec":-45.25}}})");
++		double ra = 1.;
++		double dec = 2.;
++		QVERIFY(Rts2::parseCoordinates(document, ra, dec));
++		QCOMPARE(ra, 180.5);
++		QCOMPARE(dec, -45.25);
++	}
++
++	void rejectsInvalidCoordinatesWithoutChangingOutputs()
++	{
++		const QList<QByteArray> responses{
++			"not json",
++			"{}",
++			R"({"d":{"TEL":{"ra":180}}})",
++			R"({"d":{"TEL":{"ra":"180","dec":0}}})",
++			R"({"d":{"TEL":{"ra":361,"dec":0}}})",
++			R"({"d":{"TEL":{"ra":180,"dec":91}}})",
++			R"({"d":{"TEL":{"ra":1e999,"dec":0}}})"
++		};
++		for (const QByteArray& response : responses)
++		{
++			double ra = 1.;
++			double dec = 2.;
++			QVERIFY2(!Rts2::parseCoordinates(QJsonDocument::fromJson(response), ra, dec), response.constData());
++			QCOMPARE(ra, 1.);
++			QCOMPARE(dec, 2.);
++		}
++	}
++};
++
++QTEST_GUILESS_MAIN(TestRts2Response)
++#include "testRts2Response.moc"

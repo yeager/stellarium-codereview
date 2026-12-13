@@ -364,3 +364,4 @@ patches/0363-reject-singular-plate-solver-matrices.patch
 patches/0364-preserve-solar-system-config-exports.patch
 patches/0365-atomic-solar-system-config-replacement.patch
 patches/0366-validate-atmosphere-resolution-config.patch
+patches/0367-reject-invalid-rts2-positions.patch

@@ -4447,6 +4447,19 @@
         "src/core/modules/AtmosphereShowMySky.cpp",
         "src/tests/testAtmosphereResolution.cpp"
       ]
+    },
+    {
+      "id": "0367",
+      "title": "Reject invalid RTS2 positions",
+      "patch": "patches/0367-reject-invalid-rts2-positions.patch",
+      "report": "reports/0367-reject-invalid-rts2-positions.md",
+      "sha256": "fdcec69bba16f77319fe905f90bf0599aa82b11132d71135b480d5387874eb8b",
+      "files": [
+        "plugins/TelescopeControl/src/Rts2/CMakeLists.txt",
+        "plugins/TelescopeControl/src/Rts2/Rts2Response.hpp",
+        "plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp",
+        "plugins/TelescopeControl/src/Rts2/test/testRts2Response.cpp"
+      ]
     }
   ]
 }
