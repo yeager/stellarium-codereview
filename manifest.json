@@ -4434,6 +4434,19 @@
       "files": [
         "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp"
       ]
+    },
+    {
+      "id": "0366",
+      "title": "Validate the ShowMySky resolution setting",
+      "patch": "patches/0366-validate-atmosphere-resolution-config.patch",
+      "report": "reports/0366-validate-atmosphere-resolution-config.md",
+      "sha256": "a3894ce12e232aa6608b2f783b17ac123e2351e4a235ecc302d52a4f9aaf7f5f",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/AtmosphereResolution.hpp",
+        "src/core/modules/AtmosphereShowMySky.cpp",
+        "src/tests/testAtmosphereResolution.cpp"
+      ]
     }
   ]
 }

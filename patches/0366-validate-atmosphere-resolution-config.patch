@@ -1,0 +1,86 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index a63ea67..d6ba162 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1091,6 +1091,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testLocationDistance testLocationDistance)
+      SET_TARGET_PROPERTIES(testLocationDistance PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testAtmosphereResolution tests/testAtmosphereResolution.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testAtmosphereResolution PRIVATE ${CMAKE_SOURCE_DIR}/src)
++     TARGET_LINK_LIBRARIES(testAtmosphereResolution Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testAtmosphereResolution)
++     ADD_TEST(testAtmosphereResolution testAtmosphereResolution)
++     SET_TARGET_PROPERTIES(testAtmosphereResolution PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testAtmosphereLayerSelection tests/testAtmosphereLayerSelection.cpp)
+      TARGET_LINK_LIBRARIES(testAtmosphereLayerSelection Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+      ADD_DEPENDENCIES(buildTests testAtmosphereLayerSelection)
+diff --git a/src/core/modules/AtmosphereResolution.hpp b/src/core/modules/AtmosphereResolution.hpp
+new file mode 100644
+index 0000000..8ac5338
+--- /dev/null
++++ b/src/core/modules/AtmosphereResolution.hpp
+@@ -0,0 +1,9 @@
++#ifndef ATMOSPHERERESOLUTION_HPP
++#define ATMOSPHERERESOLUTION_HPP
++
++inline int validAtmosphereResolutionReduction(int configuredValue)
++{
++	return configuredValue > 0 ? configuredValue : 1;
++}
++
++#endif // ATMOSPHERERESOLUTION_HPP
+diff --git a/src/core/modules/AtmosphereShowMySky.cpp b/src/core/modules/AtmosphereShowMySky.cpp
+index b1d6e17..a4eb1c7 100644
+--- a/src/core/modules/AtmosphereShowMySky.cpp
++++ b/src/core/modules/AtmosphereShowMySky.cpp
+@@ -22,6 +22,7 @@
+ #if !QT_CONFIG(opengles2)
+ 
+ #include "AtmosphereShowMySky.hpp"
++#include "AtmosphereResolution.hpp"
+ #include "StelUtils.hpp"
+ #include "Planet.hpp"
+ #include "StelApp.hpp"
+@@ -369,7 +370,8 @@ AtmosphereShowMySky::AtmosphereShowMySky(const double initialAltitude)
+ 	setFadeDuration(1.5);
+ 
+ 	const auto& conf=*StelApp::getInstance().getSettings();
+-	reducedResolution = conf.value("landscape/atmosphere_resolution_reduction", 1).toInt();
++	reducedResolution = validAtmosphereResolutionReduction(
++	    conf.value("landscape/atmosphere_resolution_reduction", 1).toInt());
+ 	flagDynamicResolution = conf.value("landscape/flag_atmosphere_dynamic_resolution", false).toBool();
+ 	if (!flagDynamicResolution)
+ 	{
+diff --git a/src/tests/testAtmosphereResolution.cpp b/src/tests/testAtmosphereResolution.cpp
+new file mode 100644
+index 0000000..2f491da
+--- /dev/null
++++ b/src/tests/testAtmosphereResolution.cpp
+@@ -0,0 +1,25 @@
++#include "core/modules/AtmosphereResolution.hpp"
++
++#include <QtTest>
++
++class TestAtmosphereResolution : public QObject
++{
++	Q_OBJECT
++private slots:
++	void validValuesArePreserved()
++	{
++		QCOMPARE(validAtmosphereResolutionReduction(1), 1);
++		QCOMPARE(validAtmosphereResolutionReduction(2), 2);
++		QCOMPARE(validAtmosphereResolutionReduction(4), 4);
++		QCOMPARE(validAtmosphereResolutionReduction(8), 8);
++	}
++
++	void nonPositiveValuesFallBackToFullResolution()
++	{
++		QCOMPARE(validAtmosphereResolutionReduction(0), 1);
++		QCOMPARE(validAtmosphereResolutionReduction(-1), 1);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestAtmosphereResolution)
++#include "testAtmosphereResolution.moc"
