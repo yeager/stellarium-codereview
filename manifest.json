@@ -4577,6 +4577,17 @@
         "src/core/NetworkReplyCleanup.hpp",
         "src/tests/testNetworkReplyCleanup.cpp"
       ]
+    },
+    {
+      "id": "0378",
+      "title": "Reject dates in the Gregorian cutover gap",
+      "patch": "patches/0378-reject-gregorian-cutover-gap.patch",
+      "report": "reports/0378-reject-gregorian-cutover-gap.md",
+      "sha256": "871c82b983000f300b24cd3dcfe4c991453ab212a8f14afad8d44e9ea1279c2c",
+      "files": [
+        "src/core/CLIDate.hpp",
+        "src/tests/testCLIDate.cpp"
+      ]
     }
   ]
 }

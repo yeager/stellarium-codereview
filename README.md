@@ -439,3 +439,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0375 | Medium | [Cancel replies when HiPS JSON tiles are destroyed](reports/0375-cancel-hips-json-tile-replies.md) | [patch](patches/0375-cancel-hips-json-tile-replies.patch) |
 | 0376 | Medium | [Preserve ASCOM coordinates when a property read fails](reports/0376-preserve-ascom-coordinates-on-read-failure.md) | [patch](patches/0376-preserve-ascom-coordinates-on-read-failure.patch) |
 | 0377 | Medium | [Test HiPS reply cleanup](reports/0377-test-hips-reply-cleanup.md) | [patch](patches/0377-test-hips-reply-cleanup.patch) |
+| 0378 | Medium | [Reject dates in the Gregorian cutover gap](reports/0378-reject-gregorian-cutover-gap.md) | [patch](patches/0378-reject-gregorian-cutover-gap.patch) |

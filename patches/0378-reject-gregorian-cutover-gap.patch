@@ -1,0 +1,32 @@
+diff --git a/src/core/CLIDate.hpp b/src/core/CLIDate.hpp
+index 51dfe09..9aeff4b 100644
+--- a/src/core/CLIDate.hpp
++++ b/src/core/CLIDate.hpp
+@@ -43,6 +43,8 @@ inline std::optional<DateParts> parse(const QString& text)
+ 		return std::nullopt;
+ 	if (date.month < 1 || date.month > 12 || date.day < 1)
+ 		return std::nullopt;
++	if (date.year == 1582 && date.month == 10 && date.day >= 5 && date.day <= 14)
++		return std::nullopt;
+ 
+ 	const bool leapYear = date.year > 1582
+ 		? (date.year % 4 == 0 && (date.year % 100 != 0 || date.year % 400 == 0))
+diff --git a/src/tests/testCLIDate.cpp b/src/tests/testCLIDate.cpp
+index 1d8b562..79ec8e3 100644
+--- a/src/tests/testCLIDate.cpp
++++ b/src/tests/testCLIDate.cpp
+@@ -37,10 +37,13 @@ private slots:
+ 		const QStringList invalidDates = {
+ 			QStringLiteral("2024-02-30"), QStringLiteral("2024-13-01"),
+ 			QStringLiteral("2024-00-10"), QStringLiteral("2024-01-00"),
+-			QStringLiteral("2023-02-29")
++			QStringLiteral("2023-02-29"), QStringLiteral("1582-10-05"),
++			QStringLiteral("1582-10-10"), QStringLiteral("1582-10-14")
+ 		};
+ 		for (const QString& date : invalidDates)
+ 			QVERIFY2(!CLIDate::parse(date).has_value(), qPrintable(date));
++		QVERIFY(CLIDate::parse(QStringLiteral("1582-10-04")).has_value());
++		QVERIFY(CLIDate::parse(QStringLiteral("1582-10-15")).has_value());
+ 		QVERIFY(CLIDate::parse(QStringLiteral("2024-02-29")).has_value());
+ 		QVERIFY(CLIDate::parse(QStringLiteral("-00040229")).has_value());
+ 	}
