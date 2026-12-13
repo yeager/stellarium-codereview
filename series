@@ -407,3 +407,4 @@ patches/0406-validate-shadow-split-weight.patch
 patches/0407-guard-return-home-against-missing-planets.patch
 patches/0408-avoid-stale-solar-eclipse-references.patch
 patches/0409-confine-view-assets-to-their-directory.patch
+patches/0410-select-shadow-split-from-scene-extents.patch

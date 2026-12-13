@@ -1,0 +1,85 @@
+diff --git a/plugins/Scenery3d/src/S3DScene.cpp b/plugins/Scenery3d/src/S3DScene.cpp
+index c675fd5..deaed4a 100644
+--- a/plugins/Scenery3d/src/S3DScene.cpp
++++ b/plugins/Scenery3d/src/S3DScene.cpp
+@@ -19,6 +19,7 @@
+  */
+ 
+ #include "S3DScene.hpp"
++#include "SceneShadowSplitWeight.hpp"
+ 
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+@@ -255,22 +256,10 @@ void S3DScene::setModel(const StelOBJ &model)
+ 	recalcEyePos();
+ 
+ 	//Find a good splitweight based on the scene's size
+-	float maxSize = -std::numeric_limits<float>::max();
+-	maxSize = std::max(sceneAABB.max.v[0], maxSize);
+-	maxSize = std::max(sceneAABB.max.v[1], maxSize);
+-
+-
+ 	if(info.shadowSplitWeight<0)
+ 	{
+-		//qDebug() << "MAXSIZE:" << maxSize;
+-		if(maxSize < 100.0f)
+-			info.shadowSplitWeight = 0.5f;
+-		else if(maxSize < 200.0f)
+-			info.shadowSplitWeight = 0.60f;
+-		else if(maxSize < 400.0f)
+-			info.shadowSplitWeight = 0.70f;
+-		else
+-			info.shadowSplitWeight = 0.99f;
++		info.shadowSplitWeight = autoSceneShadowSplitWeight(
++			sceneAABB.min.v[0], sceneAABB.max.v[0], sceneAABB.min.v[1], sceneAABB.max.v[1]);
+ 	}
+ }
+ 
+diff --git a/plugins/Scenery3d/src/SceneShadowSplitWeight.hpp b/plugins/Scenery3d/src/SceneShadowSplitWeight.hpp
+index 4c4525d..8f16de3 100644
+--- a/plugins/Scenery3d/src/SceneShadowSplitWeight.hpp
++++ b/plugins/Scenery3d/src/SceneShadowSplitWeight.hpp
+@@ -6,6 +6,7 @@
+ #ifndef SCENESHADOWSPLITWEIGHT_HPP
+ #define SCENESHADOWSPLITWEIGHT_HPP
+ 
++#include <algorithm>
+ #include <cmath>
+ 
+ inline float normalizeSceneShadowSplitWeight(float weight)
+@@ -15,4 +16,16 @@ inline float normalizeSceneShadowSplitWeight(float weight)
+ 	return weight;
+ }
+ 
++inline float autoSceneShadowSplitWeight(float minX, float maxX, float minY, float maxY)
++{
++	const float maxExtent = std::max(maxX - minX, maxY - minY);
++	if (maxExtent < 100.f)
++		return 0.5f;
++	if (maxExtent < 200.f)
++		return 0.60f;
++	if (maxExtent < 400.f)
++		return 0.70f;
++	return 0.99f;
++}
++
+ #endif // SCENESHADOWSPLITWEIGHT_HPP
+diff --git a/plugins/Scenery3d/src/test/testSceneShadowSplitWeight.cpp b/plugins/Scenery3d/src/test/testSceneShadowSplitWeight.cpp
+index 2124878..3d56aeb 100644
+--- a/plugins/Scenery3d/src/test/testSceneShadowSplitWeight.cpp
++++ b/plugins/Scenery3d/src/test/testSceneShadowSplitWeight.cpp
+@@ -26,6 +26,14 @@ private slots:
+ 		QCOMPARE(normalizeSceneShadowSplitWeight(std::numeric_limits<float>::quiet_NaN()), -1.f);
+ 		QCOMPARE(normalizeSceneShadowSplitWeight(std::numeric_limits<float>::infinity()), -1.f);
+ 	}
++
++	void choosesSplitWeightFromSceneExtent()
++	{
++		QCOMPARE(autoSceneShadowSplitWeight(0.f, 50.f, 0.f, 50.f), 0.5f);
++		QCOMPARE(autoSceneShadowSplitWeight(100.f, 150.f, 100.f, 150.f), 0.5f);
++		QCOMPARE(autoSceneShadowSplitWeight(-1000.f, -500.f, -900.f, -400.f), 0.99f);
++		QCOMPARE(autoSceneShadowSplitWeight(0.f, 500.f, 0.f, 600.f), 0.99f);
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestSceneShadowSplitWeight)

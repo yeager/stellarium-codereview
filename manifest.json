@@ -4981,6 +4981,18 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0410",
+      "title": "Select the shadow split from scene extents",
+      "patch": "patches/0410-select-shadow-split-from-scene-extents.patch",
+      "report": "reports/0410-select-shadow-split-from-scene-extents.md",
+      "sha256": "84eeb60da3cc39a46f6824e1eb53121bcb63e38bc4cf01b8abb0f6ac7a5e8921",
+      "files": [
+        "plugins/Scenery3d/src/S3DScene.cpp",
+        "plugins/Scenery3d/src/SceneShadowSplitWeight.hpp",
+        "plugins/Scenery3d/src/test/testSceneShadowSplitWeight.cpp"
+      ]
     }
   ]
 }
