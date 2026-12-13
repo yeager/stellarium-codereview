@@ -4375,6 +4375,19 @@
         "src/CMakeLists.txt",
         "src/tests/testRemoteSyncServerStop.cpp"
       ]
+    },
+    {
+      "id": "0361",
+      "title": "Match the Mollweide shader near the poles",
+      "patch": "patches/0361-match-mollweide-shader-at-poles.patch",
+      "report": "reports/0361-match-mollweide-shader-at-poles.md",
+      "sha256": "975a05c5a4e3fc27d4bcf03ff0abea17935e2462c176f8516838733bcaeabc83",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelProjectorClasses.cpp",
+        "src/tests/testMollweideShader.cpp",
+        "src/tests/testMollweideShader.hpp"
+      ]
     }
   ]
 }

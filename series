@@ -358,3 +358,4 @@ patches/0357-guard-atmosphere-azimuth-singularities.patch
 patches/0358-preserve-spherical-region-enlargement-sentinels.patch
 patches/0359-reject-nonfinite-manual-import-colors.patch
 patches/0360-avoid-remotesync-shutdown-loop.patch
+patches/0361-match-mollweide-shader-at-poles.patch
