@@ -4083,7 +4083,7 @@
       "title": "Implement spherical cap area overlap",
       "patch": "patches/0337-implement-spherical-cap-area-overlap.patch",
       "report": "reports/0337-implement-spherical-cap-area-overlap.md",
-      "sha256": "c8c38b2add47599d533c83b415dc6c00c8cf697337a833798b0f2450d84cd55e",
+      "sha256": "6e412f22ac1779757a51dff88716719811ef9cba3aa169dd83c269edd3cd19b9",
       "files": [
         "src/core/StelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp",
