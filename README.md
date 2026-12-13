@@ -505,3 +505,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0441 | Medium | [Reject out-of-range CLI longitude](reports/0441-reject-out-of-range-cli-longitude.md) | [patch](patches/0441-reject-out-of-range-cli-longitude.patch) |
 | 0442 | Medium | [Honor AltAz script moves in other mount modes](reports/0442-honor-altazi-script-moves.md) | [patch](patches/0442-honor-altazi-script-moves.patch) |
 | 0443 | Low | [Return failure for invalid CLI options](reports/0443-return-failure-for-invalid-cli-options.md) | [patch](patches/0443-return-failure-for-invalid-cli-options.patch) |
+| 0444 | Medium | [Move selected objects in Galactic mount modes](reports/0444-move-selected-object-in-galactic-modes.md) | [patch](patches/0444-move-selected-object-in-galactic-modes.patch) |

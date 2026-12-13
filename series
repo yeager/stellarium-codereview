@@ -441,3 +441,4 @@ patches/0440-finish-help-update-errors.patch
 patches/0441-reject-out-of-range-cli-longitude.patch
 patches/0442-honor-altazi-script-moves.patch
 patches/0443-return-failure-for-invalid-cli-options.patch
+patches/0444-move-selected-object-in-galactic-modes.patch

@@ -323,6 +323,15 @@ STELLARIUM_BUILD_DIR=/path/to/stellarium-build \
 python3 tests/runtime/script-move-altazi-mount-mode.py
 ```
 
+For shifted selected-object movement in Galactic mount mode, run with the same environment variables as above:
+
+```bash
+TMPDIR=/path/to/stellarium/.build-tmp \
+STELLARIUM_SOURCE_DIR=/path/to/stellarium \
+STELLARIUM_BUILD_DIR=/path/to/stellarium-build \
+python3 tests/runtime/script-shifted-selected-object-mount-mode.py
+```
+
 For invalid coordinates passed to scripted movement methods, run:
 
 ```bash

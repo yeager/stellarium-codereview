@@ -5399,6 +5399,17 @@
       "files": [
         "src/CLIProcessor.cpp"
       ]
+    },
+    {
+      "id": "0444",
+      "title": "Move selected objects in Galactic mount modes",
+      "patch": "patches/0444-move-selected-object-in-galactic-modes.patch",
+      "report": "reports/0444-move-selected-object-in-galactic-modes.md",
+      "sha256": "fe886d0b4010d78f60a83f9d612ea0985d4c72c938e495f870b3b8de78b0fa7f",
+      "files": [
+        "src/scripting/StelMainScriptAPI.cpp",
+        "src/scripting/StelMainScriptAPI.hpp"
+      ]
     }
   ]
 }

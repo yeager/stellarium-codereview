@@ -1,0 +1,25 @@
+--- a/src/scripting/StelMainScriptAPI.cpp
++++ b/src/scripting/StelMainScriptAPI.cpp
+@@ -1509,7 +1509,11 @@
+ 			else
+ 				aimUp=Vec3d(0., 0., 1.);
+ 
+-			mvmgr->moveToAltAzi(aim, aimUp, duration);
++			if (mountMode==StelMovementMgr::MountAltAzimuthal)
++				mvmgr->moveToAltAzi(aim, aimUp, duration);
++			else
++				mvmgr->moveToJ2000(core->altAzToJ2000(aim, StelCore::RefractionOff),
++							   core->altAzToJ2000(aimUp, StelCore::RefractionOff), duration);
+ 		}
+ 	}
+ }
+--- a/src/scripting/StelMainScriptAPI.hpp
++++ b/src/scripting/StelMainScriptAPI.hpp
+@@ -444,6 +444,7 @@
+ 	//! Move the current viewing direction to selected object.
+ 	//! @param duration the duration of the movement in seconds
+ 	//! @param shift the shift of object from center of FOV in degrees (for domes)
++	//! In non-AltAz mount modes, the target is converted to J2000 at call time
+ 	static void moveToSelectedObject(float duration=1.f, float shift=0.f);
+ 
+ 	//! move the current viewing direction to some specified altitude and azimuth.
