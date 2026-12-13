@@ -4066,6 +4066,17 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0336",
+      "title": "Skip degenerate OBJ faces",
+      "patch": "patches/0336-skip-degenerate-obj-faces.patch",
+      "report": "reports/0336-skip-degenerate-obj-faces.md",
+      "sha256": "317924ff1d17b9178df3e404ae14492e9d38c6cebfae9596fbfbf1a73fc75e3c",
+      "files": [
+        "src/core/StelOBJ.cpp",
+        "src/tests/testStelOBJ.cpp"
+      ]
     }
   ]
 }

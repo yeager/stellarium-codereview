@@ -397,3 +397,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0333 | Medium | [Handle invalid star catalog magnitude ranges](reports/0333-handle-invalid-star-catalog-magnitude-ranges.md) | [patch](patches/0333-handle-invalid-star-catalog-magnitude-ranges.patch) |
 | 0334 | Medium | [Reject impossible CLI dates](reports/0334-reject-impossible-cli-dates.md) | [patch](patches/0334-reject-impossible-cli-dates.patch) |
 | 0335 | Medium | [Load multiple OBJ material libraries](reports/0335-load-multiple-obj-material-libraries.md) | [patch](patches/0335-load-multiple-obj-material-libraries.patch) |
+| 0336 | Medium | [Skip degenerate OBJ faces](reports/0336-skip-degenerate-obj-faces.md) | [patch](patches/0336-skip-degenerate-obj-faces.patch) |
