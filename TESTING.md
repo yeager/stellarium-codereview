@@ -905,3 +905,11 @@ For geodesic triangle leaf traversal, build and run:
 TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testStarCatalogRecords stellarium
 TMPDIR="$PWD/.build-tmp" "$STELLARIUM_BUILD_DIR/src/testStarCatalogRecords" visitsOnlyAllocatedGeodesicTriangleLevels
 ```
+
+For short triangle fans, build and run:
+
+```bash
+TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testStelVertexArray
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelVertexArray" testShortTriangleFans
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelVertexArray"
+```

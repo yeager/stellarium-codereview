@@ -1,0 +1,52 @@
+diff --git a/src/core/StelVertexArray.hpp b/src/core/StelVertexArray.hpp
+index b360193..98e75cb 100644
+--- a/src/core/StelVertexArray.hpp
++++ b/src/core/StelVertexArray.hpp
+@@ -171,11 +171,13 @@ Func StelVertexArray::specForeachTriangle(Func func) const
+ 		}
+ 		case StelVertexArray::TriangleFan:
+ 		{
++			const int elementCount = I ? indices.size() : vertex.size();
++			if (elementCount < 3)
++				break;
+ 			const Vec3d* v0 = specVertexAt<I>(0);
+ 			const Vec2f* t0 = specTexCoordAt<T, I>(0);
+ 			const Vec3f* c0 = specColorAt<C, I>(0);
+ 			unsigned int i0 = specIndiceAt<I>(0);
+-			const int elementCount = I ? indices.size() : vertex.size();
+ 			for (int i = 1; i < elementCount - 1; ++i)
+ 			{
+ 				func(v0, specVertexAt<I>(i), specVertexAt<I>(i+1),
+diff --git a/src/tests/testStelVertexArray.cpp b/src/tests/testStelVertexArray.cpp
+index 360e568..f20b17a 100644
+--- a/src/tests/testStelVertexArray.cpp
++++ b/src/tests/testStelVertexArray.cpp
+@@ -51,6 +51,16 @@ void TestStelVertexArray::testIndexedTriangleCounts()
+ 	}
+ }
+ 
++void TestStelVertexArray::testShortTriangleFans()
++{
++	for (int vertexCount = 0; vertexCount < 3; ++vertexCount)
++	{
++		const StelVertexArray array(QVector<Vec3d>(vertexCount, Vec3d(1.0, 0.0, 0.0)), StelVertexArray::TriangleFan);
++		const TriangleCounter result = array.foreachTriangle(TriangleCounter());
++		QCOMPARE(result.count, 0);
++	}
++}
++
+ void TestStelVertexArray::testShortLineArrays()
+ {
+ 	for (const auto primitive : {StelVertexArray::LineLoop, StelVertexArray::LineStrip})
+diff --git a/src/tests/testStelVertexArray.hpp b/src/tests/testStelVertexArray.hpp
+index 49d8c2e..49e1746 100644
+--- a/src/tests/testStelVertexArray.hpp
++++ b/src/tests/testStelVertexArray.hpp
+@@ -30,6 +30,7 @@ class TestStelVertexArray : public QObject
+ Q_OBJECT
+ private slots:
+ 	void testIndexedTriangleCounts();
++	void testShortTriangleFans();
+ 	void testShortLineArrays();
+ 	void initTestCase();
+ 	void benchmarkForeachTriangleNoOp();

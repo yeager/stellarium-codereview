@@ -385,3 +385,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0322 | Low | [Release rejected star catalog files](reports/0322-release-rejected-star-catalog-files.md) | [patch](patches/0322-release-rejected-star-catalog-files.patch) |
 | 0323 | Medium | [Avoid unallocated geodesic leaf triangles](reports/0323-avoid-unallocated-geodesic-leaf-triangles.md) | [patch](patches/0323-avoid-unallocated-geodesic-leaf-triangles.patch) |
 </details>
+| 0324 | Medium | [Handle short triangle fans](reports/0324-handle-short-triangle-fans.md) | [patch](patches/0324-handle-short-triangle-fans.patch) |

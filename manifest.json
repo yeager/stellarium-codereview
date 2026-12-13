@@ -3931,6 +3931,18 @@
         "src/core/StelGeodesicGrid.cpp",
         "src/tests/testStarCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0324",
+      "title": "Handle short triangle fans",
+      "patch": "patches/0324-handle-short-triangle-fans.patch",
+      "report": "reports/0324-handle-short-triangle-fans.md",
+      "sha256": "f505e9708d9df09974a49912d86ad76e660206f0f0f7dbf1544ed89f6543b0b1",
+      "files": [
+        "src/core/StelVertexArray.hpp",
+        "src/tests/testStelVertexArray.cpp",
+        "src/tests/testStelVertexArray.hpp"
+      ]
     }
   ]
 }
