@@ -1,0 +1,8 @@
+Build command: cmake --build /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation --target testComputations -j2
+Result: passed. This rebuilt src/core/modules/Planet.cpp and testComputations.
+
+Command: testComputations testClampedAcos
+Result: PASS; 3 passed, 0 failed, 0 skipped. The regression uses collinear heliocentric position vectors and reproduces a phase cosine greater than 1.
+
+Command: ctest --test-dir /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation -R '^testComputations$' --output-on-failure
+Result: 1/1 passed.

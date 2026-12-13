@@ -1,0 +1,80 @@
+--- a/src/core/modules/Planet.cpp
++++ b/src/core/modules/Planet.cpp
+@@ -53,6 +53,7 @@
+ #include "StelSkyCultureMgr.hpp"
+ 
+ #include <limits>
++#include <algorithm>
+ #include <QByteArray>
+ #include <QFile>
+ #include <QTextStream>
+@@ -3056,7 +3057,7 @@
+ 	const Vec3d& planetHelioPos = getHeliocentricEclipticPos();
+ 	const double planetRq = planetHelioPos.normSquared();
+ 	const double observerPlanetRq = (obsPos - planetHelioPos).normSquared();
+-	return std::acos((observerPlanetRq + planetRq - observerRq)/(2.0*std::sqrt(observerPlanetRq*planetRq)));
++	return StelUtils::clampedAcos((observerPlanetRq + planetRq - observerRq)/(2.0*std::sqrt(observerPlanetRq*planetRq)));
+ }
+ 
+ bool Planet::isWaning(const Vec3d& observerPosition, const Vec3d& observerVelocity) const
+@@ -3226,7 +3227,7 @@
+ 	const Vec3d& planetHelioPos = getHeliocentricEclipticPos();
+ 	const double planetRq = planetHelioPos.normSquared();
+ 	const double observerPlanetRq = (obsPos - planetHelioPos).normSquared();
+-	return std::acos((observerPlanetRq  + observerRq - planetRq)/(2.0*std::sqrt(observerPlanetRq*observerRq)));
++	return StelUtils::clampedAcos((observerPlanetRq  + observerRq - planetRq)/(2.0*std::sqrt(observerPlanetRq*observerRq)));
+ }
+ 
+ // Get the elongation angle from the Sun in terms of difference in ecliptical longitude (radians) from the Sun.
+@@ -3330,8 +3331,8 @@
+ 	const double planetRq = planetHelioPos.normSquared();
+ 	const double observerPlanetRq = (observerHelioPos - planetHelioPos).normSquared();
+ 	const double dr = std::sqrt(observerPlanetRq*planetRq);
+-	const double cos_chi = (observerPlanetRq + planetRq - observerRq)/(2.0*dr);
+-	const double phaseAngle = std::acos(cos_chi);
++	const double cos_chi = std::clamp((observerPlanetRq + planetRq - observerRq)/(2.0*dr), -1.0, 1.0);
++	const double phaseAngle = StelUtils::clampedAcos(cos_chi);
+ 
+ 	double shadowFactor = 1.;
+ 	// Check if the satellite is inside the inner shadow of the parent planet:
+@@ -3359,7 +3360,7 @@
+ 				const Vec3d& planetHelioPos = getHeliocentricEclipticPos() - sun->getAberrationPush();
+ 				const double planetRq = planetHelioPos.normSquared();
+ 				const double observerPlanetRq = dist*dist; // (obsPos - planetHelioPos).normSquared();
+-				double aberratedElongation = std::acos((observerPlanetRq  + observerRq - planetRq)/(2.0*std::sqrt(observerPlanetRq*observerRq)));
++				double aberratedElongation = StelUtils::clampedAcos((observerPlanetRq  + observerRq - planetRq)/(2.0*std::sqrt(observerPlanetRq*observerRq)));
+ 				const double od = 180. - aberratedElongation * (180.0/M_PI); // opposition distance [degrees]
+ 
+ 				if (od>p+r) shadowFactor=1.0;
+@@ -5010,7 +5011,7 @@
+ 	const Vec3d& planetHelioPos = getHeliocentricEclipticPos() - sun->getAberrationPush();
+ 	const double planetRq = planetHelioPos.normSquared();
+ 	const double observerPlanetRq = (obsPos - planetHelioPos).normSquared();
+-	double aberratedElongation = std::acos((observerPlanetRq  + observerRq - planetRq)/(2.0*std::sqrt(observerPlanetRq*observerRq)));
++	double aberratedElongation = StelUtils::clampedAcos((observerPlanetRq  + observerRq - planetRq)/(2.0*std::sqrt(observerPlanetRq*observerRq)));
+ 	const double od = 180. - aberratedElongation * (180.0/M_PI); // opposition distance [degrees]
+ 
+ 	// Compute umbra radius at lunar distance.
+--- a/src/tests/testComputations.cpp
++++ b/src/tests/testComputations.cpp
+@@ -1055,6 +1055,20 @@
+ 	QVERIFY(minorPlanetCosine > 1.0f);
+ 	QVERIFY(std::isnan(std::acos(minorPlanetCosine)));
+ 	QCOMPARE(StelUtils::clampedAcos(minorPlanetCosine), 0.0);
++
++	const double directionAngle = 5.429824371845782;
++	const Vec3d observerPosition(4.941205029110549 * std::cos(directionAngle),
++		4.941205029110549 * std::sin(directionAngle), 0.0);
++	const Vec3d planetPosition(5.13522328663454 * std::cos(directionAngle),
++		5.13522328663454 * std::sin(directionAngle), 0.0);
++	const double observerDistanceSquared = observerPosition.normSquared();
++	const double planetDistanceSquared = planetPosition.normSquared();
++	const double separationSquared = (observerPosition - planetPosition).normSquared();
++	const double phaseCosine = (separationSquared + planetDistanceSquared - observerDistanceSquared) /
++		(2.0 * std::sqrt(separationSquared * planetDistanceSquared));
++	QVERIFY(phaseCosine > 1.0);
++	QVERIFY(std::isnan(std::acos(phaseCosine)));
++	QCOMPARE(StelUtils::clampedAcos(phaseCosine), 0.0);
+ }
+ 
+ void TestComputations::testTelescopeOcularFovValidation()

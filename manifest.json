@@ -3374,6 +3374,17 @@
         "src/core/modules/MinorPlanet.cpp",
         "src/tests/testComputations.cpp"
       ]
+    },
+    {
+      "id": "0278",
+      "title": "Clamp planetary phase and elongation cosines",
+      "patch": "patches/0278-clamp-planet-triangle-cosines.patch",
+      "report": "reports/0278-clamp-planet-triangle-cosines.md",
+      "sha256": "fdb6c45fa050798a9c0606a1fcc7b6e71c395e37222a57660a77afafb94be039",
+      "files": [
+        "src/core/modules/Planet.cpp",
+        "src/tests/testComputations.cpp"
+      ]
     }
   ]
 }

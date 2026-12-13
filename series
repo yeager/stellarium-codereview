@@ -275,3 +275,4 @@ patches/0274-handle-equal-area-antipode-singularity.patch
 patches/0275-clamp-eclipse-angle-cosines.patch
 patches/0276-clamp-observability-angular-separation.patch
 patches/0277-clamp-minor-planet-phase-angle.patch
+patches/0278-clamp-planet-triangle-cosines.patch
