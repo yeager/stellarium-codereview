@@ -4424,6 +4424,16 @@
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
         "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
       ]
+    },
+    {
+      "id": "0365",
+      "title": "Replace Solar System configuration files atomically",
+      "patch": "patches/0365-atomic-solar-system-config-replacement.patch",
+      "report": "reports/0365-atomic-solar-system-config-replacement.md",
+      "sha256": "70971421a1b0a442cc5679d13bd6b5251ae321636155b9a075e5889030d7a2b3",
+      "files": [
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp"
+      ]
     }
   ]
 }

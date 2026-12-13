@@ -1,0 +1,52 @@
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+index 65eece9..89065ac 100644
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -344,39 +344,22 @@ bool SolarSystemEditor::replaceSolarSystemConfigurationFileWith(const QString &f
+ 		return false;
+ 	}
+ 
+-	//Remove the existingfile
+-	if (QFile::exists(customSolarSystemFilePath))
++	const bool hadCustomConfiguration = QFile::exists(customSolarSystemFilePath);
++	if (SolarSystemFileCopy::copy(filePath, customSolarSystemFilePath))
+ 	{
+-		if(!QFile::remove(customSolarSystemFilePath))
+-		{
+-			qCritical() << "SolarSystemEditor: Cannot remove old file.";
+-			return false;
+-		}
++		solarSystem->reloadPlanets();
++		emit solarSystemChanged();
++		return true;
+ 	}
+ 
+-	//Copy the new file
+-	//If the copy fails, reset to the default configuration
+-	if (QFile::copy(filePath, customSolarSystemFilePath))
++	qWarning() << "SolarSystemEditor: Could not replace file.";
++	if (!hadCustomConfiguration && cloneSolarSystemConfigurationFile())
+ 	{
+ 		solarSystem->reloadPlanets();
+ 		emit solarSystemChanged();
+ 		return true;
+ 	}
+-	else
+-	{
+-		qWarning() << "SolarSystemEditor: Could not replace file. Restoring default.";
+-		if (cloneSolarSystemConfigurationFile())
+-		{
+-			solarSystem->reloadPlanets();
+-			emit solarSystemChanged();
+-			return true;
+-		}
+-		else
+-		{
+-			qCritical() << "SolarSystemEditor: Could neither replace nor then restore default file. This comes unexpected.";
+-			return false;
+-		}
+-	}
++	return false;
+ }
+ 
+ bool SolarSystemEditor::addFromSolarSystemConfigurationFile(const QString &filePath)

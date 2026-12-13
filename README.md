@@ -426,3 +426,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0362 | Medium | [Reject zero orthographic directions](reports/0362-reject-zero-orthographic-directions.md) | [patch](patches/0362-reject-zero-orthographic-directions.patch) |
 | 0363 | Medium | [Reject singular plate-solver matrices](reports/0363-reject-singular-plate-solver-matrices.md) | [patch](patches/0363-reject-singular-plate-solver-matrices.patch) |
 | 0364 | Medium | [Preserve Solar System configuration exports](reports/0364-preserve-solar-system-config-exports.md) | [patch](patches/0364-preserve-solar-system-config-exports.patch) |
+| 0365 | Medium | [Replace Solar System configuration files atomically](reports/0365-atomic-solar-system-config-replacement.md) | [patch](patches/0365-atomic-solar-system-config-replacement.patch) |

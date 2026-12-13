@@ -362,3 +362,4 @@ patches/0361-match-mollweide-shader-at-poles.patch
 patches/0362-reject-zero-orthographic-directions.patch
 patches/0363-reject-singular-plate-solver-matrices.patch
 patches/0364-preserve-solar-system-config-exports.patch
+patches/0365-atomic-solar-system-config-replacement.patch
