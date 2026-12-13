@@ -4273,6 +4273,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0353",
+      "title": "Round-trip empty convex polygons",
+      "patch": "patches/0353-round-trip-empty-convex-polygons.patch",
+      "report": "reports/0353-round-trip-empty-convex-polygons.md",
+      "sha256": "89580e49995a8430e7514ef9e7e2013d342d2ee47f253eb561d7cc009e382190",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

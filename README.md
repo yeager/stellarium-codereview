@@ -414,3 +414,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0350 | Medium | [Validate serialized vertex-array data](reports/0350-validate-serialized-vertex-array-data.md) | [patch](patches/0350-validate-serialized-vertex-array-data.patch) |
 | 0351 | Medium | [Reject invalid serialized spherical points](reports/0351-reject-invalid-serialized-spherical-points.md) | [patch](patches/0351-reject-invalid-serialized-spherical-points.patch) |
 | 0352 | Medium | [Validate serialized spherical caps](reports/0352-validate-serialized-spherical-caps.md) | [patch](patches/0352-validate-serialized-spherical-caps.patch) |
+| 0353 | Medium | [Round-trip empty convex polygons](reports/0353-round-trip-empty-convex-polygons.md) | [patch](patches/0353-round-trip-empty-convex-polygons.patch) |
