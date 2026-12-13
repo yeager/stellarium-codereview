@@ -4514,7 +4514,7 @@
       "title": "Validate LX200 position frames",
       "patch": "patches/0372-validate-lx200-position-frames.patch",
       "report": "reports/0372-validate-lx200-position-frames.md",
-      "sha256": "fcf4192c49cf8cebc91caef58ecb430d0258e04f2f50651773354db83bef50ca",
+      "sha256": "4f73b039db01876b6bf2e60ceb4c59feebdf3755159cb79ddd99fa60d89f0825",
       "files": [
         "plugins/TelescopeControl/src/Lx200/CMakeLists.txt",
         "plugins/TelescopeControl/src/Lx200/Lx200Command.cpp",
