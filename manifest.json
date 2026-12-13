@@ -4652,6 +4652,20 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0384",
+      "title": "Reject unknown planet names in location updates",
+      "patch": "patches/0384-reject-unknown-location-planets.patch",
+      "report": "reports/0384-reject-unknown-location-planets.md",
+      "sha256": "d940475e1666c44f02e33fb9e3b30c0265cfcea42219c8144947de13c84ccfd3",
+      "files": [
+        "plugins/RemoteControl/include/LocationPlanet.hpp",
+        "plugins/RemoteControl/src/LocationService.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp",
+        "plugins/RemoteControl/webroot/docs/stelOpenAPI.yaml"
+      ]
     }
   ]
 }

@@ -1,0 +1,132 @@
+diff --git a/plugins/RemoteControl/include/LocationPlanet.hpp b/plugins/RemoteControl/include/LocationPlanet.hpp
+new file mode 100644
+index 0000000..b11bc69
+--- /dev/null
++++ b/plugins/RemoteControl/include/LocationPlanet.hpp
+@@ -0,0 +1,24 @@
++#ifndef LOCATIONPLANET_HPP
++#define LOCATIONPLANET_HPP
++
++#include <QString>
++
++namespace RemoteControlLocation
++{
++template<typename PlanetLookup>
++inline bool resolvePlanetName(const QString& requestedName, const PlanetLookup& lookup, QString& englishName)
++{
++	const auto planet = lookup(requestedName);
++	if (!planet)
++		return false;
++
++	const QString resolvedName = planet->getEnglishName();
++	if (resolvedName.isEmpty())
++		return false;
++
++	englishName = resolvedName;
++	return true;
++}
++}
++
++#endif // LOCATIONPLANET_HPP
+diff --git a/plugins/RemoteControl/src/LocationService.cpp b/plugins/RemoteControl/src/LocationService.cpp
+index 10869ba..7777f22 100644
+--- a/plugins/RemoteControl/src/LocationService.cpp
++++ b/plugins/RemoteControl/src/LocationService.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "LocationService.hpp"
++#include "LocationPlanet.hpp"
+ #include "LocationCoordinate.hpp"
+ #include "RemoteControlNumeric.hpp"
+ 
+@@ -222,11 +223,18 @@ void LocationService::post(const QByteArray& operation, const APIParameters &par
+ 
+ 		if(!planet.isEmpty() && loc.planetName != planet)
+ 		{
+-			const StelObjectP planetObject = ssys->searchByName(planet);
+-			if(planetObject)
++			QString resolvedPlanetName;
++			if (!RemoteControlLocation::resolvePlanetName(planet,
++					[this](const QString& name) { return ssys->searchByName(name); }, resolvedPlanetName))
+ 			{
+-				// Locations store the English name used by StelObserver::searchByEnglishName().
+-				loc.planetName = planetObject->getEnglishName();
++				response.writeRequestError("invalid planet name");
++				return;
++			}
++
++			// Locations store the English name used by StelObserver::searchByEnglishName().
++			if (loc.planetName != resolvedPlanetName)
++			{
++				loc.planetName = resolvedPlanetName;
+ 				doneSomething = true;
+ 			}
+ 		}
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+index 35177c3..ea39046 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -34,6 +34,7 @@
+ #include "LocationCoordinate.hpp"
+ #include "RemoteControlNumeric.hpp"
+ #include "RemoteControlVector.hpp"
++#include "LocationPlanet.hpp"
+ #include "LocationSearchRequest.hpp"
+ #include "JulianDayValidation.hpp"
+ 
+@@ -612,6 +613,29 @@ void TestRemoteControl::testFiniteJsonVector3()
+ 	}
+ }
+ 
++void TestRemoteControl::testLocationPlanetResolution()
++{
++	struct PlanetStub
++	{
++		QString englishName;
++		QString getEnglishName() const { return englishName; }
++	};
++	const PlanetStub mars{QStringLiteral("Mars")};
++	const auto lookup = [&mars](const QString& name) -> const PlanetStub*
++	{
++		if (name == QStringLiteral("Mars") || name == QStringLiteral("Ares"))
++			return &mars;
++		return nullptr;
++	};
++
++	QString resolvedName = QStringLiteral("unchanged");
++	QVERIFY(RemoteControlLocation::resolvePlanetName(QStringLiteral("Ares"), lookup, resolvedName));
++	QCOMPARE(resolvedName, QStringLiteral("Mars"));
++
++	QVERIFY(!RemoteControlLocation::resolvePlanetName(QStringLiteral("MadeUp"), lookup, resolvedName));
++	QCOMPARE(resolvedName, QStringLiteral("Mars"));
++}
++
+ void TestRemoteControl::testNearbyLocationParameters_data()
+ {
+ 	QTest::addColumn<APIParameters>("parameters");
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.hpp b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+index ef7e6fc..5f869ac 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -55,6 +55,7 @@ private slots:
+     void testFiniteJsonVector3_data();
+     void testFiniteJsonVector3();
+     void testJulianDayRange();
++    void testLocationPlanetResolution();
+     void testNearbyLocationParameters_data();
+     void testNearbyLocationParameters();
+ 
+diff --git a/plugins/RemoteControl/webroot/docs/stelOpenAPI.yaml b/plugins/RemoteControl/webroot/docs/stelOpenAPI.yaml
+index 9d73c6c..55e3711 100644
+--- a/plugins/RemoteControl/webroot/docs/stelOpenAPI.yaml
++++ b/plugins/RemoteControl/webroot/docs/stelOpenAPI.yaml
+@@ -824,7 +824,7 @@ paths:
+         '200':
+           description: location set.
+         '400':
+-          description: invalid location id.
++          description: invalid location id or planet name.
+ 
+ 
+   /locationsearch/search:
