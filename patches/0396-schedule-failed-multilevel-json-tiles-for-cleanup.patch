@@ -1,0 +1,145 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index a0237bd..e493b99 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -47,6 +47,7 @@ SET(stellarium_lib_SRCS
+      core/StelPainter.cpp
+      core/MultiLevelJsonBase.hpp
+      core/MultiLevelJsonBase.cpp
++     core/MultiLevelJsonLoadState.hpp
+      core/StelSkyImageTile.hpp
+      core/StelSkyImageTile.cpp
+      core/SolarEclipseComputer.hpp
+diff --git a/src/core/MultiLevelJsonBase.cpp b/src/core/MultiLevelJsonBase.cpp
+index 964e369..2472067 100644
+--- a/src/core/MultiLevelJsonBase.cpp
++++ b/src/core/MultiLevelJsonBase.cpp
+@@ -18,6 +18,7 @@
+ 
+ #include "MultiLevelJsonBase.hpp"
+ #include "NetworkReplyCleanup.hpp"
++#include "MultiLevelJsonLoadState.hpp"
+ #include "StelJsonParser.hpp"
+ #include "StelApp.hpp"
+ #include "StelFileMgr.hpp"
+@@ -284,11 +285,10 @@ void MultiLevelJsonBase::downloadFinished()
+ 	{
+ 		if (httpReply->error()!=QNetworkReply::OperationCanceledError)
+ 			qWarning() << "Problem while downloading JSON description for " << httpReply->request().url().path() << ": "<< httpReply->errorString();
+-		errorOccured = true;
++		MultiLevelJsonLoadState::markFailed(errorOccured, downloading, timeWhenDeletionScheduled,
++		                                   StelApp::getInstance().getTotalRunTime());
+ 		httpReply->deleteLater();
+ 		httpReply=Q_NULLPTR;
+-		downloading=false;
+-		timeWhenDeletionScheduled = StelApp::getInstance().getTotalRunTime();
+ 		return;
+ 	}
+ 
+@@ -296,10 +296,10 @@ void MultiLevelJsonBase::downloadFinished()
+ 	if (content.isEmpty())
+ 	{
+ 		qWarning() << "Empty JSON description for " << httpReply->request().url().path();
+-		errorOccured = true;
++		MultiLevelJsonLoadState::markFailed(errorOccured, downloading, timeWhenDeletionScheduled,
++		                                   StelApp::getInstance().getTotalRunTime());
+ 		httpReply->deleteLater();
+ 		httpReply=Q_NULLPTR;
+-		downloading=false;
+ 		return;
+ 	}
+ 
+@@ -322,12 +322,13 @@ void MultiLevelJsonBase::jsonLoadFinished()
+ 	temporaryResultMap = loadThread->takeResult();
+ 	delete loadThread;
+ 	loadThread = Q_NULLPTR;
+-	downloading = false;
+ 	if (loadError)
+ 	{
+-		errorOccured = true;
++		MultiLevelJsonLoadState::markFailed(errorOccured, downloading, timeWhenDeletionScheduled,
++		                                   StelApp::getInstance().getTotalRunTime());
+ 		return;
+ 	}
++	downloading = false;
+ 	try
+ 	{
+ 		loadFromQVariantMap(temporaryResultMap);
+@@ -335,7 +336,8 @@ void MultiLevelJsonBase::jsonLoadFinished()
+ 	catch (std::runtime_error& e)
+ 	{
+ 		qWarning() << "Invalid variant map: " << e.what();
+-		errorOccured = true;
++		MultiLevelJsonLoadState::markFailed(errorOccured, downloading, timeWhenDeletionScheduled,
++		                                   StelApp::getInstance().getTotalRunTime());
+ 		return;
+ 	}
+ }
+diff --git a/src/core/MultiLevelJsonLoadState.hpp b/src/core/MultiLevelJsonLoadState.hpp
+new file mode 100644
+index 0000000..a824976
+--- /dev/null
++++ b/src/core/MultiLevelJsonLoadState.hpp
+@@ -0,0 +1,24 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef MULTILEVELJSONLOADSTATE_HPP
++#define MULTILEVELJSONLOADSTATE_HPP
++
++namespace MultiLevelJsonLoadState
++{
++inline void markFailed(bool& errorOccurred, bool& downloading, double& deletionTime, const double now)
++{
++	errorOccurred = true;
++	downloading = false;
++	deletionTime = now;
++}
++}
++
++#endif // MULTILEVELJSONLOADSTATE_HPP
+diff --git a/src/tests/testNetworkReplyCleanup.cpp b/src/tests/testNetworkReplyCleanup.cpp
+index 64ddc41..9159dbf 100644
+--- a/src/tests/testNetworkReplyCleanup.cpp
++++ b/src/tests/testNetworkReplyCleanup.cpp
+@@ -1,5 +1,6 @@
+ #include "core/NetworkReplyCleanup.hpp"
+ #include "core/NetworkReplyIdentity.hpp"
++#include "core/MultiLevelJsonLoadState.hpp"
+ 
+ #include <QCoreApplication>
+ #include <QEvent>
+@@ -41,6 +42,7 @@ private slots:
+ 	void disconnectsBeforeAbortAndDeletesReply();
+ 	void acceptsNullReply();
+ 	void identifiesOnlyTheCurrentReply();
++	void failedJsonLoadsAreScheduledForDeletion();
+ };
+ 
+ void TestNetworkReplyCleanup::disconnectsBeforeAbortAndDeletesReply()
+@@ -83,5 +85,18 @@ void TestNetworkReplyCleanup::identifiesOnlyTheCurrentReply()
+ 	QVERIFY(!NetworkReplyIdentity::isCurrentReply(&current, nullptr));
+ }
+ 
++void TestNetworkReplyCleanup::failedJsonLoadsAreScheduledForDeletion()
++{
++	bool errorOccurred = false;
++	bool downloading = true;
++	double deletionTime = -1.0;
++
++	MultiLevelJsonLoadState::markFailed(errorOccurred, downloading, deletionTime, 12.5);
++
++	QVERIFY(errorOccurred);
++	QVERIFY(!downloading);
++	QCOMPARE(deletionTime, 12.5);
++}
++
+ QTEST_GUILESS_MAIN(TestNetworkReplyCleanup)
+ #include "testNetworkReplyCleanup.moc"

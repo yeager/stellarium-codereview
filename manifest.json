@@ -4802,6 +4802,19 @@
         "src/core/StelHips.cpp",
         "src/tests/testHipsPropertyLine.cpp"
       ]
+    },
+    {
+      "id": "0396",
+      "title": "Schedule failed multi-level JSON tiles for cleanup",
+      "patch": "patches/0396-schedule-failed-multilevel-json-tiles-for-cleanup.patch",
+      "report": "reports/0396-schedule-failed-multilevel-json-tiles-for-cleanup.md",
+      "sha256": "5d7564098bd5c53307258f2f8a77a4e1e8c83716d1c9e76f087eaa42b2d9fa77",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/MultiLevelJsonBase.cpp",
+        "src/core/MultiLevelJsonLoadState.hpp",
+        "src/tests/testNetworkReplyCleanup.cpp"
+      ]
     }
   ]
 }

@@ -457,3 +457,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0393 | High | [Bind location permission callbacks to the manager lifetime](reports/0393-bind-location-permission-callbacks-to-manager-lifetime.md) | [patch](patches/0393-bind-location-permission-callbacks-to-manager-lifetime.patch) |
 | 0394 | Medium | [Reject angle measurement points outside the projection](reports/0394-reject-angle-measurement-points-outside-projection.md) | [patch](patches/0394-reject-angle-measurement-points-outside-projection.patch) |
 | 0395 | Low | [Compare HiPS versions without overflow](reports/0395-compare-hips-versions-without-overflow.md) | [patch](patches/0395-compare-hips-versions-without-overflow.patch) |
+| 0396 | Medium | [Schedule failed multi-level JSON tiles for cleanup](reports/0396-schedule-failed-multilevel-json-tiles-for-cleanup.md) | [patch](patches/0396-schedule-failed-multilevel-json-tiles-for-cleanup.patch) |
