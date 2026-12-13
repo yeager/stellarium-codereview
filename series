@@ -278,3 +278,4 @@ patches/0277-clamp-minor-planet-phase-angle.patch
 patches/0278-clamp-planet-triangle-cosines.patch
 patches/0279-handle-closed-convex-polygon-edges.patch
 patches/0280-fix-spherical-cap-area-overlap.patch
+patches/0281-fix-full-sky-diameter-overlap.patch

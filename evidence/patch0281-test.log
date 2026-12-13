@@ -1,0 +1,10 @@
+Patch 0281 validation
+
+Before fix:
+Release QtTest regression `testFullSkyDiameterOverlap` failed: a 30-degree cap opposite a full-sky cap did not return 1/6.
+
+After fix:
+Build: cmake --build /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation --target testStelSphereGeometry -j2 (passed)
+Focused: testStelSphereGeometry testFullSkyDiameterOverlap (3 passed, 0 failed)
+Full executable: testStelSphereGeometry (39 passed, 0 failed)
+CTest: ctest --test-dir /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation -R '^testStelSphereGeometry$' --output-on-failure (1/1 passed)

@@ -341,4 +341,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0278 | Medium | [Clamp planetary phase and elongation cosines](reports/0278-clamp-planet-triangle-cosines.md) | [patch](patches/0278-clamp-planet-triangle-cosines.patch) |
 | 0279 | Medium | [Handle repeated vertices in closed convex polygon rings](reports/0279-handle-closed-convex-polygon-edges.md) | [patch](patches/0279-handle-closed-convex-polygon-edges.patch) |
 | 0280 | Medium | [Fix spherical-cap area overlap results](reports/0280-fix-spherical-cap-area-overlap.md) | [patch](patches/0280-fix-spherical-cap-area-overlap.patch) |
+| 0281 | Low | [Fix diameter overlap for full-sky caps](reports/0281-fix-full-sky-diameter-overlap.md) | [patch](patches/0281-fix-full-sky-diameter-overlap.patch) |
 </details>

@@ -3410,6 +3410,18 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0281",
+      "title": "Fix diameter overlap for full-sky caps",
+      "patch": "patches/0281-fix-full-sky-diameter-overlap.patch",
+      "report": "reports/0281-fix-full-sky-diameter-overlap.md",
+      "sha256": "b4c420bab3f5dcae5199b671a21af17a5274b3c3c4c5640ef94e38b4f513f89f",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }

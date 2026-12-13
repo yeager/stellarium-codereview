@@ -1,0 +1,47 @@
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -556,6 +556,13 @@
+ 
+ double SphericalCap::relativeDiameterOverlap(const SphericalCap& c1, const SphericalCap& c2)
+ {
++	if (c1.d <= -1. || c2.d <= -1.)
++	{
++		if (c1.d <= -1. && c2.d <= -1.)
++			return 1.;
++		const double otherRadius = (c1.d <= -1. ? c2 : c1).getRadius();
++		return qBound(0., otherRadius / M_PI, 1.);
++	}
+ 	if (!c1.intersects(c2))
+ 		return 0.;
+ 	if (c1.d == 1.0 && c2.d == 1.0)
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -152,6 +152,18 @@
+ 	const SphericalCap otherPoint(Vec3d(0, 1, 0), 1.0);
+ 	QCOMPARE(SphericalCap::relativeDiameterOverlap(point, point), 1.0);
+ 	QCOMPARE(SphericalCap::relativeDiameterOverlap(point, otherPoint), 0.0);
++}
++
++void TestStelSphericalGeometry::testFullSkyDiameterOverlap()
++{
++	const SphericalCap fullSky(Vec3d(1.0, 0.0, 0.0), -1.0);
++	const SphericalCap otherFullSky(Vec3d(-1.0, 0.0, 0.0), -1.0);
++	const SphericalCap oppositeCap(Vec3d(-1.0, 0.0, 0.0), std::cos(M_PI / 6.0));
++	const SphericalCap point(Vec3d(0.0, 1.0, 0.0), 1.0);
++	QVERIFY(qAbs(SphericalCap::relativeDiameterOverlap(fullSky, oppositeCap) - 1.0 / 6.0) < 1e-12);
++	QVERIFY(qAbs(SphericalCap::relativeDiameterOverlap(oppositeCap, fullSky) - 1.0 / 6.0) < 1e-12);
++	QCOMPARE(SphericalCap::relativeDiameterOverlap(fullSky, otherFullSky), 1.0);
++	QCOMPARE(SphericalCap::relativeDiameterOverlap(fullSky, point), 0.0);
+ }
+ 
+ void TestStelSphericalGeometry::testSphericalCapRelativeAreaOverlap()
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -40,6 +40,7 @@
+ 	void testSphericalCap();
+ 	void testEmptyConvexPolygonArea();
+ 	void testZeroRadiusOverlap();
++	void testFullSkyDiameterOverlap();
+ 	void testSphericalCapRelativeAreaOverlap();
+ 	void testSphericalCapIntersectsConvexPolygon();
+ 	void testClosedConvexPolygonIntersectsContainedCap();

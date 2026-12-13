@@ -559,3 +559,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testStelSphereGeometry
 "$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry" testSphericalCapRelativeAreaOverlap
 ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testStelSphereGeometry$' --output-on-failure
 ```
+
+For diameter overlap with full-sky caps, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelSphereGeometry
+"$STELLARIUM_BUILD_DIR/src/testStelSphereGeometry" testFullSkyDiameterOverlap
+ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testStelSphereGeometry$' --output-on-failure
+```
