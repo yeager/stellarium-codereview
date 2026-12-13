@@ -5368,6 +5368,16 @@
       "files": [
         "src/gui/HelpDialog.cpp"
       ]
+    },
+    {
+      "id": "0441",
+      "title": "Reject out-of-range CLI longitude",
+      "patch": "patches/0441-reject-out-of-range-cli-longitude.patch",
+      "report": "reports/0441-reject-out-of-range-cli-longitude.md",
+      "sha256": "be6b32de1464581196cdbb5103fa0be76652a470a9a54f580dfce40651c1b1b7",
+      "files": [
+        "src/CLIProcessor.cpp"
+      ]
     }
   ]
 }

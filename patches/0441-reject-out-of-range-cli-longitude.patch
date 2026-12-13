@@ -1,0 +1,11 @@
+--- a/src/CLIProcessor.cpp
++++ b/src/CLIProcessor.cpp
+@@ -238,7 +238,7 @@
+ 	{
+ 		bool ok = false;
+ 		const double longitudeRadians = StelUtils::getDecAngle(longitude, &ok);
+-		if (ok)
++		if (ok && longitudeRadians >= -M_PI && longitudeRadians <= M_PI)
+ 			confSettings->setValue("location_run_once/longitude", longitudeRadians); // Store longitude in radian
+ 		else
+ 			qWarning() << "Ignoring invalid --longitude value:" << longitude;

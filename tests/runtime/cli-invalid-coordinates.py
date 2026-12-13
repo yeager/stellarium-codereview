@@ -12,6 +12,7 @@ cases = {
     'invalid-latitude': ('--latitude', 'invalid'),
     'out-of-range-latitude': ('--latitude', '100d'),
     'invalid-longitude': ('--longitude', 'invalid'),
+    'out-of-range-longitude': ('--longitude', '250d', '--latitude', '30d'),
 }
 failures = 0
 for name, arguments in cases.items():

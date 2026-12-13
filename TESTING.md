@@ -296,9 +296,12 @@ QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testConversions" testGetDec
 QT_QPA_PLATFORM=offscreen ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testConversions$' --output-on-failure
 ```
 
-For invalid CLI latitude and longitude values, run:
+For invalid CLI latitude and longitude values, run with the source and build paths set to your checkouts. `TMPDIR` keeps temporary files under the workspace:
 
 ```bash
+TMPDIR=/path/to/stellarium/.build-tmp \
+STELLARIUM_SOURCE_DIR=/path/to/stellarium \
+STELLARIUM_BUILD_DIR=/path/to/stellarium-build \
 python3 tests/runtime/cli-invalid-coordinates.py
 ```
 
