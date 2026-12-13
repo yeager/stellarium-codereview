@@ -1,0 +1,63 @@
+diff --git a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+index fdb6df3..9d13db4 100644
+--- a/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
++++ b/plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp
+@@ -23,8 +23,8 @@ HttpRequest::HttpRequest(const int maxRequestSize, const int maxMultiPartSize)
+ 	status=waitForRequest;
+ 	currentSize=0;
+ 	expectedBodySize=0;
+-	maxSize=maxRequestSize;
+-	this->maxMultiPartSize=maxMultiPartSize;
++	maxSize = maxRequestSize > 0 ? maxRequestSize : 16000;
++	this->maxMultiPartSize = maxMultiPartSize > 0 ? maxMultiPartSize : 1000000;
+ }
+ 
+ void HttpRequest::readRequest(QTcpSocket* socket)
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.cpp b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+index 930dffc..1ed2c52 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -138,6 +138,31 @@ void TestRemoteControl::testMaximumRequestSizeParsesOrdinaryRequest()
+     QCOMPARE(request.getStatus(), HttpRequest::complete);
+ }
+ 
++void TestRemoteControl::testNonpositiveRequestSizeUsesDefault()
++{
++    QTcpServer server;
++    QVERIFY(server.listen(QHostAddress::LocalHost));
++    QTcpSocket client;
++    client.connectToHost(QHostAddress::LocalHost, server.serverPort());
++    QVERIFY(client.waitForConnected());
++    QVERIFY(server.waitForNewConnection(2000));
++    QScopedPointer<QTcpSocket> peer(server.nextPendingConnection());
++    QVERIFY(peer);
++
++    const QByteArray rawRequest = "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n";
++    QCOMPARE(client.write(rawRequest), qint64(rawRequest.size()));
++    QVERIFY(client.waitForBytesWritten());
++
++    HttpRequest request(0, 4096);
++    while (request.getStatus() != HttpRequest::complete && request.getStatus() != HttpRequest::abort)
++    {
++        if (!peer->canReadLine())
++            QVERIFY(peer->waitForReadyRead());
++        request.readFromSocket(peer.data());
++    }
++    QCOMPARE(request.getStatus(), HttpRequest::complete);
++}
++
+ void TestRemoteControl::testMultipartFile_data()
+ {
+     QTest::addColumn<QByteArray>("fileData");
+diff --git a/plugins/RemoteControl/src/test/testRemoteControl.hpp b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+index 1a18198..98939cc 100644
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -40,6 +40,7 @@ private slots:
+     void testContentLengthIntegerLimitRejected();
+     void testFragmentedRequestFitsRequestLimit();
+     void testMaximumRequestSizeParsesOrdinaryRequest();
++    void testNonpositiveRequestSizeUsesDefault();
+     void testCaseInsensitiveHeaders_data();
+     void testCaseInsensitiveHeaders();
+     void testPlusInPathAndQuery();

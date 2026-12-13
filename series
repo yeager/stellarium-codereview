@@ -293,3 +293,4 @@ patches/0292-validate-saved-field-of-view-settings.patch
 patches/0293-reject-out-of-range-telescope-tcp-ports.patch
 patches/0294-validate-indi-and-lx200-tcp-ports.patch
 patches/0295-prevent-http-request-limit-overflow.patch
+patches/0296-default-nonpositive-http-request-limits.patch

@@ -675,3 +675,12 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testRemoteControl
 "$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl" testMaximumRequestSizeParsesOrdinaryRequest
 "$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl"
 ```
+
+
+For nonpositive HTTP request-size limits, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testRemoteControl
+"$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl" testNonpositiveRequestSizeUsesDefault
+"$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl"
+```

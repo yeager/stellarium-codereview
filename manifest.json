@@ -3588,6 +3588,18 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0296",
+      "title": "Default nonpositive HTTP request limits",
+      "patch": "patches/0296-default-nonpositive-http-request-limits.patch",
+      "report": "reports/0296-default-nonpositive-http-request-limits.md",
+      "sha256": "202b2f59f349299a5b76e797beb5dfda580ce184d4ece51bf076cac1c0579e18",
+      "files": [
+        "plugins/RemoteControl/src/qtwebapp/httpserver/httprequest.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }

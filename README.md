@@ -356,4 +356,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0293 | Medium | [Reject out-of-range telescope TCP ports](reports/0293-reject-out-of-range-telescope-tcp-ports.md) | [patch](patches/0293-reject-out-of-range-telescope-tcp-ports.patch) |
 | 0294 | Low | [Validate INDI and LX200 TCP ports](reports/0294-validate-indi-and-lx200-tcp-ports.md) | [patch](patches/0294-validate-indi-and-lx200-tcp-ports.patch) |
 | 0295 | Medium | [Prevent HTTP request limit overflow](reports/0295-prevent-http-request-limit-overflow.md) | [patch](patches/0295-prevent-http-request-limit-overflow.patch) |
+| 0296 | Low | [Default nonpositive HTTP request limits](reports/0296-default-nonpositive-http-request-limits.md) | [patch](patches/0296-default-nonpositive-http-request-limits.patch) |
 </details>
