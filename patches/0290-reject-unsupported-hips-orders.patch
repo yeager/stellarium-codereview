@@ -1,0 +1,147 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index e054109..f325a0d 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -928,6 +928,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testHipsTileWidth testHipsTileWidth)
+      SET_TARGET_PROPERTIES(testHipsTileWidth PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testHipsOrder tests/testHipsOrder.cpp)
++     TARGET_LINK_LIBRARIES(testHipsOrder ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testHipsOrder)
++     ADD_TEST(testHipsOrder testHipsOrder)
++     SET_TARGET_PROPERTIES(testHipsOrder PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testSearchResultSorting tests/testSearchResultSorting.cpp)
+      TARGET_LINK_LIBRARIES(testSearchResultSorting ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testSearchResultSorting)
+diff --git a/src/core/HipsOrder.hpp b/src/core/HipsOrder.hpp
+new file mode 100644
+index 0000000..b79a9f1
+--- /dev/null
++++ b/src/core/HipsOrder.hpp
+@@ -0,0 +1,42 @@
++#ifndef HIPSORDER_HPP
++#define HIPSORDER_HPP
++
++#include <QJsonObject>
++#include <QJsonValue>
++#include <cmath>
++
++// HiPS tile indices are stored as int. A full sky at order 13 has
++// 805306368 tiles; order 14 exceeds the representable tile-index count.
++static constexpr int maximumSupportedHipsOrder = 13;
++
++//! Read and validate a HiPS order property, using fallback when it is absent.
++inline bool getHipsOrder(const QJsonObject& properties, const char* key, int fallback, int& order)
++{
++	if (!properties.contains(QLatin1String(key)))
++	{
++		order = fallback;
++		return order >= 0 && order <= maximumSupportedHipsOrder;
++	}
++
++	const QJsonValue value = properties.value(QLatin1String(key));
++	bool ok = false;
++	int parsedOrder = 0;
++	if (value.isString())
++		parsedOrder = value.toString().toInt(&ok);
++	else if (value.isDouble())
++	{
++		const double number = value.toDouble();
++		if (std::isfinite(number) && number <= maximumSupportedHipsOrder && number >= 0. && std::floor(number) == number)
++		{
++			parsedOrder = static_cast<int>(number);
++			ok = true;
++		}
++	}
++
++	if (!ok || parsedOrder < 0 || parsedOrder > maximumSupportedHipsOrder)
++		return false;
++	order = parsedOrder;
++	return true;
++}
++
++#endif // HIPSORDER_HPP
+diff --git a/src/core/StelHips.cpp b/src/core/StelHips.cpp
+index 0b661c5..6106f21 100644
+--- a/src/core/StelHips.cpp
++++ b/src/core/StelHips.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "StelHips.hpp"
++#include "HipsOrder.hpp"
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+ #include "Planet.hpp"
+@@ -404,6 +405,14 @@ void HipsSurvey::draw(StelPainter* sPainter, double angle, HipsSurvey::DrawCallb
+ 	// allsky texture (if available).
+ 	const bool outside = qFuzzyCompare(angle, 2.0 * M_PI);
+ 	if (properties.isEmpty()) return;
++	int maxOrder = 0;
++	int orderMin = 0;
++	if (!getHipsOrder(properties, "hips_order", 0, maxOrder) ||
++	    !getHipsOrder(properties, "hips_order_min", 3, orderMin) || orderMin > maxOrder)
++	{
++		qWarning() << "HiPS survey has invalid or unsupported order properties.";
++		return;
++	}
+ 	bool gotAllsky = getAllsky();
+ 	if (normals) gotAllsky &= normals->getAllsky();
+ 	if (horizons) gotAllsky &= horizons->getAllsky();
+@@ -511,10 +520,9 @@ void HipsSurvey::draw(StelPainter* sPainter, double angle, HipsSurvey::DrawCallb
+ 		return;
+ 	}
+ 
+-	int orderMin = getPropertyInt("hips_order_min", 3);
+ 	if (order < 0)
+ 	{
+-		order = getPropertyInt("hips_order");
++		order = maxOrder;
+ 		int normalsOrder = normals ? normals->getPropertyInt("hips_order") : order;
+ 		int horizonsOrder = horizons ? horizons->getPropertyInt("hips_order") : order;
+ 		if (normalsOrder < order)
+diff --git a/src/tests/testHipsOrder.cpp b/src/tests/testHipsOrder.cpp
+new file mode 100644
+index 0000000..30b4869
+--- /dev/null
++++ b/src/tests/testHipsOrder.cpp
+@@ -0,0 +1,37 @@
++#include <QtTest>
++
++#include "core/HipsOrder.hpp"
++
++class TestHipsOrder : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsSupportedOrders()
++	{
++		int order = -1;
++		QVERIFY(getHipsOrder(QJsonObject{{"hips_order", "13"}}, "hips_order", 0, order));
++		QCOMPARE(order, 13);
++		QVERIFY(getHipsOrder(QJsonObject{{"hips_order", 12}}, "hips_order", 0, order));
++		QCOMPARE(order, 12);
++	}
++
++	void rejectsUnsupportedOrders()
++	{
++		int order = 7;
++		QVERIFY(!getHipsOrder(QJsonObject{{"hips_order", 14}}, "hips_order", 0, order));
++		QVERIFY(!getHipsOrder(QJsonObject{{"hips_order", "invalid"}}, "hips_order", 0, order));
++		QVERIFY(!getHipsOrder(QJsonObject{{"hips_order", 1.5}}, "hips_order", 0, order));
++		QCOMPARE(order, 7);
++	}
++
++	void appliesDefaultWhenMissing()
++	{
++		int order = -1;
++		QVERIFY(getHipsOrder({}, "hips_order_min", 3, order));
++		QCOMPARE(order, 3);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestHipsOrder)
++#include "testHipsOrder.moc"

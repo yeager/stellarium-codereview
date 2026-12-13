@@ -3512,6 +3512,19 @@
         "src/core/StelOBJ.cpp",
         "src/tests/testStelOBJ.cpp"
       ]
+    },
+    {
+      "id": "0290",
+      "title": "Reject unsupported HiPS orders",
+      "patch": "patches/0290-reject-unsupported-hips-orders.patch",
+      "report": "reports/0290-reject-unsupported-hips-orders.md",
+      "sha256": "a3eff99cb3e9050535857e589ed44cdf964fd13afb1d76cb7fa929fdb9c7f2ca",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/HipsOrder.hpp",
+        "src/core/StelHips.cpp",
+        "src/tests/testHipsOrder.cpp"
+      ]
     }
   ]
 }

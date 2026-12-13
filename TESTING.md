@@ -632,3 +632,10 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testStelOBJ
 valgrind --track-origins=yes --error-exitcode=99 "$STELLARIUM_BUILD_DIR/src/testStelOBJ" rejectsNonNumericMaterialIllumination
 "$STELLARIUM_BUILD_DIR/src/testStelOBJ"
 ```
+
+For unsupported HiPS order metadata, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testHipsOrder
+"$STELLARIUM_BUILD_DIR/src/testHipsOrder"
+```
