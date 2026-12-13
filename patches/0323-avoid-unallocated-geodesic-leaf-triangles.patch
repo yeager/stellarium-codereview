@@ -1,0 +1,61 @@
+diff --git a/src/core/StelGeodesicGrid.cpp b/src/core/StelGeodesicGrid.cpp
+index 8f09dbe..906ed75 100644
+--- a/src/core/StelGeodesicGrid.cpp
++++ b/src/core/StelGeodesicGrid.cpp
+@@ -255,10 +255,10 @@ void StelGeodesicGrid::visitTriangles(int lev,int index,
+                                       void *context) const
+ {
+ 	(*func)(lev,index,c0,c1,c2,context);
+-	Triangle* t = &triangles[lev][index];
+-	lev++;
+-	if (lev <= maxVisitLevel)
++	if (lev < maxVisitLevel)
+ 	{
++		Triangle* t = &triangles[lev][index];
++		lev++;
+ 		index *= 4;
+ 		visitTriangles(lev,index+0,c0,t->e2,t->e1,maxVisitLevel,func,context);
+ 		visitTriangles(lev,index+1,t->e2,c1,t->e0,maxVisitLevel,func,context);
+diff --git a/src/tests/testStarCatalogRecords.cpp b/src/tests/testStarCatalogRecords.cpp
+index 69aecbd..337f16e 100644
+--- a/src/tests/testStarCatalogRecords.cpp
++++ b/src/tests/testStarCatalogRecords.cpp
+@@ -8,6 +8,12 @@
+ #include "core/modules/StarCatalogZoneTable.hpp"
+ #include "core/modules/StarCatalogChecksum.hpp"
+ #include "core/modules/ZoneArray.hpp"
++#include "core/StelGeodesicGrid.hpp"
++
++static void countVisitedTriangles(int, int, const Vec3f&, const Vec3f&, const Vec3f&, void* context)
++{
++	++*static_cast<int*>(context);
++}
+ 
+ class TestStarCatalogRecords : public QObject
+ {
+@@ -25,6 +31,7 @@ private slots:
+ 	void validatesStarCatalogZoneSizes();
+ 	void hashesCatalogDataInBoundedChunks();
+ 	void rejectsTruncatedStarCatalogHeader();
++	void visitsOnlyAllocatedGeodesicTriangleLevels();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestStarCatalogRecords)
+@@ -191,4 +198,17 @@ void TestStarCatalogRecords::rejectsTruncatedStarCatalogHeader()
+ 	QVERIFY(ZoneArray::create(catalog.fileName(), false) == nullptr);
+ }
+ 
++void TestStarCatalogRecords::visitsOnlyAllocatedGeodesicTriangleLevels()
++{
++	StelGeodesicGrid baseGrid(0);
++	int visited = 0;
++	baseGrid.visitTriangles(0, countVisitedTriangles, &visited);
++	QCOMPARE(visited, 20);
++
++	StelGeodesicGrid subdividedGrid(1);
++	visited = 0;
++	subdividedGrid.visitTriangles(1, countVisitedTriangles, &visited);
++	QCOMPARE(visited, 100);
++}
++
+ #include "testStarCatalogRecords.moc"

@@ -3920,6 +3920,17 @@
         "src/core/modules/ZoneArray.cpp",
         "src/tests/testStarCatalogRecords.cpp"
       ]
+    },
+    {
+      "id": "0323",
+      "title": "Avoid unallocated geodesic leaf triangles",
+      "patch": "patches/0323-avoid-unallocated-geodesic-leaf-triangles.patch",
+      "report": "reports/0323-avoid-unallocated-geodesic-leaf-triangles.md",
+      "sha256": "7334318159c2e14f39fb434177dccbba0d23bba256b1ccb621a046332cfc5c79",
+      "files": [
+        "src/core/StelGeodesicGrid.cpp",
+        "src/tests/testStarCatalogRecords.cpp"
+      ]
     }
   ]
 }
