@@ -4508,6 +4508,19 @@
       "files": [
         "plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp"
       ]
+    },
+    {
+      "id": "0372",
+      "title": "Validate LX200 position frames",
+      "patch": "patches/0372-validate-lx200-position-frames.patch",
+      "report": "reports/0372-validate-lx200-position-frames.md",
+      "sha256": "fcf4192c49cf8cebc91caef58ecb430d0258e04f2f50651773354db83bef50ca",
+      "files": [
+        "plugins/TelescopeControl/src/Lx200/CMakeLists.txt",
+        "plugins/TelescopeControl/src/Lx200/Lx200Command.cpp",
+        "plugins/TelescopeControl/src/Lx200/Lx200Response.hpp",
+        "plugins/TelescopeControl/src/Lx200/testLx200Response.cpp"
+      ]
     }
   ]
 }

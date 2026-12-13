@@ -369,3 +369,4 @@ patches/0368-delete-finished-rts2-replies.patch
 patches/0369-prevent-zero-atmosphere-target-dimensions.patch
 patches/0370-validate-nexstar-position-frames.patch
 patches/0371-default-construct-rts2-network-manager.patch
+patches/0372-validate-lx200-position-frames.patch
