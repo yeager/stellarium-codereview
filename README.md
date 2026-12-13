@@ -476,3 +476,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0412 | High | [Reject nonpositive CCD binning](reports/0412-reject-nonpositive-ccd-binning.md) | [patch](patches/0412-reject-nonpositive-ccd-binning.patch) |
 | 0413 | Medium | [Defer proportional video resizing until metadata is available](reports/0413-defer-video-resize-until-metadata.md) | [patch](patches/0413-defer-video-resize-until-metadata.patch) |
 | 0414 | Medium | [Scale pulsar proper motion in milliarcseconds](reports/0414-scale-pulsar-proper-motion-correctly.md) | [patch](patches/0414-scale-pulsar-proper-motion-correctly.patch) |
+| 0415 | Medium | [Guard invalid sky-culture partitions before use](reports/0415-guard-invalid-sky-culture-partitions.md) | [patch](patches/0415-guard-invalid-sky-culture-partitions.patch) |

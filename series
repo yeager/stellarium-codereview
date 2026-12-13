@@ -412,3 +412,4 @@ patches/0411-clear-chart-data-on-catalog-reload.patch
 patches/0412-reject-nonpositive-ccd-binning.patch
 patches/0413-defer-video-resize-until-metadata.patch
 patches/0414-scale-pulsar-proper-motion-correctly.patch
+patches/0415-guard-invalid-sky-culture-partitions.patch

@@ -5049,6 +5049,19 @@
         "plugins/Pulsars/src/test/CMakeLists.txt",
         "plugins/Pulsars/src/test/testPulsarProperMotion.cpp"
       ]
+    },
+    {
+      "id": "0415",
+      "title": "Guard invalid sky-culture partitions before use",
+      "patch": "patches/0415-guard-invalid-sky-culture-partitions.patch",
+      "report": "reports/0415-guard-invalid-sky-culture-partitions.md",
+      "sha256": "97284ea3ade3aacd2a7636b53faff7e9bcb1b764189a2bf5e929d992477500f5",
+      "files": [
+        "src/core/StelSkyCultureSkyPartition.cpp",
+        "src/core/StelSkyCultureSkyPartition.hpp",
+        "src/tests/testStelSkyCultureSkyPartition.cpp",
+        "src/tests/testStelSkyCultureSkyPartition.hpp"
+      ]
     }
   ]
 }

@@ -1,0 +1,94 @@
+diff --git a/src/core/StelSkyCultureSkyPartition.cpp b/src/core/StelSkyCultureSkyPartition.cpp
+index 8e75109..775326c 100644
+--- a/src/core/StelSkyCultureSkyPartition.cpp
++++ b/src/core/StelSkyCultureSkyPartition.cpp
+@@ -54,6 +54,17 @@ bool isValidSkyCultureGridLineCount(const QList<int> &partitions, int maximum)
+ 	return count <= maximum;
+ }
+ 
++bool hasRenderableSkyCulturePartition(const QList<int> &partitions, const QList<double> &extent, int definingStarCount, bool equatorialFrame)
++{
++	if (extent.isEmpty())
++		return false;
++	if (extent.size() != 1 && (partitions.isEmpty() || static_cast<qint64>(extent.size()) != 2LL * partitions.first()))
++		return false;
++	if (partitions.isEmpty())
++		return definingStarCount > 1 && equatorialFrame && extent.size() == 1;
++	return isValidSkyCultureGridLineCount(partitions);
++}
++
+ StelSkyCultureSkyPartition::StelSkyCultureSkyPartition(const QJsonObject &json):
+ 	frameType(StelCore::FrameObservercentricEclipticOfDate),
+ 	partitions(),
+@@ -233,6 +244,9 @@ void StelSkyCultureSkyPartition::update(double deltaTime)
+ 
+ void StelSkyCultureSkyPartition::draw(StelPainter& sPainter, const Vec3d &obsVelocity)
+ {
++	if (!hasRenderableSkyCulturePartition(partitions, extent, linkStars.length(), frameType == StelCore::FrameEquinoxEqu))
++		return;
++
+ 	Q_UNUSED(obsVelocity)
+ 	static StelSkyCultureMgr *scMgr=GETSTELMODULE(StelSkyCultureMgr);
+ 	static StarMgr *starMgr=GETSTELMODULE(StarMgr);
+@@ -562,6 +576,9 @@ QString StelSkyCultureSkyPartition::getCulturalName() const
+ 
+ QString StelSkyCultureSkyPartition::getLongitudeCoordinate(Vec3d &eqPos, bool narration) const
+ {
++	if (!hasRenderableSkyCulturePartition(partitions, extent, linkStars.length(), frameType == StelCore::FrameEquinoxEqu))
++		return QString();
++
+ 	static StelSkyCultureMgr *scMgr=GETSTELMODULE(StelSkyCultureMgr);
+ 	const QString sDegrees=qc_("degrees", "object narration");
+ 	const QString sMinutes=qc_("minutes", "object narration");
+diff --git a/src/core/StelSkyCultureSkyPartition.hpp b/src/core/StelSkyCultureSkyPartition.hpp
+index 968bc43..eab21df 100644
+--- a/src/core/StelSkyCultureSkyPartition.hpp
++++ b/src/core/StelSkyCultureSkyPartition.hpp
+@@ -37,6 +37,9 @@ class QJsonObject;
+ //! Bound the number of grid lines generated from a partition sequence.
+ bool isValidSkyCultureGridLineCount(const QList<int> &partitions, int maximum=360000);
+ 
++//! Check that a sky-culture partition has the data required for drawing and coordinate formatting.
++bool hasRenderableSkyCulturePartition(const QList<int> &partitions, const QList<double> &extent, int definingStarCount, bool equatorialFrame);
++
+ //! @class StelSkyCultureSkyPartition
+ //! An optional skyculture element, configurable in the index.json.
+ //! Currently Stellarium supports two optional such systems per skyculture: Zodiac and LunarSystem.
+diff --git a/src/tests/testStelSkyCultureSkyPartition.cpp b/src/tests/testStelSkyCultureSkyPartition.cpp
+index dec22c1..8d75dd9 100644
+--- a/src/tests/testStelSkyCultureSkyPartition.cpp
++++ b/src/tests/testStelSkyCultureSkyPartition.cpp
+@@ -22,5 +22,20 @@ void TestStelSkyCultureSkyPartition::acceptsSupportedCounts()
+ 	QVERIFY(isValidSkyCultureGridLineCount({27}));
+ }
+ 
++void TestStelSkyCultureSkyPartition::rejectsNonRenderablePartitionDefinitions()
++{
++	QVERIFY(!hasRenderableSkyCulturePartition({}, {8.0}, 0, false));
++	QVERIFY(!hasRenderableSkyCulturePartition({}, {}, 28, true));
++	QVERIFY(!hasRenderableSkyCulturePartition({12}, {8.0, 8.0}, 0, false));
++	QVERIFY(!hasRenderableSkyCulturePartition({}, {90.0}, 28, false));
++}
++
++void TestStelSkyCultureSkyPartition::acceptsRenderablePartitionDefinitions()
++{
++	QVERIFY(hasRenderableSkyCulturePartition({12, 30}, {8.0}, 0, false));
++	QVERIFY(hasRenderableSkyCulturePartition({4}, {8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0}, 0, false));
++	QVERIFY(hasRenderableSkyCulturePartition({}, {90.0}, 28, true));
++}
++
+ QTEST_GUILESS_MAIN(TestStelSkyCultureSkyPartition)
+ #include "testStelSkyCultureSkyPartition.moc"
+diff --git a/src/tests/testStelSkyCultureSkyPartition.hpp b/src/tests/testStelSkyCultureSkyPartition.hpp
+index 1f57ce6..1e16d89 100644
+--- a/src/tests/testStelSkyCultureSkyPartition.hpp
++++ b/src/tests/testStelSkyCultureSkyPartition.hpp
+@@ -10,6 +10,8 @@ class TestStelSkyCultureSkyPartition : public QObject
+ private slots:
+ 	void rejectsInvalidCounts();
+ 	void acceptsSupportedCounts();
++	void rejectsNonRenderablePartitionDefinitions();
++	void acceptsRenderablePartitionDefinitions();
+ };
+ 
+ #endif
