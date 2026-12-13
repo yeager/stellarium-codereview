@@ -1,0 +1,14 @@
+diff --git a/src/core/StelPainter.cpp b/src/core/StelPainter.cpp
+index 481096e..75f0629 100644
+--- a/src/core/StelPainter.cpp
++++ b/src/core/StelPainter.cpp
+@@ -1602,6 +1602,9 @@ QVarLengthArray<unsigned int, 4096> StelPainter::indexArray;
+ 
+ void StelPainter::drawGreatCircleArcs(const StelVertexArray& va, const SphericalCap* clippingCap)
+ {
++	if (va.vertex.isEmpty())
++		return;
++
+ 	Q_ASSERT(va.vertex.size()!=1);
+ 	Q_ASSERT(!va.isIndexed());	// Indexed unsupported yet
+ 	switch (va.primitiveType)

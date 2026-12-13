@@ -3839,6 +3839,16 @@
       "files": [
         "src/core/StelPainter.cpp"
       ]
+    },
+    {
+      "id": "0316",
+      "title": "Ignore empty great-circle loops",
+      "patch": "patches/0316-ignore-empty-great-circle-loops.patch",
+      "report": "reports/0316-ignore-empty-great-circle-loops.md",
+      "sha256": "ece92af5a6052fa9e7ecaec6e6a4cf6062f43aceb51ce75052520697bfc88322",
+      "files": [
+        "src/core/StelPainter.cpp"
+      ]
     }
   ]
 }

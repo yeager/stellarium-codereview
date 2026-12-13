@@ -843,3 +843,12 @@ TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target stellari
 ```
 
 `StelPainter` requires an active OpenGL context, so this patch has no focused headless runtime test.
+
+
+For empty great-circle vertex arrays, build the application target:
+
+```bash
+TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target stellarium
+```
+
+`StelPainter` requires an active OpenGL context, so this patch has no focused headless runtime test.

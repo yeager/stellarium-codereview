@@ -376,4 +376,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0313 | Medium | [Handle invalid Telescope Control JSON](reports/0313-handle-invalid-telescope-control-json.md) | [patch](patches/0313-handle-invalid-telescope-control-json.patch) |
 | 0314 | Medium | [Ignore empty octahedron contours](reports/0314-ignore-empty-octahedron-contours.md) | [patch](patches/0314-ignore-empty-octahedron-contours.patch) |
 | 0315 | Medium | [Ignore paths with fewer than two points](reports/0315-ignore-short-painter-paths.md) | [patch](patches/0315-ignore-short-painter-paths.patch) |
+| 0316 | High | [Ignore empty great-circle loops](reports/0316-ignore-empty-great-circle-loops.md) | [patch](patches/0316-ignore-empty-great-circle-loops.patch) |
 </details>
