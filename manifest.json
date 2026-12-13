@@ -4410,6 +4410,20 @@
         "plugins/NebulaTextures/src/PlateSolver.cpp",
         "plugins/NebulaTextures/src/testPlateSolver.cpp"
       ]
+    },
+    {
+      "id": "0364",
+      "title": "Preserve Solar System configuration exports",
+      "patch": "patches/0364-preserve-solar-system-config-exports.patch",
+      "report": "reports/0364-preserve-solar-system-config-exports.md",
+      "sha256": "f75c1c98fb4a0cd765ce48b746873284a281b06f500eb4342e03da89180342a4",
+      "files": [
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/SolarSystemFileCopy.hpp",
+        "plugins/SolarSystemEditor/src/gui/SolarSystemManagerWindow.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
+      ]
     }
   ]
 }

@@ -425,3 +425,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0361 | Medium | [Match the Mollweide shader near the poles](reports/0361-match-mollweide-shader-at-poles.md) | [patch](patches/0361-match-mollweide-shader-at-poles.patch) |
 | 0362 | Medium | [Reject zero orthographic directions](reports/0362-reject-zero-orthographic-directions.md) | [patch](patches/0362-reject-zero-orthographic-directions.patch) |
 | 0363 | Medium | [Reject singular plate-solver matrices](reports/0363-reject-singular-plate-solver-matrices.md) | [patch](patches/0363-reject-singular-plate-solver-matrices.patch) |
+| 0364 | Medium | [Preserve Solar System configuration exports](reports/0364-preserve-solar-system-config-exports.md) | [patch](patches/0364-preserve-solar-system-config-exports.patch) |

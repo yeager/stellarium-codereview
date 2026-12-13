@@ -1,0 +1,189 @@
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+index f156ddf..65eece9 100644
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -31,6 +31,7 @@
+ #include "StelModuleMgr.hpp"
+ #include "StelObjectMgr.hpp"
+ #include "SolarSystem.hpp"
++#include "SolarSystemFileCopy.hpp"
+ 
+ #include <QDate>
+ #include <QDebug>
+@@ -281,10 +282,7 @@ void SolarSystemEditor::resetSolarSystemToDefault()
+ bool SolarSystemEditor::copySolarSystemConfigurationFileTo(const QString &filePath)
+ {
+ 	if (QFile::exists(customSolarSystemFilePath))
+-	{
+-		QFileInfo targetFile(filePath);
+-		return QFile::copy(customSolarSystemFilePath, targetFile.absoluteFilePath());
+-	}
++		return SolarSystemFileCopy::copy(customSolarSystemFilePath, filePath);
+ 	else
+ 	{
+ 		return false;
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemFileCopy.hpp b/plugins/SolarSystemEditor/src/SolarSystemFileCopy.hpp
+new file mode 100644
+index 0000000..aeceb6d
+--- /dev/null
++++ b/plugins/SolarSystemEditor/src/SolarSystemFileCopy.hpp
+@@ -0,0 +1,45 @@
++#ifndef SOLARSYSTEMFILECOPY_HPP
++#define SOLARSYSTEMFILECOPY_HPP
++
++#include <QFile>
++#include <QFileInfo>
++#include <QSaveFile>
++
++namespace SolarSystemFileCopy
++{
++inline bool copy(const QString& sourcePath, const QString& destinationPath)
++{
++	const QFileInfo sourceInfo(sourcePath);
++	const QFileInfo destinationInfo(destinationPath);
++	if (sourceInfo.exists() && destinationInfo.exists() &&
++	    sourceInfo.canonicalFilePath() == destinationInfo.canonicalFilePath())
++		return true;
++
++	QFile source(sourcePath);
++	if (!source.open(QIODevice::ReadOnly))
++		return false;
++
++	QSaveFile destination(destinationPath);
++	if (!destination.open(QIODevice::WriteOnly))
++		return false;
++
++	while (!source.atEnd())
++	{
++		const QByteArray data = source.read(64 * 1024);
++		if (data.isEmpty() || destination.write(data) != data.size())
++		{
++			destination.cancelWriting();
++			return false;
++		}
++	}
++	if (source.error() != QFile::NoError)
++	{
++		destination.cancelWriting();
++		return false;
++	}
++
++	return destination.commit();
++}
++}
++
++#endif // SOLARSYSTEMFILECOPY_HPP
+diff --git a/plugins/SolarSystemEditor/src/gui/SolarSystemManagerWindow.cpp b/plugins/SolarSystemEditor/src/gui/SolarSystemManagerWindow.cpp
+index 4f24568..3674203 100644
+--- a/plugins/SolarSystemEditor/src/gui/SolarSystemManagerWindow.cpp
++++ b/plugins/SolarSystemEditor/src/gui/SolarSystemManagerWindow.cpp
+@@ -212,20 +212,8 @@ void SolarSystemManagerWindow::copyConfiguration()
+ 	QString filePath = QFileDialog::getSaveFileName(&StelMainView::getInstance(),
+ 							q_("Save the minor Solar System bodies as..."),
+ 							QDir::homePath() + "/ssystem_minor.ini");
+-
+-	const QFileInfo targetFile(filePath);
+-	// We must remove an existing file because QFile::copy() does not overwrite.
+-	// Note that at least on Windows, an existing and write-protected file has been identified by the previous dialog already,
+-	// so these QMessageBoxes will never be seen here.
+-	if (targetFile.exists() && targetFile.isWritable())
+-	{
+-		if (!QFile::remove(targetFile.absoluteFilePath()))
+-		{
+-			QMessageBox::information(&StelMainView::getInstance(), q_("Cannot overwrite"),
+-					 q_("Cannot remove existing file. Do you have permissions?"));
+-			return;
+-		}
+-	}
++	if (filePath.isEmpty())
++		return;
+ 
+ 	if (!ssEditor->copySolarSystemConfigurationFileTo(filePath))
+ 			QMessageBox::information(&StelMainView::getInstance(), q_("Cannot store"),
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+index c13841d..91b5335 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -26,8 +26,11 @@
+ #include "MpcOrbitDate.hpp"
+ #include "MpcNumberValidation.hpp"
+ #include "ManualImportColor.hpp"
++#include "SolarSystemFileCopy.hpp"
+ 
+ #include <limits>
++#include <QFile>
++#include <QTemporaryDir>
+ 
+ QTEST_GUILESS_MAIN(TestSolarSystemEditor)
+ 
+@@ -207,3 +210,56 @@ void TestSolarSystemEditor::testManualImportColorParsesRgbAndRgba()
+ 	QVERIFY(parseManualImportColor("0.1, 0.5, 1.0, 0.25", color));
+ 	QCOMPARE(color, QColor::fromRgbF(0.1, 0.5, 1.0, 0.25));
+ }
++
++void TestSolarSystemEditor::testConfigurationCopyPreservesDestinationOnSourceFailure()
++{
++	QTemporaryDir dir;
++	QVERIFY(dir.isValid());
++	const QString destinationPath = dir.filePath("existing.ini");
++	const QByteArray original("preserve this configuration");
++	QFile destination(destinationPath);
++	QVERIFY(destination.open(QIODevice::WriteOnly));
++	QCOMPARE(destination.write(original), qint64(original.size()));
++	destination.close();
++
++	QVERIFY(!SolarSystemFileCopy::copy(dir.filePath("missing.ini"), destinationPath));
++	QVERIFY(destination.open(QIODevice::ReadOnly));
++	QCOMPARE(destination.readAll(), original);
++}
++
++void TestSolarSystemEditor::testConfigurationCopyToSourceIsSafe()
++{
++	QTemporaryDir dir;
++	QVERIFY(dir.isValid());
++	const QString sourcePath = dir.filePath("source.ini");
++	const QByteArray original("source configuration");
++	QFile source(sourcePath);
++	QVERIFY(source.open(QIODevice::WriteOnly));
++	QCOMPARE(source.write(original), qint64(original.size()));
++	source.close();
++
++	QVERIFY(SolarSystemFileCopy::copy(sourcePath, sourcePath));
++	QVERIFY(source.open(QIODevice::ReadOnly));
++	QCOMPARE(source.readAll(), original);
++}
++
++void TestSolarSystemEditor::testConfigurationCopyReplacesDestination()
++{
++	QTemporaryDir dir;
++	QVERIFY(dir.isValid());
++	const QString sourcePath = dir.filePath("source.ini");
++	const QString destinationPath = dir.filePath("destination.ini");
++	const QByteArray replacement("replacement configuration");
++	QFile source(sourcePath);
++	QVERIFY(source.open(QIODevice::WriteOnly));
++	QCOMPARE(source.write(replacement), qint64(replacement.size()));
++	source.close();
++	QFile destination(destinationPath);
++	QVERIFY(destination.open(QIODevice::WriteOnly));
++	QCOMPARE(destination.write("old configuration"), qint64(17));
++	destination.close();
++
++	QVERIFY(SolarSystemFileCopy::copy(sourcePath, destinationPath));
++	QVERIFY(destination.open(QIODevice::ReadOnly));
++	QCOMPARE(destination.readAll(), replacement);
++}
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+index bfa9c54..7614b0f 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+@@ -42,6 +42,9 @@ private slots:
+ 	void testMpcOrbitalNumbersMustBeFinite();
+ 	void testManualImportColorRejectsNonFiniteChannels();
+ 	void testManualImportColorParsesRgbAndRgba();
++	void testConfigurationCopyPreservesDestinationOnSourceFailure();
++	void testConfigurationCopyToSourceIsSafe();
++	void testConfigurationCopyReplacesDestination();
+ };
+ 
+ #endif // TESTSOLARSYSTEMEDITOR_HPP
