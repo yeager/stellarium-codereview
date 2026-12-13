@@ -418,3 +418,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0354 | Medium | [Validate serialized convex polygons](reports/0354-validate-serialized-convex-polygons.md) | [patch](patches/0354-validate-serialized-convex-polygons.patch) |
 | 0355 | Medium | [Reject non-finite landscape texture coordinates](reports/0355-reject-nonfinite-landscape-texture-coordinates.md) | [patch](patches/0355-reject-nonfinite-landscape-texture-coordinates.patch) |
 | 0356 | Low | [Clamp spherical-cap radii](reports/0356-clamp-spherical-cap-radii.md) | [patch](patches/0356-clamp-spherical-cap-radii.patch) |
+| 0357 | Low | [Guard atmosphere azimuth singularities](reports/0357-guard-atmosphere-azimuth-singularities.md) | [patch](patches/0357-guard-atmosphere-azimuth-singularities.patch) |

@@ -1,0 +1,255 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 23bc74824b4d61b59d5cfa49327fa77f483368ee..21299063a7450c76f518a8ea33e15707413c611e 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -194,6 +194,7 @@ SET(stellarium_lib_SRCS
+      core/planetsephems/htc20b.h
+      core/modules/AtmosphereLightweight.cpp
+      core/modules/AtmosphereLightweight.hpp
++     core/modules/AtmosphereAzimuthShader.hpp
+      core/modules/AtmospherePreetham.cpp
+      core/modules/AtmospherePreetham.hpp
+      core/modules/AtmosphereShowMySky.cpp
+@@ -1062,6 +1063,17 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testComputations testComputations)
+      SET_TARGET_PROPERTIES(testComputations PROPERTIES FOLDER "src/tests")
+ 
++     SET(tests_testAtmosphereAzimuth_SRCS
++          tests/testAtmosphereAzimuth.hpp
++          tests/testAtmosphereAzimuth.cpp
++     )
++     ADD_EXECUTABLE(testAtmosphereAzimuth ${tests_testAtmosphereAzimuth_SRCS})
++     TARGET_LINK_LIBRARIES(testAtmosphereAzimuth ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testAtmosphereAzimuth)
++     ADD_TEST(testAtmosphereAzimuth testAtmosphereAzimuth)
++     SET_TESTS_PROPERTIES(testAtmosphereAzimuth PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
++     SET_TARGET_PROPERTIES(testAtmosphereAzimuth PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testLocationDistance tests/testLocationDistance.cpp)
+      TARGET_LINK_LIBRARIES(testLocationDistance ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testLocationDistance)
+diff --git a/src/core/modules/AtmosphereAzimuthShader.hpp b/src/core/modules/AtmosphereAzimuthShader.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..403110eca5fd73af34f850c619dc4de431d916a3
+--- /dev/null
++++ b/src/core/modules/AtmosphereAzimuthShader.hpp
+@@ -0,0 +1,28 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026 Stellarium contributors
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef ATMOSPHEREAZIMUTHSHADER_HPP
++#define ATMOSPHEREAZIMUTHSHADER_HPP
++
++namespace AtmosphereAzimuthShader
++{
++constexpr char source[] = R"GLSL(
++highp float relativeAzimuth(highp vec2 viewDir, highp vec2 sunDir)
++{
++	highp float viewHorizontalLengthSquared = dot(viewDir, viewDir);
++	highp float sunHorizontalLengthSquared = dot(sunDir, sunDir);
++	if (viewHorizontalLengthSquared <= 1e-12 || sunHorizontalLengthSquared <= 1e-12)
++		return 0.;
++	return acos(clamp(dot(viewDir, sunDir) / sqrt(viewHorizontalLengthSquared * sunHorizontalLengthSquared), -1., 1.));
++}
++)GLSL";
++}
++
++#endif // ATMOSPHEREAZIMUTHSHADER_HPP
+diff --git a/src/core/modules/AtmosphereLightweight.cpp b/src/core/modules/AtmosphereLightweight.cpp
+index f17cac004a716940ccf663dd43abf7ae480157e2..f4b62f6c179fe50310ef6ca3e92c0c52ffe03b02 100644
+--- a/src/core/modules/AtmosphereLightweight.cpp
++++ b/src/core/modules/AtmosphereLightweight.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "AtmosphereLightweight.hpp"
++#include "AtmosphereAzimuthShader.hpp"
+ #include "AtmosphereLayerSelection.hpp"
+ #include "Planet.hpp"
+ #include "StelApp.hpp"
+@@ -356,12 +357,10 @@ highp vec3 calcViewDir()
+ 	return normalize(modelPos);
+ }
+ 
+-float sqr(vec2 v) { return dot(v, v); }
+-
+ void main()
+ {
+ 	highp vec3 viewDir = calcViewDir();
+-	float relAzimuth = acos(clamp(dot(viewDir.xy, sunDir.xy) / sqrt(sqr(viewDir.xy) * sqr(sunDir.xy)), -1., 1.));
++	float relAzimuth = relativeAzimuth(viewDir.xy, sunDir.xy);
+ 	float elev = asin(clamp(viewDir.z, -1., 1.));
+ 	float elevTC = abs(elev / (PI/2.));
+ 	elevTC = sqrt(elevTC); // elevation coordinate is stretched by squaring it
+@@ -391,7 +390,7 @@ void main()
+ 	QOpenGLShader fShader(QOpenGLShader::Fragment);
+ 	if (!fShader.compileSourceCode(StelOpenGL::globalShaderPrefix(StelOpenGL::FRAGMENT_SHADER) +
+ 	                               projector.getUnProjectShader() + makeSRGBUtilsShader() +
+-	                               toneRepro.readAll() + renderFragSrc))
++	                               toneRepro.readAll() + AtmosphereAzimuthShader::source + renderFragSrc))
+ 	{
+ 		qFatal("Error while compiling Lightweight atmosphere fragment shader: %s", fShader.log().toUtf8().constData());
+ 	}
+@@ -442,12 +441,10 @@ vec3 calcViewDir()
+ 	return normalize(modelPos);
+ }
+ 
+-float sqr(vec2 v) { return dot(v, v); }
+-
+ void main()
+ {
+ 	vec3 viewDir = calcViewDir();
+-	float relAzimuth = acos(clamp(dot(viewDir.xy, sunDir.xy) / sqrt(sqr(viewDir.xy) * sqr(sunDir.xy)), -1., 1.));
++	float relAzimuth = relativeAzimuth(viewDir.xy, sunDir.xy);
+ 	float elev = asin(clamp(viewDir.z, -1., 1.));
+ 	float elevTC = abs(elev / (PI/2.));
+ 	elevTC = sqrt(elevTC); // elevation coordinate is stretched by squaring it
+@@ -461,7 +458,7 @@ void main()
+ 
+ 	QOpenGLShader lumProbeFShader(QOpenGLShader::Fragment);
+ 	if (!lumProbeFShader.compileSourceCode(StelOpenGL::globalShaderPrefix(StelOpenGL::FRAGMENT_SHADER) +
+-	                               projector.getUnProjectShader() + luminanceProbeFragSrc))
++	                               projector.getUnProjectShader() + AtmosphereAzimuthShader::source + luminanceProbeFragSrc))
+ 	{
+ 		qFatal("Error while compiling Lightweight atmosphere luminance probe fragment shader: %s",
+ 		       lumProbeFShader.log().toUtf8().constData());
+diff --git a/src/tests/testAtmosphereAzimuth.cpp b/src/tests/testAtmosphereAzimuth.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..b00e01a54e276bf98158de2a94166b1328d14573
+--- /dev/null
++++ b/src/tests/testAtmosphereAzimuth.cpp
+@@ -0,0 +1,96 @@
++#include "tests/testAtmosphereAzimuth.hpp"
++
++#include "core/modules/AtmosphereAzimuthShader.hpp"
++
++#include <QOpenGLFramebufferObject>
++#include <QOpenGLFunctions>
++#include <QSurfaceFormat>
++#include <QVector2D>
++#include <QtTest>
++
++QTEST_MAIN(TestAtmosphereAzimuth)
++
++void TestAtmosphereAzimuth::initTestCase()
++{
++	QSurfaceFormat format;
++	format.setRenderableType(QSurfaceFormat::OpenGL);
++	format.setVersion(2, 1);
++	context_.setFormat(format);
++	QVERIFY(context_.create());
++	surface_.setFormat(context_.format());
++	surface_.create();
++	QVERIFY(surface_.isValid());
++	QVERIFY(context_.makeCurrent(&surface_));
++
++	const QByteArray vertexShader = R"(
++#version 120
++attribute vec2 vertex;
++void main() { gl_Position = vec4(vertex, 0., 1.); }
++)";
++	const QByteArray fragmentShader = QByteArray(R"(
++#version 120
++#define highp
++#define mediump
++#define lowp
++uniform vec2 viewDir;
++uniform vec2 sunDir;
++)") + AtmosphereAzimuthShader::source + R"(
++void main()
++{
++	float angle = relativeAzimuth(viewDir, sunDir);
++	float invalid = angle != angle ? 1. : 0.;
++	gl_FragColor = vec4(invalid, angle / 3.14159265, 0., 1.);
++}
++)";
++	QVERIFY2(program_.addShaderFromSourceCode(QOpenGLShader::Vertex, vertexShader),
++	         qPrintable(program_.log()));
++	QVERIFY2(program_.addShaderFromSourceCode(QOpenGLShader::Fragment, fragmentShader),
++	         qPrintable(program_.log()));
++	program_.bindAttributeLocation("vertex", 0);
++	QVERIFY2(program_.link(), qPrintable(program_.log()));
++}
++
++QColor TestAtmosphereAzimuth::renderAzimuth(float viewX, float viewY, float sunX, float sunY)
++{
++	QOpenGLFramebufferObject fbo(1, 1);
++	if (!fbo.isValid() || !fbo.bind())
++		qFatal("Failed to bind atmosphere azimuth test framebuffer");
++	auto* gl = context_.functions();
++	gl->glViewport(0, 0, 1, 1);
++	gl->glClear(GL_COLOR_BUFFER_BIT);
++	if (!program_.bind())
++		qFatal("Failed to bind atmosphere azimuth test shader");
++	program_.setUniformValue("viewDir", QVector2D(viewX, viewY));
++	program_.setUniformValue("sunDir", QVector2D(sunX, sunY));
++	const GLfloat triangle[] = {-1.f, -1.f, 3.f, -1.f, -1.f, 3.f};
++	gl->glEnableVertexAttribArray(0);
++	gl->glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, triangle);
++	gl->glDrawArrays(GL_TRIANGLES, 0, 3);
++	gl->glFinish();
++	const QColor result = fbo.toImage().pixelColor(0, 0);
++	gl->glDisableVertexAttribArray(0);
++	program_.release();
++	fbo.release();
++	return result;
++}
++
++void TestAtmosphereAzimuth::testVerticalViewUsesFiniteAzimuth()
++{
++	const QColor result = renderAzimuth(0.f, 0.f, 1.f, 0.f);
++	QCOMPARE(result.red(), 0);
++	QCOMPARE(result.green(), 0);
++}
++
++void TestAtmosphereAzimuth::testOverheadSunUsesFiniteAzimuth()
++{
++	const QColor result = renderAzimuth(1.f, 0.f, 0.f, 0.f);
++	QCOMPARE(result.red(), 0);
++	QCOMPARE(result.green(), 0);
++}
++
++void TestAtmosphereAzimuth::testOrdinaryAzimuthIsPreserved()
++{
++	const QColor result = renderAzimuth(1.f, 0.f, 0.f, 1.f);
++	QCOMPARE(result.red(), 0);
++	QVERIFY(qAbs(result.green() - 128) <= 1);
++}
+diff --git a/src/tests/testAtmosphereAzimuth.hpp b/src/tests/testAtmosphereAzimuth.hpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..27c85e58bab2829b67149af411ddef5ce7282931
+--- /dev/null
++++ b/src/tests/testAtmosphereAzimuth.hpp
+@@ -0,0 +1,25 @@
++#ifndef TESTATMOSPHEREAZIMUTH_HPP
++#define TESTATMOSPHEREAZIMUTH_HPP
++
++#include <QObject>
++#include <QOpenGLContext>
++#include <QOffscreenSurface>
++#include <QOpenGLShaderProgram>
++#include <QColor>
++
++class TestAtmosphereAzimuth : public QObject
++{
++	Q_OBJECT
++private slots:
++	void initTestCase();
++	void testVerticalViewUsesFiniteAzimuth();
++	void testOverheadSunUsesFiniteAzimuth();
++	void testOrdinaryAzimuthIsPreserved();
++private:
++	QColor renderAzimuth(float viewX, float viewY, float sunX, float sunY);
++	QOpenGLContext context_;
++	QOffscreenSurface surface_;
++	QOpenGLShaderProgram program_;
++};
++
++#endif // TESTATMOSPHEREAZIMUTH_HPP

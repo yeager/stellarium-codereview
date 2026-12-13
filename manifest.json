@@ -4320,6 +4320,20 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0357",
+      "title": "Guard atmosphere azimuth singularities",
+      "patch": "patches/0357-guard-atmosphere-azimuth-singularities.patch",
+      "report": "reports/0357-guard-atmosphere-azimuth-singularities.md",
+      "sha256": "fdef32a2c53f8f246aa21fdb17c24cb59615b78e3959dd3af64b2c6943491442",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/AtmosphereAzimuthShader.hpp",
+        "src/core/modules/AtmosphereLightweight.cpp",
+        "src/tests/testAtmosphereAzimuth.cpp",
+        "src/tests/testAtmosphereAzimuth.hpp"
+      ]
     }
   ]
 }
