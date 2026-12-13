@@ -444,3 +444,4 @@ patches/0443-return-failure-for-invalid-cli-options.patch
 patches/0444-move-selected-object-in-galactic-modes.patch
 patches/0445-avoid-mpc-semimajor-axis-cast-overflow.patch
 patches/0446-ignore-cancelled-satellite-file-selection.patch
+patches/0447-normalize-invalid-movement-durations.patch

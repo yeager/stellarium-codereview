@@ -1,0 +1,17 @@
+--- a/src/core/MovementDuration.hpp
++++ b/src/core/MovementDuration.hpp
+@@ -8,2 +8,4 @@
+ {
++	if (!std::isfinite(duration) || duration < 0.f)
++		return 0.f;
+ 	if (!std::isfinite(movementSpeedFactor) || movementSpeedFactor == 0.f)
+--- a/src/tests/testMovementDuration.cpp
++++ b/src/tests/testMovementDuration.cpp
+@@ -20,2 +20,7 @@
+ 		QCOMPARE(scaleMovementDuration(1.5f, 1.f), 1.5f);
++		QCOMPARE(scaleMovementDuration(0.f, 1.f), 0.f);
++		QCOMPARE(scaleMovementDuration(-1.f, 1.f), 0.f);
++		QCOMPARE(scaleMovementDuration(std::numeric_limits<float>::infinity(), 1.f), 0.f);
++		QCOMPARE(scaleMovementDuration(-std::numeric_limits<float>::infinity(), 1.f), 0.f);
++		QCOMPARE(scaleMovementDuration(std::numeric_limits<float>::quiet_NaN(), 1.f), 0.f);
+ 	}

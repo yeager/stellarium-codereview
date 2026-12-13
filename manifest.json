@@ -5432,6 +5432,17 @@
       "files": [
         "plugins/Satellites/src/gui/SatellitesDialog.cpp"
       ]
+    },
+    {
+      "id": "0447",
+      "title": "Normalize invalid movement durations",
+      "patch": "patches/0447-normalize-invalid-movement-durations.patch",
+      "report": "reports/0447-normalize-invalid-movement-durations.md",
+      "sha256": "d7e55ca6dcfeeb320bde1ba1dc2c5c92f6b8228848fbf5622531bde26ed0ac08",
+      "files": [
+        "src/core/MovementDuration.hpp",
+        "src/tests/testMovementDuration.cpp"
+      ]
     }
   ]
 }

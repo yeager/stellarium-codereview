@@ -296,6 +296,17 @@ QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testConversions" testGetDec
 QT_QPA_PLATFORM=offscreen ctest --test-dir "$STELLARIUM_BUILD_DIR" -R '^testConversions$' --output-on-failure
 ```
 
+For negative and non-finite movement durations, run the focused Qt test and runtime script:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testMovementDuration
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testMovementDuration"
+TMPDIR=/path/to/stellarium/.build-tmp \
+STELLARIUM_SOURCE_DIR=/path/to/stellarium \
+STELLARIUM_BUILD_DIR=/path/to/stellarium-build \
+python3 tests/runtime/script-negative-movement-duration.py
+```
+
 For the MPC semimajor-axis range regression, run:
 
 ```bash
