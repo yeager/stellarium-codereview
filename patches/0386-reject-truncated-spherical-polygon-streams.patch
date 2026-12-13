@@ -1,0 +1,52 @@
+diff --git a/src/core/StelSphereGeometry.cpp b/src/core/StelSphereGeometry.cpp
+index cd03353..81cf8d3 100644
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -772,6 +772,8 @@ SphericalRegionP SphericalPolygon::deserialize(QDataStream& in)
+ {
+ 	OctahedronPolygon p;
+ 	in >> p;
++	if (in.status() != QDataStream::Ok)
++		return SphericalRegionP();
+ 	return SphericalRegionP(new SphericalPolygon(p));
+ }
+ 
+diff --git a/src/tests/testStelSphereGeometry.cpp b/src/tests/testStelSphereGeometry.cpp
+index c142b35..40e6312 100644
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -624,6 +624,22 @@ void TestStelSphericalGeometry::testInvalidSerializedCapsAreRejected()
+ 	QVERIFY(region.isNull());
+ }
+ 
++void TestStelSphericalGeometry::testTruncatedSerializedSphericalPolygonIsRejected()
++{
++	QByteArray data;
++	QDataStream output(&data, QIODevice::WriteOnly);
++	output << static_cast<quint8>(SphericalRegion::Polygon);
++
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++	QDataStream input(&buffer);
++	SphericalRegionP region = AllSkySphericalRegion::staticInstance;
++	input >> region;
++
++	QVERIFY(input.status() != QDataStream::Ok);
++	QVERIFY(region.isNull());
++}
++
+ void TestStelSphericalGeometry::testEmptyConvexPolygonStreamRoundTrip()
+ {
+ 	const SphericalRegionP original(new SphericalConvexPolygon());
+diff --git a/src/tests/testStelSphereGeometry.hpp b/src/tests/testStelSphereGeometry.hpp
+index 49af229..4fcee15 100644
+--- a/src/tests/testStelSphereGeometry.hpp
++++ b/src/tests/testStelSphereGeometry.hpp
+@@ -63,6 +63,7 @@ private slots:
+ 	void testUnknownSerializedRegionTypesAreRejected();
+ 	void testInvalidSerializedPointsAreRejected();
+ 	void testInvalidSerializedCapsAreRejected();
++	void testTruncatedSerializedSphericalPolygonIsRejected();
+ 	void testEmptyConvexPolygonStreamRoundTrip();
+ 	void testInvalidSerializedConvexPolygonIsRejected();
+ 	void testValidConvexPolygonStreamRoundTrip();

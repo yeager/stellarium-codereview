@@ -383,3 +383,4 @@ patches/0382-reject-invalid-custom-object-directions.patch
 patches/0383-abort-multipart-requests-on-temp-file-errors.patch
 patches/0384-reject-unknown-location-planets.patch
 patches/0385-finish-updates-with-invalid-satellite-sources.patch
+patches/0386-reject-truncated-spherical-polygon-streams.patch

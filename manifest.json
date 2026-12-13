@@ -4679,6 +4679,18 @@
         "plugins/Satellites/src/Satellites.cpp",
         "plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp"
       ]
+    },
+    {
+      "id": "0386",
+      "title": "Reject truncated spherical polygon streams",
+      "patch": "patches/0386-reject-truncated-spherical-polygon-streams.patch",
+      "report": "reports/0386-reject-truncated-spherical-polygon-streams.md",
+      "sha256": "b498d431a09ebe2f8b69f9659f650542841dac1cc21f389dd12eea757867c82b",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.hpp"
+      ]
     }
   ]
 }
