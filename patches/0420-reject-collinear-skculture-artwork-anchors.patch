@@ -1,0 +1,157 @@
+diff --git a/plugins/SkyCultureMaker/src/CMakeLists.txt b/plugins/SkyCultureMaker/src/CMakeLists.txt
+index 15aa0ba..5157a50 100644
+--- a/plugins/SkyCultureMaker/src/CMakeLists.txt
++++ b/plugins/SkyCultureMaker/src/CMakeLists.txt
+@@ -13,6 +13,7 @@ SET( SkyCultureMaker_SRCS
+      ScmConstellation.hpp
+      ScmConstellation.cpp
+      ScmConstellationArtwork.hpp
++     ScmArtworkAnchorGeometry.hpp
+      ScmConstellationArtwork.cpp
+      ScmDraw.hpp
+      ScmDraw.cpp
+diff --git a/plugins/SkyCultureMaker/src/ScmArtworkAnchorGeometry.hpp b/plugins/SkyCultureMaker/src/ScmArtworkAnchorGeometry.hpp
+new file mode 100644
+index 0000000..4927e81
+--- /dev/null
++++ b/plugins/SkyCultureMaker/src/ScmArtworkAnchorGeometry.hpp
+@@ -0,0 +1,20 @@
++/*
++ * Stellarium SkyCulture Maker plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SCM_ARTWORK_ANCHOR_GEOMETRY_HPP
++#define SCM_ARTWORK_ANCHOR_GEOMETRY_HPP
++
++#include <QtGlobal>
++
++inline bool hasNonDegenerateArtworkAnchorTriangle(int x1, int y1, int x2, int y2, int x3, int y3)
++{
++	const qint64 dx21 = static_cast<qint64>(x2) - x1;
++	const qint64 dy21 = static_cast<qint64>(y2) - y1;
++	const qint64 dx31 = static_cast<qint64>(x3) - x1;
++	const qint64 dy31 = static_cast<qint64>(y3) - y1;
++	return dx21 * dy31 != dy21 * dx31;
++}
++
++#endif // SCM_ARTWORK_ANCHOR_GEOMETRY_HPP
+diff --git a/plugins/SkyCultureMaker/src/ScmConstellationArtwork.cpp b/plugins/SkyCultureMaker/src/ScmConstellationArtwork.cpp
+index 73a0c91..4d166b5 100644
+--- a/plugins/SkyCultureMaker/src/ScmConstellationArtwork.cpp
++++ b/plugins/SkyCultureMaker/src/ScmConstellationArtwork.cpp
+@@ -22,6 +22,7 @@
+  */
+ 
+ #include "ScmConstellationArtwork.hpp"
++#include "ScmArtworkAnchorGeometry.hpp"
+ #include "ConstellationMgr.hpp"
+ #include "StarMgr.hpp"
+ #include "StelApp.hpp"
+@@ -36,14 +37,26 @@ scm::ScmConstellationArtwork::ScmConstellationArtwork(const std::array<Anchor, 3
+ 	: anchors(anchors)
+ 	, artwork(artwork)
+ 	, hasArt(true)
+-{}
++{
++	initValues();
++}
+ 
+ scm::ScmConstellationArtwork::ScmConstellationArtwork()
+ 	: hasArt(false)
+-{}
++{
++	initValues();
++}
++
++void scm::ScmConstellationArtwork::initValues()
++{
++	ConstellationMgr *constMgr = GETSTELMODULE(ConstellationMgr);
++	artIntensity = constMgr->getArtIntensity();
++	QObject::connect(constMgr, &ConstellationMgr::artIntensityChanged, [this](float v) { artIntensity = v; });
++}
+ 
+ void scm::ScmConstellationArtwork::setupArt()
+ {
++	isSetup = false;
+ 	if (hasArt == false)
+ 	{
+ 		qWarning() << "SkyCultureMaker: Failed to setup the artwork, because it has no art";
+@@ -90,6 +103,12 @@ void scm::ScmConstellationArtwork::setupArt()
+ 	const int x3     = xy3[0];
+ 	const int y3     = xy3[1];
+ 
++	if (!hasNonDegenerateArtworkAnchorTriangle(x1, y1, x2, y2, x3, y3))
++	{
++		qWarning() << "SkyCultureMaker: artwork anchors must not be collinear";
++		return;
++	}
++
+ 	const int texSizeX = artwork.width();
+ 	const int texSizeY = artwork.height();
+ 
+@@ -288,8 +307,7 @@ bool scm::ScmConstellationArtwork::save(const QString &filepath) const
+ void scm::ScmConstellationArtwork::drawOptimized(StelPainter &sPainter, const SphericalRegion &region,
+                                                  const Vec3d &obsVelocity) const
+ {
+-	const ConstellationMgr *constMgr = GETSTELMODULE(ConstellationMgr);
+-	const float intensity = constMgr->getArtIntensity() * artIntensityFovScale;
++	const float intensity = artIntensity * artIntensityFovScale;
+ 	if (artTexture && intensity > 0.0f && region.intersects(boundingCap))
+ 	{
+ 		sPainter.setColor(intensity, intensity, intensity);
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 28ebef5..419707c 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1109,6 +1109,13 @@ IF(ENABLE_TESTING)
+      SET_TESTS_PROPERTIES(testMollweideShader PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+      SET_TARGET_PROPERTIES(testMollweideShader PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testScmArtworkAnchorGeometry tests/testScmArtworkAnchorGeometry.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testScmArtworkAnchorGeometry PRIVATE ${CMAKE_SOURCE_DIR}/plugins/SkyCultureMaker/src)
++     TARGET_LINK_LIBRARIES(testScmArtworkAnchorGeometry Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testScmArtworkAnchorGeometry)
++     ADD_TEST(testScmArtworkAnchorGeometry testScmArtworkAnchorGeometry)
++     SET_TARGET_PROPERTIES(testScmArtworkAnchorGeometry PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testLocationDistance tests/testLocationDistance.cpp)
+      TARGET_LINK_LIBRARIES(testLocationDistance ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testLocationDistance)
+diff --git a/src/tests/testScmArtworkAnchorGeometry.cpp b/src/tests/testScmArtworkAnchorGeometry.cpp
+new file mode 100644
+index 0000000..ffe5133
+--- /dev/null
++++ b/src/tests/testScmArtworkAnchorGeometry.cpp
+@@ -0,0 +1,31 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "ScmArtworkAnchorGeometry.hpp"
++
++class TestScmArtworkAnchorGeometry : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsNonCollinearAnchors()
++	{
++		QVERIFY(hasNonDegenerateArtworkAnchorTriangle(0, 0, 10, 0, 0, 10));
++		QVERIFY(hasNonDegenerateArtworkAnchorTriangle(4, 9, 20, 2, 8, 24));
++	}
++
++	void rejectsCollinearAnchors()
++	{
++		QVERIFY(!hasNonDegenerateArtworkAnchorTriangle(0, 5, 10, 5, 20, 5));
++		QVERIFY(!hasNonDegenerateArtworkAnchorTriangle(3, 0, 3, 10, 3, 20));
++		QVERIFY(!hasNonDegenerateArtworkAnchorTriangle(1, 1, 5, 5, 9, 9));
++		QVERIFY(!hasNonDegenerateArtworkAnchorTriangle(2, 2, 2, 2, 8, 9));
++	}
++};
++
++QTEST_APPLESS_MAIN(TestScmArtworkAnchorGeometry)
++#include "testScmArtworkAnchorGeometry.moc"

@@ -5117,6 +5117,20 @@
         "plugins/MeteorShowers/src/test/CMakeLists.txt",
         "plugins/MeteorShowers/src/test/testMeteorShowerYear.cpp"
       ]
+    },
+    {
+      "id": "0420",
+      "title": "Reject collinear Sky Culture Maker artwork anchors",
+      "patch": "patches/0420-reject-collinear-skculture-artwork-anchors.patch",
+      "report": "reports/0420-reject-collinear-skculture-artwork-anchors.md",
+      "sha256": "fc0112cc14912d638219696bc1527d186ca353520df07115a414d3214067037b",
+      "files": [
+        "plugins/SkyCultureMaker/src/CMakeLists.txt",
+        "plugins/SkyCultureMaker/src/ScmArtworkAnchorGeometry.hpp",
+        "plugins/SkyCultureMaker/src/ScmConstellationArtwork.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testScmArtworkAnchorGeometry.cpp"
+      ]
     }
   ]
 }
