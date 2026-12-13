@@ -1,0 +1,148 @@
+diff --git a/src/core/HipsOrder.hpp b/src/core/HipsOrder.hpp
+index b79a9f1..720f2bc 100644
+--- a/src/core/HipsOrder.hpp
++++ b/src/core/HipsOrder.hpp
+@@ -3,6 +3,7 @@
+ 
+ #include <QJsonObject>
+ #include <QJsonValue>
++#include <QString>
+ #include <cmath>
+ 
+ // HiPS tile indices are stored as int. A full sky at order 13 has
+@@ -39,4 +40,24 @@ inline bool getHipsOrder(const QJsonObject& properties, const char* key, int fal
+ 	return true;
+ }
+ 
++//! Read and validate the supported range of HiPS orders.
++inline bool getHipsOrderRange(const QJsonObject& properties, int& minOrder, int& maxOrder)
++{
++	if (!getHipsOrder(properties, "hips_order", 0, maxOrder) ||
++	    !getHipsOrder(properties, "hips_order_min", 3, minOrder) || minOrder > maxOrder)
++		return false;
++	return true;
++}
++
++//! Build an Allsky image path only when its order metadata is supported.
++inline bool getHipsAllskyPath(const QJsonObject& properties, const QString& extension, QString& path)
++{
++	int minOrder = 0;
++	int maxOrder = 0;
++	if (!getHipsOrderRange(properties, minOrder, maxOrder))
++		return false;
++	path = QStringLiteral("Norder%1/Allsky.%2").arg(minOrder).arg(extension);
++	return true;
++}
++
+ #endif // HIPSORDER_HPP
+diff --git a/src/core/StelHips.cpp b/src/core/StelHips.cpp
+index 52b01b9..d389a19 100644
+--- a/src/core/StelHips.cpp
++++ b/src/core/StelHips.cpp
+@@ -323,7 +323,14 @@ bool HipsSurvey::getAllsky()
+ 	if (!networkReply)
+ 	{
+ 		QString ext = getHipsImageExtension(properties["hips_tile_format"].toString());
+-		QUrl path = getUrlFor(QString("Norder%1/Allsky.%2").arg(getPropertyInt("hips_order_min", 3)).arg(ext));
++		QString allskyPath;
++		if (!getHipsAllskyPath(properties, ext, allskyPath))
++		{
++			qWarning() << "HiPS survey has invalid or unsupported order properties.";
++			noAllsky = true;
++			return true;
++		}
++		QUrl path = getUrlFor(allskyPath);
+ 		qDebug() << "Load allsky" << path;
+ 		QNetworkRequest req = QNetworkRequest(path);
+ 		req.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::PreferCache);
+@@ -403,10 +410,9 @@ void HipsSurvey::draw(StelPainter* sPainter, double angle, HipsSurvey::DrawCallb
+ 	// allsky texture (if available).
+ 	const bool outside = qFuzzyCompare(angle, 2.0 * M_PI);
+ 	if (properties.isEmpty()) return;
+-	int maxOrder = 0;
+ 	int orderMin = 0;
+-	if (!getHipsOrder(properties, "hips_order", 0, maxOrder) ||
+-	    !getHipsOrder(properties, "hips_order_min", 3, orderMin) || orderMin > maxOrder)
++	int maxOrder = 0;
++	if (!getHipsOrderRange(properties, orderMin, maxOrder))
+ 	{
+ 		qWarning() << "HiPS survey has invalid or unsupported order properties.";
+ 		return;
+@@ -521,19 +527,19 @@ void HipsSurvey::draw(StelPainter* sPainter, double angle, HipsSurvey::DrawCallb
+ 	if (order < 0)
+ 	{
+ 		order = maxOrder;
+-		int normalsOrder = normals ? normals->getPropertyInt("hips_order") : order;
+-		int horizonsOrder = horizons ? horizons->getPropertyInt("hips_order") : order;
+-		if (normalsOrder < order)
++		int linkedMinOrder = 0;
++		int linkedMaxOrder = order;
++		if (normals && getHipsOrderRange(normals->properties, linkedMinOrder, linkedMaxOrder) && linkedMaxOrder < order)
+ 		{
+-			qWarning().nospace() << "Normal map survey's hips_order=" << normalsOrder << " is less than that of the color survey: "
++			qWarning().nospace() << "Normal map survey's hips_order=" << linkedMaxOrder << " is less than that of the color survey: "
+ 			                     << order << ". Will reduce the total order accordingly.";
+-			order = normalsOrder;
++			order = linkedMaxOrder;
+ 		}
+-		if (horizonsOrder < order)
++		if (horizons && getHipsOrderRange(horizons->properties, linkedMinOrder, linkedMaxOrder) && linkedMaxOrder < order)
+ 		{
+-			qWarning().nospace() << "Horizon map survey's hips_order=" << horizonsOrder << " is less than that of the color survey: "
++			qWarning().nospace() << "Horizon map survey's hips_order=" << linkedMaxOrder << " is less than that of the color survey: "
+ 			                     << order << ". Will reduce the total order accordingly.";
+-			order = horizonsOrder;
++			order = linkedMaxOrder;
+ 		}
+ 	}
+ 	int drawOrder;
+@@ -614,9 +620,12 @@ void HipsSurvey::dropUnfinishedInvisibleTiles()
+ 
+ HipsTile* HipsSurvey::getTile(int order, int pix, bool linearColor)
+ {
++	int maxOrder = 0;
++	int orderMin = 0;
++	if (!getHipsOrderRange(properties, orderMin, maxOrder))
++		return nullptr;
+ 	int nside = 1 << order;
+ 	const auto uid = pix + qint64(4) * nside * nside;
+-	int orderMin = getPropertyInt("hips_order_min", 3);
+ 	HipsTile* tile = tiles[uid];
+ 	if (!tile)
+ 	{
+diff --git a/src/tests/testHipsOrder.cpp b/src/tests/testHipsOrder.cpp
+index 30b4869..bf8abba 100644
+--- a/src/tests/testHipsOrder.cpp
++++ b/src/tests/testHipsOrder.cpp
+@@ -31,6 +31,31 @@ private slots:
+ 		QVERIFY(getHipsOrder({}, "hips_order_min", 3, order));
+ 		QCOMPARE(order, 3);
+ 	}
++
++	void buildsAllskyPathForSupportedOrders()
++	{
++		QString path;
++		QVERIFY(getHipsAllskyPath(QJsonObject{{"hips_order", 8}, {"hips_order_min", 3}}, "jpg", path));
++		QCOMPARE(path, QStringLiteral("Norder3/Allsky.jpg"));
++		int minOrder = -1;
++		int maxOrder = -1;
++		QVERIFY(getHipsOrderRange(QJsonObject{{"hips_order", 8}, {"hips_order_min", 3}}, minOrder, maxOrder));
++		QCOMPARE(minOrder, 3);
++		QCOMPARE(maxOrder, 8);
++	}
++
++	void rejectsAllskyPathForInvalidOrders()
++	{
++		QString path = QStringLiteral("unchanged");
++		QVERIFY(!getHipsAllskyPath(QJsonObject{{"hips_order", 8}, {"hips_order_min", "invalid"}}, "jpg", path));
++		QCOMPARE(path, QStringLiteral("unchanged"));
++		QVERIFY(!getHipsAllskyPath(QJsonObject{{"hips_order", 2}, {"hips_order_min", 3}}, "jpg", path));
++		int minOrder = -1;
++		int maxOrder = -1;
++		QVERIFY(!getHipsOrderRange(QJsonObject{{"hips_order", "invalid"}}, minOrder, maxOrder));
++		QCOMPARE(minOrder, -1);
++		QCOMPARE(maxOrder, -1);
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestHipsOrder)

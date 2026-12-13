@@ -4865,6 +4865,18 @@
         "plugins/RemoteSync/src/SyncServer.cpp",
         "src/tests/testRemoteSyncServerStop.cpp"
       ]
+    },
+    {
+      "id": "0401",
+      "title": "Validate linked HiPS order ranges",
+      "patch": "patches/0401-validate-linked-hips-order-ranges.patch",
+      "report": "reports/0401-validate-linked-hips-order-ranges.md",
+      "sha256": "5911e4acf4cc4436907d272ad898b7e9b1cccb05e7cd034272dfdec918035715",
+      "files": [
+        "src/core/HipsOrder.hpp",
+        "src/core/StelHips.cpp",
+        "src/tests/testHipsOrder.cpp"
+      ]
     }
   ]
 }
