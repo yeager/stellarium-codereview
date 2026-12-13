@@ -684,3 +684,12 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testRemoteControl
 "$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl" testNonpositiveRequestSizeUsesDefault
 "$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl"
 ```
+
+
+For the Preetham atmosphere grid index limit, run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testComputations
+"$STELLARIUM_BUILD_DIR/src/testComputations" testAtmosphereGridFitsUnsignedShortIndices
+"$STELLARIUM_BUILD_DIR/src/testComputations"
+```

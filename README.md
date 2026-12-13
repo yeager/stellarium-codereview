@@ -357,4 +357,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0294 | Low | [Validate INDI and LX200 TCP ports](reports/0294-validate-indi-and-lx200-tcp-ports.md) | [patch](patches/0294-validate-indi-and-lx200-tcp-ports.patch) |
 | 0295 | Medium | [Prevent HTTP request limit overflow](reports/0295-prevent-http-request-limit-overflow.md) | [patch](patches/0295-prevent-http-request-limit-overflow.patch) |
 | 0296 | Low | [Default nonpositive HTTP request limits](reports/0296-default-nonpositive-http-request-limits.md) | [patch](patches/0296-default-nonpositive-http-request-limits.patch) |
+| 0297 | Medium | [Bound Preetham atmosphere grid indices](reports/0297-bound-preetham-atmosphere-grid-indices.md) | [patch](patches/0297-bound-preetham-atmosphere-grid-indices.patch) |
 </details>

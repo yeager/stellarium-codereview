@@ -1,0 +1,152 @@
+diff --git a/src/core/AtmosphereGrid.hpp b/src/core/AtmosphereGrid.hpp
+new file mode 100644
+index 0000000..21ce0fe
+--- /dev/null
++++ b/src/core/AtmosphereGrid.hpp
+@@ -0,0 +1,64 @@
++/*
++ * Stellarium
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef STEL_ATMOSPHERE_GRID_HPP
++#define STEL_ATMOSPHERE_GRID_HPP
++
++#include <QSize>
++
++#include <algorithm>
++#include <cmath>
++
++namespace AtmosphereGrid
++{
++constexpr unsigned int maxIndexedVertices = 65536;
++
++inline QSize resolution(unsigned int requestedY, int viewportWidth, int viewportHeight)
++{
++	if (viewportWidth <= 0 || viewportHeight <= 0)
++		return QSize(1, 1);
++
++	const unsigned int maxY = maxIndexedVertices / 2 - 1;
++	const unsigned int requested = std::clamp(requestedY, 1U, maxY);
++	const double aspectScale = 0.5 * std::sqrt(3.0) * viewportWidth / viewportHeight;
++	auto desiredX = [aspectScale](unsigned int y)
++	{
++		return std::floor(0.5 + y * aspectScale);
++	};
++	auto fits = [&desiredX](unsigned int y)
++	{
++		const unsigned int maxX = maxIndexedVertices / (y + 1) - 1;
++		return desiredX(y) <= maxX;
++	};
++
++	unsigned int low = 1;
++	unsigned int high = requested;
++	unsigned int y = 0;
++	while (low <= high)
++	{
++		const unsigned int middle = low + (high - low) / 2;
++		if (fits(middle))
++		{
++			y = middle;
++			low = middle + 1;
++		}
++		else
++			high = middle - 1;
++	}
++	if (y == 0)
++		y = 1;
++
++	const unsigned int maxX = maxIndexedVertices / (y + 1) - 1;
++	const unsigned int x = static_cast<unsigned int>(std::clamp(desiredX(y), 1.0, static_cast<double>(maxX)));
++	return QSize(static_cast<int>(x), static_cast<int>(y));
++}
++}
++
++#endif // STEL_ATMOSPHERE_GRID_HPP
+diff --git a/src/core/modules/AtmospherePreetham.cpp b/src/core/modules/AtmospherePreetham.cpp
+index df318ee..e61c848 100644
+--- a/src/core/modules/AtmospherePreetham.cpp
++++ b/src/core/modules/AtmospherePreetham.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "AtmospherePreetham.hpp"
++#include "AtmosphereGrid.hpp"
+ #include "StelUtils.hpp"
+ #include "Planet.hpp"
+ #include "StelApp.hpp"
+@@ -160,8 +161,11 @@ void AtmospherePreetham::computeColor(StelCore* core, const double JD, const Pla
+ 	{
+ 		// The viewport changed: update the number of point of the grid
+ 		viewport = prj->getViewport();
+-		skyResolutionY = StelApp::getInstance().getSettings()->value("landscape/atmosphereybin", 44).toUInt();
+-		skyResolutionX = static_cast<unsigned int>(floorf(0.5f+static_cast<float>(skyResolutionY)*(0.5f*sqrtf(3.0f))*static_cast<float>(prj->getViewportWidth())/static_cast<float>(prj->getViewportHeight())));
++		const QSize gridResolution = AtmosphereGrid::resolution(
++			StelApp::getInstance().getSettings()->value("landscape/atmosphereybin", 44).toUInt(),
++			prj->getViewportWidth(), prj->getViewportHeight());
++		skyResolutionX = static_cast<unsigned int>(gridResolution.width());
++		skyResolutionY = static_cast<unsigned int>(gridResolution.height());
+ 		posGrid.resize(static_cast<size_t>((1+skyResolutionX)*(1+skyResolutionY)));
+ 		colorGrid.resize(static_cast<size_t>((1+skyResolutionX)*(1+skyResolutionY)));
+ 		float stepX = static_cast<float>(prj->getViewportWidth()) / (static_cast<float>(skyResolutionX)-0.5f);
+diff --git a/src/tests/testComputations.cpp b/src/tests/testComputations.cpp
+index b1d9a9f..ef1fb11 100644
+--- a/src/tests/testComputations.cpp
++++ b/src/tests/testComputations.cpp
+@@ -27,6 +27,7 @@
+ #include <limits>
+ 
+ #include "StelUtils.hpp"
++#include "core/AtmosphereGrid.hpp"
+ #include "gui/ChartDataExtrema.hpp"
+ #include "VecMath.hpp"
+ #include "../../plugins/TelescopeControl/src/TelescopeOcularFov.hpp"
+@@ -37,6 +38,31 @@
+ 
+ QTEST_GUILESS_MAIN(TestComputations)
+ 
++void TestComputations::testAtmosphereGridFitsUnsignedShortIndices()
++{
++	const QSize defaults = AtmosphereGrid::resolution(44, 1920, 1080);
++	QCOMPARE(defaults, QSize(68, 44));
++
++	const QSize large = AtmosphereGrid::resolution(300, 1920, 1080);
++	QVERIFY(large.width() > 0);
++	QVERIFY(large.height() > 0);
++	QVERIFY(static_cast<quint64>(large.width() + 1) * static_cast<quint64>(large.height() + 1)
++		<= AtmosphereGrid::maxIndexedVertices);
++
++	const QSize zero = AtmosphereGrid::resolution(0, 1920, 1080);
++	QVERIFY(zero.width() > 0);
++	QVERIFY(zero.height() > 0);
++
++	const QSize oversized = AtmosphereGrid::resolution(std::numeric_limits<unsigned int>::max(), 1920, 1080);
++	QVERIFY(static_cast<quint64>(oversized.width() + 1) * static_cast<quint64>(oversized.height() + 1)
++		<= AtmosphereGrid::maxIndexedVertices);
++
++	const QSize extremeAspect = AtmosphereGrid::resolution(std::numeric_limits<unsigned int>::max(),
++		std::numeric_limits<int>::max(), 1);
++	QVERIFY(static_cast<quint64>(extremeAspect.width() + 1) * static_cast<quint64>(extremeAspect.height() + 1)
++		<= AtmosphereGrid::maxIndexedVertices);
++}
++
+ void TestComputations::testJDFromBesselianEpoch()
+ {
+ 	QVariantList data;
+diff --git a/src/tests/testComputations.hpp b/src/tests/testComputations.hpp
+index 8217830..08beced 100644
+--- a/src/tests/testComputations.hpp
++++ b/src/tests/testComputations.hpp
+@@ -31,6 +31,7 @@ private slots:
+ 	void testCircleIntersection();
+ 	void testClampedAcos();
+ 	void testTelescopeOcularFovValidation();
++	void testAtmosphereGridFitsUnsignedShortIndices();
+ 	void testChartDataExtremaWithNegativeValues();
+ 	void testJDFromBesselianEpoch();
+ 	void testIsPowerOfTwo();

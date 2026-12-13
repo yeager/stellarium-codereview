@@ -3600,6 +3600,19 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0297",
+      "title": "Bound Preetham atmosphere grid indices",
+      "patch": "patches/0297-bound-preetham-atmosphere-grid-indices.patch",
+      "report": "reports/0297-bound-preetham-atmosphere-grid-indices.md",
+      "sha256": "c41fba05970fc6a38cb199957dd95d09c0956d4980e75c6e64ee8c2bb8462805",
+      "files": [
+        "src/core/AtmosphereGrid.hpp",
+        "src/core/modules/AtmospherePreetham.cpp",
+        "src/tests/testComputations.cpp",
+        "src/tests/testComputations.hpp"
+      ]
     }
   ]
 }
