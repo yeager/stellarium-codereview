@@ -1,0 +1,144 @@
+diff --git a/plugins/Oculars/src/CMakeLists.txt b/plugins/Oculars/src/CMakeLists.txt
+index e7f1ce1..a30ea99 100644
+--- a/plugins/Oculars/src/CMakeLists.txt
++++ b/plugins/Oculars/src/CMakeLists.txt
+@@ -12,6 +12,7 @@ SET(Oculars_SRCS
+      CCD.cpp
+      Lens.hpp
+      Lens.cpp
++     LensValidation.hpp
+      Ocular.hpp
+      Ocular.cpp
+      Oculars.hpp
+diff --git a/plugins/Oculars/src/Lens.cpp b/plugins/Oculars/src/Lens.cpp
+index 180e69f..7c817ca 100644
+--- a/plugins/Oculars/src/Lens.cpp
++++ b/plugins/Oculars/src/Lens.cpp
+@@ -19,6 +19,7 @@
+  */
+ 
+ #include "Lens.hpp"
++#include "LensValidation.hpp"
+ #include <QSettings>
+ 
+ Lens::Lens()
+@@ -79,7 +80,14 @@ Lens* Lens:: lensFromSettings(QSettings* theSettings, int lensIndex)
+ 	QString prefix = "lens/" + QVariant(lensIndex).toString() + "/";
+ 
+ 	lens->setName(theSettings->value(prefix + "name", "").toString());
+-	lens->setMultipler(theSettings->value(prefix + "multipler", "2").toDouble());
++	const double multiplier = theSettings->value(prefix + "multipler", "2").toDouble();
++	if (!isValidLensMultiplier(multiplier))
++	{
++		qWarning() << "Invalid lens multiplier:" << multiplier << "This lens will be ignored.";
++		delete lens;
++		return Q_NULLPTR;
++	}
++	lens->setMultipler(multiplier);
+ 
+ 	return lens;
+ }
+diff --git a/plugins/Oculars/src/LensValidation.hpp b/plugins/Oculars/src/LensValidation.hpp
+new file mode 100644
+index 0000000..74a4f64
+--- /dev/null
++++ b/plugins/Oculars/src/LensValidation.hpp
+@@ -0,0 +1,16 @@
++/*
++ * Stellarium Oculars plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef LENS_VALIDATION_HPP
++#define LENS_VALIDATION_HPP
++
++#include <cmath>
++
++inline bool isValidLensMultiplier(double multiplier)
++{
++	return std::isfinite(multiplier) && multiplier > 0.0;
++}
++
++#endif // LENS_VALIDATION_HPP
+diff --git a/plugins/Oculars/src/test/CMakeLists.txt b/plugins/Oculars/src/test/CMakeLists.txt
+index 7e02e50..68115cc 100644
+--- a/plugins/Oculars/src/test/CMakeLists.txt
++++ b/plugins/Oculars/src/test/CMakeLists.txt
+@@ -9,3 +9,10 @@ ADD_EXECUTABLE(testTelescopeValidation testTelescopeValidation.cpp ../Telescope.
+ TARGET_LINK_LIBRARIES(testTelescopeValidation Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+ ADD_TEST(testTelescopeValidation testTelescopeValidation)
+ SET_TARGET_PROPERTIES(testTelescopeValidation PROPERTIES FOLDER "plugins/Oculars/test")
++
++ADD_EXECUTABLE(testLensValidation testLensValidation.cpp ../Lens.cpp)
++TARGET_INCLUDE_DIRECTORIES(testLensValidation PRIVATE ..)
++TARGET_LINK_LIBRARIES(testLensValidation Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testLensValidation testLensValidation)
++SET_TESTS_PROPERTIES(testLensValidation PROPERTIES ENVIRONMENT "TMPDIR=${CMAKE_BINARY_DIR}/test-tmp")
++SET_TARGET_PROPERTIES(testLensValidation PROPERTIES FOLDER "plugins/Oculars/test")
+diff --git a/plugins/Oculars/src/test/testLensValidation.cpp b/plugins/Oculars/src/test/testLensValidation.cpp
+new file mode 100644
+index 0000000..39456db
+--- /dev/null
++++ b/plugins/Oculars/src/test/testLensValidation.cpp
+@@ -0,0 +1,61 @@
++/*
++ * Stellarium Oculars plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++#include <QDir>
++#include <QSettings>
++#include <QTemporaryDir>
++#include <limits>
++
++#include "../Lens.hpp"
++
++class TestLensValidation : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void initTestCase()
++	{
++		QVERIFY(QDir().mkpath(QDir::current().filePath("test-tmp")));
++	}
++
++	void acceptsPositiveFiniteMultiplier()
++	{
++		QTemporaryDir dir(QDir::current().filePath("test-tmp/lens-validation-XXXXXX"));
++		QVERIFY(dir.isValid());
++		QSettings settings(dir.filePath("oculars.ini"), QSettings::IniFormat);
++		settings.setValue("lens/0/multipler", 2.0);
++
++		Lens *lens = Lens::lensFromSettings(&settings, 0);
++		QVERIFY(lens);
++		QCOMPARE(lens->getMultipler(), 2.0);
++		delete lens;
++	}
++
++	void rejectsInvalidMultiplier_data()
++	{
++		QTest::addColumn<QVariant>("multiplier");
++		QTest::newRow("zero") << QVariant(0.0);
++		QTest::newRow("negative") << QVariant(-1.0);
++		QTest::newRow("positive-infinity") << QVariant(std::numeric_limits<double>::infinity());
++		QTest::newRow("negative-infinity") << QVariant(-std::numeric_limits<double>::infinity());
++		QTest::newRow("nan") << QVariant(std::numeric_limits<double>::quiet_NaN());
++		QTest::newRow("malformed") << QVariant("not-a-number");
++	}
++
++	void rejectsInvalidMultiplier()
++	{
++		QFETCH(QVariant, multiplier);
++		QTemporaryDir dir(QDir::current().filePath("test-tmp/lens-validation-XXXXXX"));
++		QVERIFY(dir.isValid());
++		QSettings settings(dir.filePath("oculars.ini"), QSettings::IniFormat);
++		settings.setValue("lens/0/multipler", multiplier);
++
++		QVERIFY(!Lens::lensFromSettings(&settings, 0));
++	}
++};
++
++QTEST_APPLESS_MAIN(TestLensValidation)
++#include "testLensValidation.moc"

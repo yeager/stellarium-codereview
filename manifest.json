@@ -5159,6 +5159,20 @@
         "plugins/ObjectVisibility/src/test/CMakeLists.txt",
         "plugins/ObjectVisibility/src/test/testPlaceLabelPopulation.cpp"
       ]
+    },
+    {
+      "id": "0423",
+      "title": "Reject invalid Oculars lens multipliers",
+      "patch": "patches/0423-reject-invalid-lens-multipliers.patch",
+      "report": "reports/0423-reject-invalid-lens-multipliers.md",
+      "sha256": "74fcaaed05ac1686ebf82946db240c50c604ca1b910a8472bc8958fcad984d06",
+      "files": [
+        "plugins/Oculars/src/CMakeLists.txt",
+        "plugins/Oculars/src/Lens.cpp",
+        "plugins/Oculars/src/LensValidation.hpp",
+        "plugins/Oculars/src/test/CMakeLists.txt",
+        "plugins/Oculars/src/test/testLensValidation.cpp"
+      ]
     }
   ]
 }
