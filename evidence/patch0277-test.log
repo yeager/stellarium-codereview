@@ -1,0 +1,8 @@
+Build command: cmake --build /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation --target testComputations -j2
+Result: passed. This rebuilt src/core/modules/MinorPlanet.cpp and testComputations.
+
+Command: testComputations testClampedAcos
+Result: PASS; 3 passed, 0 failed, 0 skipped. The regression uses the same Vec3d norm-squared to float conversion sequence as MinorPlanet::getVMagnitude; its raw acos input is greater than 1 and raw acos is NaN.
+
+Command: ctest --test-dir /home/yeager/Dokument/ChatGPT/Github/stellarium-build-validation -R '^testComputations$' --output-on-failure
+Result: 1/1 passed.

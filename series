@@ -274,3 +274,4 @@ patches/0273-reject-too-small-lens-images.patch
 patches/0274-handle-equal-area-antipode-singularity.patch
 patches/0275-clamp-eclipse-angle-cosines.patch
 patches/0276-clamp-observability-angular-separation.patch
+patches/0277-clamp-minor-planet-phase-angle.patch

@@ -3363,6 +3363,17 @@
         "plugins/Observability/src/Observability.cpp",
         "src/tests/testComputations.cpp"
       ]
+    },
+    {
+      "id": "0277",
+      "title": "Clamp the minor-planet phase-angle cosine",
+      "patch": "patches/0277-clamp-minor-planet-phase-angle.patch",
+      "report": "reports/0277-clamp-minor-planet-phase-angle.md",
+      "sha256": "1d8bc2b21f69a13406c2f56bec5817a7f2458eb4c30e9776c5402fb6dc06e7e8",
+      "files": [
+        "src/core/modules/MinorPlanet.cpp",
+        "src/tests/testComputations.cpp"
+      ]
     }
   ]
 }

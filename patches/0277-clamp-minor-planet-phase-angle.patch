@@ -1,0 +1,39 @@
+--- a/src/core/modules/MinorPlanet.cpp
++++ b/src/core/modules/MinorPlanet.cpp
+@@ -24,6 +24,7 @@
+ #include "StelCore.hpp"
+ #include "StelLocaleMgr.hpp"
+ #include "StelTranslator.hpp"
++#include "StelUtils.hpp"
+ 
+ #include <QRegularExpression>
+ #include <QDebug>
+@@ -302,7 +303,7 @@
+ 	const float planetRq = static_cast<float>(planetHelioPos.normSquared());
+ 	const float observerPlanetRq = static_cast<float>((observerHelioPos - planetHelioPos).normSquared());
+ 	const float cos_chi = (observerPlanetRq + planetRq - observerRq)/(2.0f*std::sqrt(observerPlanetRq*planetRq));
+-	const float phaseAngle = std::acos(cos_chi);
++	const float phaseAngle = static_cast<float>(StelUtils::clampedAcos(cos_chi));
+ 
+ 	//Calculate reduced magnitude (magnitude without the influence of distance)
+ 	//Source of the formulae: http://www.britastro.org/asteroids/dymock4.pdf
+--- a/src/tests/testComputations.cpp
++++ b/src/tests/testComputations.cpp
+@@ -1044,6 +1044,17 @@
+ 	QVERIFY(samePositionCosine > 1.0);
+ 	QVERIFY(std::isnan(std::acos(samePositionCosine)));
+ 	QCOMPARE(StelUtils::clampedAcos(samePositionCosine), 0.0);
++
++	const Vec3d observer(7.572915661080513, 0.0, 0.0);
++	const Vec3d minorPlanet(-0.10452495153129594, 0.000031042796335340394, 0.0);
++	const float observerRq = static_cast<float>(observer.normSquared());
++	const float planetRq = static_cast<float>(minorPlanet.normSquared());
++	const float observerPlanetRq = static_cast<float>((observer - minorPlanet).normSquared());
++	const float minorPlanetCosine = (observerPlanetRq + planetRq - observerRq) /
++		(2.0f * std::sqrt(observerPlanetRq * planetRq));
++	QVERIFY(minorPlanetCosine > 1.0f);
++	QVERIFY(std::isnan(std::acos(minorPlanetCosine)));
++	QCOMPARE(StelUtils::clampedAcos(minorPlanetCosine), 0.0);
+ }
+ 
+ void TestComputations::testTelescopeOcularFovValidation()
