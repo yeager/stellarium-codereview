@@ -5035,6 +5035,20 @@
         "src/core/VideoResize.hpp",
         "src/tests/testVideoResize.cpp"
       ]
+    },
+    {
+      "id": "0414",
+      "title": "Scale pulsar proper motion in milliarcseconds",
+      "patch": "patches/0414-scale-pulsar-proper-motion-correctly.patch",
+      "report": "reports/0414-scale-pulsar-proper-motion-correctly.md",
+      "sha256": "6939212951279636b23c46a351f3f3bf24c635b4cefafa79f725d82c658fc357",
+      "files": [
+        "plugins/Pulsars/src/CMakeLists.txt",
+        "plugins/Pulsars/src/Pulsar.cpp",
+        "plugins/Pulsars/src/PulsarProperMotion.hpp",
+        "plugins/Pulsars/src/test/CMakeLists.txt",
+        "plugins/Pulsars/src/test/testPulsarProperMotion.cpp"
+      ]
     }
   ]
 }

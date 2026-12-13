@@ -1,0 +1,112 @@
+diff --git a/plugins/Pulsars/src/CMakeLists.txt b/plugins/Pulsars/src/CMakeLists.txt
+index 278335b..5325d53 100644
+--- a/plugins/Pulsars/src/CMakeLists.txt
++++ b/plugins/Pulsars/src/CMakeLists.txt
+@@ -12,6 +12,7 @@ SET(Pulsars_SRCS
+      Pulsars.cpp
+      Pulsar.hpp
+      Pulsar.cpp
++     PulsarProperMotion.hpp
+ )
+ IF (STELLARIUM_GUI_MODE STREQUAL "Standard")
+ LIST(APPEND Pulsars_SRCS
+@@ -45,3 +46,7 @@ SET_TARGET_PROPERTIES(Pulsars-static PROPERTIES COMPILE_FLAGS "-DQT_STATICPLUGIN
+ ADD_DEPENDENCIES(AllStaticPlugins Pulsars-static)
+ 
+ SET_TARGET_PROPERTIES(Pulsars-static PROPERTIES FOLDER "plugins/Pulsars")
++
++IF(ENABLE_TESTING)
++     ADD_SUBDIRECTORY(test)
++ENDIF()
+diff --git a/plugins/Pulsars/src/Pulsar.cpp b/plugins/Pulsars/src/Pulsar.cpp
+index b1e7f2d..15af588 100644
+--- a/plugins/Pulsars/src/Pulsar.cpp
++++ b/plugins/Pulsars/src/Pulsar.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "Pulsar.hpp"
++#include "PulsarProperMotion.hpp"
+ #include "StelObject.hpp"
+ #include "StelPainter.hpp"
+ #include "StelApp.hpp"
+@@ -467,7 +468,7 @@ void Pulsar::draw(StelCore* core, StelPainter *painter)
+ Vec3d Pulsar::getJ2000EquatorialPos(const StelCore* core) const
+ {
+ 	static const double d2000 = 2451545.0;
+-	const double movementFactor = (M_PI/180.)*(0.0001/3600.) * (core->getJDE()-d2000)/365.25;
++	const double movementFactor = PulsarProperMotion::offsetRadians(1.0, (core->getJDE()-d2000)/365.25);
+ 	Vec3d v;
+ 	const double cRA = RA + movementFactor*pmRA/::cos(DE*M_180_PI);
+ 	const double cDE = DE + movementFactor*pmDE;
+diff --git a/plugins/Pulsars/src/PulsarProperMotion.hpp b/plugins/Pulsars/src/PulsarProperMotion.hpp
+new file mode 100644
+index 0000000..a20702f
+--- /dev/null
++++ b/plugins/Pulsars/src/PulsarProperMotion.hpp
+@@ -0,0 +1,19 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef PULSAR_PROPER_MOTION_HPP
++#define PULSAR_PROPER_MOTION_HPP
++
++#include "StelUtils.hpp"
++
++namespace PulsarProperMotion
++{
++inline double offsetRadians(double milliarcsecondsPerYear, double elapsedYears)
++{
++	return milliarcsecondsPerYear * MAS2RAD * elapsedYears;
++}
++}
++
++#endif // PULSAR_PROPER_MOTION_HPP
+diff --git a/plugins/Pulsars/src/test/CMakeLists.txt b/plugins/Pulsars/src/test/CMakeLists.txt
+new file mode 100644
+index 0000000..69c052d
+--- /dev/null
++++ b/plugins/Pulsars/src/test/CMakeLists.txt
+@@ -0,0 +1,10 @@
++SET(CMAKE_INCLUDE_CURRENT_DIR ON)
++SET(CMAKE_AUTOMOC ON)
++
++FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++
++ADD_EXECUTABLE(testPulsarProperMotion testPulsarProperMotion.cpp)
++TARGET_INCLUDE_DIRECTORIES(testPulsarProperMotion PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/.. ${CMAKE_SOURCE_DIR}/src)
++TARGET_LINK_LIBRARIES(testPulsarProperMotion Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Gui Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testPulsarProperMotion testPulsarProperMotion)
++SET_TARGET_PROPERTIES(testPulsarProperMotion PROPERTIES FOLDER "plugins/Pulsars/test")
+diff --git a/plugins/Pulsars/src/test/testPulsarProperMotion.cpp b/plugins/Pulsars/src/test/testPulsarProperMotion.cpp
+new file mode 100644
+index 0000000..b4ec322
+--- /dev/null
++++ b/plugins/Pulsars/src/test/testPulsarProperMotion.cpp
+@@ -0,0 +1,24 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "PulsarProperMotion.hpp"
++
++class TestPulsarProperMotion : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void convertsMilliarcsecondsPerYearToRadians()
++	{
++		const double actual = PulsarProperMotion::offsetRadians(100.0, 100.0);
++		const double expected = 10.0 * M_PI / (180.0 * 3600.0);
++		QVERIFY(std::abs(actual - expected) < 1e-15);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestPulsarProperMotion)
++#include "testPulsarProperMotion.moc"

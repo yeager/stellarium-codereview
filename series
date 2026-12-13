@@ -411,3 +411,4 @@ patches/0410-select-shadow-split-from-scene-extents.patch
 patches/0411-clear-chart-data-on-catalog-reload.patch
 patches/0412-reject-nonpositive-ccd-binning.patch
 patches/0413-defer-video-resize-until-metadata.patch
+patches/0414-scale-pulsar-proper-motion-correctly.patch
