@@ -1,0 +1,204 @@
+diff --git a/plugins/Exoplanets/src/Exoplanets.cpp b/plugins/Exoplanets/src/Exoplanets.cpp
+index 4b0f301..7ec90e1 100644
+--- a/plugins/Exoplanets/src/Exoplanets.cpp
++++ b/plugins/Exoplanets/src/Exoplanets.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ 
++#include "core/NetworkReplyIdentity.hpp"
+ #include "core/CatalogDownload.hpp"
+ #include "StelProjector.hpp"
+ #include "StelPainter.hpp"
+@@ -1022,7 +1023,7 @@ void Exoplanets::updateDownloadProgress(qint64 bytesReceived, qint64 bytesTotal)
+ 
+ void Exoplanets::downloadComplete(QNetworkReply *reply)
+ {
+-	if (reply == Q_NULLPTR)
++	if (!NetworkReplyIdentity::isCurrentReply(reply, downloadReply))
+ 		return;
+ 
+ 	disconnect(networkManager, &QNetworkAccessManager::finished, this, &Exoplanets::downloadComplete);
+diff --git a/plugins/MeteorShowers/src/MeteorShowersMgr.cpp b/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
+index 7d2c186..3dd4e58 100644
+--- a/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
++++ b/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
+@@ -31,6 +31,7 @@
+ #include "MSSearchDialog.hpp"
+ #endif
+ #include "MeteorShowers.hpp"
++#include "core/NetworkReplyIdentity.hpp"
+ #include "MeteorShowersMgr.hpp"
+ #include "Planet.hpp"
+ #include "StelActionMgr.hpp"
+@@ -420,7 +421,7 @@ void MeteorShowersMgr::updateDownloadProgress(qint64 bytesReceived, qint64 bytes
+ 
+ void MeteorShowersMgr::downloadComplete(QNetworkReply *reply)
+ {
+-	if (reply == Q_NULLPTR)
++	if (!NetworkReplyIdentity::isCurrentReply(reply, m_downloadReply))
+ 		return;
+ 
+ 	disconnect(m_networkManager, &QNetworkAccessManager::finished, this, &MeteorShowersMgr::downloadComplete);
+diff --git a/plugins/Novae/src/Novae.cpp b/plugins/Novae/src/Novae.cpp
+index ad5ec87..38d24c3 100644
+--- a/plugins/Novae/src/Novae.cpp
++++ b/plugins/Novae/src/Novae.cpp
+@@ -16,6 +16,7 @@
+  * Foundation, Inc., 51 Franklin Street, Suite 500, Boston, MA  02110-1335, USA.
+  */
+ 
++#include "core/NetworkReplyIdentity.hpp"
+ #include "core/CatalogDownload.hpp"
+ #include "StelProjector.hpp"
+ #include "StelApp.hpp"
+@@ -678,7 +679,7 @@ void Novae::updateDownloadProgress(qint64 bytesReceived, qint64 bytesTotal)
+ 
+ void Novae::downloadComplete(QNetworkReply *reply)
+ {
+-	if (reply == Q_NULLPTR)
++	if (!NetworkReplyIdentity::isCurrentReply(reply, downloadReply))
+ 		return;
+ 
+ 	disconnect(networkManager, &QNetworkAccessManager::finished, this, &Novae::downloadComplete);
+diff --git a/plugins/Pulsars/src/Pulsars.cpp b/plugins/Pulsars/src/Pulsars.cpp
+index 769e467..c26bd4f 100644
+--- a/plugins/Pulsars/src/Pulsars.cpp
++++ b/plugins/Pulsars/src/Pulsars.cpp
+@@ -16,6 +16,7 @@
+  * Foundation, Inc., 51 Franklin Street, Suite 500, Boston, MA  02110-1335, USA.
+  */
+ 
++#include "core/NetworkReplyIdentity.hpp"
+ #include "core/CatalogDownload.hpp"
+ #include "StelProjector.hpp"
+ #include "StelPainter.hpp"
+@@ -757,7 +758,7 @@ void Pulsars::updateDownloadProgress(qint64 bytesReceived, qint64 bytesTotal)
+ 
+ void Pulsars::downloadComplete(QNetworkReply *reply)
+ {
+-	if (reply == Q_NULLPTR)
++	if (!NetworkReplyIdentity::isCurrentReply(reply, downloadReply))
+ 		return;
+ 
+ 	disconnect(networkManager, &QNetworkAccessManager::finished, this, &Pulsars::downloadComplete);
+diff --git a/plugins/Quasars/src/Quasars.cpp b/plugins/Quasars/src/Quasars.cpp
+index 7ba5b1b..4c1a6e2 100644
+--- a/plugins/Quasars/src/Quasars.cpp
++++ b/plugins/Quasars/src/Quasars.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ 
++#include "core/NetworkReplyIdentity.hpp"
+ #include "core/CatalogDownload.hpp"
+ #include "StelProjector.hpp"
+ #include "StelPainter.hpp"
+@@ -713,7 +714,7 @@ void Quasars::updateDownloadProgress(qint64 bytesReceived, qint64 bytesTotal)
+ 
+ void Quasars::downloadComplete(QNetworkReply *reply)
+ {
+-	if (reply == Q_NULLPTR)
++	if (!NetworkReplyIdentity::isCurrentReply(reply, downloadReply))
+ 		return;
+ 
+ 	disconnect(networkManager, &QNetworkAccessManager::finished, this, &Quasars::downloadComplete);
+diff --git a/plugins/Supernovae/src/Supernovae.cpp b/plugins/Supernovae/src/Supernovae.cpp
+index 508fad1..0429bb4 100644
+--- a/plugins/Supernovae/src/Supernovae.cpp
++++ b/plugins/Supernovae/src/Supernovae.cpp
+@@ -16,6 +16,7 @@
+  * Foundation, Inc., 51 Franklin Street, Suite 500, Boston, MA  02110-1335, USA.
+  */
+ 
++#include "core/NetworkReplyIdentity.hpp"
+ #include "core/CatalogDownload.hpp"
+ #include "StelProjector.hpp"
+ #include "StelPainter.hpp"
+@@ -671,7 +672,7 @@ void Supernovae::updateDownloadProgress(qint64 bytesReceived, qint64 bytesTotal)
+ 
+ void Supernovae::downloadComplete(QNetworkReply *reply)
+ {
+-	if (reply == Q_NULLPTR)
++	if (!NetworkReplyIdentity::isCurrentReply(reply, downloadReply))
+ 		return;
+ 
+ 	disconnect(networkManager, &QNetworkAccessManager::finished, this, &Supernovae::downloadComplete);
+diff --git a/src/core/NetworkReplyIdentity.hpp b/src/core/NetworkReplyIdentity.hpp
+new file mode 100644
+index 0000000..184ed18
+--- /dev/null
++++ b/src/core/NetworkReplyIdentity.hpp
+@@ -0,0 +1,14 @@
++#ifndef NETWORKREPLYIDENTITY_HPP
++#define NETWORKREPLYIDENTITY_HPP
++
++#include <QNetworkReply>
++
++namespace NetworkReplyIdentity
++{
++inline bool isCurrentReply(const QNetworkReply* completedReply, const QNetworkReply* currentReply)
++{
++	return completedReply != nullptr && completedReply == currentReply;
++}
++}
++
++#endif // NETWORKREPLYIDENTITY_HPP
+diff --git a/src/gui/HelpDialog.cpp b/src/gui/HelpDialog.cpp
+index 32c7703..497b6a3 100644
+--- a/src/gui/HelpDialog.cpp
++++ b/src/gui/HelpDialog.cpp
+@@ -17,6 +17,8 @@
+  * Foundation, Inc., 51 Franklin Street, Suite 500, Boston, MA  02110-1335, USA.
+  */
+ 
++#include "core/NetworkReplyIdentity.hpp"
++
+ #include <QString>
+ #include <QTextBrowser>
+ #include <QScrollBar>
+@@ -184,7 +186,7 @@ void HelpDialog::checkUpdates()
+ 
+ void HelpDialog::downloadComplete(QNetworkReply *reply)
+ {
+-	if (reply == nullptr)
++	if (!NetworkReplyIdentity::isCurrentReply(reply, downloadReply))
+ 		return;
+ 
+ 	disconnect(networkManager, &QNetworkAccessManager::finished, this, &HelpDialog::downloadComplete);
+diff --git a/src/tests/testNetworkReplyCleanup.cpp b/src/tests/testNetworkReplyCleanup.cpp
+index 984350c..64ddc41 100644
+--- a/src/tests/testNetworkReplyCleanup.cpp
++++ b/src/tests/testNetworkReplyCleanup.cpp
+@@ -1,4 +1,5 @@
+ #include "core/NetworkReplyCleanup.hpp"
++#include "core/NetworkReplyIdentity.hpp"
+ 
+ #include <QCoreApplication>
+ #include <QEvent>
+@@ -39,6 +40,7 @@ class TestNetworkReplyCleanup : public QObject
+ private slots:
+ 	void disconnectsBeforeAbortAndDeletesReply();
+ 	void acceptsNullReply();
++	void identifiesOnlyTheCurrentReply();
+ };
+ 
+ void TestNetworkReplyCleanup::disconnectsBeforeAbortAndDeletesReply()
+@@ -69,5 +71,17 @@ void TestNetworkReplyCleanup::acceptsNullReply()
+ 	QVERIFY(reply == nullptr);
+ }
+ 
++void TestNetworkReplyCleanup::identifiesOnlyTheCurrentReply()
++{
++	QNetworkAccessManager manager;
++	FakeReply current(&manager);
++	FakeReply unrelated(&manager);
++
++	QVERIFY(NetworkReplyIdentity::isCurrentReply(&current, &current));
++	QVERIFY(!NetworkReplyIdentity::isCurrentReply(&unrelated, &current));
++	QVERIFY(!NetworkReplyIdentity::isCurrentReply(nullptr, &current));
++	QVERIFY(!NetworkReplyIdentity::isCurrentReply(&current, nullptr));
++}
++
+ QTEST_GUILESS_MAIN(TestNetworkReplyCleanup)
+ #include "testNetworkReplyCleanup.moc"

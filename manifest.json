@@ -4715,6 +4715,24 @@
         "plugins/SkyCultureMaker/src/ScmConstellationArtwork.cpp",
         "plugins/SkyCultureMaker/src/ScmConstellationArtwork.hpp"
       ]
+    },
+    {
+      "id": "0389",
+      "title": "Match catalog download replies",
+      "patch": "patches/0389-match-catalog-download-replies.patch",
+      "report": "reports/0389-match-catalog-download-replies.md",
+      "sha256": "00e46f99db1cd6a5f95bc9c75a14ee335d15e384f578723156c31f12ebf8a17c",
+      "files": [
+        "plugins/Exoplanets/src/Exoplanets.cpp",
+        "plugins/MeteorShowers/src/MeteorShowersMgr.cpp",
+        "plugins/Novae/src/Novae.cpp",
+        "plugins/Pulsars/src/Pulsars.cpp",
+        "plugins/Quasars/src/Quasars.cpp",
+        "plugins/Supernovae/src/Supernovae.cpp",
+        "src/core/NetworkReplyIdentity.hpp",
+        "src/gui/HelpDialog.cpp",
+        "src/tests/testNetworkReplyCleanup.cpp"
+      ]
     }
   ]
 }

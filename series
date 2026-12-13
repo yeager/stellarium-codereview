@@ -386,3 +386,4 @@ patches/0385-finish-updates-with-invalid-satellite-sources.patch
 patches/0386-reject-truncated-spherical-polygon-streams.patch
 patches/0387-reject-truncated-dso-catalog-records.patch
 patches/0388-remove-dangling-artwork-intensity-callback.patch
+patches/0389-match-catalog-download-replies.patch
