@@ -4010,6 +4010,17 @@
         "plugins/Calendars/src/Calendar.cpp",
         "plugins/Calendars/src/test/testCalendars.cpp"
       ]
+    },
+    {
+      "id": "0331",
+      "title": "Preserve the sign of zero in DMS coordinates",
+      "patch": "patches/0331-preserve-sign-of-zero-in-dms-coordinates.patch",
+      "report": "reports/0331-preserve-sign-of-zero-in-dms-coordinates.md",
+      "sha256": "85bff091aab3db01dfe66ae063970c495c31210bff675151a91fd8dfba10918e",
+      "files": [
+        "src/core/LocationCoordinateParser.hpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }

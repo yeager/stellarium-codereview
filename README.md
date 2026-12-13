@@ -392,3 +392,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0328 | Medium | [Replace initial TUI double on digit entry](reports/0328-replace-initial-tui-double-on-digit-entry.md) | [patch](patches/0328-replace-initial-tui-double-on-digit-entry.patch) |
 | 0329 | Low | [Emit TUI boolean changes once](reports/0329-emit-tui-boolean-changes-once.md) | [patch](patches/0329-emit-tui-boolean-changes-once.patch) |
 | 0330 | Medium | [Handle descending calendar intervals](reports/0330-fix-descending-calendar-intervals.md) | [patch](patches/0330-fix-descending-calendar-intervals.patch) |
+| 0331 | Medium | [Preserve the sign of zero in DMS coordinates](reports/0331-preserve-sign-of-zero-in-dms-coordinates.md) | [patch](patches/0331-preserve-sign-of-zero-in-dms-coordinates.patch) |

@@ -1,0 +1,28 @@
+diff --git a/src/core/LocationCoordinateParser.hpp b/src/core/LocationCoordinateParser.hpp
+index a2a4f15..cce6f3d 100644
+--- a/src/core/LocationCoordinateParser.hpp
++++ b/src/core/LocationCoordinateParser.hpp
+@@ -53,8 +53,8 @@ inline float parseAngle(const QString& text, bool* ok)
+ 	if (!*ok)
+ 		return 0.f;
+ 
+-	return degrees < 0.f ? degrees - minutes / 60.f - seconds / 3600.f
+-	                     : degrees + minutes / 60.f + seconds / 3600.f;
++	return std::signbit(degrees) ? degrees - minutes / 60.f - seconds / 3600.f
++	                             : degrees + minutes / 60.f + seconds / 3600.f;
+ }
+ }
+ 
+diff --git a/src/tests/testLocationDistance.cpp b/src/tests/testLocationDistance.cpp
+index b2f87df..09651cf 100644
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -110,6 +110,8 @@ private slots:
+ 		bool ok = false;
+ 		QVERIFY(std::abs(StelLocationCoordinates::parseAngle("12°30'", &ok) - 12.5f) < 0.0001f);
+ 		QVERIFY(ok);
++		QVERIFY(std::abs(StelLocationCoordinates::parseAngle("-0°30'", &ok) + 0.5f) < 0.0001f);
++		QVERIFY(ok);
+ 		StelLocationCoordinates::parseAngle("12°junk", &ok);
+ 		QVERIFY(!ok);
+ 		StelLocationCoordinates::parseAngle("12°60'", &ok);
