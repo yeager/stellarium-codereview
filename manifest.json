@@ -3422,6 +3422,17 @@
         "src/tests/testStelSphereGeometry.cpp",
         "src/tests/testStelSphereGeometry.hpp"
       ]
+    },
+    {
+      "id": "0282",
+      "title": "Reject antipodal endpoints in great-circle intersections",
+      "patch": "patches/0282-reject-antipodal-great-circle-endpoints.patch",
+      "report": "reports/0282-reject-antipodal-great-circle-endpoints.md",
+      "sha256": "034af98af1667d75688657573e5824b7b685947883fc9096f49d43cdc799d3db",
+      "files": [
+        "src/core/StelSphereGeometry.cpp",
+        "src/tests/testStelSphereGeometry.cpp"
+      ]
     }
   ]
 }

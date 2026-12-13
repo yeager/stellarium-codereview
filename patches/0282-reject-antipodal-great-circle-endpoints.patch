@@ -1,0 +1,46 @@
+--- a/src/core/StelSphereGeometry.cpp
++++ b/src/core/StelSphereGeometry.cpp
+@@ -1173,6 +1173,11 @@
+ 		return p3;
+ 	}
+ 	Vec3d n2 = p3^p4;
++	if (n2.normSquared() == 0.0)
++	{
++		ok=false;
++		return p3;
++	}
+ 	n2.normalize();
+ 	return greatCircleIntersection(p1, p2, n2, ok);
+ }
+@@ -1187,6 +1192,11 @@
+ 	}
+ 	Vec3d n1 = p1^p2;
+ 	Q_ASSERT(std::fabs(n2.normSquared()-1.)<0.00000001);
++	if (n1.normSquared() == 0.0)
++	{
++		ok=false;
++		return p1;
++	}
+ 	n1.normalize();
+ 	// Compute the parametric equation of the line at the intersection of the 2 planes
+ 	Vec3d u = n1^n2;
+--- a/src/tests/testStelSphereGeometry.cpp
++++ b/src/tests/testStelSphereGeometry.cpp
+@@ -441,6 +441,17 @@
+ 		v = greatCircleIntersection(v3, v1, v0, v2, ok);
+ 	}
+ 	QVERIFY(v.angle(Vec3d(1.,0.,0.))<0.00001);
++
++	const Vec3d antipodalStart(1.0, 0.0, 0.0);
++	const Vec3d antipodalEnd(-1.0, 0.0, 0.0);
++	const Vec3d normal(0.0, 0.0, 1.0);
++	greatCircleIntersection(antipodalStart, antipodalEnd, normal, ok);
++	QVERIFY(!ok);
++
++	const Vec3d ordinaryStart(0.0, 1.0, 0.0);
++	const Vec3d ordinaryEnd(0.0, 0.0, 1.0);
++	greatCircleIntersection(ordinaryStart, ordinaryEnd, antipodalStart, antipodalEnd, ok);
++	QVERIFY(!ok);
+ }
+ 
+ 

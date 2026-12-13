@@ -342,4 +342,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0279 | Medium | [Handle repeated vertices in closed convex polygon rings](reports/0279-handle-closed-convex-polygon-edges.md) | [patch](patches/0279-handle-closed-convex-polygon-edges.patch) |
 | 0280 | Medium | [Fix spherical-cap area overlap results](reports/0280-fix-spherical-cap-area-overlap.md) | [patch](patches/0280-fix-spherical-cap-area-overlap.patch) |
 | 0281 | Low | [Fix diameter overlap for full-sky caps](reports/0281-fix-full-sky-diameter-overlap.md) | [patch](patches/0281-fix-full-sky-diameter-overlap.patch) |
+| 0282 | Medium | [Reject antipodal endpoints in great-circle intersections](reports/0282-reject-antipodal-great-circle-endpoints.md) | [patch](patches/0282-reject-antipodal-great-circle-endpoints.patch) |
 </details>
