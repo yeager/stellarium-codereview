@@ -437,3 +437,4 @@ patches/0436-bound-hyperbolic-eccentric-anomaly-iterations.patch
 patches/0437-reload-restored-meteor-shower-catalog.patch
 patches/0438-abort-hips-properties-replies.patch
 patches/0439-reject-stale-ip-location-results.patch
+patches/0440-finish-help-update-errors.patch

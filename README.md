@@ -501,3 +501,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0437 | Medium | [Reload restored Meteor Showers catalogs](reports/0437-reload-restored-meteor-shower-catalog.md) | [patch](patches/0437-reload-restored-meteor-shower-catalog.patch) |
 | 0438 | Medium | [Abort HiPS properties requests on survey deletion](reports/0438-abort-hips-properties-replies.md) | [patch](patches/0438-abort-hips-properties-replies.patch) |
 | 0439 | Medium | [Reject stale automatic location results](reports/0439-reject-stale-ip-location-results.md) | [patch](patches/0439-reject-stale-ip-location-results.patch) |
+| 0440 | Medium | [Finish failed Help update checks](reports/0440-finish-help-update-errors.md) | [patch](patches/0440-finish-help-update-errors.patch) |

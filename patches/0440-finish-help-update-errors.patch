@@ -1,0 +1,14 @@
+--- a/src/gui/HelpDialog.cpp
++++ b/src/gui/HelpDialog.cpp
+@@ -213,7 +213,11 @@
+ 	catch (std::runtime_error &e)
+ 	{
+ 		qDebug() << "Answer format is wrong! Error: " << e.what();
++		reply->deleteLater();
++		downloadReply = nullptr;
++		updateState = HelpDialog::DownloadError;
+ 		message = q_("Cannot check updates...");
++		emit checkUpdatesComplete();
+ 		return;
+ 	}
+ 

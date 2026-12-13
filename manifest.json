@@ -5358,6 +5358,16 @@
         "src/gui/LocationDialog.cpp",
         "src/tests/testLocationLookupContext.cpp"
       ]
+    },
+    {
+      "id": "0440",
+      "title": "Finish failed Help update checks",
+      "patch": "patches/0440-finish-help-update-errors.patch",
+      "report": "reports/0440-finish-help-update-errors.md",
+      "sha256": "92177801a41593391fe4fce7d54596eff123ed21d98f99e851490139f0402aff",
+      "files": [
+        "src/gui/HelpDialog.cpp"
+      ]
     }
   ]
 }
