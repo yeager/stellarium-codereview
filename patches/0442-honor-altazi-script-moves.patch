@@ -1,0 +1,32 @@
+--- a/src/scripting/StelMainScriptAPI.cpp
++++ b/src/scripting/StelMainScriptAPI.cpp
+@@ -1545,7 +1545,15 @@
+ 	else
+ 		aimUp=Vec3d(0., 0., 1.);
+ 
+-	mvmgr->moveToAltAzi(aim, aimUp, duration);
++	if (mountMode==StelMovementMgr::MountAltAzimuthal)
++		mvmgr->moveToAltAzi(aim, aimUp, duration);
++	else
++	{
++		StelCore* core = StelApp::getInstance().getCore();
++		mvmgr->moveToJ2000(
++			core->altAzToJ2000(aim, StelCore::RefractionOff),
++			core->altAzToJ2000(aimUp, StelCore::RefractionOff), duration);
++	}
+ }
+ 
+ void StelMainScriptAPI::moveToRaDec(const QString& ra, const QString& dec, float duration)
+--- a/src/scripting/StelMainScriptAPI.hpp
++++ b/src/scripting/StelMainScriptAPI.hpp
+@@ -447,7 +447,9 @@
+ 	static void moveToSelectedObject(float duration=1.f, float shift=0.f);
+ 
+ 	//! move the current viewing direction to some specified altitude and azimuth.
+-	//! The move will run in AltAz coordinates. This will look different from moveToRaDec() when timelapse is fast.
++	//! In AltAz mount mode, the move runs in AltAz coordinates.
++	//! In other mount modes, the target is converted to J2000 at call time.
++	//! This can look different from moveToRaDec() when timelapse is fast.
+ 	//! angles may be specified in a format recognised by StelUtils::getDecAngle()
+ 	//! @param alt the altitude angle
+ 	//! @param azi the azimuth angle

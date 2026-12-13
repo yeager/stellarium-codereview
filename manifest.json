@@ -5378,6 +5378,17 @@
       "files": [
         "src/CLIProcessor.cpp"
       ]
+    },
+    {
+      "id": "0442",
+      "title": "Honor AltAz script moves in other mount modes",
+      "patch": "patches/0442-honor-altazi-script-moves.patch",
+      "report": "reports/0442-honor-altazi-script-moves.md",
+      "sha256": "083e48896adfb335bfe1893ec0024a1b9a259294d7e6f60c4d6fe78cdc490795",
+      "files": [
+        "src/scripting/StelMainScriptAPI.cpp",
+        "src/scripting/StelMainScriptAPI.hpp"
+      ]
     }
   ]
 }

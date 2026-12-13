@@ -503,3 +503,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0439 | Medium | [Reject stale automatic location results](reports/0439-reject-stale-ip-location-results.md) | [patch](patches/0439-reject-stale-ip-location-results.patch) |
 | 0440 | Medium | [Finish failed Help update checks](reports/0440-finish-help-update-errors.md) | [patch](patches/0440-finish-help-update-errors.patch) |
 | 0441 | Medium | [Reject out-of-range CLI longitude](reports/0441-reject-out-of-range-cli-longitude.md) | [patch](patches/0441-reject-out-of-range-cli-longitude.patch) |
+| 0442 | Medium | [Honor AltAz script moves in other mount modes](reports/0442-honor-altazi-script-moves.md) | [patch](patches/0442-honor-altazi-script-moves.patch) |

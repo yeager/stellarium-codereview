@@ -439,3 +439,4 @@ patches/0438-abort-hips-properties-replies.patch
 patches/0439-reject-stale-ip-location-results.patch
 patches/0440-finish-help-update-errors.patch
 patches/0441-reject-out-of-range-cli-longitude.patch
+patches/0442-honor-altazi-script-moves.patch
