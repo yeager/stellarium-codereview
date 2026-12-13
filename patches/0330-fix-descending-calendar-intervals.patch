@@ -1,0 +1,37 @@
+diff --git a/plugins/Calendars/src/Calendar.cpp b/plugins/Calendars/src/Calendar.cpp
+index e399b51..218b05f 100644
+--- a/plugins/Calendars/src/Calendar.cpp
++++ b/plugins/Calendars/src/Calendar.cpp
+@@ -58,6 +58,8 @@ double Calendar::modInterval(double x, double a, double b)
+ int Calendar::modInterval(int x, int a, int b)
+ {
+ 	if (a==b) return x;
++	if (a>b)
++		return a-StelUtils::imod(a-x, a-b);
+ 	return a + StelUtils::imod(x-a, b-a);
+ }
+ 
+diff --git a/plugins/Calendars/src/test/testCalendars.cpp b/plugins/Calendars/src/test/testCalendars.cpp
+index 93e7e09..e43b676 100644
+--- a/plugins/Calendars/src/test/testCalendars.cpp
++++ b/plugins/Calendars/src/test/testCalendars.cpp
+@@ -1029,6 +1029,19 @@ void TestCalendars::testFrenchRevolution()
+ 
+ void TestCalendars::testMesoamerican()
+ {
++	const int cycleDate = 764652;
++	const QVector<int> haab = MayaHaabCalendar::mayanHaabFromFixed(cycleDate);
++	const QVector<int> tzolkin = MayaTzolkinCalendar::mayanTzolkinFromFixed(cycleDate);
++	const QVector<int> xihuitl = AztecXihuitlCalendar::aztecXihuitlFromFixed(cycleDate);
++	const QVector<int> tonalpohualli = AztecTonalpohualliCalendar::aztecTonalpohualliFromFixed(cycleDate);
++	QCOMPARE(MayaHaabCalendar::mayanHaabOnOrBefore(haab, cycleDate+1), cycleDate);
++	QCOMPARE(MayaTzolkinCalendar::mayanTzolkinOnOrBefore(tzolkin, cycleDate+1), cycleDate);
++	QCOMPARE(AztecXihuitlCalendar::aztecXihuitlOnOrBefore(xihuitl, cycleDate+1), cycleDate);
++	QCOMPARE(AztecTonalpohualliCalendar::aztecTonalpohualliOnOrBefore(tonalpohualli, cycleDate+1), cycleDate);
++	QCOMPARE(MayaHaabCalendar::mayanCalendarRoundOnOrBefore(haab, tzolkin, cycleDate+1), cycleDate);
++	QCOMPARE(AztecXihuitlCalendar::aztecXihuitlTonalpohualliOnOrBefore(xihuitl, tonalpohualli, cycleDate+1), cycleDate);
++	QCOMPARE(Calendar::modInterval(-1137363, cycleDate+1, cycleDate+1-365), cycleDate);
++
+ 	QVERIFY2(GregorianCalendar::fixedFromGregorian({-3113, 8, 11}) == JulianCalendar::fixedFromJulian({-3114, 9, 6}),
+ 		 qPrintable(QString("fixedFromGregorian %1 vs fixedFromJulian %2")
+ 			    .arg(GregorianCalendar::fixedFromGregorian({-3113, 8, 11}))

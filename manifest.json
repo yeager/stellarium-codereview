@@ -3999,6 +3999,17 @@
         "plugins/TextUserInterface/src/TuiNodeBool.cpp",
         "plugins/TextUserInterface/src/test/testTuiNodeBool.cpp"
       ]
+    },
+    {
+      "id": "0330",
+      "title": "Handle descending calendar intervals",
+      "patch": "patches/0330-fix-descending-calendar-intervals.patch",
+      "report": "reports/0330-fix-descending-calendar-intervals.md",
+      "sha256": "9663a30b0d12b93e3fd31550e6b456ec152f2566364a78747afd4066d107c4a8",
+      "files": [
+        "plugins/Calendars/src/Calendar.cpp",
+        "plugins/Calendars/src/test/testCalendars.cpp"
+      ]
     }
   ]
 }
