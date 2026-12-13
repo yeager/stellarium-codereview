@@ -728,3 +728,12 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testTelescopeControl_Alpaca
 "$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca" validatesAlpacaResponseEnvelope
 "$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca"
 ```
+
+
+For atomic satellite source parsing, build and run the Satellites test suite:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testSatellites stellarium
+"$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites" testParseDataFileResult
+"$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites"
+```

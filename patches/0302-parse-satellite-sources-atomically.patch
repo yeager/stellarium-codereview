@@ -1,0 +1,55 @@
+diff --git a/plugins/Satellites/src/Satellites.cpp b/plugins/Satellites/src/Satellites.cpp
+index 616972e..9ef0ab8 100644
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -3126,6 +3126,9 @@ void Satellites::updateSatellites(TleDataHash& newTleSets)
+ 
+ bool Satellites::parseDataFile(QFile& openFile, TleDataHash& tleList, bool addFlagValue, const QString &tleURL)
+ {
++	// Parse into a temporary collection so a malformed source cannot partially
++	// update the caller's data when the parser reports failure.
++	TleDataHash parsedData;
+ 	const QString line = openFile.readLine();
+ 	if (line.contains("invalid query", Qt::CaseInsensitive) || line.contains("error", Qt::CaseInsensitive))
+ 	{
+@@ -3139,12 +3142,22 @@ bool Satellites::parseDataFile(QFile& openFile, TleDataHash& tleList, bool addFl
+ 	{
+ 		// Two rather long names from the CSV header are present,
+ 		// we must be handling a CSV file rather than TLE.
+-		return parseCsvFile(openFile, firstLineEntries, tleList, addFlagValue, tleURL);
++		if (!parseCsvFile(openFile, firstLineEntries, parsedData, addFlagValue, tleURL))
++			return false;
++		tleList.reserve(tleList.size() + parsedData.size());
++		for (auto it = parsedData.cbegin(); it != parsedData.cend(); ++it)
++			mergeTleData(tleList, it.value());
++		return true;
+ 	}
+ 	// If rewinding fails, the remaining lines may still contain
+ 	// complete TLE sets, so don't check its return value.
+ 	openFile.seek(0);
+-	return parseTleFile(openFile, tleList, addFlagValue, tleURL);
++	if (!parseTleFile(openFile, parsedData, addFlagValue, tleURL))
++		return false;
++	tleList.reserve(tleList.size() + parsedData.size());
++	for (auto it = parsedData.cbegin(); it != parsedData.cend(); ++it)
++		mergeTleData(tleList, it.value());
++	return true;
+ }
+ 
+ bool Satellites::parseTleFile(QFile& openFile, TleDataHash& tleList, bool addFlagValue, const QString &tleURL)
+diff --git a/plugins/Satellites/src/test/testSatellites.cpp b/plugins/Satellites/src/test/testSatellites.cpp
+index e119649..c19c8dd 100644
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -249,6 +249,11 @@ void TestSatellites::testParseDataFileResult_data()
+     QTest::newRow("duplicate CSV") << (csvHeader +
+         "SATELLITE,1974-089A,2026-01-01T00:00:00.000000,12.53641440,0.0012122,"
+         "101.7770,337.7317,318.4445,104.4962,0,U,7530,999,6562,0,0,0\n") << true;
++    QTest::newRow("valid CSV row followed by malformed row") << (csvHeader +
++        "SATELLITE A,1974-089A,2026-01-01T00:00:00.000000,12.53641440,0.0012122,"
++        "101.7770,337.7317,318.4445,104.4962,0,U,7531,999,6562,0,0,0\n"
++        "SATELLITE B,1974-089B,2026-01-01T00:00:00.000000,invalid,0.0012122,"
++        "101.7770,337.7317,318.4445,104.4962,0,U,7532,999,6562,0,0,0\n") << false;
+     QTest::newRow("truncated CSV record") << (csvHeader +
+         "SATELLITE A,1974-089A,2026-01-01T00:00:00.000000,12.53641440,0.0012122,"
+         "101.7770,337.7317,318.4445,104.4962,0,U,7530,999,6562,0,0,0\n"

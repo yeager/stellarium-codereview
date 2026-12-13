@@ -299,3 +299,4 @@ patches/0298-bound-satellite-orbit-settings.patch
 patches/0299-finalize-failed-satellite-import-downloads.patch
 patches/0300-validate-custom-spheric-mirror-grid.patch
 patches/0301-validate-alpaca-response-fields.patch
+patches/0302-parse-satellite-sources-atomically.patch

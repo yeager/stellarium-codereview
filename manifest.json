@@ -3662,6 +3662,17 @@
         "plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp",
         "plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp"
       ]
+    },
+    {
+      "id": "0302",
+      "title": "Parse satellite sources atomically",
+      "patch": "patches/0302-parse-satellite-sources-atomically.patch",
+      "report": "reports/0302-parse-satellite-sources-atomically.md",
+      "sha256": "dbf1b4d1816a1670616b86d54f0adda6a167f828cef212ad9b3794a16a38def1",
+      "files": [
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.cpp"
+      ]
     }
   ]
 }

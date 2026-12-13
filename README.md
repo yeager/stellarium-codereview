@@ -362,4 +362,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0299 | Medium | [Finalize failed satellite import downloads](reports/0299-finalize-failed-satellite-import-downloads.md) | [patch](patches/0299-finalize-failed-satellite-import-downloads.patch) |
 | 0300 | Medium | [Validate custom spheric-mirror grids](reports/0300-validate-custom-spheric-mirror-grid.md) | [patch](patches/0300-validate-custom-spheric-mirror-grid.patch) |
 | 0301 | Medium | [Validate Alpaca response fields](reports/0301-validate-alpaca-response-fields.md) | [patch](patches/0301-validate-alpaca-response-fields.patch) |
+| 0302 | Medium | [Parse satellite sources atomically](reports/0302-parse-satellite-sources-atomically.md) | [patch](patches/0302-parse-satellite-sources-atomically.patch) |
 </details>
