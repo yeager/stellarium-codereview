@@ -5062,6 +5062,19 @@
         "src/tests/testStelSkyCultureSkyPartition.cpp",
         "src/tests/testStelSkyCultureSkyPartition.hpp"
       ]
+    },
+    {
+      "id": "0416",
+      "title": "Apply the south-azimuth reference once",
+      "patch": "patches/0416-apply-south-azimuth-reference-once.patch",
+      "report": "reports/0416-apply-south-azimuth-reference-once.md",
+      "sha256": "f0645020a94f33b2eb61c60ef1526a11c8f9763edbe9de3e31acdd6acc551b0d",
+      "files": [
+        "plugins/ArchaeoLines/src/ArchaeoLines.cpp",
+        "src/core/LocationCoordinateParser.hpp",
+        "src/core/StelLocation.cpp",
+        "src/tests/testLocationDistance.cpp"
+      ]
     }
   ]
 }

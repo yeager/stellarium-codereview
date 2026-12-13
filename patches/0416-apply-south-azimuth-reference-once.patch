@@ -1,0 +1,128 @@
+diff --git a/plugins/ArchaeoLines/src/ArchaeoLines.cpp b/plugins/ArchaeoLines/src/ArchaeoLines.cpp
+index 0a8b10e..fa7fcf6 100644
+--- a/plugins/ArchaeoLines/src/ArchaeoLines.cpp
++++ b/plugins/ArchaeoLines/src/ArchaeoLines.cpp
+@@ -556,7 +556,6 @@ void ArchaeoLines::restoreDefaultSettings()
+ 
+ void ArchaeoLines::loadSettings()
+ {
+-	const bool azFromSouth=StelApp::getInstance().getFlagSouthAzimuthUsage();
+ 	setLineWidth(conf->value("ArchaeoLines/line_thickness", 1).toInt());
+ 	setEquinoxColor(                Vec3f(conf->value("ArchaeoLines/color_equinox",                    "1.00,1.00,0.50").toString()));
+ 	setSolsticesColor(              Vec3f(conf->value("ArchaeoLines/color_solstices",                  "1.00,0.15,0.15").toString()));
+@@ -587,10 +586,8 @@ void ArchaeoLines::loadSettings()
+ 	setGeographicLocation2Latitude( conf->value("ArchaeoLines/geographic_location_2_latitude",   31.778087).toDouble());
+ 	StelLocation loc=core->getCurrentLocation();
+ 	double azi=loc.getAzimuthForLocation(geographicLocation1Longitude, geographicLocation1Latitude);
+-	if (azFromSouth) azi+=180.0;
+ 	geographicLocation1Line->setDefiningAngle(azi);
+ 	azi = loc.getAzimuthForLocation(geographicLocation2Longitude, geographicLocation2Latitude);
+-	if (azFromSouth) azi+=180.0;
+ 	geographicLocation2Line->setDefiningAngle(azi);
+ 	setGeographicLocation1Name(conf->value("ArchaeoLines/geographic_location_1_name", "Makkah (Qibla)").toString());
+ 	setGeographicLocation2Name(conf->value("ArchaeoLines/geographic_location_2_name", "Jerusalem").toString());
+@@ -918,8 +915,6 @@ void ArchaeoLines::setGeographicLocation1Longitude(double lng)
+ 	geographicLocation1Longitude=lng;
+ 	StelLocation loc=core->getCurrentLocation();
+ 	double az=loc.getAzimuthForLocation(geographicLocation1Longitude, geographicLocation1Latitude);
+-	if (StelApp::getInstance().getFlagSouthAzimuthUsage())
+-		az+=180.0;
+ 	geographicLocation1Line->setDefiningAngle(az);
+ 	emit geographicLocation1Changed();
+ }
+@@ -929,8 +924,6 @@ void ArchaeoLines::setGeographicLocation1Latitude(double lat)
+ 	geographicLocation1Latitude=lat;
+ 	StelLocation loc=core->getCurrentLocation();
+ 	double az=loc.getAzimuthForLocation(geographicLocation1Longitude, geographicLocation1Latitude);
+-	if (StelApp::getInstance().getFlagSouthAzimuthUsage())
+-		az+=180.0;
+ 	geographicLocation1Line->setDefiningAngle(az);
+ 	emit geographicLocation1Changed();
+ }
+@@ -951,8 +944,6 @@ void ArchaeoLines::setGeographicLocation2Longitude(double lng)
+ 	geographicLocation2Longitude=lng;
+ 	StelLocation loc=core->getCurrentLocation();
+ 	double az=loc.getAzimuthForLocation(geographicLocation2Longitude, geographicLocation2Latitude);
+-	if (StelApp::getInstance().getFlagSouthAzimuthUsage())
+-		az+=180.0;
+ 	geographicLocation2Line->setDefiningAngle(az);
+ 	emit geographicLocation2Changed();
+ }
+@@ -962,8 +953,6 @@ void ArchaeoLines::setGeographicLocation2Latitude(double lat)
+ 	geographicLocation2Latitude=lat;
+ 	StelLocation loc=core->getCurrentLocation();
+ 	double az=loc.getAzimuthForLocation(geographicLocation2Longitude, geographicLocation2Latitude);
+-	if (StelApp::getInstance().getFlagSouthAzimuthUsage())
+-		az+=180.0;
+ 	geographicLocation2Line->setDefiningAngle(az);
+ 	emit geographicLocation2Changed();
+ }
+diff --git a/src/core/LocationCoordinateParser.hpp b/src/core/LocationCoordinateParser.hpp
+index cce6f3d..81400ff 100644
+--- a/src/core/LocationCoordinateParser.hpp
++++ b/src/core/LocationCoordinateParser.hpp
+@@ -14,6 +14,23 @@
+ 
+ namespace StelLocationCoordinates
+ {
++inline double azimuthForLocation(double longObs, double latObs, double longTarget, double latTarget, bool fromSouth)
++{
++	constexpr double pi = 3.14159265358979323846;
++	longObs *= pi / 180.0;
++	latObs *= pi / 180.0;
++	longTarget *= pi / 180.0;
++	latTarget *= pi / 180.0;
++
++	double azimuth = std::atan2(std::sin(longTarget - longObs),
++	                            std::cos(latObs) * std::tan(latTarget) - std::sin(latObs) * std::cos(longTarget - longObs));
++	if (fromSouth)
++		azimuth += pi;
++	const double degrees = azimuth * 180.0 / pi;
++	const double normalized = std::fmod(degrees, 360.0);
++	return normalized < 0.0 ? normalized + 360.0 : normalized;
++}
++
+ inline bool isValidGeographicCoordinates(double latitude, double longitude)
+ {
+ 	return std::isfinite(latitude) && std::isfinite(longitude) &&
+diff --git a/src/core/StelLocation.cpp b/src/core/StelLocation.cpp
+index 3ecbb62..0cd3b0b 100644
+--- a/src/core/StelLocation.cpp
++++ b/src/core/StelLocation.cpp
+@@ -335,15 +335,8 @@ double StelLocation::distanceKm(const double otherLong, const double otherLat) c
+ 
+ double StelLocation::getAzimuthForLocation(double longObs, double latObs, double longTarget, double latTarget)
+ {
+-	longObs    *= M_PI_180;
+-	latObs     *= M_PI_180;
+-	longTarget *= M_PI_180;
+-	latTarget  *= M_PI_180;
+-
+-	double az = atan2(sin(longTarget-longObs), cos(latObs)*tan(latTarget)-sin(latObs)*cos(longTarget-longObs));
+-	if (StelApp::getInstance().getFlagSouthAzimuthUsage())
+-		az += M_PI;
+-	return StelUtils::fmodpos(M_180_PI * az, 360.0);
++	return StelLocationCoordinates::azimuthForLocation(longObs, latObs, longTarget, latTarget,
++	                                                     StelApp::getInstance().getFlagSouthAzimuthUsage());
+ }
+ 
+ double StelLocation::getAzimuthForLocation(double longTarget, double latTarget) const
+diff --git a/src/tests/testLocationDistance.cpp b/src/tests/testLocationDistance.cpp
+index cd5b87e..19d2a41 100644
+--- a/src/tests/testLocationDistance.cpp
++++ b/src/tests/testLocationDistance.cpp
+@@ -57,6 +57,14 @@ private slots:
+ 		QVERIFY(std::abs(nearby - 0.000377f) < 0.00001f);
+ 	}
+ 
++	void azimuthReferenceIsAppliedWhenBearingIsComputed()
++	{
++		const double northAzimuth = StelLocationCoordinates::azimuthForLocation(0.0, 0.0, 1.0, 0.0, false);
++		const double southAzimuth = StelLocationCoordinates::azimuthForLocation(0.0, 0.0, 1.0, 0.0, true);
++		QVERIFY(std::abs(northAzimuth - 90.0) < 1e-12);
++		QVERIFY(std::abs(southAzimuth - 270.0) < 1e-12);
++	}
++
+ 	void identicalCoordinatesHaveZeroDistance()
+ 	{
+ 		const float distance = StelLocation::distanceDegrees(144.38f, -88.92f, 144.38f, -88.92f);

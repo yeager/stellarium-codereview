@@ -413,3 +413,4 @@ patches/0412-reject-nonpositive-ccd-binning.patch
 patches/0413-defer-video-resize-until-metadata.patch
 patches/0414-scale-pulsar-proper-motion-correctly.patch
 patches/0415-guard-invalid-sky-culture-partitions.patch
+patches/0416-apply-south-azimuth-reference-once.patch
