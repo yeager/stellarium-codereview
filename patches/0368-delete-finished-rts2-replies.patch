@@ -1,0 +1,89 @@
+diff --git a/plugins/TelescopeControl/src/Rts2/CMakeLists.txt b/plugins/TelescopeControl/src/Rts2/CMakeLists.txt
+index 795017e..a17e2a1 100644
+--- a/plugins/TelescopeControl/src/Rts2/CMakeLists.txt
++++ b/plugins/TelescopeControl/src/Rts2/CMakeLists.txt
+@@ -19,7 +19,7 @@ SET_TARGET_PROPERTIES(TelescopeControl_Rts2 PROPERTIES FOLDER "plugins/Telescope
+ IF(ENABLE_TESTING)
+     FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
+     add_executable(testRts2Response test/testRts2Response.cpp)
+-    target_link_libraries(testRts2Response Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++    target_link_libraries(testRts2Response Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Network Qt${QT_VERSION_MAJOR}::Test)
+     add_dependencies(buildTests testRts2Response)
+     add_test(testRts2Response testRts2Response)
+     SET_TARGET_PROPERTIES(testRts2Response PROPERTIES FOLDER "plugins/TelescopeControl/test")
+diff --git a/plugins/TelescopeControl/src/Rts2/Rts2Response.hpp b/plugins/TelescopeControl/src/Rts2/Rts2Response.hpp
+index f08f75e..6b1a66d 100644
+--- a/plugins/TelescopeControl/src/Rts2/Rts2Response.hpp
++++ b/plugins/TelescopeControl/src/Rts2/Rts2Response.hpp
+@@ -3,10 +3,17 @@
+ 
+ #include <QJsonDocument>
+ #include <QJsonObject>
++#include <QNetworkReply>
+ #include <cmath>
+ 
+ namespace Rts2
+ {
++inline void scheduleReplyDeletion(QNetworkReply* reply)
++{
++	if (reply)
++		reply->deleteLater();
++}
++
+ inline bool parseCoordinates(const QJsonDocument& document, double& raDegrees, double& decDegrees)
+ {
+ 	if (!document.isObject())
+diff --git a/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp b/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp
+index 944469c..59e7040 100644
+--- a/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp
++++ b/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp
+@@ -112,6 +112,7 @@ void TelescopeClientJsonRts2::refreshTimer()
+ 
+ void TelescopeClientJsonRts2::replyFinished(QNetworkReply *reply)
+ {
++	Rts2::scheduleReplyDeletion(reply);
+ 	if (reply->error() != QNetworkReply::NoError)
+ 	{
+ 		if (reply->url().path().endsWith("/api/cmd") && reply->error() == QNetworkReply::ProtocolInvalidOperationError)
+diff --git a/plugins/TelescopeControl/src/Rts2/test/testRts2Response.cpp b/plugins/TelescopeControl/src/Rts2/test/testRts2Response.cpp
+index cbbc154..080b810 100644
+--- a/plugins/TelescopeControl/src/Rts2/test/testRts2Response.cpp
++++ b/plugins/TelescopeControl/src/Rts2/test/testRts2Response.cpp
+@@ -1,6 +1,21 @@
+ #include "../Rts2Response.hpp"
+ 
+ #include <QtTest>
++#include <QEvent>
++#include <QPointer>
++
++class FinishedReply : public QNetworkReply
++{
++public:
++	explicit FinishedReply(QObject* parent = nullptr) : QNetworkReply(parent)
++	{
++		setFinished(true);
++	}
++	void abort() override {}
++
++protected:
++	qint64 readData(char*, qint64) override { return -1; }
++};
+ 
+ class TestRts2Response : public QObject
+ {
+@@ -36,6 +51,15 @@ private slots:
+ 			QCOMPARE(dec, 2.);
+ 		}
+ 	}
++
++	void schedulesFinishedReplyDeletion()
++	{
++		QPointer<FinishedReply> guard(new FinishedReply);
++		QNetworkReply* reply = guard.data();
++		Rts2::scheduleReplyDeletion(reply);
++		QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
++		QVERIFY(guard.isNull());
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestRts2Response)

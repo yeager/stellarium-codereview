@@ -4460,6 +4460,19 @@
         "plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp",
         "plugins/TelescopeControl/src/Rts2/test/testRts2Response.cpp"
       ]
+    },
+    {
+      "id": "0368",
+      "title": "Delete finished RTS2 replies",
+      "patch": "patches/0368-delete-finished-rts2-replies.patch",
+      "report": "reports/0368-delete-finished-rts2-replies.md",
+      "sha256": "900ce37666b6625d192d40a5e18e7aa41c51409eccf4687ce3a7f11736382fb0",
+      "files": [
+        "plugins/TelescopeControl/src/Rts2/CMakeLists.txt",
+        "plugins/TelescopeControl/src/Rts2/Rts2Response.hpp",
+        "plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp",
+        "plugins/TelescopeControl/src/Rts2/test/testRts2Response.cpp"
+      ]
     }
   ]
 }
