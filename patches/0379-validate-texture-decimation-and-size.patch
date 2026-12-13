@@ -1,0 +1,149 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 19c73b7..c7b3ae4 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1580,6 +1580,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testNetworkReplyCleanup testNetworkReplyCleanup)
+      SET_TARGET_PROPERTIES(testNetworkReplyCleanup PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testTextureDimensions tests/testTextureDimensions.cpp)
++     TARGET_LINK_LIBRARIES(testTextureDimensions Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testTextureDimensions)
++     ADD_TEST(testTextureDimensions testTextureDimensions)
++     SET_TARGET_PROPERTIES(testTextureDimensions PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testPrecession_SRCS
+           tests/testPrecession.hpp
+           tests/testPrecession.cpp
+diff --git a/src/core/StelSkyLayerMgr.cpp b/src/core/StelSkyLayerMgr.cpp
+index 37590fa..09eaa5a 100644
+--- a/src/core/StelSkyLayerMgr.cpp
++++ b/src/core/StelSkyLayerMgr.cpp
+@@ -62,7 +62,12 @@ double StelSkyLayerMgr::getCallOrder(StelModuleActionName actionName) const
+ void StelSkyLayerMgr::init()
+ {
+ 	QSettings* conf = StelApp::getInstance().getSettings();
+-	const int decimation=conf->value("astro/nebula_texture_decimation", 1).toInt();
++	int decimation=conf->value("astro/nebula_texture_decimation", 1).toInt();
++	if (decimation < 1)
++	{
++		qWarning() << "Invalid nebula texture decimation; using 1 instead:" << decimation;
++		decimation = 1;
++	}
+ 	loadCollection(decimation);
+ 
+ 	conf->beginGroup("skylayers");
+diff --git a/src/core/StelTexture.cpp b/src/core/StelTexture.cpp
+index 87900fb..6864446 100644
+--- a/src/core/StelTexture.cpp
++++ b/src/core/StelTexture.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "StelTexture.hpp"
++#include "TextureDimensions.hpp"
+ #include "StelTextureMgr.hpp"
+ #include "StelApp.hpp"
+ #include "StelUtils.hpp"
+@@ -386,8 +387,10 @@ QByteArray StelTexture::convertToGLFormat(QImage image, GLint& format, GLint& ty
+ {
+ 	QByteArray ret;
+ 	const auto glInfo = StelMainView::getInstance().getGLInformation();
+-	width = std::min(image.width()/decimate, glInfo.maxTextureSize);
+-	height = std::min(image.height()/decimate, glInfo.maxTextureSize);
++	const QSize textureSize = TextureDimensions::decimatedSize(image.width(), image.height(), decimate, glInfo.maxTextureSize);
++	width = textureSize.width();
++	height = textureSize.height();
++	decimate = decimate > 0 ? decimate : 1;
+ 
+ #ifndef NDEBUG
+ 	if (decimate>1)
+diff --git a/src/core/StelTexture.hpp b/src/core/StelTexture.hpp
+index 9413612..e7a15c5 100644
+--- a/src/core/StelTexture.hpp
++++ b/src/core/StelTexture.hpp
+@@ -63,7 +63,7 @@ public:
+ 		constexpr Params& enableMipmapFilter() { filterMipmaps = true; return *this; }
+ 		constexpr Params& setFiltering(GLint newFiltering) { filtering = newFiltering; return *this; }
+ 		constexpr Params& setWrapMode(GLint newWrapMode) { wrapMode = newWrapMode; return *this; }
+-		constexpr Params& setDecimation(int newDecim) { decimation = newDecim; return *this; }
++		constexpr Params& setDecimation(int newDecim) { decimation = newDecim > 0 ? newDecim : 1; return *this; }
+ 		constexpr Params& disallowHttp2() { allowHttp2 = false; return *this; }
+ 		constexpr Params& useLinearSRGB() { colorSpace = ColorSpace::LinearSRGB; return *this; }
+ 
+diff --git a/src/core/TextureDimensions.hpp b/src/core/TextureDimensions.hpp
+new file mode 100644
+index 0000000..5207c64
+--- /dev/null
++++ b/src/core/TextureDimensions.hpp
+@@ -0,0 +1,26 @@
++#ifndef TEXTUREDIMENSIONS_HPP
++#define TEXTUREDIMENSIONS_HPP
++
++#include <QSize>
++
++#include <algorithm>
++
++namespace TextureDimensions
++{
++inline QSize decimatedSize(int width, int height, int decimation, int maximumSize)
++{
++	if (width <= 0 || height <= 0 || maximumSize <= 0)
++		return QSize();
++	const int safeDecimation = decimation > 0 ? decimation : 1;
++	QSize result(std::max(1, width / safeDecimation), std::max(1, height / safeDecimation));
++	if (result.width() > maximumSize || result.height() > maximumSize)
++	{
++		result = result.scaled(maximumSize, maximumSize, Qt::KeepAspectRatio);
++		result.setWidth(std::max(1, result.width()));
++		result.setHeight(std::max(1, result.height()));
++	}
++	return result;
++}
++}
++
++#endif // TEXTUREDIMENSIONS_HPP
+diff --git a/src/tests/testTextureDimensions.cpp b/src/tests/testTextureDimensions.cpp
+new file mode 100644
+index 0000000..73558c3
+--- /dev/null
++++ b/src/tests/testTextureDimensions.cpp
+@@ -0,0 +1,38 @@
++#include "core/TextureDimensions.hpp"
++
++#include <QtTest>
++
++class TestTextureDimensions : public QObject
++{
++	Q_OBJECT
++private slots:
++	void appliesPositiveDecimation();
++	void rejectsNonpositiveDecimation();
++	void keepsDimensionsNonzeroForLargeDecimation();
++	void preservesAspectRatioAtMaximumSize();
++};
++
++void TestTextureDimensions::appliesPositiveDecimation()
++{
++	QCOMPARE(TextureDimensions::decimatedSize(2048, 1024, 2, 4096), QSize(1024, 512));
++}
++
++void TestTextureDimensions::rejectsNonpositiveDecimation()
++{
++	QCOMPARE(TextureDimensions::decimatedSize(2048, 1024, 0, 4096), QSize(2048, 1024));
++	QCOMPARE(TextureDimensions::decimatedSize(2048, 1024, -3, 4096), QSize(2048, 1024));
++}
++
++void TestTextureDimensions::keepsDimensionsNonzeroForLargeDecimation()
++{
++	QCOMPARE(TextureDimensions::decimatedSize(8, 4, 100, 4096), QSize(1, 1));
++}
++
++void TestTextureDimensions::preservesAspectRatioAtMaximumSize()
++{
++	QCOMPARE(TextureDimensions::decimatedSize(8192, 4096, 1, 4096), QSize(4096, 2048));
++	QCOMPARE(TextureDimensions::decimatedSize(10000, 1, 1, 4096), QSize(4096, 1));
++}
++
++QTEST_GUILESS_MAIN(TestTextureDimensions)
++#include "testTextureDimensions.moc"

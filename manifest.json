@@ -4588,6 +4588,21 @@
         "src/core/CLIDate.hpp",
         "src/tests/testCLIDate.cpp"
       ]
+    },
+    {
+      "id": "0379",
+      "title": "Validate texture decimation and output dimensions",
+      "patch": "patches/0379-validate-texture-decimation-and-size.patch",
+      "report": "reports/0379-validate-texture-decimation-and-size.md",
+      "sha256": "2e175d5f9edc50cb3f0f43662fc10155079b388a837cb01427594bceee90243d",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelSkyLayerMgr.cpp",
+        "src/core/StelTexture.cpp",
+        "src/core/StelTexture.hpp",
+        "src/core/TextureDimensions.hpp",
+        "src/tests/testTextureDimensions.cpp"
+      ]
     }
   ]
 }
