@@ -432,3 +432,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0368 | Low | [Delete finished RTS2 replies](reports/0368-delete-finished-rts2-replies.md) | [patch](patches/0368-delete-finished-rts2-replies.patch) |
 | 0369 | Medium | [Prevent zero-sized ShowMySky render targets](reports/0369-prevent-zero-atmosphere-target-dimensions.md) | [patch](patches/0369-prevent-zero-atmosphere-target-dimensions.patch) |
 | 0370 | Medium | [Validate NexStar position frames](reports/0370-validate-nexstar-position-frames.md) | [patch](patches/0370-validate-nexstar-position-frames.patch) |
+| 0371 | Low | [Default-construct the RTS2 network manager](reports/0371-default-construct-rts2-network-manager.md) | [patch](patches/0371-default-construct-rts2-network-manager.patch) |

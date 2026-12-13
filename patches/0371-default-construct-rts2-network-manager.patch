@@ -1,0 +1,12 @@
+diff --git a/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp b/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp
+index 59e7040..a699d2b 100644
+--- a/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp
++++ b/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp
+@@ -38,7 +38,6 @@
+ TelescopeClientJsonRts2::TelescopeClientJsonRts2(const QString &name, const QString &params,
+                                                  TelescopeControl::Equinox eq, int slot)
+ 	: TelescopeClient(name, slot)
+-	, networkManager(new QNetworkAccessManager)
+ 	, equinox(eq)
+ 	, baseurl("http://localhost:8889/")
+ 	, telName("")

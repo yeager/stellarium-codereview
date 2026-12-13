@@ -4498,6 +4498,16 @@
         "plugins/TelescopeControl/src/NexStar/NexStarResponse.hpp",
         "plugins/TelescopeControl/src/NexStar/test/testNexStarResponse.cpp"
       ]
+    },
+    {
+      "id": "0371",
+      "title": "Default-construct the RTS2 network manager",
+      "patch": "patches/0371-default-construct-rts2-network-manager.patch",
+      "report": "reports/0371-default-construct-rts2-network-manager.md",
+      "sha256": "651cf2191d0e8219ff711598e4c27e6cb9b578b8d1aacde4a64d893f556b8ac4",
+      "files": [
+        "plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp"
+      ]
     }
   ]
 }
