@@ -510,3 +510,4 @@ patches/0509-guard-empty-script-selection.patch
 patches/0510-reject-stale-aircraft-replies.patch
 patches/0511-hide-unknown-wds-position-angle.patch
 patches/0512-preserve-wut-category-after-retranslation.patch
+patches/0513-reapply-sky-culture-filter-after-list-rebuild.patch

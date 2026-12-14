@@ -1,0 +1,28 @@
+diff --git a/src/gui/ViewDialog.cpp b/src/gui/ViewDialog.cpp
+index 65ab439..884d50c 100644
+--- a/src/gui/ViewDialog.cpp
++++ b/src/gui/ViewDialog.cpp
+@@ -148,6 +148,7 @@ void ViewDialog::retranslate()
+ 		ui->retranslateUi(dialog);
+ 		updateZhrDescription(StelApp::getInstance().getModule("SporadicMeteorMgr")->property("zhr").toInt());
+ 		populateLists();
++		filterSkyCultures();
+ 		ui->skyCultureMapGraphicsView->translatePolygons();
+ 		populateToolTips();
+ 		populatePlanetMagnitudeAlgorithmsList();
+@@ -172,6 +173,7 @@ void ViewDialog::styleChanged(const QString &style)
+ 	if (dialog)
+ 	{
+ 		populateLists();
++		filterSkyCultures();
+ 		populateToolTips();
+ 		populatePlanetMagnitudeAlgorithmsList();
+ 		populatePlanetMagnitudeAlgorithmDescription();
+@@ -2145,6 +2147,7 @@ void ViewDialog::handleVisibleChanged(bool visible)
+ 	// Recompute the sky culture time slider limits and default year
+ 	populateLists();
+ 	initSkyCultureTime();
++	filterSkyCultures();
+ }
+ 
+ void ViewDialog::updateSkyCultureTimeValue(int year)

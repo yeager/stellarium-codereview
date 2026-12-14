@@ -6261,6 +6261,16 @@
         "src/gui/WutCategorySelection.hpp",
         "src/tests/testWutCategorySelection.cpp"
       ]
+    },
+    {
+      "id": "0513",
+      "title": "Reapply sky culture filters after list rebuild",
+      "patch": "patches/0513-reapply-sky-culture-filter-after-list-rebuild.patch",
+      "report": "reports/0513-reapply-sky-culture-filter-after-list-rebuild.md",
+      "sha256": "424b88dbb8c40b4b39dc1d70bd92889f72fee66bc31d674182133535c4e9ba34",
+      "files": [
+        "src/gui/ViewDialog.cpp"
+      ]
     }
   ]
 }
