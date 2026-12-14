@@ -6141,6 +6141,17 @@
         "plugins/OnlineQueries/src/test/testAavsoSelection.cpp"
       ],
       "sha256": "98329fa85adc6b006579ca993dbda9493cad58ea6988f4ebd1354a504c3fc20b"
+    },
+    {
+      "id": "0503",
+      "title": "Reject empty observing-list maps",
+      "patch": "patches/0503-reject-empty-observing-lists.patch",
+      "report": "reports/0503-reject-empty-observing-lists.md",
+      "files": [
+        "src/gui/ObsListJsonParser.hpp",
+        "src/tests/testObsListJsonParser.cpp"
+      ],
+      "sha256": "4dc7b83a300ae281aeb347888ce5c56faad912d1252ba7cf3abb849f74e05904"
     }
   ]
 }

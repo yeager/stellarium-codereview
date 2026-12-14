@@ -1,0 +1,30 @@
+diff --git a/src/gui/ObsListJsonParser.hpp b/src/gui/ObsListJsonParser.hpp
+index 53cb98a..3ffcfe3 100644
+--- a/src/gui/ObsListJsonParser.hpp
++++ b/src/gui/ObsListJsonParser.hpp
+@@ -26,6 +26,11 @@ inline bool parse(const QByteArray& data, QVariantMap& root, QString& error)
+ 			error = QStringLiteral("observingLists is missing or is not an object");
+ 			return false;
+ 		}
++		if (parsedRoot.value(QStringLiteral("observingLists")).toMap().isEmpty())
++		{
++			error = QStringLiteral("observingLists is empty");
++			return false;
++		}
+ 
+ 		root = parsedRoot;
+ 		return true;
+diff --git a/src/tests/testObsListJsonParser.cpp b/src/tests/testObsListJsonParser.cpp
+index 5a068f4..f8da358 100644
+--- a/src/tests/testObsListJsonParser.cpp
++++ b/src/tests/testObsListJsonParser.cpp
+@@ -25,7 +25,8 @@ void TestObsListJsonParser::rejectsMalformedAndUnexpectedDocuments()
+ 		QByteArrayLiteral("{"),
+ 		QByteArrayLiteral("[]"),
+ 		QByteArrayLiteral("{}"),
+-		QByteArrayLiteral(R"({"observingLists":[]})")
++		QByteArrayLiteral(R"({"observingLists":[]})"),
++		QByteArrayLiteral(R"({"observingLists":{}})")
+ 	};
+ 	for (const QByteArray& data : invalid)
+ 	{

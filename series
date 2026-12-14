@@ -500,3 +500,4 @@ patches/0499-time-out-stalled-mpc-imports.patch
 patches/0500-normalize-simbad-query-limits.patch
 patches/0501-reject-invalid-mouse-unprojection.patch
 patches/0502-fallback-to-hip-name-in-online-queries.patch
+patches/0503-reject-empty-observing-lists.patch
