@@ -1,0 +1,136 @@
+--- a/src/core/StelIniParser.cpp
++++ b/src/core/StelIniParser.cpp
+@@ -26,6 +26,42 @@
+ #include <QStringList>
+ #include <QIODevice>
+ #include <QRegularExpression>
++
++namespace
++{
++const QString encodedIniValuePrefix = QStringLiteral("@StelIniBase64:");
++
++QString encodeIniValue(const QVariant &value)
++{
++	const QString text = value.toString();
++	bool needsEncoding = text.startsWith(encodedIniValuePrefix)
++	                     || text.contains(QChar('\n'))
++	                     || text.contains(QChar('\r'));
++	if (!text.isEmpty())
++		needsEncoding = needsEncoding || text.front().isSpace() || text.back().isSpace();
++	for (int i = 1; !needsEncoding && i < text.size(); ++i)
++		needsEncoding = text.at(i) == QChar('#') && text.at(i - 1).isSpace();
++	if (!needsEncoding)
++		return text;
++
++	return encodedIniValuePrefix + QString::fromLatin1(text.toUtf8().toBase64());
++}
++
++QString decodeIniValue(const QString &value)
++{
++	if (!value.startsWith(encodedIniValuePrefix))
++		return value;
++
++	const QByteArray encoded = value.mid(encodedIniValuePrefix.size()).toLatin1();
++	if (encoded.isEmpty())
++		return value;
++	const QByteArray decoded = QByteArray::fromBase64(encoded);
++	if (decoded.toBase64() != encoded)
++		return value;
++
++	return QString::fromUtf8(decoded);
++}
++}
+ 
+ bool readStelIniFile(QIODevice &device, QSettings::SettingsMap &map)
+ {
+@@ -70,6 +106,7 @@
+ 			QString k = keyMatch.captured(1);
+ 			QString v = keyMatch.captured(2);
+ 			v.replace(initialWhiteSpace, "");
++			v = decodeIniValue(v);
+ 			k.replace(appendedWhitespace, "");
+ 
+ 			// keys with no section should have no leading /, so only
+@@ -120,7 +157,7 @@
+ 		if (!match.hasMatch())
+ 		{
+ 			// this is for those keys without a section
+-			outputLine = QString("%1 = %2").arg(it.key(),0-maxKeyWidth).arg(it.value().toString()) + stelEndl;
++			outputLine = QString("%1 = %2").arg(it.key(),0-maxKeyWidth).arg(encodeIniValue(it.value())) + stelEndl;
+ 			if (!writeLine(outputLine))
+ 				return false;
+ 		}
+@@ -146,7 +183,7 @@
+ 				if (!writeLine(outputLine))
+ 					return false;
+ 			}
+-			outputLine = QString("%1 = %2").arg(sectionKey,0-maxKeyWidth).arg(it.value().toString()) + stelEndl;
++			outputLine = QString("%1 = %2").arg(sectionKey,0-maxKeyWidth).arg(encodeIniValue(it.value())) + stelEndl;
+ 			if (!writeLine(outputLine))
+ 				return false;
+ 		}
+--- a/src/tests/testStelIniParser.cpp
++++ b/src/tests/testStelIniParser.cpp
+@@ -81,6 +81,49 @@
+ 	QVERIFY(!writeStelIniFile(buffer, map));
+ }
+ 
++static bool roundTripIniValue(const QString &value, QString *result)
++{
++	QSettings::SettingsMap original;
++	original.insert("key", value);
++	QBuffer buffer;
++	if (!buffer.open(QIODevice::ReadWrite) || !writeStelIniFile(buffer, original) || !buffer.seek(0))
++		return false;
++	QSettings::SettingsMap parsed;
++	if (!readStelIniFile(buffer, parsed) || !parsed.contains("key"))
++		return false;
++	*result = parsed.value("key").toString();
++	return true;
++}
++
++void TestStelIniParser::testRoundTripHashAfterWhitespace()
++{
++	QString result;
++	QVERIFY(roundTripIniValue("value #suffix", &result));
++	QCOMPARE(result, QString("value #suffix"));
++}
++
++void TestStelIniParser::testRoundTripSurroundingWhitespace()
++{
++	QString result;
++	QVERIFY(roundTripIniValue("  value  ", &result));
++	QCOMPARE(result, QString("  value  "));
++}
++
++void TestStelIniParser::testRoundTripLineBreaks()
++{
++	QString result;
++	QVERIFY(roundTripIniValue("first line\nsecond line", &result));
++	QCOMPARE(result, QString("first line\nsecond line"));
++}
++
++void TestStelIniParser::testRoundTripEncodingPrefixLiteral()
++{
++	QString result;
++	const QString value = QStringLiteral("@StelIniBase64:literal");
++	QVERIFY(roundTripIniValue(value, &result));
++	QCOMPARE(result, value);
++}
++
+ void TestStelIniParser::testBase()
+ {
+ 	if (!QFile::exists(tempIniFile))
+--- a/src/tests/testStelIniParser.hpp
++++ b/src/tests/testStelIniParser.hpp
+@@ -31,6 +31,10 @@
+ 	void initTestCase();
+ 	void testBase();
+ 	void testHashInValue();
++	void testRoundTripHashAfterWhitespace();
++	void testRoundTripSurroundingWhitespace();
++	void testRoundTripLineBreaks();
++	void testRoundTripEncodingPrefixLiteral();
+ 	void testWriteFailure();
+ 	void testEmptyValue();
+ 

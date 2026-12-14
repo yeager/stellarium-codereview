@@ -1,0 +1,23 @@
+********* Start testing of TestStelIniParser *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestStelIniParser::initTestCase()
+PASS   : TestStelIniParser::testBase()
+PASS   : TestStelIniParser::testHashInValue()
+FAIL!  : TestStelIniParser::testRoundTripHashAfterWhitespace() Compared values are not the same
+   Actual   (result)                  : "value"
+   Expected (QString("value #suffix")): "value #suffix"
+   Loc: [/home/yeager/Dokument/ChatGPT/Github/stellarium-patches/.build-tmp/series-0394-base/src/tests/testStelIniParser.cpp(102)]
+FAIL!  : TestStelIniParser::testRoundTripSurroundingWhitespace() Compared values are not the same
+   Actual   (result)              : "value"
+   Expected (QString("  value  ")): "  value  "
+   Loc: [/home/yeager/Dokument/ChatGPT/Github/stellarium-patches/.build-tmp/series-0394-base/src/tests/testStelIniParser.cpp(109)]
+FAIL!  : TestStelIniParser::testRoundTripLineBreaks() Compared values are not the same
+   Actual   (result)                            : "first line"
+   Expected (QString("first line\nsecond line")): "first line\nsecond line"
+   Loc: [/home/yeager/Dokument/ChatGPT/Github/stellarium-patches/.build-tmp/series-0394-base/src/tests/testStelIniParser.cpp(116)]
+QWARN  : TestStelIniParser::testWriteFailure() QIODevice::write (QBuffer): ReadOnly device
+PASS   : TestStelIniParser::testWriteFailure()
+PASS   : TestStelIniParser::testEmptyValue()
+PASS   : TestStelIniParser::cleanupTestCase()
+Totals: 6 passed, 3 failed, 0 skipped, 0 blacklisted, 29ms
+********* Finished testing of TestStelIniParser *********

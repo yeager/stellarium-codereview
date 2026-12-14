@@ -6497,6 +6497,18 @@
         "plugins/TextUserInterface/src/TuiNodeDateTime.cpp",
         "plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp"
       ]
+    },
+    {
+      "id": "0534",
+      "title": "Preserve special strings in INI roundtrips",
+      "patch": "patches/0534-preserve-special-ini-strings.patch",
+      "report": "reports/0534-preserve-special-ini-strings.md",
+      "sha256": "8f50fc8fea772177e2e42674f812ca2610592c6605a11a05223f7b18b81ffa38",
+      "files": [
+        "src/core/StelIniParser.cpp",
+        "src/tests/testStelIniParser.cpp",
+        "src/tests/testStelIniParser.hpp"
+      ]
     }
   ]
 }

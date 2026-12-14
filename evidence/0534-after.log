@@ -1,0 +1,4 @@
+Build: cmake --build <build-dir> --target testStelIniParser -j4
+Result: successful
+
+TestStelIniParser: 10 passed, 0 failed, 0 skipped

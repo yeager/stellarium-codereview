@@ -1030,3 +1030,13 @@ QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/t
 ```
 
 The added tests cover entering February from January 31, day 31 in leap-year February, and day 10 in October 1582. All three fail before patch 0533.
+
+
+For INI string roundtrips, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelIniParser
+"$STELLARIUM_BUILD_DIR/src/testStelIniParser"
+```
+
+The regression tests cover comment-like suffixes, surrounding whitespace, embedded line breaks, and literal encoding-marker text.

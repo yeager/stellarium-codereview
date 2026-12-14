@@ -531,3 +531,4 @@ patches/0530-guard-zero-vectors-in-map-projections.patch
 patches/0531-clamp-tui-calendar-date-adjustments.patch
 patches/0532-guard-indi-coordinate-vectors.patch
 patches/0533-clamp-tui-numeric-date-edits.patch
+patches/0534-preserve-special-ini-strings.patch
