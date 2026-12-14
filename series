@@ -540,3 +540,4 @@ patches/0539-handle-polar-horizon-degeneracy.patch
 patches/0540-reject-unavailable-rise-set-events.patch
 patches/0541-disconnect-cancelled-plate-solver-replies.patch
 patches/0542-make-scenery3d-cancellation-atomic.patch
+patches/0543-unregister-module-properties.patch

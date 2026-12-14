@@ -6605,6 +6605,20 @@
         "plugins/Scenery3d/src/test/CMakeLists.txt",
         "plugins/Scenery3d/src/test/testSceneLoadCancellation.cpp"
       ]
+    },
+    {
+      "id": "0543",
+      "title": "Unregister module properties on unload",
+      "patch": "patches/0543-unregister-module-properties.patch",
+      "report": "reports/0543-unregister-module-properties.md",
+      "sha256": "c414afd055497af0250d72ea01008eb913ee7344fb360376c1da92f385e3f6b4",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelModuleMgr.cpp",
+        "src/core/StelPropertyMgr.cpp",
+        "src/core/StelPropertyMgr.hpp",
+        "src/tests/testStelPropertyMgr.cpp"
+      ]
     }
   ]
 }

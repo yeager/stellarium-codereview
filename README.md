@@ -604,3 +604,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0540 | Medium | [Reject unavailable rise and set events](reports/0540-reject-unavailable-rise-set-events.md) | [patch](patches/0540-reject-unavailable-rise-set-events.patch) |
 | 0541 | Low | [Disconnect cancelled plate-solver replies](reports/0541-disconnect-cancelled-plate-solver-replies.md) | [patch](patches/0541-disconnect-cancelled-plate-solver-replies.patch) |
 | 0542 | Medium | [Make Scenery3d scene cancellation atomic](reports/0542-make-scenery3d-cancellation-atomic.md) | [patch](patches/0542-make-scenery3d-cancellation-atomic.patch) |
+| 0543 | Medium | [Unregister module properties on unload](reports/0543-unregister-module-properties.md) | [patch](patches/0543-unregister-module-properties.patch) |

@@ -1,0 +1,215 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index aca75d4..4964a19 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -814,6 +814,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testReturnHomeTarget testReturnHomeTarget)
+      SET_TARGET_PROPERTIES(testReturnHomeTarget PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testStelPropertyMgr tests/testStelPropertyMgr.cpp)
++     TARGET_LINK_LIBRARIES(testStelPropertyMgr ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testStelPropertyMgr)
++     ADD_TEST(testStelPropertyMgr testStelPropertyMgr)
++     SET_TARGET_PROPERTIES(testStelPropertyMgr PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testSolarEclipseRefinement tests/testSolarEclipseRefinement.cpp)
+      TARGET_LINK_LIBRARIES(testSolarEclipseRefinement Qt${QT_VERSION_MAJOR}::Test)
+      TARGET_INCLUDE_DIRECTORIES(testSolarEclipseRefinement PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+diff --git a/src/core/StelModuleMgr.cpp b/src/core/StelModuleMgr.cpp
+index 8f6183e..541d642 100644
+--- a/src/core/StelModuleMgr.cpp
++++ b/src/core/StelModuleMgr.cpp
+@@ -93,10 +93,10 @@ void StelModuleMgr::unloadModule(const QString& moduleID, bool alsoDelete)
+ 	m->setParent(Q_NULLPTR);
+ 	callingListsToRegenerate = true;
+ 	if (alsoDelete)
+-	{
+ 		m->deinit();
++	StelApp::getInstance().getStelPropertyManager()->unregisterObject(m);
++	if (alsoDelete)
+ 		delete m;
+-	}
+ }
+ 
+ /*************************************************************************
+@@ -144,11 +144,6 @@ QObjectList StelModuleMgr::loadExtensions(const QString &moduleID)
+ 			QObjectList exts = desc.pluginInterface->getExtensionList();
+ 			if(!exts.isEmpty())
+ 			{
+-				for (QObject* extension : exts)
+-				{
+-					if (extension && !extension->parent())
+-						extension->setParent(this);
+-				}
+ 				extensions.append(exts);
+ 				emit extensionsAdded(exts);
+ 				qDebug() << "Loaded"<<exts.size()<<"extensions for"<<moduleID;
+diff --git a/src/core/StelPropertyMgr.cpp b/src/core/StelPropertyMgr.cpp
+index b9c64ca..752bd1d 100644
+--- a/src/core/StelPropertyMgr.cpp
++++ b/src/core/StelPropertyMgr.cpp
+@@ -14,11 +14,15 @@ StelProperty::StelProperty(const QString &id, QObject *target, const QMetaProper
+ 
+ QVariant StelProperty::getValue() const
+ {
++	if (!target)
++		return QVariant();
+ 	return prop.read(target);
+ }
+ 
+ bool StelProperty::setValue(const QVariant &value) const
+ {
++	if (!target)
++		return false;
+ 	//check if the property already has the specified value
+ 	//preventing some unnecessary events
+ 	if(getValue() == value)
+@@ -55,6 +59,8 @@ QMetaType::Type StelProperty::getType() const
+ 
+ void StelProperty::propertyChanged()
+ {
++	if (!target)
++		return;
+ 	QVariant val = prop.read(target);
+ 	Q_ASSERT(val.isValid());
+ 	emit changed(val);
+@@ -160,6 +166,29 @@ void StelPropertyMgr::registerObject(QObject *obj)
+ 	}
+ }
+ 
++void StelPropertyMgr::unregisterObject(QObject *obj)
++{
++	if (!obj)
++		return;
++
++	auto registeredObject = registeredObjects.find(obj->objectName());
++	if (registeredObject != registeredObjects.end() && registeredObject.value() == obj)
++		registeredObjects.erase(registeredObject);
++
++	for (auto property = propMap.begin(); property != propMap.end();)
++	{
++		StelProperty* stelProperty = property.value();
++		if (stelProperty->getTarget() == obj)
++		{
++			disconnect(obj, nullptr, stelProperty, nullptr);
++			stelProperty->target = nullptr;
++			property = propMap.erase(property);
++		}
++		else
++			++property;
++	}
++}
++
+ QVariant StelPropertyMgr::getStelPropertyValue(const QString &id, const bool noWarning) const
+ {
+ 	StelProperty* prop = getProperty(id, noWarning);
+diff --git a/src/core/StelPropertyMgr.hpp b/src/core/StelPropertyMgr.hpp
+index 2a560a2..1a8586d 100644
+--- a/src/core/StelPropertyMgr.hpp
++++ b/src/core/StelPropertyMgr.hpp
+@@ -20,6 +20,7 @@
+ #define STELPROPERTYMGR_HPP
+ 
+ #include <QObject>
++#include <QPointer>
+ #include <QSet>
+ #include <QMetaProperty>
+ #include "StelApp.hpp"
+@@ -268,7 +269,7 @@ public slots:
+ 	QMetaProperty getMetaProp() const { return prop; }
+ 
+ 	//! Returns the object to which this property belongs
+-	QObject* getTarget() const { return target; }
++	QObject* getTarget() const { return target.data(); }
+ signals:
+ 	//! Emitted when the value of the property changed
+ 	void changed(const QVariant& newValue);
+@@ -279,7 +280,7 @@ protected:
+ 	StelProperty(const QString& id,QObject* target, const QMetaProperty& prop);
+ 
+ 	QString id;
+-	QObject* target;
++	QPointer<QObject> target;
+ 	QMetaProperty prop;
+ };
+ 
+@@ -309,6 +310,8 @@ public:
+ 	//! change after registering. For all properties on this object, a
+ 	//! StelProperty with an ID in the format `<objectName>.<propertyName>` is generated.
+ 	void registerObject(QObject *obj);
++	//! Unregisters all properties belonging to an object. Existing StelProperty handles remain safe but inactive.
++	void unregisterObject(QObject *obj);
+ 
+ 	//! Returns the keys of all registered StelProperties
+ 	QStringList getPropertyList() const;
+diff --git a/src/tests/testStelPropertyMgr.cpp b/src/tests/testStelPropertyMgr.cpp
+new file mode 100644
+index 0000000..ad28a9b
+--- /dev/null
++++ b/src/tests/testStelPropertyMgr.cpp
+@@ -0,0 +1,65 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "core/StelPropertyMgr.hpp"
++
++class PropertyTestObject : public QObject
++{
++	Q_OBJECT
++	Q_PROPERTY(int value READ value WRITE setValue NOTIFY valueChanged)
++
++public:
++	int value() const { return currentValue; }
++	void setValue(int value)
++	{
++		if (currentValue == value)
++			return;
++		currentValue = value;
++		emit valueChanged(value);
++	}
++
++signals:
++	void valueChanged(int value);
++
++private:
++	int currentValue = 7;
++};
++
++class TestStelPropertyMgr : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void unregistersPropertiesAndAllowsReload()
++	{
++		StelPropertyMgr propertyManager;
++		auto* object = new PropertyTestObject;
++		object->setObjectName(QStringLiteral("testModule"));
++		propertyManager.registerObject(object);
++
++		const QString propertyId = QStringLiteral("testModule.value");
++		StelProperty* oldProperty = propertyManager.getProperty(propertyId);
++		QVERIFY(oldProperty);
++		QCOMPARE(propertyManager.getStelPropertyValue(propertyId).toInt(), 7);
++
++		propertyManager.unregisterObject(object);
++		QVERIFY(!propertyManager.getProperty(propertyId, true));
++		QVERIFY(!propertyManager.getPropertyList().contains(propertyId));
++		delete object;
++		QVERIFY(!oldProperty->getValue().isValid());
++		QVERIFY(!oldProperty->setValue(9));
++
++		auto* replacement = new PropertyTestObject;
++		replacement->setObjectName(QStringLiteral("testModule"));
++		propertyManager.registerObject(replacement);
++		QCOMPARE(propertyManager.getStelPropertyValue(propertyId).toInt(), 7);
++		delete replacement;
++	}
++};
++
++QTEST_GUILESS_MAIN(TestStelPropertyMgr)
++#include "testStelPropertyMgr.moc"

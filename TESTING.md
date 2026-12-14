@@ -1123,3 +1123,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target Scenery3d-static testSceneLoadCan
 ```
 
 The test is also suitable for a ThreadSanitizer build. `report_thread_leaks=0` suppresses a QtTest watchdog-thread leak report; no data-race reports were emitted with the atomic implementation.
+
+
+For module property registration and unload handling, build and run:
+
+```sh
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelPropertyMgr
+"$STELLARIUM_BUILD_DIR/src/testStelPropertyMgr"
+```
