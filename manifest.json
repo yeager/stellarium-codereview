@@ -6590,6 +6590,21 @@
         "plugins/NebulaTextures/src/PlateSolverCancellation.hpp",
         "plugins/NebulaTextures/src/testPlateSolver.cpp"
       ]
+    },
+    {
+      "id": "0542",
+      "title": "Make Scenery3d scene cancellation atomic",
+      "patch": "patches/0542-make-scenery3d-cancellation-atomic.patch",
+      "report": "reports/0542-make-scenery3d-cancellation-atomic.md",
+      "sha256": "dcb3787cccb12b6d331368fc92c014f74e6c83d5b8955d3b8378b172c0842121",
+      "files": [
+        "plugins/Scenery3d/src/CMakeLists.txt",
+        "plugins/Scenery3d/src/SceneLoadCancellation.hpp",
+        "plugins/Scenery3d/src/Scenery3d.cpp",
+        "plugins/Scenery3d/src/Scenery3d.hpp",
+        "plugins/Scenery3d/src/test/CMakeLists.txt",
+        "plugins/Scenery3d/src/test/testSceneLoadCancellation.cpp"
+      ]
     }
   ]
 }

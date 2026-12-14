@@ -1,0 +1,213 @@
+diff --git a/plugins/Scenery3d/src/CMakeLists.txt b/plugins/Scenery3d/src/CMakeLists.txt
+index 4ebeba3..8e9711a 100644
+--- a/plugins/Scenery3d/src/CMakeLists.txt
++++ b/plugins/Scenery3d/src/CMakeLists.txt
+@@ -25,6 +25,7 @@ SET(Scenery3d_SRCS
+      S3DScene.hpp
+      S3DScene.cpp
+      Scenery3d.hpp
++     SceneLoadCancellation.hpp
+      Scenery3d.cpp
+      Scenery3dRemoteControlService.hpp
+      Scenery3dRemoteControlService.cpp
+diff --git a/plugins/Scenery3d/src/SceneLoadCancellation.hpp b/plugins/Scenery3d/src/SceneLoadCancellation.hpp
+new file mode 100644
+index 0000000..a2846ea
+--- /dev/null
++++ b/plugins/Scenery3d/src/SceneLoadCancellation.hpp
+@@ -0,0 +1,33 @@
++/*
++ * Stellarium Scenery3d plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SCENELOADCANCELLATION_HPP
++#define SCENELOADCANCELLATION_HPP
++
++#include <atomic>
++
++class SceneLoadCancellation
++{
++public:
++	void request()
++	{
++		cancelled.store(true, std::memory_order_relaxed);
++	}
++
++	void reset()
++	{
++		cancelled.store(false, std::memory_order_relaxed);
++	}
++
++	bool isRequested() const
++	{
++		return cancelled.load(std::memory_order_relaxed);
++	}
++
++private:
++	std::atomic_bool cancelled{false};
++};
++
++#endif // SCENELOADCANCELLATION_HPP
+diff --git a/plugins/Scenery3d/src/Scenery3d.cpp b/plugins/Scenery3d/src/Scenery3d.cpp
+index e4006a9..a58cfc2 100644
+--- a/plugins/Scenery3d/src/Scenery3d.cpp
++++ b/plugins/Scenery3d/src/Scenery3d.cpp
+@@ -64,7 +64,6 @@ Scenery3d::Scenery3d() :
+ 	currentMessage(),
+ 	forceHorizonPolyline(false),
+ 	ignoreInitialViewSettings(false),
+-	loadCancel(false),
+ 	progressBar(nullptr),
+ 	currentLoadScene(),
+ 	currentScene(nullptr),
+@@ -290,7 +289,7 @@ void Scenery3d::deinit()
+ 	//wait until loading is finished. (If test added after hint from Coverity)
+ 	if(renderer)
+ 	{
+-		loadCancel = true;
++		loadCancel.request();
+ 		currentLoadFuture.waitForFinished();
+ 	}
+ 	//this is correct the place to delete all OpenGL related stuff, not the destructor
+@@ -439,13 +438,13 @@ void Scenery3d::progressReceive(const QString &str, int val, int min, int max)
+ 
+ void Scenery3d::loadScene(const SceneInfo& scene)
+ {
+-	loadCancel = true;
++	loadCancel.request();
+ 
+ 	//If currently loading, we have to wait until it is finished
+ 	//This currently blocks the GUI thread until the loading can be canceled
+ 	//  (which is for now rather rough-grained and so may take a while)
+ 	currentLoadFuture.waitForFinished();
+-	loadCancel = false;
++	loadCancel.reset();
+ 
+ 	if(progressBar)
+ 	{
+@@ -477,7 +476,7 @@ S3DScene* Scenery3d::loadSceneBackground(const SceneInfo& scene) const
+ 	//the scoped pointer ensures this scene is deleted when errors occur
+ 	std::unique_ptr<S3DScene> newScene(new S3DScene(scene));
+ 
+-	if(loadCancel)
++	if(loadCancel.isRequested())
+ 		return nullptr;
+ 
+ 	updateProgress(q_("Loading model..."),1,0,6);
+@@ -492,13 +491,13 @@ S3DScene* Scenery3d::loadSceneBackground(const SceneInfo& scene) const
+ 	    return nullptr;
+ 	}
+ 
+-	if(loadCancel)
++	if(loadCancel.isRequested())
+ 		return nullptr;
+ 
+ 	updateProgress(q_("Transforming model..."),2,0,6);
+ 	newScene->setModel(modelOBJ);
+ 
+-	if(loadCancel)
++	if(loadCancel.isRequested())
+ 		return nullptr;
+ 
+ 	if(scene.modelGround.isEmpty())
+@@ -520,14 +519,14 @@ S3DScene* Scenery3d::loadSceneBackground(const SceneInfo& scene) const
+ 		}
+ 
+ 		updateProgress(q_("Transforming ground..."),4,0,6);
+-		if(loadCancel)
++		if(loadCancel.isRequested())
+ 			return nullptr;
+ 
+ 		updateProgress(q_("Calculating collision map..."),5,0,6);
+ 		newScene->setGround(groundOBJ);
+ 	}
+ 
+-	if(loadCancel)
++	if(loadCancel.isRequested())
+ 		return nullptr;
+ 
+ 	updateProgress(q_("Finalizing load..."),6,0,6);
+diff --git a/plugins/Scenery3d/src/Scenery3d.hpp b/plugins/Scenery3d/src/Scenery3d.hpp
+index cf7aacc..6dfad62 100644
+--- a/plugins/Scenery3d/src/Scenery3d.hpp
++++ b/plugins/Scenery3d/src/Scenery3d.hpp
+@@ -32,6 +32,7 @@
+ #include "StelProgressController.hpp"
+ 
+ #include "SceneInfo.hpp"
++#include "SceneLoadCancellation.hpp"
+ #include "S3DEnum.hpp"
+ #include "S3DRenderer.hpp"
+ 
+@@ -366,7 +367,7 @@ private:
+     bool forceHorizonPolyline; // if true, the LandscapeMgr is called after scene rendering to repeat rendering the landscape polygon, if one has been defined in the current Landscape.
+     bool ignoreInitialViewSettings; // if true, don't use start_az_alt_fov from the scenery3d.ini.
+ 
+-    volatile bool loadCancel;
++    SceneLoadCancellation loadCancel;
+     StelProgressController* progressBar;
+     SceneInfo currentLoadScene;
+     S3DScene* currentScene;
+diff --git a/plugins/Scenery3d/src/test/CMakeLists.txt b/plugins/Scenery3d/src/test/CMakeLists.txt
+index 3382c18..5712346 100644
+--- a/plugins/Scenery3d/src/test/CMakeLists.txt
++++ b/plugins/Scenery3d/src/test/CMakeLists.txt
+@@ -7,3 +7,8 @@ ADD_EXECUTABLE(testStoredViewValidation testStoredViewValidation.cpp)
+ TARGET_LINK_LIBRARIES(testStoredViewValidation Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+ ADD_TEST(testStoredViewValidation testStoredViewValidation)
+ SET_TARGET_PROPERTIES(testStoredViewValidation PROPERTIES FOLDER "plugins/Scenery3d/test")
++
++ADD_EXECUTABLE(testSceneLoadCancellation testSceneLoadCancellation.cpp)
++TARGET_LINK_LIBRARIES(testSceneLoadCancellation Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testSceneLoadCancellation testSceneLoadCancellation)
++SET_TARGET_PROPERTIES(testSceneLoadCancellation PROPERTIES FOLDER "plugins/Scenery3d/test")
+diff --git a/plugins/Scenery3d/src/test/testSceneLoadCancellation.cpp b/plugins/Scenery3d/src/test/testSceneLoadCancellation.cpp
+new file mode 100644
+index 0000000..b894b5d
+--- /dev/null
++++ b/plugins/Scenery3d/src/test/testSceneLoadCancellation.cpp
+@@ -0,0 +1,43 @@
++/*
++ * Stellarium Scenery3d plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++#include <atomic>
++#include <thread>
++
++#include "SceneLoadCancellation.hpp"
++
++class TestSceneLoadCancellation : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void cancellationIsVisibleAcrossThreads()
++	{
++		SceneLoadCancellation cancellation;
++		std::atomic_bool workerStarted{false};
++		bool workerObservedCancellation = false;
++
++		std::thread worker([&]() {
++			workerStarted.store(true, std::memory_order_relaxed);
++			while (!cancellation.isRequested())
++				std::this_thread::yield();
++			workerObservedCancellation = true;
++		});
++
++		while (!workerStarted.load(std::memory_order_relaxed))
++			std::this_thread::yield();
++		cancellation.request();
++		worker.join();
++
++		QVERIFY(workerObservedCancellation);
++		QVERIFY(cancellation.isRequested());
++		cancellation.reset();
++		QVERIFY(!cancellation.isRequested());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestSceneLoadCancellation)
++#include "testSceneLoadCancellation.moc"

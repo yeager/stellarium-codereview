@@ -1113,3 +1113,13 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testPlateSolver
 ```
 
 The regression uses two fake replies whose abort operation emits `finished` synchronously.
+
+
+For Scenery3d cancellation, build and run:
+
+```sh
+cmake --build "$STELLARIUM_BUILD_DIR" --target Scenery3d-static testSceneLoadCancellation
+"$STELLARIUM_BUILD_DIR/plugins/Scenery3d/src/test/testSceneLoadCancellation"
+```
+
+The test is also suitable for a ThreadSanitizer build. `report_thread_leaks=0` suppresses a QtTest watchdog-thread leak report; no data-race reports were emitted with the atomic implementation.
