@@ -1,0 +1,2 @@
+Command: testComputations testRiseSetEventStatusFlags
+Result before fix: failed. `hasRiseSetEvent(-100)` returned true under the old `flag > -1000` policy.

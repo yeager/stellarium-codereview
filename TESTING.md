@@ -1091,3 +1091,14 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testComputations
 ```
 
 The regression covers both geographic poles and a nearby latitude.
+
+
+For rise/set availability flags, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testComputations
+"$STELLARIUM_BUILD_DIR/src/testComputations" testRiseSetEventStatusFlags
+"$STELLARIUM_BUILD_DIR/src/testComputations"
+```
+
+The tests cover circumpolar and never-rises flags, plus date-specific rise and set statuses.

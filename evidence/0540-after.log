@@ -1,0 +1,7 @@
+Command: cmake --build <build-dir> --target testComputations -j4
+Result: successful; SpecificTimeMgr.cpp compiled as part of stelMain.
+
+Command: testComputations testRiseSetEventStatusFlags
+Result: 3 passed, 0 failed, 0 skipped
+
+Full validation build testComputations run: 32 passed, 0 failed.

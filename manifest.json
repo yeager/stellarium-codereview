@@ -6564,6 +6564,19 @@
         "src/tests/testComputations.cpp",
         "src/tests/testComputations.hpp"
       ]
+    },
+    {
+      "id": "0540",
+      "title": "Reject unavailable rise and set events",
+      "patch": "patches/0540-reject-unavailable-rise-set-events.patch",
+      "report": "reports/0540-reject-unavailable-rise-set-events.md",
+      "sha256": "8b0aad5943c9a6beffead1e304cb35685da9142639c5bc0d3536f77ff450d3f7",
+      "files": [
+        "src/core/modules/SpecificTimeMgr.cpp",
+        "src/tests/testComputations.cpp",
+        "src/tests/testComputations.hpp",
+        "src/core/modules/SpecificTimeEvent.hpp"
+      ]
     }
   ]
 }

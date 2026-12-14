@@ -1,0 +1,233 @@
+--- a/src/core/modules/SpecificTimeMgr.cpp
++++ b/src/core/modules/SpecificTimeMgr.cpp
+@@ -24,6 +24,7 @@
+ #include "StelObjectMgr.hpp"
+ #include "StelUtils.hpp"
+ #include "SpecificTimeMgr.hpp"
++#include "SpecificTimeEvent.hpp"
+ #include "StelActionMgr.hpp"
+ #include "StelTranslator.hpp"
+ 
+@@ -147,18 +148,29 @@
+ 	const QList<StelObjectP> selected = objMgr->getSelectedObject();
+ 	if (!selected.isEmpty() && selected[0]->getType()!="Satellite")
+ 	{
++		const double originalJD = core->getJD();
+ 		core->addSolarDays(1.0);
+ 		core->update(0);
+ 		Vec4d rts = selected[0]->getRTSTime(core);
+-		if (rts[3]>-1000.)
++		if (!SpecificTimeEvent::hasRiseSetEvent(rts[3]))
+ 		{
+-			if (rts[3]!=30)
++			core->setJD(originalJD);
++			core->update(0);
++			return;
++		}
++		if (rts[3]!=30)
++			core->setJD(rts[0]);
++		else
++		{ // Event is outside this date; retry one solar day later or earlier.
++			core->addSolarDays(1.0);
++			core->update(0);
++			rts = selected[0]->getRTSTime(core);
++			if (SpecificTimeEvent::occursToday(rts[3], true))
+ 				core->setJD(rts[0]);
+-			else { // no rise
+-				core->addSolarDays(1.0);
++			else
++			{
++				core->setJD(originalJD);
+ 				core->update(0);
+-				rts = selected[0]->getRTSTime(core);
+-				core->setJD(rts[0]);
+ 			}
+ 		}
+ 	}
+@@ -169,18 +181,29 @@
+ 	const QList<StelObjectP> selected = objMgr->getSelectedObject();
+ 	if (!selected.isEmpty() && selected[0]->getType()!="Satellite")
+ 	{
++		const double originalJD = core->getJD();
+ 		core->addSolarDays(1.0);
+ 		core->update(0);
+ 		Vec4d rts = selected[0]->getRTSTime(core);
+-		if (rts[3]>-1000.)
++		if (!SpecificTimeEvent::hasRiseSetEvent(rts[3]))
+ 		{
+-			if (rts[3]!=40)
++			core->setJD(originalJD);
++			core->update(0);
++			return;
++		}
++		if (rts[3]!=40)
++			core->setJD(rts[2]);
++		else
++		{ // Event is outside this date; retry one solar day later or earlier.
++			core->addSolarDays(1.0);
++			core->update(0);
++			rts = selected[0]->getRTSTime(core);
++			if (SpecificTimeEvent::occursToday(rts[3], false))
+ 				core->setJD(rts[2]);
+-			else { // no set
+-				core->addSolarDays(1.0);
++			else
++			{
++				core->setJD(originalJD);
+ 				core->update(0);
+-				rts = selected[0]->getRTSTime(core);
+-				core->setJD(rts[2]);
+ 			}
+ 		}
+ 	}
+@@ -213,18 +236,29 @@
+ 	const QList<StelObjectP> selected = objMgr->getSelectedObject();
+ 	if (!selected.isEmpty() && selected[0]->getType()!="Satellite")
+ 	{
++		const double originalJD = core->getJD();
+ 		core->addSolarDays(-1.0);
+ 		core->update(0);
+ 		Vec4d rts = selected[0]->getRTSTime(core);
+-		if (rts[3]>-1000.)
++		if (!SpecificTimeEvent::hasRiseSetEvent(rts[3]))
+ 		{
+-			if (rts[3]!=30)
++			core->setJD(originalJD);
++			core->update(0);
++			return;
++		}
++		if (rts[3]!=30)
++			core->setJD(rts[0]);
++		else
++		{ // Event is outside this date; retry one solar day later or earlier.
++			core->addSolarDays(-1.0);
++			core->update(0);
++			rts = selected[0]->getRTSTime(core);
++			if (SpecificTimeEvent::occursToday(rts[3], true))
+ 				core->setJD(rts[0]);
+-			else { // no rise
+-				core->addSolarDays(-1.0);
++			else
++			{
++				core->setJD(originalJD);
+ 				core->update(0);
+-				rts = selected[0]->getRTSTime(core);
+-				core->setJD(rts[0]);
+ 			}
+ 		}
+ 	}
+@@ -235,18 +269,29 @@
+ 	const QList<StelObjectP> selected = objMgr->getSelectedObject();
+ 	if (!selected.isEmpty() && selected[0]->getType()!="Satellite")
+ 	{
++		const double originalJD = core->getJD();
+ 		core->addSolarDays(-1.0);
+ 		core->update(0);
+ 		Vec4d rts = selected[0]->getRTSTime(core);
+-		if (rts[3]>-1000.)
++		if (!SpecificTimeEvent::hasRiseSetEvent(rts[3]))
+ 		{
+-			if (rts[3]!=40)
++			core->setJD(originalJD);
++			core->update(0);
++			return;
++		}
++		if (rts[3]!=40)
++			core->setJD(rts[2]);
++		else
++		{ // Event is outside this date; retry one solar day later or earlier.
++			core->addSolarDays(-1.0);
++			core->update(0);
++			rts = selected[0]->getRTSTime(core);
++			if (SpecificTimeEvent::occursToday(rts[3], false))
+ 				core->setJD(rts[2]);
+-			else { // no set
+-				core->addSolarDays(-1.0);
++			else
++			{
++				core->setJD(originalJD);
+ 				core->update(0);
+-				rts = selected[0]->getRTSTime(core);
+-				core->setJD(rts[2]);
+ 			}
+ 		}
+ 	}
+@@ -269,7 +314,7 @@
+ 	if (!selected.isEmpty() && selected[0]->getType()!="Satellite")
+ 	{
+ 		Vec4d rts = selected[0]->getRTSTime(core);
+-		if (rts[3]>-1000.)
++		if (SpecificTimeEvent::occursToday(rts[3], true))
+ 			core->setJD(rts[0]);
+ 	}
+ }
+@@ -280,7 +325,7 @@
+ 	if (!selected.isEmpty() && selected[0]->getType()!="Satellite")
+ 	{
+ 		Vec4d rts = selected[0]->getRTSTime(core);
+-		if (rts[3]>-1000.)
++		if (SpecificTimeEvent::occursToday(rts[3], false))
+ 			core->setJD(rts[2]);
+ 	}
+ }
+--- a/src/tests/testComputations.cpp
++++ b/src/tests/testComputations.cpp
+@@ -29,6 +29,7 @@
+ 
+ #include "StelUtils.hpp"
+ #include "StelObjectRiseSet.hpp"
++#include "modules/SpecificTimeEvent.hpp"
+ #include "core/AtmosphereGrid.hpp"
+ #include "core/SphericMirrorDistortionGrid.hpp"
+ #include "gui/ChartDataExtrema.hpp"
+@@ -93,6 +94,18 @@
+ 	QCOMPARE(StelObjectRiseSet::cosineHourAngleAtAltitude(0., M_PI_2, 0.), -2.);
+ 	QCOMPARE(StelObjectRiseSet::cosineHourAngleAtAltitude(0., -M_PI_2, 0.), -2.);
+ 	QVERIFY(qAbs(StelObjectRiseSet::cosineHourAngleAtAltitude(0., 89.999 * M_PI / 180., 0.)) < 1e-10);
++}
++
++void TestComputations::testRiseSetEventStatusFlags()
++{
++	QVERIFY(SpecificTimeEvent::hasRiseSetEvent(0.));
++	QVERIFY(SpecificTimeEvent::hasRiseSetEvent(30.));
++	QVERIFY(!SpecificTimeEvent::hasRiseSetEvent(-100.));
++	QVERIFY(!SpecificTimeEvent::hasRiseSetEvent(100.));
++	QVERIFY(SpecificTimeEvent::occursToday(0., true));
++	QVERIFY(!SpecificTimeEvent::occursToday(30., true));
++	QVERIFY(SpecificTimeEvent::occursToday(40., true));
++	QVERIFY(!SpecificTimeEvent::occursToday(40., false));
+ }
+ 
+ void TestComputations::testJDFromBesselianEpoch()
+--- a/src/tests/testComputations.hpp
++++ b/src/tests/testComputations.hpp
+@@ -35,6 +35,7 @@
+ 	void testSphericMirrorDistortionGridInput();
+ 	void testChartDataExtremaWithNegativeValues();
+ 	void testRiseSetHourAngleAtPoles();
++	void testRiseSetEventStatusFlags();
+ 	void testJDFromBesselianEpoch();
+ 	void testIsPowerOfTwo();
+ 	void testGetBiggerPowerOfTwo();
+diff --git a/src/core/modules/SpecificTimeEvent.hpp b/src/core/modules/SpecificTimeEvent.hpp
+new file mode 100644
+--- /dev/null
++++ b/src/core/modules/SpecificTimeEvent.hpp
+@@ -0,0 +1,17 @@
++#ifndef SPECIFICTIMEEVENT_HPP
++#define SPECIFICTIMEEVENT_HPP
++
++namespace SpecificTimeEvent
++{
++inline bool hasRiseSetEvent(double flag)
++{
++	return flag >= 0. && flag <= 50.;
++}
++
++inline bool occursToday(double flag, bool rising)
++{
++	return hasRiseSetEvent(flag) && flag != (rising ? 30. : 40.);
++}
++}
++
++#endif // SPECIFICTIMEEVENT_HPP
