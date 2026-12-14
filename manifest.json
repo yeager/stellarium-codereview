@@ -6314,6 +6314,18 @@
       "files": [
         "plugins/Vts/src/CMakeLists.txt"
       ]
+    },
+    {
+      "id": "0518",
+      "title": "Apply VTS time commands atomically",
+      "patch": "patches/0518-apply-vts-time-commands-atomically.patch",
+      "report": "reports/0518-apply-vts-time-commands-atomically.md",
+      "sha256": "39e5bc9dc7ae2980d5d333c100980394cc64bba167d7316ccb1e6f90dcc5fd64",
+      "files": [
+        "plugins/Vts/src/Vts.cpp",
+        "plugins/Vts/src/VtsProtocol.hpp",
+        "src/tests/testVtsProtocol.cpp"
+      ]
     }
   ]
 }

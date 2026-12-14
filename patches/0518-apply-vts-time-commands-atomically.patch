@@ -1,0 +1,81 @@
+diff --git a/plugins/Vts/src/Vts.cpp b/plugins/Vts/src/Vts.cpp
+index 56ad302..2660410 100644
+--- a/plugins/Vts/src/Vts.cpp
++++ b/plugins/Vts/src/Vts.cpp
+@@ -116,14 +116,11 @@ void Vts::processMessage(QByteArray msg)
+ 		if (token[1] == "TimeModeChanged")
+ 			return;
+ 		const double JD1950 = 2433282.5;
+-		double time, ratio;
+-		if (!parseVtsFiniteNumber(token[1], time)) goto error;
+-		core->setJD(time + JD1950);
+-		if (token.size() > 2)
+-		{
+-			if (!parseVtsFiniteNumber(token[2], ratio)) goto error;
+-			core->setTimeRate(StelCore::JD_SECOND * ratio);
+-		}
++		VtsTimeCommand timeCommand{};
++		if (!parseVtsTimeCommand(token, timeCommand)) goto error;
++		core->setJD(timeCommand.timeOffset + JD1950);
++		if (timeCommand.hasTimeRate)
++			core->setTimeRate(StelCore::JD_SECOND * timeCommand.timeRate);
+ 		return;
+ 	}
+ 
+diff --git a/plugins/Vts/src/VtsProtocol.hpp b/plugins/Vts/src/VtsProtocol.hpp
+index 40577b6..385f48c 100644
+--- a/plugins/Vts/src/VtsProtocol.hpp
++++ b/plugins/Vts/src/VtsProtocol.hpp
+@@ -35,4 +35,27 @@ inline bool parseVtsFiniteNumber(const QByteArray& token, double& value)
+ 	return ok && std::isfinite(value);
+ }
+ 
++struct VtsTimeCommand
++{
++	double timeOffset;
++	bool hasTimeRate;
++	double timeRate;
++};
++
++inline bool parseVtsTimeCommand(const QList<QByteArray>& tokens, VtsTimeCommand& command)
++{
++	if (!vtsTimeCommandHasArgument(tokens))
++		return false;
++
++	VtsTimeCommand parsed{};
++	if (!parseVtsFiniteNumber(tokens.at(1), parsed.timeOffset))
++		return false;
++	parsed.hasTimeRate = tokens.size() > 2;
++	if (parsed.hasTimeRate && !parseVtsFiniteNumber(tokens.at(2), parsed.timeRate))
++		return false;
++
++	command = parsed;
++	return true;
++}
++
+ #endif // VTSPROTOCOL_HPP
+diff --git a/src/tests/testVtsProtocol.cpp b/src/tests/testVtsProtocol.cpp
+index 57da386..cf6dc06 100644
+--- a/src/tests/testVtsProtocol.cpp
++++ b/src/tests/testVtsProtocol.cpp
+@@ -24,6 +24,20 @@ private slots:
+ 		QVERIFY(vtsTimeCommandHasArgument({"TIME", "TimeModeChanged"}));
+ 	}
+ 
++	void rejectsInvalidTimeCommandWithoutChangingOutput()
++	{
++		VtsTimeCommand command{1.0, true, 2.0};
++		QVERIFY(!parseVtsTimeCommand({"TIME", "30000", "not-a-number"}, command));
++		QCOMPARE(command.timeOffset, 1.0);
++		QVERIFY(command.hasTimeRate);
++		QCOMPARE(command.timeRate, 2.0);
++
++		QVERIFY(parseVtsTimeCommand({"TIME", "30000", "-1.5"}, command));
++		QCOMPARE(command.timeOffset, 30000.0);
++		QVERIFY(command.hasTimeRate);
++		QCOMPARE(command.timeRate, -1.5);
++	}
++
+ 	void rejectsNonFiniteTimeValues()
+ 	{
+ 		double value = 0.0;

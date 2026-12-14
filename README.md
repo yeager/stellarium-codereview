@@ -579,3 +579,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0515 | Medium | [Fix sky culture merge indexing](reports/0515-fix-sky-culture-merge-indexing.md) | [patch](patches/0515-fix-sky-culture-merge-indexing.patch) |
 | 0516 | Low | [Retranslate the Time Navigator planetary tab](reports/0516-retranslate-time-navigator-planetary-tab.md) | [patch](patches/0516-retranslate-time-navigator-planetary-tab.patch) |
 | 0517 | Medium | [Link the VTS plugin Qt dependencies](reports/0517-link-vts-qt-dependencies.md) | [patch](patches/0517-link-vts-qt-dependencies.patch) |
+| 0518 | Low | [Apply VTS time commands atomically](reports/0518-apply-vts-time-commands-atomically.md) | [patch](patches/0518-apply-vts-time-commands-atomically.patch) |
