@@ -1,0 +1,185 @@
+diff --git a/plugins/Planes/src/AircraftRequestState.hpp b/plugins/Planes/src/AircraftRequestState.hpp
+new file mode 100644
+index 0000000..749a612
+--- /dev/null
++++ b/plugins/Planes/src/AircraftRequestState.hpp
+@@ -0,0 +1,30 @@
++/*
++ * Stellarium plugin: Planes
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ */
++
++#ifndef AIRCRAFTREQUESTSTATE_HPP
++#define AIRCRAFTREQUESTSTATE_HPP
++
++#include <QtGlobal>
++
++//! Invalidates aircraft replies when their location or query settings change.
++class AircraftRequestState
++{
++public:
++	using Token = quint64;
++
++	Token beginRequest() const { return generation; }
++	void invalidate() { ++generation; }
++	bool accepts(Token token) const { return token == generation; }
++
++private:
++	Token generation = 0;
++};
++
++#endif // AIRCRAFTREQUESTSTATE_HPP
+diff --git a/plugins/Planes/src/Planes.cpp b/plugins/Planes/src/Planes.cpp
+index 4d0d390..6ffe30d 100644
+--- a/plugins/Planes/src/Planes.cpp
++++ b/plugins/Planes/src/Planes.cpp
+@@ -431,6 +431,7 @@ void Planes::fetchAircraft()
+ 	request.setRawHeader("User-Agent", StelUtils::getUserAgentString().toUtf8());
+ 	request.setRawHeader("Accept", "application/json");
+ 	inFlightReply = networkMgr->get(request);
++	inFlightRequestToken = requestState.beginRequest();
+ 	abortAircraftReplyAfterTimeout(inFlightReply);
+ 	pendingRefresh = false;
+ 	updateStatus(QStringLiteral("Updating live aircraft feed..."));
+@@ -438,12 +439,25 @@ void Planes::fetchAircraft()
+ 
+ void Planes::onReply(QNetworkReply* reply)
+ {
+-	if (reply == inFlightReply)
++	const bool isCurrentReply = reply == inFlightReply;
++	const AircraftRequestState::Token replyToken = inFlightRequestToken;
++	if (isCurrentReply)
++	{
+ 		inFlightReply = nullptr;
++		inFlightRequestToken = 0;
++	}
+ 
+ 	const bool shouldRefreshAgain = pendingRefresh && enabled;
+ 	pendingRefresh = false;
+ 	reply->deleteLater();
++	if (!isCurrentReply)
++		return;
++	if (!requestState.accepts(replyToken))
++	{
++		if (enabled)
++			scheduleRefresh(0);
++		return;
++	}
+ 
+ 	if (!isRealtimeMode(StelApp::getInstance().getCore()))
+ 	{
+@@ -506,6 +520,8 @@ void Planes::onReply(QNetworkReply* reply)
+ void Planes::onLocationChanged(const StelLocation& loc)
+ {
+ 	Q_UNUSED(loc)
++	requestState.invalidate();
++	aircraft.clear();
+ 	scheduleRefresh();
+ }
+ 
+@@ -588,6 +604,7 @@ void Planes::setEnabled(bool value)
+ 		if (refreshDebounceTimer)
+ 			refreshDebounceTimer->stop();
+ 		pendingRefresh = false;
++		requestState.invalidate();
+ 		if (inFlightReply)
+ 			inFlightReply->abort();
+ 		aircraft.clear();
+@@ -649,6 +666,8 @@ void Planes::setProviderId(const QString& providerId)
+ 	const int clampedRadius = sanitizeRadius(qMin(radiusNm, nextProvider.maxRadiusNm));
+ 	const bool radiusAdjusted = clampedRadius != radiusNm;
+ 	radiusNm = clampedRadius;
++	requestState.invalidate();
++	aircraft.clear();
+ 
+ 	emit providerChanged(nextProvider.id);
+ 	if (radiusAdjusted)
+@@ -679,6 +698,8 @@ void Planes::setRadiusNm(int nm)
+ 	if (radiusNm == sanitized)
+ 		return;
+ 	radiusNm = sanitized;
++	requestState.invalidate();
++	aircraft.clear();
+ 	emit radiusChanged(radiusNm);
+ 	scheduleRefresh();
+ }
+diff --git a/plugins/Planes/src/Planes.hpp b/plugins/Planes/src/Planes.hpp
+index 1318e21..b1fbf49 100644
+--- a/plugins/Planes/src/Planes.hpp
++++ b/plugins/Planes/src/Planes.hpp
+@@ -29,6 +29,8 @@
+ #include <QString>
+ #include <QVector>
+ 
++#include "AircraftRequestState.hpp"
++
+ class QNetworkAccessManager;
+ class QNetworkReply;
+ class QTimer;
+@@ -115,6 +117,8 @@ private:
+ 	QTimer* fetchTimer;
+ 	QTimer* refreshDebounceTimer;
+ 	QPointer<QNetworkReply> inFlightReply;
++	AircraftRequestState requestState;
++	AircraftRequestState::Token inFlightRequestToken = 0;
+ 	QVector<AircraftObjectP> aircraft;
+ 	StelTextureSP planeTexture;
+ 	StelTextureSP pointerTexture;
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index ca021d5..d3adfc9 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1536,6 +1536,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testAircraftReplyTimeout testAircraftReplyTimeout)
+      SET_TARGET_PROPERTIES(testAircraftReplyTimeout PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testAircraftRequestState tests/testAircraftRequestState.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testAircraftRequestState PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Planes/src)
++     TARGET_LINK_LIBRARIES(testAircraftRequestState Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testAircraftRequestState)
++     ADD_TEST(testAircraftRequestState testAircraftRequestState)
++     SET_TARGET_PROPERTIES(testAircraftRequestState PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testAircraftCoordinates tests/testAircraftCoordinates.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testAircraftCoordinates PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Planes/src)
+      TARGET_LINK_LIBRARIES(testAircraftCoordinates Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+diff --git a/src/tests/testAircraftRequestState.cpp b/src/tests/testAircraftRequestState.cpp
+new file mode 100644
+index 0000000..c7a35d6
+--- /dev/null
++++ b/src/tests/testAircraftRequestState.cpp
+@@ -0,0 +1,29 @@
++#include <QtTest>
++
++#include "AircraftRequestState.hpp"
++
++class TestAircraftRequestState : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsReplyForCurrentRequest()
++	{
++		AircraftRequestState state;
++		const auto request = state.beginRequest();
++		QVERIFY(state.accepts(request));
++	}
++
++	void rejectsReplyAfterContextChanges()
++	{
++		AircraftRequestState state;
++		const auto oldRequest = state.beginRequest();
++		state.invalidate();
++		QVERIFY(!state.accepts(oldRequest));
++		QVERIFY(state.accepts(state.beginRequest()));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestAircraftRequestState)
++
++#include "testAircraftRequestState.moc"

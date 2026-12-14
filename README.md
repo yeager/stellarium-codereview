@@ -571,3 +571,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0507 | Medium | [Supersede deferred Alpaca aborts with newer slews](reports/0507-supersede-deferred-alpaca-aborts.md) | [patch](patches/0507-supersede-deferred-alpaca-aborts.patch) |
 | 0508 | Low | [Reapply sky culture filters after refresh](reports/0508-reapply-sky-culture-filter-after-refresh.md) | [patch](patches/0508-reapply-sky-culture-filter-after-refresh.patch) |
 | 0509 | High | [Guard empty script selection during retranslation](reports/0509-guard-empty-script-selection.md) | [patch](patches/0509-guard-empty-script-selection.patch) |
+| 0510 | Medium | [Reject stale aircraft replies after query changes](reports/0510-reject-stale-aircraft-replies.md) | [patch](patches/0510-reject-stale-aircraft-replies.patch) |

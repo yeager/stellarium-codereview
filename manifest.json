@@ -6220,6 +6220,20 @@
         "src/gui/ConfigurationDialog.cpp"
       ],
       "sha256": "36e935be4e66fdea3c698001da4a8dff6d3de06f4dc261d3328be5423095662b"
+    },
+    {
+      "id": "0510",
+      "title": "Reject stale aircraft replies after query changes",
+      "patch": "patches/0510-reject-stale-aircraft-replies.patch",
+      "report": "reports/0510-reject-stale-aircraft-replies.md",
+      "files": [
+        "plugins/Planes/src/AircraftRequestState.hpp",
+        "plugins/Planes/src/Planes.cpp",
+        "plugins/Planes/src/Planes.hpp",
+        "src/CMakeLists.txt",
+        "src/tests/testAircraftRequestState.cpp"
+      ],
+      "sha256": "37d82bf6b8ad681595b6825c29fbf05000837f7b862bca311e76f3775e659c04"
     }
   ]
 }
