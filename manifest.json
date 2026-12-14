@@ -6064,6 +6064,19 @@
         "plugins/Satellites/src/test/testSatellites.hpp"
       ],
       "sha256": "5d20adecc734e25c1093bf99af331991725fd074e65bfe850d5cd92bb25c2fa3"
+    },
+    {
+      "id": "0497",
+      "title": "Handle Oculus initialization failures",
+      "patch": "patches/0497-handle-oculus-initialization-failures.patch",
+      "report": "reports/0497-handle-oculus-initialization-failures.md",
+      "files": [
+        "plugins/Oculus/src/Oculus.cpp",
+        "plugins/Oculus/src/Oculus.hpp",
+        "plugins/Oculus/src/OculusResourceState.hpp",
+        "src/tests/testOculusResourceState.cpp"
+      ],
+      "sha256": "685040d06934e07458bb57b877587646b7cc47e3fde0121fbbd07598460d5e42"
     }
   ]
 }

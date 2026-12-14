@@ -1,0 +1,145 @@
+--- a/plugins/Oculus/src/Oculus.cpp
++++ b/plugins/Oculus/src/Oculus.cpp
+@@ -205,11 +205,19 @@
+ 	ovrInitParams initParams = { ovrInit_RequestVersion, OVR_MINOR_VERSION, NULL, 0, 100 };
+ #endif
+ 
+-	OVRC(ovr_Initialize(&initParams));
++	const ovrResult initializeResult = ovr_Initialize(&initParams);
++	if (OVR_FAILURE(initializeResult))
++	{
++		qWarning("OVR initialization failed: %d", initializeResult);
++		return;
++	}
++	runtimeInitialized = true;
+ 
+-	OVRC(ovr_Create(&session, &luid));
++	const ovrResult createResult = ovr_Create(&session, &luid);
++	if (OVR_FAILURE(createResult))
++		qWarning("OVR session creation failed: %d", createResult);
+ 
+-	if (!session)
++	if (OVR_FAILURE(createResult) || !session)
+ 	{
+ 		QMessageBox::StandardButton ret=QMessageBox::critical(&StelMainView::getInstance(),
+ 								      q_("Oculus Plugin"),
+@@ -221,6 +229,7 @@
+ 			StelApp::getInstance().quit(); // seems not to work gracefully :-(
+ 			exit(0);
+ 		}
++		return;
+ 	}
+ 
+ 	ovrHmdDesc hmd = ovr_GetHmdDesc(session);
+@@ -265,28 +274,35 @@
+ 
+ void Oculus::deinit()
+ {
+-	if (!session) return;
+-	for (int i = 0; i < 2; i++)
++	const OculusRuntimeCleanupPlan cleanup = makeOculusRuntimeCleanupPlan(session != nullptr, runtimeInitialized);
++	if (cleanup.destroySession)
+ 	{
+-		if (isOculusResourceInitialized(chains[i]))
++		for (int i = 0; i < 2; i++)
+ 		{
+-			ovr_DestroyTextureSwapChain(session, chains[i]);
+-			chains[i] = nullptr;
+-		}
+-		if (isOculusResourceInitialized(fbos[i]))
+-		{
+-			glDeleteFramebuffers(1, &fbos[i]);
+-			fbos[i] = 0;
+-		}
+-		if (isOculusResourceInitialized(depthBuffers[i]))
+-		{
+-			glDeleteRenderbuffers(1, &depthBuffers[i]);
+-			depthBuffers[i] = 0;
++			if (isOculusResourceInitialized(chains[i]))
++			{
++				ovr_DestroyTextureSwapChain(session, chains[i]);
++				chains[i] = nullptr;
++			}
++			if (isOculusResourceInitialized(fbos[i]))
++			{
++				glDeleteFramebuffers(1, &fbos[i]);
++				fbos[i] = 0;
++			}
++			if (isOculusResourceInitialized(depthBuffers[i]))
++			{
++				glDeleteRenderbuffers(1, &depthBuffers[i]);
++				depthBuffers[i] = 0;
++			}
+ 		}
++		ovr_Destroy(session);
++		session = nullptr;
++	}
++	if (cleanup.shutdownRuntime)
++	{
++		ovr_Shutdown();
++		runtimeInitialized = false;
+ 	}
+-	ovr_Destroy(session);
+-	session = nullptr;
+-	ovr_Shutdown();
+ }
+ 
+ void Oculus::update(double deltaTime)
+--- a/plugins/Oculus/src/Oculus.hpp
++++ b/plugins/Oculus/src/Oculus.hpp
+@@ -58,6 +58,7 @@
+ 	void recenter();
+ private:
+ 	ovrSession session = NULL;
++	bool runtimeInitialized = false;
+ 	ovrGraphicsLuid luid;
+ 	ovrTextureSwapChain chains[2] = {};
+ 	ovrLayerEyeFov layer;
+--- a/plugins/Oculus/src/OculusResourceState.hpp
++++ b/plugins/Oculus/src/OculusResourceState.hpp
+@@ -16,4 +16,15 @@
+ 	return handle != Handle{};
+ }
+ 
++struct OculusRuntimeCleanupPlan
++{
++	bool destroySession;
++	bool shutdownRuntime;
++};
++
++constexpr OculusRuntimeCleanupPlan makeOculusRuntimeCleanupPlan(bool hasSession, bool runtimeInitialized) noexcept
++{
++	return {hasSession, runtimeInitialized};
++}
++
+ #endif // OCULUSRESOURCESTATE_HPP
+--- a/src/tests/testOculusResourceState.cpp
++++ b/src/tests/testOculusResourceState.cpp
+@@ -18,6 +18,27 @@
+ 		QVERIFY(isOculusResourceInitialized(&resource));
+ 		QVERIFY(isOculusResourceInitialized(1u));
+ 	}
++
++	void shutsDownRuntimeWithoutSession()
++	{
++		const OculusRuntimeCleanupPlan cleanup = makeOculusRuntimeCleanupPlan(false, true);
++		QVERIFY(!cleanup.destroySession);
++		QVERIFY(cleanup.shutdownRuntime);
++	}
++
++	void cleansUpSessionAndRuntime()
++	{
++		const OculusRuntimeCleanupPlan cleanup = makeOculusRuntimeCleanupPlan(true, true);
++		QVERIFY(cleanup.destroySession);
++		QVERIFY(cleanup.shutdownRuntime);
++	}
++
++	void doesNotShutDownUninitializedRuntime()
++	{
++		const OculusRuntimeCleanupPlan cleanup = makeOculusRuntimeCleanupPlan(false, false);
++		QVERIFY(!cleanup.destroySession);
++		QVERIFY(!cleanup.shutdownRuntime);
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestOculusResourceState)
