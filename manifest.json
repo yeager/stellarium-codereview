@@ -6013,6 +6013,19 @@
         "plugins/RemoteSync/src/test/testRemoteSyncTransitAction.cpp"
       ],
       "sha256": "03a6e32f413d00e863040b908316e387de1d824291cbfef5af501b8fb7fb97e8"
+    },
+    {
+      "id": "0493",
+      "title": "Retarget ScreenImage scale animations smoothly",
+      "patch": "patches/0493-retarget-screen-image-scale-animations.patch",
+      "report": "reports/0493-retarget-screen-image-scale-animations.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/scripting/ScreenImageMgr.cpp",
+        "src/scripting/ScreenImageScale.hpp",
+        "src/tests/testScreenImageScale.cpp"
+      ],
+      "sha256": "5445228d80ab1f4fbd76e53cd43593b1ca5571157bc434cc0717a0b58e12615e"
     }
   ]
 }

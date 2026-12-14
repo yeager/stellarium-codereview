@@ -1,0 +1,116 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 209343e..02f78b3 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1720,6 +1720,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStelProjector testStelProjector)
+      SET_TARGET_PROPERTIES(testStelProjector PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testScreenImageScale tests/testScreenImageScale.cpp)
++     TARGET_LINK_LIBRARIES(testScreenImageScale ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testScreenImageScale)
++     ADD_TEST(testScreenImageScale testScreenImageScale)
++     SET_TARGET_PROPERTIES(testScreenImageScale PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testPrecession_SRCS
+           tests/testPrecession.hpp
+           tests/testPrecession.cpp
+diff --git a/src/scripting/ScreenImageScale.hpp b/src/scripting/ScreenImageScale.hpp
+new file mode 100644
+index 0000000..c18ccf9
+--- /dev/null
++++ b/src/scripting/ScreenImageScale.hpp
+@@ -0,0 +1,26 @@
++/*
++ * Stellarium
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef SCREENIMAGESCALE_HPP
++#define SCREENIMAGESCALE_HPP
++
++#include <QGraphicsItem>
++#include <QPointF>
++
++namespace ScreenImageScale
++{
++//! Return the current animated scale stored in an item's local transform.
++inline QPointF currentScale(const QGraphicsItem& item)
++{
++	const QTransform transform = item.transform();
++	return QPointF(transform.m11(), transform.m22());
++}
++}
++
++#endif // SCREENIMAGESCALE_HPP
+diff --git a/src/tests/testScreenImageScale.cpp b/src/tests/testScreenImageScale.cpp
+new file mode 100644
+index 0000000..0a963b6
+--- /dev/null
++++ b/src/tests/testScreenImageScale.cpp
+@@ -0,0 +1,39 @@
++#include <QtTest>
++#include <QGraphicsItemAnimation>
++#include <QGraphicsRectItem>
++#include <QTimeLine>
++
++#include "../scripting/ScreenImageScale.hpp"
++
++class TestScreenImageScale : public QObject
++{
++	Q_OBJECT
++private slots:
++	void retargetStartsFromCurrentAnimatedScale()
++	{
++		QGraphicsRectItem item;
++		QTimeLine timeline(1000);
++		timeline.setFrameRange(0, 100);
++		QGraphicsItemAnimation animation;
++		animation.setTimeLine(&timeline);
++		animation.setItem(&item);
++		animation.setScaleAt(0.0, 1.0, 1.0);
++		animation.setScaleAt(1.0, 3.0, 3.0);
++
++		timeline.setCurrentTime(500);
++		QVERIFY(qAbs(ScreenImageScale::currentScale(item).x() - 2.0) < 0.01);
++		QCOMPARE(animation.horizontalScaleAt(1.0), 3.0);
++
++		timeline.stop();
++		const QPointF currentScale = ScreenImageScale::currentScale(item);
++		animation.setScaleAt(0.0, currentScale.x(), currentScale.y());
++		animation.setScaleAt(1.0, 4.0, 4.0);
++		timeline.setCurrentTime(1);
++		timeline.setCurrentTime(0);
++		QVERIFY(qAbs(ScreenImageScale::currentScale(item).x() - 2.0) < 0.01);
++		QVERIFY(qAbs(ScreenImageScale::currentScale(item).y() - 2.0) < 0.01);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestScreenImageScale)
++#include "testScreenImageScale.moc"
+--- a/src/scripting/ScreenImageMgr.cpp
++++ b/src/scripting/ScreenImageMgr.cpp
+@@ -20,6 +20,7 @@
+ 
+ 
+ #include "ScreenImageMgr.hpp"
++#include "ScreenImageScale.hpp"
+ #include "StelMainView.hpp"
+ #include "StelApp.hpp"
+ #include "StelFileMgr.hpp"
+@@ -195,8 +196,9 @@
+ 
+ 	tex->setTransformationMode(Qt::SmoothTransformation);
+ 
+-	// reconfigure the animation which may have halted at 1 after a previous run, so the current scale is at position 1.
+-	scaleAnim->setScaleAt(0., scaleAnim->horizontalScaleAt(1.), scaleAnim->verticalScaleAt(1.));
++	// Start the new animation at the current displayed scale, not the previous target.
++	const QPointF currentScale = ScreenImageScale::currentScale(*tex);
++	scaleAnim->setScaleAt(0., currentScale.x(), currentScale.y());
+ 	scaleAnim->setScaleAt(1., scaleX, scaleY);
+ 	scaleTimer->start();
+ }
