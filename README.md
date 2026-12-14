@@ -587,3 +587,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0523 | Low | [Time out stalled HiPS survey resource requests](reports/0523-time-out-stalled-hips-survey-resources.md) | [patch](patches/0523-time-out-stalled-hips-survey-resources.patch) |
 | 0524 | Medium | [Reject invalid RemoteSync observer transit values](reports/0524-reject-invalid-remotesync-observer-transits.md) | [patch](patches/0524-reject-invalid-remotesync-observer-transits.patch) |
 | 0525 | Low | [Reject out-of-range VTS time dates](reports/0525-reject-out-of-range-vts-time-dates.md) | [patch](patches/0525-reject-out-of-range-vts-time-dates.patch) |
+| 0526 | Low | [Time out stalled remote textures](reports/0526-time-out-stalled-remote-textures.md) | [patch](patches/0526-time-out-stalled-remote-textures.patch) |

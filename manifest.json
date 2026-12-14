@@ -6404,6 +6404,16 @@
         "plugins/Vts/src/Vts.cpp",
         "src/tests/testVtsProtocol.cpp"
       ]
+    },
+    {
+      "id": "0526",
+      "title": "Time out stalled remote textures",
+      "patch": "patches/0526-time-out-stalled-remote-textures.patch",
+      "report": "reports/0526-time-out-stalled-remote-textures.md",
+      "sha256": "fe1dd4a21bb51e64acd3065b0505444dcc0b0388a3f2548c2ffbcecee6e81cda",
+      "files": [
+        "src/core/StelTexture.cpp"
+      ]
     }
   ]
 }
