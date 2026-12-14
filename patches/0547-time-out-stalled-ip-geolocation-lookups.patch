@@ -1,0 +1,18 @@
+--- a/src/core/StelLocationMgr.cpp
++++ b/src/core/StelLocationMgr.cpp
+@@ -30,6 +30,7 @@
+ #include "StelUtils.hpp"
+ #include "LocationLookupContext.hpp"
+ #include "NetworkReplyCleanup.hpp"
++#include "NetworkReplyTimeout.hpp"
+ #include "StelJsonParser.hpp"
+ 
+ #include <QStringListModel>
+@@ -961,6 +962,7 @@
+ 	req.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::PreferCache);
+ 	req.setRawHeader("User-Agent", StelUtils::getUserAgentString().toLatin1());
+ 	locationLookupReply = StelApp::getInstance().getNetworkAccessManager()->get(req);
++	NetworkReplyTimeout::abortAfter(locationLookupReply);
+ 	locationLookupReply->setProperty("locationLookupGeneration", QVariant::fromValue(request.generation));
+ 	locationLookupReply->setProperty("observerTargetRevision", QVariant::fromValue(request.observerRevision));
+ 	connect(locationLookupReply, &QNetworkReply::finished, this, &StelLocationMgr::changeLocationFromNetworkLookup);

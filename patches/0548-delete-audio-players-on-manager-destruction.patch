@@ -1,0 +1,10 @@
+--- a/src/core/StelAudioMgr.cpp
++++ b/src/core/StelAudioMgr.cpp
+@@ -41,6 +41,7 @@
+ 		if (it.value()!=nullptr)
+ 		{
+ 			it.value()->stop();
++			delete it.value();
+ 			it.remove();
+ 		}
+ 	}

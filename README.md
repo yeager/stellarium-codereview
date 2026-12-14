@@ -608,3 +608,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0544 | Low | [Time out stalled star-catalog downloads](reports/0544-time-out-stalled-star-catalog-downloads.md) | [patch](patches/0544-time-out-stalled-star-catalog-downloads.patch) |
 | 0545 | Medium | [Reject incomplete landscape archive installations](reports/0545-reject-incomplete-landscape-archive-installations.md) | [patch](patches/0545-reject-incomplete-landscape-archive-installations.patch) |
 | 0546 | Low | [Make MeteorShowers toolbar settings idempotent](reports/0546-make-meteor-shower-toolbar-settings-idempotent.md) | [patch](patches/0546-make-meteor-shower-toolbar-settings-idempotent.patch) |
+| 0547 | Low | [Time out stalled IP geolocation lookups](reports/0547-time-out-stalled-ip-geolocation-lookups.md) | [patch](patches/0547-time-out-stalled-ip-geolocation-lookups.patch) |
+| 0548 | Low | [Delete audio players when the manager is destroyed](reports/0548-delete-audio-players-on-manager-destruction.md) | [patch](patches/0548-delete-audio-players-on-manager-destruction.patch) |

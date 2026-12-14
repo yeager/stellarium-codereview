@@ -6652,6 +6652,26 @@
       "files": [
         "plugins/MeteorShowers/src/MeteorShowersMgr.cpp"
       ]
+    },
+    {
+      "id": "0547",
+      "title": "Time out stalled IP geolocation lookups",
+      "patch": "patches/0547-time-out-stalled-ip-geolocation-lookups.patch",
+      "report": "reports/0547-time-out-stalled-ip-geolocation-lookups.md",
+      "sha256": "c15e56fed1e395866370d985895365ae9f6231fef7d439f30c18792bc1201cc3",
+      "files": [
+        "src/core/StelLocationMgr.cpp"
+      ]
+    },
+    {
+      "id": "0548",
+      "title": "Delete audio players when the manager is destroyed",
+      "patch": "patches/0548-delete-audio-players-on-manager-destruction.patch",
+      "report": "reports/0548-delete-audio-players-on-manager-destruction.md",
+      "sha256": "cec061b23e4dde285d621845a195dd843fee6db438f2dffea6ff669ae1a41463",
+      "files": [
+        "src/core/StelAudioMgr.cpp"
+      ]
     }
   ]
 }
