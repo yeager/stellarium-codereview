@@ -6077,6 +6077,17 @@
         "src/tests/testOculusResourceState.cpp"
       ],
       "sha256": "685040d06934e07458bb57b877587646b7cc47e3fde0121fbbd07598460d5e42"
+    },
+    {
+      "id": "0498",
+      "title": "Prioritize exact object search matches",
+      "patch": "patches/0498-prioritize-exact-object-search-matches.patch",
+      "report": "reports/0498-prioritize-exact-object-search-matches.md",
+      "files": [
+        "src/core/StelObjectMgr.cpp",
+        "src/tests/testObjectSearchLimit.cpp"
+      ],
+      "sha256": "193c346a0e199b435f477434845e43869931470e93726039cb015a0cfd7af1a2"
     }
   ]
 }

@@ -495,3 +495,4 @@ patches/0494-validate-landscape-counts-before-narrowing.patch
 patches/0495-guard-oculus-resource-cleanup.patch
 patches/0496-parse-unnamed-two-line-elements.patch
 patches/0497-handle-oculus-initialization-failures.patch
+patches/0498-prioritize-exact-object-search-matches.patch

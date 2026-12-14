@@ -1,0 +1,64 @@
+--- a/src/core/StelObjectMgr.cpp
++++ b/src/core/StelObjectMgr.cpp
+@@ -603,17 +603,33 @@
+ 	if (maxNbItem <= 0)
+ 		return result;
+ 
++	QVector<QPair<QString,StelObjectP>> exactMatches;
++	QVector<QPair<QString,StelObjectP>> otherMatches;
+ 	// For all StelObjectmodules..
+ 	for (const auto* m : objectsModules)
+ 	{
+ 		// Get matching object for this module
+ 		const auto matchingObj = m->listMatchingObjects(objPrefix, maxNbItem, useStartOfWords);
+-		result += matchingObj;
++		for (const auto& match : matchingObj)
++		{
++			if (match.first.compare(objPrefix, Qt::CaseInsensitive) == 0)
++				exactMatches.append(match);
++			else
++				otherMatches.append(match);
++		}
+ 	}
+ 
+-	std::sort(result.begin(), result.end(), [](auto& a, auto& b){ return a.first < b.first; });
++	auto byName = [](const auto& a, const auto& b) { return a.first < b.first; };
++	std::sort(exactMatches.begin(), exactMatches.end(), byName);
++	std::sort(otherMatches.begin(), otherMatches.end(), byName);
++	result = exactMatches;
+ 	if (result.size() > maxNbItem)
+ 		result.resize(maxNbItem);
++	else if (result.size() < maxNbItem)
++	{
++		const int remaining = maxNbItem - result.size();
++		result += otherMatches.mid(0, remaining);
++	}
+ 	return result;
+ }
+ 
+--- a/src/tests/testObjectSearchLimit.cpp
++++ b/src/tests/testObjectSearchLimit.cpp
+@@ -85,6 +85,23 @@
+ 		QCOMPARE(matches.first().first, QStringLiteral("Alpha"));
+ 	}
+ 
++	void prioritizesExactMatchAcrossModules()
++	{
++		TestObject object;
++		const StelObjectP objectPtr(&object);
++		TestObjectModule first(QStringLiteral("FirstModule"), {
++			{QStringLiteral("Alpha Zeta"), objectPtr}});
++		TestObjectModule second(QStringLiteral("SecondModule"), {
++			{QStringLiteral("Zeta"), objectPtr}});
++		StelObjectMgr manager;
++		manager.registerStelObjectMgr(&first);
++		manager.registerStelObjectMgr(&second);
++
++		const auto matches = manager.listMatchingObjects(QStringLiteral("zeta"), 1, false);
++		QCOMPARE(matches.size(), 1);
++		QCOMPARE(matches.first().first, QStringLiteral("Zeta"));
++	}
++
+ 	void appliesLimitAcrossModules()
+ 	{
+ 		TestObject object;
