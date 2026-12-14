@@ -6152,6 +6152,20 @@
         "src/tests/testObsListJsonParser.cpp"
       ],
       "sha256": "4dc7b83a300ae281aeb347888ce5c56faad912d1252ba7cf3abb849f74e05904"
+    },
+    {
+      "id": "0504",
+      "title": "Refresh planet HiPS attachments",
+      "patch": "patches/0504-refresh-planet-hips-attachments.patch",
+      "report": "reports/0504-refresh-planet-hips-attachments.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/HipsSurveyAttachment.hpp",
+        "src/core/StelHips.cpp",
+        "src/core/modules/Planet.cpp",
+        "src/tests/testHipsSurveyAttachment.cpp"
+      ],
+      "sha256": "c0e867a8f7028f3b7b5b929e180f7610bef63f02ea133866bce0ad5cef0505ab"
     }
   ]
 }

@@ -1,0 +1,189 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 02b9431..ca021d5 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -975,6 +975,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testCatalogDownload testCatalogDownload)
+      SET_TARGET_PROPERTIES(testCatalogDownload PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testHipsSurveyAttachment tests/testHipsSurveyAttachment.cpp)
++     TARGET_LINK_LIBRARIES(testHipsSurveyAttachment Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testHipsSurveyAttachment)
++     ADD_TEST(testHipsSurveyAttachment testHipsSurveyAttachment)
++     SET_TARGET_PROPERTIES(testHipsSurveyAttachment PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testHipsStatus tests/testHipsStatus.cpp)
+      TARGET_LINK_LIBRARIES(testHipsStatus ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testHipsStatus)
+diff --git a/src/core/HipsSurveyAttachment.hpp b/src/core/HipsSurveyAttachment.hpp
+new file mode 100644
+index 0000000..01e39ee
+--- /dev/null
++++ b/src/core/HipsSurveyAttachment.hpp
+@@ -0,0 +1,26 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef HIPS_SURVEY_ATTACHMENT_HPP
++#define HIPS_SURVEY_ATTACHMENT_HPP
++
++template<typename Attachment, typename Invalidate>
++inline bool updateHipsAttachment(Attachment& current, const Attachment& replacement, Invalidate invalidate)
++{
++	if (current == replacement)
++		return false;
++	current = replacement;
++	invalidate();
++	return true;
++}
++
++template<typename ColorSurvey, typename Survey>
++inline void setPlanetSurveyAttachments(const ColorSurvey& colors, const Survey& normals, const Survey& horizons)
++{
++	colors->setNormalsSurvey(normals);
++	colors->setHorizonsSurvey(horizons);
++}
++
++#endif // HIPS_SURVEY_ATTACHMENT_HPP
+diff --git a/src/core/StelHips.cpp b/src/core/StelHips.cpp
+index bfc32af..a69a05e 100644
+--- a/src/core/StelHips.cpp
++++ b/src/core/StelHips.cpp
+@@ -38,6 +38,7 @@
+ #include "HipsPropertyLine.hpp"
+ #include "HipsReleaseVersion.hpp"
+ #include "NetworkReplyCleanup.hpp"
++#include "HipsSurveyAttachment.hpp"
+ #include "HipsVersion.hpp"
+ 
+ #include <QNetworkReply>
+@@ -381,14 +382,10 @@ void HipsSurvey::setNormalsSurvey(const HipsSurveyP& normals)
+ 		qWarning() << "Attempted to add normals survey to a non-planet survey";
+ 		return;
+ 	}
+-	this->normals = normals;
+-	// Resetting normals should result in clearing normal maps from all
+-	// the tiles. The easiest way to do this is to remove the tiles.
+-	if (!normals)
+-	{
++	updateHipsAttachment(this->normals, normals, [this] {
+ 		cachedTiles.clear();
+ 		tiles.clear();
+-	}
++	});
+ }
+ 
+ void HipsSurvey::setHorizonsSurvey(const HipsSurveyP& horizons)
+@@ -398,14 +395,10 @@ void HipsSurvey::setHorizonsSurvey(const HipsSurveyP& horizons)
+ 		qWarning() << "Attempted to add horizons survey to a non-planet survey";
+ 		return;
+ 	}
+-	this->horizons = horizons;
+-	// Resetting horizons should result in clearing horizon maps from all
+-	// the tiles. The easiest way to do this is to remove the tiles.
+-	if (!horizons)
+-	{
++	updateHipsAttachment(this->horizons, horizons, [this] {
+ 		cachedTiles.clear();
+ 		tiles.clear();
+-	}
++	});
+ }
+ 
+ void HipsSurvey::draw(StelPainter* sPainter, double angle, HipsSurvey::DrawCallback callback, bool withAtmosphericExtinction)
+diff --git a/src/core/modules/Planet.cpp b/src/core/modules/Planet.cpp
+index b4d1141..3759b57 100644
+--- a/src/core/modules/Planet.cpp
++++ b/src/core/modules/Planet.cpp
+@@ -28,6 +28,7 @@
+ #include "SolarSystem.hpp"
+ #include "LandscapeMgr.hpp"
+ #include "Planet.hpp"
++#include "HipsSurveyAttachment.hpp"
+ #include "Orbit.hpp"
+ #include "planetsephems/precession.h"
+ #ifndef NDEBUG
+@@ -424,10 +425,7 @@ void Planet::setSurvey(const HipsSurveyP& colors, const HipsSurveyP& normals, co
+ 	survey.normals = normals;
+ 	survey.horizons = horizons;
+ 
+-	if (survey.normals)
+-		survey.colors->setNormalsSurvey(survey.normals);
+-	if (survey.horizons)
+-		survey.colors->setHorizonsSurvey(survey.horizons);
++	setPlanetSurveyAttachments(survey.colors, survey.normals, survey.horizons);
+ 
+ 	survey.colors->setProperty("planet", getEnglishName());
+ }
+diff --git a/src/tests/testHipsSurveyAttachment.cpp b/src/tests/testHipsSurveyAttachment.cpp
+new file mode 100644
+index 0000000..416c1dc
+--- /dev/null
++++ b/src/tests/testHipsSurveyAttachment.cpp
+@@ -0,0 +1,64 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include "core/HipsSurveyAttachment.hpp"
++
++#include <QSharedPointer>
++#include <QtTest>
++
++class TestHipsSurveyAttachment : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void invalidatesCacheOnlyWhenAttachmentChanges()
++	{
++		const QSharedPointer<int> first(new int(1));
++		const QSharedPointer<int> second(new int(2));
++		QSharedPointer<int> current = first;
++		int invalidations = 0;
++		auto invalidate = [&invalidations] { ++invalidations; };
++
++		QVERIFY(!updateHipsAttachment(current, first, invalidate));
++		QCOMPARE(invalidations, 0);
++		QVERIFY(updateHipsAttachment(current, second, invalidate));
++		QCOMPARE(current, second);
++		QCOMPARE(invalidations, 1);
++		QVERIFY(updateHipsAttachment(current, QSharedPointer<int>(), invalidate));
++		QVERIFY(current.isNull());
++		QCOMPARE(invalidations, 2);
++	}
++
++	void forwardsOptionalLayersIncludingNull()
++	{
++		struct ColorSurvey
++		{
++			QSharedPointer<int> normals;
++			QSharedPointer<int> horizons;
++			int normalUpdates = 0;
++			int horizonUpdates = 0;
++			void setNormalsSurvey(const QSharedPointer<int>& value) { normals = value; ++normalUpdates; }
++			void setHorizonsSurvey(const QSharedPointer<int>& value) { horizons = value; ++horizonUpdates; }
++		};
++		ColorSurvey colorSurvey;
++		const QSharedPointer<int> normals(new int(1));
++		const QSharedPointer<int> horizons(new int(2));
++
++		setPlanetSurveyAttachments(&colorSurvey, normals, horizons);
++		QCOMPARE(colorSurvey.normals, normals);
++		QCOMPARE(colorSurvey.horizons, horizons);
++		QCOMPARE(colorSurvey.normalUpdates, 1);
++		QCOMPARE(colorSurvey.horizonUpdates, 1);
++
++		setPlanetSurveyAttachments(&colorSurvey, QSharedPointer<int>(), QSharedPointer<int>());
++		QVERIFY(colorSurvey.normals.isNull());
++		QVERIFY(colorSurvey.horizons.isNull());
++		QCOMPARE(colorSurvey.normalUpdates, 2);
++		QCOMPARE(colorSurvey.horizonUpdates, 2);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestHipsSurveyAttachment)
++#include "testHipsSurveyAttachment.moc"

@@ -565,3 +565,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0501 | Low | [Reject invalid mouse unprojection results](reports/0501-reject-invalid-mouse-unprojection.md) | [patch](patches/0501-reject-invalid-mouse-unprojection.patch) |
 | 0502 | Low | [Use HIP designations for unnamed stars in Online Queries](reports/0502-fallback-to-hip-name-in-online-queries.md) | [patch](patches/0502-fallback-to-hip-name-in-online-queries.patch) |
 | 0503 | Medium | [Reject empty observing-list maps](reports/0503-reject-empty-observing-lists.md) | [patch](patches/0503-reject-empty-observing-lists.patch) |
+| 0504 | Low | [Refresh planet HiPS attachments](reports/0504-refresh-planet-hips-attachments.md) | [patch](patches/0504-refresh-planet-hips-attachments.patch) |
