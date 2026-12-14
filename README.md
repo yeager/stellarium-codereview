@@ -515,3 +515,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0451 | Medium | [Cap MPC comet orbit validity before conversion](reports/0451-cap-mpc-comet-orbit-validity.md) | [patch](patches/0451-cap-mpc-comet-orbit-validity.patch) |
 | 0452 | Low | [Stabilize Mosaic Camera coordinate normalization](reports/0452-stabilize-mosaic-camera-coordinate-normalization.md) | [patch](patches/0452-stabilize-mosaic-camera-coordinate-normalization.patch) |
 | 0453 | Medium | [Reject invalid Scenery3d stored views](reports/0453-reject-invalid-scenery3d-stored-views.md) | [patch](patches/0453-reject-invalid-scenery3d-stored-views.patch) |
+| 0454 | Medium | [Normalize nonpositive Oculars CCD resolutions](reports/0454-normalize-nonpositive-ccd-resolutions.md) | [patch](patches/0454-normalize-nonpositive-ccd-resolutions.patch) |

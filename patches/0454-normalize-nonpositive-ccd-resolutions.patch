@@ -1,0 +1,123 @@
+diff --git a/plugins/Oculars/src/CCD.cpp b/plugins/Oculars/src/CCD.cpp
+index f4d180b..2b6e4f6 100644
+--- a/plugins/Oculars/src/CCD.cpp
++++ b/plugins/Oculars/src/CCD.cpp
+@@ -18,6 +18,7 @@
+ 
+ #include "CCD.hpp"
+ #include "CCDBinning.hpp"
++#include "CCDResolution.hpp"
+ #include "Telescope.hpp"
+ #include "Lens.hpp"
+ 
+@@ -47,8 +48,8 @@ CCD::CCD()
+ 
+ CCD::CCD(const QObject& other)
+ 	: m_name(other.property("name").toString())
+-	, m_resolutionX(other.property("resolutionX").toInt())
+-	, m_resolutionY(other.property("resolutionY").toInt())
++	, m_resolutionX(normalizeCcdResolution(other.property("resolutionX").toInt()))
++	, m_resolutionY(normalizeCcdResolution(other.property("resolutionY").toInt()))
+ 	, m_chipWidth(other.property("chipWidth").toDouble())
+ 	, m_chipHeight(other.property("chipHeight").toDouble())
+ 	, m_chipRotAngle(other.property("chipRotAngle").toDouble())
+@@ -103,7 +104,7 @@ int CCD::resolutionX()  const
+ 
+ void CCD::setResolutionX(int resolution)
+ {
+-	m_resolutionX = resolution;
++	m_resolutionX = normalizeCcdResolution(resolution);
+ }
+ 
+ int CCD::resolutionY()  const 
+@@ -113,7 +114,7 @@ int CCD::resolutionY()  const
+ 
+ void CCD::setResolutionY(int resolution)
+ {
+-	m_resolutionY = resolution;
++	m_resolutionY = normalizeCcdResolution(resolution);
+ }
+ 
+ double CCD::chipWidth()  const
+diff --git a/plugins/Oculars/src/CCDResolution.hpp b/plugins/Oculars/src/CCDResolution.hpp
+new file mode 100644
+index 0000000..42a9d95
+--- /dev/null
++++ b/plugins/Oculars/src/CCDResolution.hpp
+@@ -0,0 +1,14 @@
++/*
++ * Stellarium Oculars plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef CCD_RESOLUTION_HPP
++#define CCD_RESOLUTION_HPP
++
++inline int normalizeCcdResolution(int resolution)
++{
++	return resolution > 0 ? resolution : 4096;
++}
++
++#endif // CCD_RESOLUTION_HPP
+diff --git a/plugins/Oculars/src/CMakeLists.txt b/plugins/Oculars/src/CMakeLists.txt
+index a30ea99..f38356f 100644
+--- a/plugins/Oculars/src/CMakeLists.txt
++++ b/plugins/Oculars/src/CMakeLists.txt
+@@ -9,6 +9,7 @@ LINK_DIRECTORIES(${CMAKE_BINARY_DIR}/src)
+ SET(Oculars_SRCS
+      CCD.hpp
+      CCDBinning.hpp
++     CCDResolution.hpp
+      CCD.cpp
+      Lens.hpp
+      Lens.cpp
+diff --git a/plugins/Oculars/src/test/CMakeLists.txt b/plugins/Oculars/src/test/CMakeLists.txt
+index 68115cc..edd1155 100644
+--- a/plugins/Oculars/src/test/CMakeLists.txt
++++ b/plugins/Oculars/src/test/CMakeLists.txt
+@@ -5,6 +5,11 @@ TARGET_LINK_LIBRARIES(testCCDBinning Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_
+ ADD_TEST(testCCDBinning testCCDBinning)
+ SET_TARGET_PROPERTIES(testCCDBinning PROPERTIES FOLDER "plugins/Oculars/test")
+ 
++ADD_EXECUTABLE(testCCDResolution testCCDResolution.cpp)
++TARGET_LINK_LIBRARIES(testCCDResolution Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testCCDResolution testCCDResolution)
++SET_TARGET_PROPERTIES(testCCDResolution PROPERTIES FOLDER "plugins/Oculars/test")
++
+ ADD_EXECUTABLE(testTelescopeValidation testTelescopeValidation.cpp ../Telescope.cpp)
+ TARGET_LINK_LIBRARIES(testTelescopeValidation Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+ ADD_TEST(testTelescopeValidation testTelescopeValidation)
+diff --git a/plugins/Oculars/src/test/testCCDResolution.cpp b/plugins/Oculars/src/test/testCCDResolution.cpp
+new file mode 100644
+index 0000000..62c49b8
+--- /dev/null
++++ b/plugins/Oculars/src/test/testCCDResolution.cpp
+@@ -0,0 +1,28 @@
++/*
++ * Stellarium Oculars plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++#include <limits>
++
++#include "../CCDResolution.hpp"
++
++class TestCCDResolution : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void replacesNonpositiveResolutionsWithDefault()
++	{
++		QCOMPARE(normalizeCcdResolution(std::numeric_limits<int>::min()), 4096);
++		QCOMPARE(normalizeCcdResolution(-1), 4096);
++		QCOMPARE(normalizeCcdResolution(0), 4096);
++		QCOMPARE(normalizeCcdResolution(1), 1);
++		QCOMPARE(normalizeCcdResolution(4096), 4096);
++		QCOMPARE(normalizeCcdResolution(std::numeric_limits<int>::max()), std::numeric_limits<int>::max());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestCCDResolution)
++#include "testCCDResolution.moc"

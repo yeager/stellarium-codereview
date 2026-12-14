@@ -1,7 +1,7 @@
 {
   "upstream": "https://github.com/Stellarium/stellarium",
   "base_revision": "fbc3442a02e3bf33df6fccb0284cd010814b2058",
-  "review_date": "2026-12-13",
+  "review_date": "2026-12-14",
   "patches": [
     {
       "id": "0001",
@@ -5516,6 +5516,20 @@
         "plugins/Scenery3d/src/test/CMakeLists.txt",
         "plugins/Scenery3d/src/StoredViewValidation.hpp",
         "plugins/Scenery3d/src/test/testStoredViewValidation.cpp"
+      ]
+    },
+    {
+      "id": "0454",
+      "title": "Normalize nonpositive Oculars CCD resolutions",
+      "patch": "patches/0454-normalize-nonpositive-ccd-resolutions.patch",
+      "report": "reports/0454-normalize-nonpositive-ccd-resolutions.md",
+      "sha256": "ae35b5edcd764bb745977ce2c83872530135f04bc124e2b0366d44aee6ef4854",
+      "files": [
+        "plugins/Oculars/src/CCD.cpp",
+        "plugins/Oculars/src/CCDResolution.hpp",
+        "plugins/Oculars/src/CMakeLists.txt",
+        "plugins/Oculars/src/test/CMakeLists.txt",
+        "plugins/Oculars/src/test/testCCDResolution.cpp"
       ]
     }
   ]
