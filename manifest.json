@@ -6294,6 +6294,16 @@
         "plugins/SkyCultureMaker/src/ScmSkyCulture.cpp",
         "plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp"
       ]
+    },
+    {
+      "id": "0516",
+      "title": "Retranslate the Time Navigator planetary tab",
+      "patch": "patches/0516-retranslate-time-navigator-planetary-tab.patch",
+      "report": "reports/0516-retranslate-time-navigator-planetary-tab.md",
+      "sha256": "ee092ed36f1e9f8c1b9022858764e43e46810eb1862f88fa5196115f65ccd07b",
+      "files": [
+        "plugins/TimeNavigator/src/gui/TimeNavigatorDialog.cpp"
+      ]
     }
   ]
 }

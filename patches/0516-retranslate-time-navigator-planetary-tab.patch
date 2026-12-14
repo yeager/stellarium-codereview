@@ -1,0 +1,26 @@
+diff --git a/plugins/TimeNavigator/src/gui/TimeNavigatorDialog.cpp b/plugins/TimeNavigator/src/gui/TimeNavigatorDialog.cpp
+index 219b7fb..fd368aa 100644
+--- a/plugins/TimeNavigator/src/gui/TimeNavigatorDialog.cpp
++++ b/plugins/TimeNavigator/src/gui/TimeNavigatorDialog.cpp
+@@ -67,6 +67,8 @@ void TimeNavigatorDialog::retranslate()
+ 	if (dialog)
+ 	{
+ 		ui->retranslateUi(dialog);
++		if (planetaryMgr)
++			buildPlanetaryTab();
+ 		setAboutHtml();
+ 	}
+ }
+@@ -297,6 +299,12 @@ void TimeNavigatorDialog::buildPlanetaryTab()
+ 	QWidget*     tabW      = ui->tabWidget->findChild<QWidget*>("tabPlanetaryEvents");
+ 	QVBoxLayout* outerVBox = qobject_cast<QVBoxLayout*>(tabW->layout());
+ 
++	while (QLayoutItem* item = outerVBox->takeAt(0))
++	{
++		delete item->widget();
++		delete item;
++	}
++
+ 	QScrollArea* scroll = new QScrollArea(tabW);
+ 	scroll->setWidgetResizable(true);
+ 	scroll->setFrameShape(QFrame::NoFrame);
