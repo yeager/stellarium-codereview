@@ -1131,3 +1131,13 @@ For module property registration and unload handling, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testStelPropertyMgr
 "$STELLARIUM_BUILD_DIR/src/testStelPropertyMgr"
 ```
+
+
+For the shared stalled-network-reply timeout used by star-catalog downloads, build and run:
+
+```sh
+cmake --build "$STELLARIUM_BUILD_DIR" --target testExoplanetRequestTimeout
+"$STELLARIUM_BUILD_DIR/plugins/Exoplanets/src/test/testExoplanetRequestTimeout"
+```
+
+The test uses a local server that accepts but does not answer the request.

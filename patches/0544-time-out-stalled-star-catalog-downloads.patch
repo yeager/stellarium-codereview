@@ -1,0 +1,28 @@
+diff --git a/src/gui/ConfigurationDialog.cpp b/src/gui/ConfigurationDialog.cpp
+index fe13385..390016e 100644
+--- a/src/gui/ConfigurationDialog.cpp
++++ b/src/gui/ConfigurationDialog.cpp
+@@ -21,6 +21,7 @@
+ 
+ #include "Dialog.hpp"
+ #include "ConfigurationDialog.hpp"
++#include "core/NetworkReplyTimeout.hpp"
+ #include "core/StarCatalogDownloadWriter.hpp"
+ #include "CustomDeltaTEquationDialog.hpp"
+ #include "ConfigureScreenshotsDialog.hpp"
+@@ -1930,6 +1931,7 @@ void ConfigurationDialog::downloadStars()
+ 	req.setAttribute(QNetworkRequest::RedirectionTargetAttribute, false);
+ 	req.setRawHeader("User-Agent", StelUtils::getUserAgentString().toLatin1());
+ 	starCatalogDownloadReply = StelApp::getInstance().getNetworkAccessManager()->get(req);
++	NetworkReplyTimeout::abortAfter(starCatalogDownloadReply);
+ 	starCatalogDownloadReply->setReadBufferSize(1024*1024*2);	
+ 	connect(starCatalogDownloadReply, &QNetworkReply::readyRead, this, &ConfigurationDialog::newStarCatalogData);
+ 	connect(starCatalogDownloadReply, &QNetworkReply::finished,  this, &ConfigurationDialog::downloadFinished);
+@@ -1989,6 +1991,7 @@ void ConfigurationDialog::downloadFinished()
+ 		req.setAttribute(QNetworkRequest::RedirectionTargetAttribute, false);
+ 		req.setRawHeader("User-Agent", StelUtils::getUserAgentString().toLatin1());
+ 		starCatalogDownloadReply = StelApp::getInstance().getNetworkAccessManager()->get(req);
++		NetworkReplyTimeout::abortAfter(starCatalogDownloadReply);
+ 		starCatalogDownloadReply->setReadBufferSize(1024*1024*2);
+ 		connect(starCatalogDownloadReply, &QNetworkReply::readyRead, this, &ConfigurationDialog::newStarCatalogData);
+ 		connect(starCatalogDownloadReply, &QNetworkReply::finished,  this, &ConfigurationDialog::downloadFinished);

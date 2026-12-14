@@ -6619,6 +6619,16 @@
         "src/core/StelPropertyMgr.hpp",
         "src/tests/testStelPropertyMgr.cpp"
       ]
+    },
+    {
+      "id": "0544",
+      "title": "Time out stalled star-catalog downloads",
+      "patch": "patches/0544-time-out-stalled-star-catalog-downloads.patch",
+      "report": "reports/0544-time-out-stalled-star-catalog-downloads.md",
+      "sha256": "a00df7ae6ba318b7f8d9c4a89164881c4ce4e5ac12b37395c0615e1acfc1fd6e",
+      "files": [
+        "src/gui/ConfigurationDialog.cpp"
+      ]
     }
   ]
 }
