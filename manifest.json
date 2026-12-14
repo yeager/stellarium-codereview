@@ -5987,6 +5987,20 @@
         "src/tests/testStelProjector.hpp"
       ],
       "sha256": "b43494c25c248c9282ecde85d3462198aa6cdbb79b3d518dbd553e003e01470d"
+    },
+    {
+      "id": "0491",
+      "title": "Preserve RemoteSync observer transit",
+      "patch": "patches/0491-preserve-remotesync-observer-transit.patch",
+      "report": "reports/0491-preserve-remotesync-observer-transit.md",
+      "files": [
+        "plugins/RemoteSync/src/CMakeLists.txt",
+        "plugins/RemoteSync/src/RemoteSyncTransitAction.hpp",
+        "plugins/RemoteSync/src/SyncClientHandlers.cpp",
+        "plugins/RemoteSync/src/test/CMakeLists.txt",
+        "plugins/RemoteSync/src/test/testRemoteSyncTransitAction.cpp"
+      ],
+      "sha256": "9f14f901c73900126715025f5d54a08fbffc395fabab9ade4c71496d3961812e"
     }
   ]
 }

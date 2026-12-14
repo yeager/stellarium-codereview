@@ -1,0 +1,156 @@
+diff --git a/plugins/RemoteSync/src/CMakeLists.txt b/plugins/RemoteSync/src/CMakeLists.txt
+index 5fc0f39..f058439 100644
+--- a/plugins/RemoteSync/src/CMakeLists.txt
++++ b/plugins/RemoteSync/src/CMakeLists.txt
+@@ -3,6 +3,7 @@ LINK_DIRECTORIES(${CMAKE_BINARY_DIR}/src)
+ 
+ SET(RemoteSync_SRCS
+   RemoteSyncPort.hpp
++  RemoteSyncTransitAction.hpp
+   RemoteSync.hpp
+   RemoteSync.cpp
+   SyncClient.hpp
+diff --git a/plugins/RemoteSync/src/RemoteSyncTransitAction.hpp b/plugins/RemoteSync/src/RemoteSyncTransitAction.hpp
+new file mode 100644
+index 0000000..e0eb11b
+--- /dev/null
++++ b/plugins/RemoteSync/src/RemoteSyncTransitAction.hpp
+@@ -0,0 +1,28 @@
++/*
++ * Stellarium Remote Sync plugin
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef REMOTESYNCTRANSITACTION_HPP
++#define REMOTESYNCTRANSITACTION_HPP
++
++enum class RemoteSyncTransitAction
++{
++	Start,
++	Continue,
++	ApplyLocation
++};
++
++inline RemoteSyncTransitAction remoteSyncTransitAction(double totalDuration, bool observerIsTraveling)
++{
++	if (totalDuration <= 0.0)
++		return RemoteSyncTransitAction::ApplyLocation;
++
++	return observerIsTraveling ? RemoteSyncTransitAction::Continue : RemoteSyncTransitAction::Start;
++}
++
++#endif // REMOTESYNCTRANSITACTION_HPP
+diff --git a/plugins/RemoteSync/src/test/CMakeLists.txt b/plugins/RemoteSync/src/test/CMakeLists.txt
+index 508a19a..8a35c92 100644
+--- a/plugins/RemoteSync/src/test/CMakeLists.txt
++++ b/plugins/RemoteSync/src/test/CMakeLists.txt
+@@ -7,3 +7,8 @@ ADD_EXECUTABLE(testRemoteSyncPort testRemoteSyncPort.cpp)
+ TARGET_LINK_LIBRARIES(testRemoteSyncPort Qt${QT_VERSION_MAJOR}::Test)
+ ADD_TEST(testRemoteSyncPort testRemoteSyncPort)
+ SET_TARGET_PROPERTIES(testRemoteSyncPort PROPERTIES FOLDER "plugins/RemoteSync/test")
++
++ADD_EXECUTABLE(testRemoteSyncTransitAction testRemoteSyncTransitAction.cpp)
++TARGET_LINK_LIBRARIES(testRemoteSyncTransitAction Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testRemoteSyncTransitAction testRemoteSyncTransitAction)
++SET_TARGET_PROPERTIES(testRemoteSyncTransitAction PROPERTIES FOLDER "plugins/RemoteSync/test")
+diff --git a/plugins/RemoteSync/src/test/testRemoteSyncTransitAction.cpp b/plugins/RemoteSync/src/test/testRemoteSyncTransitAction.cpp
+new file mode 100644
+index 0000000..ced0ff9
+--- /dev/null
++++ b/plugins/RemoteSync/src/test/testRemoteSyncTransitAction.cpp
+@@ -0,0 +1,27 @@
++#include <QtTest>
++
++#include "../RemoteSyncTransitAction.hpp"
++
++class TestRemoteSyncTransitAction : public QObject
++{
++	Q_OBJECT
++private slots:
++	void startsTransitWhenObserverIsIdle()
++	{
++		QCOMPARE(remoteSyncTransitAction(20.0, false), RemoteSyncTransitAction::Start);
++	}
++
++	void preservesAnActiveTransit()
++	{
++		QCOMPARE(remoteSyncTransitAction(12.0, true), RemoteSyncTransitAction::Continue);
++	}
++
++	void appliesCompletedLocation()
++	{
++		QCOMPARE(remoteSyncTransitAction(0.0, true), RemoteSyncTransitAction::ApplyLocation);
++		QCOMPARE(remoteSyncTransitAction(-1.0, false), RemoteSyncTransitAction::ApplyLocation);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestRemoteSyncTransitAction)
++#include "testRemoteSyncTransitAction.moc"
+--- a/plugins/RemoteSync/src/SyncClientHandlers.cpp
++++ b/plugins/RemoteSync/src/SyncClientHandlers.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "SyncClientHandlers.hpp"
++#include "RemoteSyncTransitAction.hpp"
+ #include "LandscapeMgr.hpp"
+ #include "StelLocationMgr.hpp"
+ #include "StelModuleMgr.hpp"
+@@ -186,29 +187,22 @@
+ 
+ 	const StelLocation &loc=msg.stelLocation;
+ 
+-	//replicated from StelCore::moveObserverTo
+-	// N.B. This message may apparently come several times. In case a transition is already under way (planetName==SpaceShip), this would fail, so exclude it.
+-	if(msg.totalDuration>0.0 && core->getCurrentLocation().planetName!="SpaceShip")
++	// Repeated messages describe the same in-progress transit. Keep the existing
++	// observer so each update does not restart its interpolation.
++	const RemoteSyncTransitAction transitAction = remoteSyncTransitAction(
++		msg.totalDuration, core->getCurrentObserver()->isTraveling());
++	if (transitAction == RemoteSyncTransitAction::Start)
+ 	{
+-		//for optimal results, the network latency should be subtracted from the timeToGo...
+-
+ 		StelLocation curLoc = core->getCurrentLocation();
+ 		if (core->getCurrentObserver()->isTraveling())
+-		{
+-			// Avoid using a temporary location name to create another temporary one (otherwise it looks like loc1 -> loc2 -> loc3 etc..)
+ 			curLoc.name = ".";
+-		}
+ 
+-		//qDebug() << "Attempt to create Spaceship Observer from" << curLoc.planetName << "to" << msg.stelLocation.planetName ;
+-		//create a spaceship observer
+-		SpaceShipObserver* newObs = new SpaceShipObserver(curLoc, loc, msg.totalDuration,msg.timeToGo);
++		SpaceShipObserver* newObs = new SpaceShipObserver(curLoc, loc, msg.totalDuration, msg.timeToGo);
+ 		core->setObserver(newObs);
+ 		newObs->update(0);
+ 	}
+-	else if(msg.totalDuration<=0.0)
++	else if (transitAction == RemoteSyncTransitAction::ApplyLocation)
+ 	{
+-		//create a normal observer
+-		//qDebug() << "Attempt to create Normal Observer at" << msg.stelLocation.planetName ;
+ 		core->setObserver(new StelObserver(loc));
+ 	}
+ 
+@@ -228,6 +222,16 @@
+ 		landscapeID=QString("ZeroColor(%1)").arg(Vec3f(color).toStr());
+ 	}
+ 
++	if (transitAction != RemoteSyncTransitAction::ApplyLocation)
++	{
++		// moveObserverTo() would replace the transit observer with a new one-second
++		// move. Notify the landscape manager without changing the observer.
++		emit core->targetLocationChanged(loc, loc.planetName == "Earth"
++			? (GETSTELMODULE(LandscapeMgr)->getFlagLandscapeAutoSelection() ? landscapeID : QString())
++			: loc.planetName);
++		return true;
++	}
++
+ 	if (loc.planetName=="Earth")
+ 		core->moveObserverTo(loc, 0., 1., GETSTELMODULE(LandscapeMgr)->getFlagLandscapeAutoSelection() ? landscapeID : QString());
+ 	else
