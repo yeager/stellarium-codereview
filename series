@@ -538,3 +538,4 @@ patches/0537-own-plugin-extensions.patch
 patches/0538-time-out-stalled-rts2-requests.patch
 patches/0539-handle-polar-horizon-degeneracy.patch
 patches/0540-reject-unavailable-rise-set-events.patch
+patches/0541-disconnect-cancelled-plate-solver-replies.patch

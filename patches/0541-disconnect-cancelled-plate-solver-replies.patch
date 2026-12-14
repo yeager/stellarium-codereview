@@ -1,0 +1,117 @@
+diff --git a/plugins/NebulaTextures/src/CMakeLists.txt b/plugins/NebulaTextures/src/CMakeLists.txt
+index 6f9e140..2714c0d 100644
+--- a/plugins/NebulaTextures/src/CMakeLists.txt
++++ b/plugins/NebulaTextures/src/CMakeLists.txt
+@@ -15,6 +15,7 @@ SET(NebulaTextures_SRCS
+      gui/NebulaTexturesDialog.cpp
+      PlateSolver.hpp
+      PlateSolver.cpp
++     PlateSolverCancellation.hpp
+      PlateSolverRequestTimeout.hpp
+      PlateSolverResponse.hpp
+      TextureConfigManager.hpp
+diff --git a/plugins/NebulaTextures/src/PlateSolver.cpp b/plugins/NebulaTextures/src/PlateSolver.cpp
+index be9ff82..d77d248 100644
+--- a/plugins/NebulaTextures/src/PlateSolver.cpp
++++ b/plugins/NebulaTextures/src/PlateSolver.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "PlateSolver.hpp"
++#include "PlateSolverCancellation.hpp"
+ #include "PlateSolverRequestTimeout.hpp"
+ #include "PlateSolverResponse.hpp"
+ #include <QFile>
+@@ -147,12 +148,7 @@ void PlateSolver::startPlateSolving(const QString& _apiKey, const QString& _imag
+  */
+ void PlateSolver::cancel()
+ {
+-	for (QNetworkReply* reply : activeReplies)
+-	{
+-		reply->abort();
+-		reply->deleteLater();
+-	}
+-	activeReplies.clear();
++	abortActivePlateSolverReplies(activeReplies, this);
+ 	subStatusTimer->stop();
+ 	jobStatusTimer->stop();
+ 	retryCount = 0;
+diff --git a/plugins/NebulaTextures/src/PlateSolverCancellation.hpp b/plugins/NebulaTextures/src/PlateSolverCancellation.hpp
+new file mode 100644
+index 0000000..c56cb7d
+--- /dev/null
++++ b/plugins/NebulaTextures/src/PlateSolverCancellation.hpp
+@@ -0,0 +1,29 @@
++/*
++ * Nebula Textures plug-in for Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef PLATESOLVERCANCELLATION_HPP
++#define PLATESOLVERCANCELLATION_HPP
++
++#include <QList>
++#include <QNetworkReply>
++#include <QObject>
++
++inline void abortActivePlateSolverReplies(QList<QNetworkReply*>& activeReplies, QObject* receiver)
++{
++	const QList<QNetworkReply*> replies = activeReplies;
++	activeReplies.clear();
++
++	for (QNetworkReply* reply : replies)
++	{
++		if (!reply)
++			continue;
++
++		QObject::disconnect(reply, nullptr, receiver, nullptr);
++		reply->abort();
++		reply->deleteLater();
++	}
++}
++
++#endif // PLATESOLVERCANCELLATION_HPP
+diff --git a/plugins/NebulaTextures/src/testPlateSolver.cpp b/plugins/NebulaTextures/src/testPlateSolver.cpp
+index 06d65f1..5ae9cdf 100644
+--- a/plugins/NebulaTextures/src/testPlateSolver.cpp
++++ b/plugins/NebulaTextures/src/testPlateSolver.cpp
+@@ -8,6 +8,7 @@
+ #include <QNetworkReply>
+ 
+ #include "PlateSolver.hpp"
++#include "PlateSolverCancellation.hpp"
+ #include "PlateSolverResponse.hpp"
+ #include "PlateSolverRequestTimeout.hpp"
+ 
+@@ -51,6 +52,31 @@ private slots:
+ 		QCOMPARE(reply.error(), QNetworkReply::OperationCanceledError);
+ 	}
+ 
++	void cancellationDisconnectsRepliesBeforeAborting()
++	{
++		QList<QNetworkReply*> activeReplies;
++		QPointer<HangingReply> firstReply = new HangingReply;
++		QPointer<HangingReply> secondReply = new HangingReply;
++		activeReplies << firstReply << secondReply;
++		int finishedCallbacks = 0;
++		auto onFinished = [&]() {
++			++finishedCallbacks;
++			activeReplies.removeOne(qobject_cast<QNetworkReply*>(sender()));
++		};
++		connect(firstReply, &QNetworkReply::finished, this, onFinished);
++		connect(secondReply, &QNetworkReply::finished, this, onFinished);
++
++		abortActivePlateSolverReplies(activeReplies, this);
++
++		QCOMPARE(activeReplies.size(), 0);
++		QCOMPARE(finishedCallbacks, 0);
++		QVERIFY(firstReply->isFinished());
++		QVERIFY(secondReply->isFinished());
++		QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
++		QVERIFY(firstReply.isNull());
++		QVERIFY(secondReply.isNull());
++	}
++
+ 	void parsesValidSubmissionId()
+ 	{
+ 		QString submissionId;

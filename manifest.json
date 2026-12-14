@@ -6577,6 +6577,19 @@
         "src/tests/testComputations.hpp",
         "src/core/modules/SpecificTimeEvent.hpp"
       ]
+    },
+    {
+      "id": "0541",
+      "title": "Disconnect cancelled plate-solver replies",
+      "patch": "patches/0541-disconnect-cancelled-plate-solver-replies.patch",
+      "report": "reports/0541-disconnect-cancelled-plate-solver-replies.md",
+      "sha256": "292713078d0241ab353b119ff6448ca05ff7129fd294a4e90654add4f00a3964",
+      "files": [
+        "plugins/NebulaTextures/src/CMakeLists.txt",
+        "plugins/NebulaTextures/src/PlateSolver.cpp",
+        "plugins/NebulaTextures/src/PlateSolverCancellation.hpp",
+        "plugins/NebulaTextures/src/testPlateSolver.cpp"
+      ]
     }
   ]
 }

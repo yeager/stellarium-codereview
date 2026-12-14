@@ -1102,3 +1102,14 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testComputations
 ```
 
 The tests cover circumpolar and never-rises flags, plus date-specific rise and set statuses.
+
+
+For plate-solver cancellation, build and run:
+
+```sh
+cmake --build "$STELLARIUM_BUILD_DIR" --target testPlateSolver
+"$STELLARIUM_BUILD_DIR/plugins/NebulaTextures/src/testPlateSolver" cancellationDisconnectsRepliesBeforeAborting
+"$STELLARIUM_BUILD_DIR/plugins/NebulaTextures/src/testPlateSolver"
+```
+
+The regression uses two fake replies whose abort operation emits `finished` synchronously.

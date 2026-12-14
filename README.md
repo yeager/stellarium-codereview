@@ -602,3 +602,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0538 | Medium | [Time out stalled RTS2 requests](reports/0538-time-out-stalled-rts2-requests.md) | [patch](patches/0538-time-out-stalled-rts2-requests.patch) |
 | 0539 | Low | [Handle polar horizon degeneracy](reports/0539-handle-polar-horizon-degeneracy.md) | [patch](patches/0539-handle-polar-horizon-degeneracy.patch) |
 | 0540 | Medium | [Reject unavailable rise and set events](reports/0540-reject-unavailable-rise-set-events.md) | [patch](patches/0540-reject-unavailable-rise-set-events.patch) |
+| 0541 | Low | [Disconnect cancelled plate-solver replies](reports/0541-disconnect-cancelled-plate-solver-replies.md) | [patch](patches/0541-disconnect-cancelled-plate-solver-replies.patch) |
