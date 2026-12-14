@@ -524,3 +524,5 @@ patches/0523-time-out-stalled-hips-survey-resources.patch
 patches/0524-reject-invalid-remotesync-observer-transits.patch
 patches/0525-reject-out-of-range-vts-time-dates.patch
 patches/0526-time-out-stalled-remote-textures.patch
+patches/0527-reject-invalid-mpc-minor-planet-orbits.patch
+patches/0528-time-out-stalled-hip-online-queries.patch

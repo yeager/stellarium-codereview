@@ -6414,6 +6414,29 @@
       "files": [
         "src/core/StelTexture.cpp"
       ]
+    },
+    {
+      "id": "0527",
+      "title": "Reject invalid MPC minor-planet orbits",
+      "patch": "patches/0527-reject-invalid-mpc-minor-planet-orbits.patch",
+      "report": "reports/0527-reject-invalid-mpc-minor-planet-orbits.md",
+      "sha256": "330ca0b109968c5e7838e5994a267913a9274f3ba9ca40234d1268436f782567",
+      "files": [
+        "plugins/SolarSystemEditor/src/MpcNumberValidation.hpp",
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
+      ]
+    },
+    {
+      "id": "0528",
+      "title": "Time out stalled HIP online queries",
+      "patch": "patches/0528-time-out-stalled-hip-online-queries.patch",
+      "report": "reports/0528-time-out-stalled-hip-online-queries.md",
+      "sha256": "3290473355a26eb1a52e5349b8cb2923be19f7567c53343dbb41b65e95d1411d",
+      "files": [
+        "plugins/OnlineQueries/src/HipOnlineQuery.cpp"
+      ]
     }
   ]
 }

@@ -1,0 +1,68 @@
+--- a/plugins/SolarSystemEditor/src/MpcNumberValidation.hpp
++++ b/plugins/SolarSystemEditor/src/MpcNumberValidation.hpp
+@@ -24,4 +24,10 @@
+ 	return std::isfinite(motion) && motion > 0.0;
+ }
+ 
++inline bool isValidMpcMinorPlanetOrbit(double eccentricity, double semiMajorAxis)
++{
++	return std::isfinite(eccentricity) && eccentricity >= 0.0 && eccentricity < 1.0 &&
++	       std::isfinite(semiMajorAxis) && semiMajorAxis > 0.0;
++}
++
+ #endif // MPCNUMBERVALIDATION_HPP
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -1194,7 +1194,8 @@
+ 
+ 	column = oneLineElements.mid(92, 11).trimmed();
+ 	double semiMajorAxis = 0.0;
+-	if (!parseFiniteMpcNumber(column, semiMajorAxis))
++	if (!parseFiniteMpcNumber(column, semiMajorAxis) ||
++	    !isValidMpcMinorPlanetOrbit(eccentricity, semiMajorAxis))
+ 		return SsoElements();
+ 	result.insert("orbit_SemiMajorAxis", semiMajorAxis);
+ 
+@@ -1233,12 +1234,6 @@
+ 	// We assume from now on that orbit_good is 1/2 orbital duration for elliptical orbits if not given explicitly.
+ 	// This allows following full ellipses. However, elsewhere we should signal to users when
+ 	// it should be assumed that elements are outdated and thus positions wrong. (Let's take "1000 earth days" for that.)
+-	if (eccentricity >=1.)
+-	{
+-	    // This should actually never happen for minor planets!
+-	    qWarning() << "Strange eccentricity for " << name << ":" << eccentricity;
+-	    result.insert("orbit_good", 1000); // default validity for osculating elements for parabolic/hyperbolic comets, days
+-	}
+ 
+ 	// 2:3 resonance to Neptune [https://en.wikipedia.org/wiki/Plutino]
+ 	if (isMpcPlutinoSemiMajorAxis(semiMajorAxis))
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -219,6 +219,17 @@
+ 	QVERIFY(!isValidMpcMeanDailyMotion(std::numeric_limits<double>::infinity()));
+ }
+ 
++void TestSolarSystemEditor::testMpcMinorPlanetOrbitMustBeElliptic()
++{
++	QVERIFY(isValidMpcMinorPlanetOrbit(0.0, 1.0));
++	QVERIFY(isValidMpcMinorPlanetOrbit(0.99, 40.0));
++	QVERIFY(!isValidMpcMinorPlanetOrbit(-0.1, 1.0));
++	QVERIFY(!isValidMpcMinorPlanetOrbit(1.0, 1.0));
++	QVERIFY(!isValidMpcMinorPlanetOrbit(1.1, 1.0));
++	QVERIFY(!isValidMpcMinorPlanetOrbit(0.5, 0.0));
++	QVERIFY(!isValidMpcMinorPlanetOrbit(0.5, -1.0));
++}
++
+ void TestSolarSystemEditor::testManualImportColorRejectsNonFiniteChannels()
+ {
+ 	QColor color("#12345678");
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+@@ -41,6 +41,7 @@
+ 	void testMpcPerihelionDateValidation();
+ 	void testMpcOrbitalNumbersMustBeFinite();
+ 	void testMpcMeanMotionMustBePositive();
++	void testMpcMinorPlanetOrbitMustBeElliptic();
+ 	void testMpcImportPreservesDigitsInNames();
+ 	void testMpcCometOrbitValidityCapsExtremePeriods();
+ 	void testManualImportColorRejectsNonFiniteChannels();

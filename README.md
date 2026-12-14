@@ -588,3 +588,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0524 | Medium | [Reject invalid RemoteSync observer transit values](reports/0524-reject-invalid-remotesync-observer-transits.md) | [patch](patches/0524-reject-invalid-remotesync-observer-transits.patch) |
 | 0525 | Low | [Reject out-of-range VTS time dates](reports/0525-reject-out-of-range-vts-time-dates.md) | [patch](patches/0525-reject-out-of-range-vts-time-dates.patch) |
 | 0526 | Low | [Time out stalled remote textures](reports/0526-time-out-stalled-remote-textures.md) | [patch](patches/0526-time-out-stalled-remote-textures.patch) |
+| 0527 | Medium | [Reject invalid MPC minor-planet orbits](reports/0527-reject-invalid-mpc-minor-planet-orbits.md) | [patch](patches/0527-reject-invalid-mpc-minor-planet-orbits.patch) |
+| 0528 | Low | [Time out stalled HIP online queries](reports/0528-time-out-stalled-hip-online-queries.md) | [patch](patches/0528-time-out-stalled-hip-online-queries.patch) |

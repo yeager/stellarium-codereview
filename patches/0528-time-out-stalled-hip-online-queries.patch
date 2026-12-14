@@ -1,0 +1,18 @@
+--- a/plugins/OnlineQueries/src/HipOnlineQuery.cpp
++++ b/plugins/OnlineQueries/src/HipOnlineQuery.cpp
+@@ -19,6 +19,7 @@
+ #include "HipOnlineQuery.hpp"
+ 
+ #include "StelTranslator.hpp"
++#include "core/NetworkReplyTimeout.hpp"
+ #include <QNetworkReply>
+ #include <QNetworkAccessManager>
+ #include <QDebug>
+@@ -30,6 +31,7 @@
+ 	, currentStatus(HipQueryQuerying)
+ {
+ 	reply = netMgr->get(QNetworkRequest(url));
++	NetworkReplyTimeout::abortAfter(reply);
+ 	connect(reply, &QNetworkReply::finished, this, &HipOnlineReply::httpQueryFinished);
+ }
+ 
