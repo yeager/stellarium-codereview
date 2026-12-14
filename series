@@ -514,3 +514,4 @@ patches/0513-reapply-sky-culture-filter-after-list-rebuild.patch
 patches/0514-reject-invalid-sky-image-polygons.patch
 patches/0515-fix-sky-culture-merge-indexing.patch
 patches/0516-retranslate-time-navigator-planetary-tab.patch
+patches/0517-link-vts-qt-dependencies.patch

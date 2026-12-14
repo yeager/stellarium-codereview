@@ -6304,6 +6304,16 @@
       "files": [
         "plugins/TimeNavigator/src/gui/TimeNavigatorDialog.cpp"
       ]
+    },
+    {
+      "id": "0517",
+      "title": "Link the VTS plugin Qt dependencies",
+      "patch": "patches/0517-link-vts-qt-dependencies.patch",
+      "report": "reports/0517-link-vts-qt-dependencies.md",
+      "sha256": "b4ae36aba98706c1aa5034c6b5246beb30289b6ce3f26f6816a1b1667b58b670",
+      "files": [
+        "plugins/Vts/src/CMakeLists.txt"
+      ]
     }
   ]
 }

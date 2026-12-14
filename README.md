@@ -578,3 +578,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0514 | Medium | [Reject invalid sky image polygons](reports/0514-reject-invalid-sky-image-polygons.md) | [patch](patches/0514-reject-invalid-sky-image-polygons.patch) |
 | 0515 | Medium | [Fix sky culture merge indexing](reports/0515-fix-sky-culture-merge-indexing.md) | [patch](patches/0515-fix-sky-culture-merge-indexing.patch) |
 | 0516 | Low | [Retranslate the Time Navigator planetary tab](reports/0516-retranslate-time-navigator-planetary-tab.md) | [patch](patches/0516-retranslate-time-navigator-planetary-tab.patch) |
+| 0517 | Medium | [Link the VTS plugin Qt dependencies](reports/0517-link-vts-qt-dependencies.md) | [patch](patches/0517-link-vts-qt-dependencies.patch) |

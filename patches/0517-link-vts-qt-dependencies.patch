@@ -1,0 +1,13 @@
+diff --git a/plugins/Vts/src/CMakeLists.txt b/plugins/Vts/src/CMakeLists.txt
+index c4bf7f8..2002242 100644
+--- a/plugins/Vts/src/CMakeLists.txt
++++ b/plugins/Vts/src/CMakeLists.txt
+@@ -12,7 +12,7 @@ SET(Vts_SRCS
+ 
+ ADD_LIBRARY(Vts-static STATIC ${Vts_SRCS})
+ SET_TARGET_PROPERTIES(Vts-static PROPERTIES OUTPUT_NAME "Vts")
+-TARGET_LINK_LIBRARIES(Vts-static Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Network)
++TARGET_LINK_LIBRARIES(Vts-static Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Network Qt${QT_VERSION_MAJOR}::OpenGL Qt${QT_VERSION_MAJOR}::Qml)
+ SET_TARGET_PROPERTIES(Vts-static PROPERTIES COMPILE_FLAGS "-DQT_STATICPLUGIN")
+ ADD_DEPENDENCIES(AllStaticPlugins Vts-static)
+ 
