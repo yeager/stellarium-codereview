@@ -1,0 +1,92 @@
+From cfe8ceca57dda77b51ec502163113b077121edc7 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Mon, 14 Dec 2026 03:49:02 +0100
+Subject: [PATCH] Patch 0470: validate VTS server port
+
+---
+ plugins/Vts/src/Vts.cpp         |  9 +++++++--
+ plugins/Vts/src/VtsProtocol.hpp | 12 ++++++++++++
+ src/tests/testVtsProtocol.cpp   | 11 +++++++++++
+ 3 files changed, 30 insertions(+), 2 deletions(-)
+
+diff --git a/plugins/Vts/src/Vts.cpp b/plugins/Vts/src/Vts.cpp
+index d9edcc8..56ad302 100644
+--- a/plugins/Vts/src/Vts.cpp
++++ b/plugins/Vts/src/Vts.cpp
+@@ -38,7 +38,7 @@ public:
+ 
+ private:
+ 	QTcpSocket socket;
+-	int port;
++	quint16 port;
+ 	int appid;
+ 
+ 	// Private methods.
+@@ -53,7 +53,12 @@ private slots:
+ 
+ void Vts::init()
+ {
+-	port = CLIProcessor::argsGetOptionWithArg(qApp->arguments(), "", "--serverport", 8888).toInt();
++	const QVariant serverPort = CLIProcessor::argsGetOptionWithArg(qApp->arguments(), "", "--serverport", 8888);
++	if (!parseVtsServerPort(serverPort.toString(), port))
++	{
++		qWarning() << "Invalid VTS server port:" << serverPort;
++		return;
++	}
+ 	appid = CLIProcessor::argsGetOptionWithArg(qApp->arguments(), "", "--appid", 0).toInt();
+ 	qDebug() << "Start Vts on port" << port << "with appid" << appid;
+ 
+diff --git a/plugins/Vts/src/VtsProtocol.hpp b/plugins/Vts/src/VtsProtocol.hpp
+index 9676c7c..40577b6 100644
+--- a/plugins/Vts/src/VtsProtocol.hpp
++++ b/plugins/Vts/src/VtsProtocol.hpp
+@@ -10,12 +10,24 @@
+ 
+ #include <QByteArray>
+ #include <QList>
++#include <QString>
++#include <QtGlobal>
+ 
+ inline bool vtsTimeCommandHasArgument(const QList<QByteArray>& tokens)
+ {
+ 	return tokens.size() >= 2;
+ }
+ 
++inline bool parseVtsServerPort(const QString& text, quint16& port)
++{
++	bool ok = false;
++	const int parsedPort = text.toInt(&ok);
++	if (!ok || parsedPort < 1 || parsedPort > 65535)
++		return false;
++	port = static_cast<quint16>(parsedPort);
++	return true;
++}
++
+ inline bool parseVtsFiniteNumber(const QByteArray& token, double& value)
+ {
+ 	bool ok = false;
+diff --git a/src/tests/testVtsProtocol.cpp b/src/tests/testVtsProtocol.cpp
+index 6d8587a..57da386 100644
+--- a/src/tests/testVtsProtocol.cpp
++++ b/src/tests/testVtsProtocol.cpp
+@@ -6,6 +6,17 @@ class TestVtsProtocol : public QObject
+ {
+ 	Q_OBJECT
+ private slots:
++	void validatesServerPort()
++	{
++		quint16 port = 0;
++		QVERIFY(parseVtsServerPort(QStringLiteral("8888"), port));
++		QCOMPARE(port, quint16(8888));
++		QVERIFY(parseVtsServerPort(QStringLiteral("65535"), port));
++		QCOMPARE(port, quint16(65535));
++		for (const QString& value : {QStringLiteral("0"), QStringLiteral("65536"), QStringLiteral("-1"), QStringLiteral("bad")})
++			QVERIFY(!parseVtsServerPort(value, port));
++	}
++
+ 	void checksTimeCommandArgumentCount()
+ 	{
+ 		QVERIFY(!vtsTimeCommandHasArgument({"TIME"}));
+-- 
+2.55.0
+

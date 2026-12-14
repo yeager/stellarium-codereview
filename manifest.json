@@ -5716,6 +5716,18 @@
         "src/tests/testSphericMirrorViewportSettings.cpp"
       ],
       "sha256": "3fb5f95ab7c2d86a202f3eb732cfa8df4c8a6089f0dbc0944751ad6bf72e37f0"
+    },
+    {
+      "id": "0470",
+      "title": "Validate the VTS server port",
+      "patch": "patches/0470-validate-vts-server-port.patch",
+      "report": "reports/0470-validate-vts-server-port.md",
+      "files": [
+        "plugins/Vts/src/Vts.cpp",
+        "plugins/Vts/src/VtsProtocol.hpp",
+        "src/tests/testVtsProtocol.cpp"
+      ],
+      "sha256": "b7fd8397d1ac5eb82cc40e9e0e408b1c43a36d0acbcdca5bab3ec0188e5e4256"
     }
   ]
 }
