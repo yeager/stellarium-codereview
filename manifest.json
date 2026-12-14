@@ -6326,6 +6326,16 @@
         "plugins/Vts/src/VtsProtocol.hpp",
         "src/tests/testVtsProtocol.cpp"
       ]
+    },
+    {
+      "id": "0519",
+      "title": "Recalculate rise and set times after timezone changes",
+      "patch": "patches/0519-recalculate-rise-set-times-after-timezone-changes.patch",
+      "report": "reports/0519-recalculate-rise-set-times-after-timezone-changes.md",
+      "sha256": "5ce324716073985005c2f3a7af9d551d5bef0f7f46b72fc50c885f26fe75338f",
+      "files": [
+        "src/core/StelObject.cpp"
+      ]
     }
   ]
 }

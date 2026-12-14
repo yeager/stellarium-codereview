@@ -1,0 +1,82 @@
+diff --git a/src/core/StelObject.cpp b/src/core/StelObject.cpp
+index b8190e3..5a2f020 100644
+--- a/src/core/StelObject.cpp
++++ b/src/core/StelObject.cpp
+@@ -843,7 +843,7 @@ QString StelObject::getCommonInfoString(const StelCore *core, const InfoStringGr
+ 	{
+ 		static int prevYear, prevMonth, prevDay;
+ 		static QString prevObjStr, prevPlanet;
+-		static double prevLatitude, prevLongitude;
++		static double prevLatitude, prevLongitude, prevUtcShift;
+ 
+ 		const bool isSun = (getEnglishName()=="Sun");
+ 		static Vec4d rts;
+@@ -860,7 +860,7 @@ QString StelObject::getCommonInfoString(const StelCore *core, const InfoStringGr
+ 		}
+ 
+ 		// Avoid frequent RTS recalculation
+-		if ((currentObjStr != prevObjStr) || (currentPlanet != prevPlanet) || dayChanged || locationChanged)
++		if ((currentObjStr != prevObjStr) || (currentPlanet != prevPlanet) || dayChanged || locationChanged || utcShift != prevUtcShift)
+ 		{
+ 			rts = getRTSTime(core);
+ 		}
+@@ -1057,6 +1057,7 @@ QString StelObject::getCommonInfoString(const StelCore *core, const InfoStringGr
+ 		prevLatitude = currentLatitude;
+ 		prevLongitude = currentLongitude;
+ 		prevPlanet = currentPlanet;
++		prevUtcShift = utcShift;
+ 	}
+ 
+ 	if (flags&Extra)
+@@ -1427,7 +1428,7 @@ QString StelObject::getCommonNarration(const StelCore *core, const InfoStringGro
+ 	{
+ 		static int prevYear, prevMonth, prevDay;
+ 		static QString prevObjStr, prevPlanet;
+-		static double prevLatitude, prevLongitude;
++		static double prevLatitude, prevLongitude, prevUtcShift;
+ 
+ 		const bool isSun = (getEnglishName()=="Sun");
+ 		static Vec4d rts;
+@@ -1444,7 +1445,7 @@ QString StelObject::getCommonNarration(const StelCore *core, const InfoStringGro
+ 		}
+ 
+ 		// Avoid frequent RTS recalculation
+-		if ((currentObjStr != prevObjStr) || (currentPlanetName != prevPlanet) || dayChanged || locationChanged)
++		if ((currentObjStr != prevObjStr) || (currentPlanetName != prevPlanet) || dayChanged || locationChanged || utcShift != prevUtcShift)
+ 		{
+ 			rts = getRTSTime(core);
+ 		}
+@@ -1591,6 +1592,7 @@ QString StelObject::getCommonNarration(const StelCore *core, const InfoStringGro
+ 		prevLatitude = currentLatitude;
+ 		prevLongitude = currentLongitude;
+ 		prevPlanet = currentPlanetName;
++		prevUtcShift = utcShift;
+ 	}
+ 
+ 	if (flags&Extra)
+@@ -1869,7 +1871,7 @@ QVariantMap StelObject::getInfoMap(const StelCore *core) const
+ 	static int prevYear, prevMonth, prevDay;
+ 	static Vec4d rts;
+ 	static QString prevObjStr, prevPlanet;
+-	static double prevLatitude, prevLongitude;
++	static double prevLatitude, prevLongitude, prevUtcShift;
+ 	bool dayChanged = false;
+ 	bool locationChanged = false;
+ 	if ((currentYear != prevYear) || (currentMonth != prevMonth) || (currentDay != prevDay))
+@@ -1883,7 +1885,7 @@ QVariantMap StelObject::getInfoMap(const StelCore *core) const
+ 	}
+ 
+ 	// Avoid frequent RTS recalculation
+-	if ((currentObjStr != prevObjStr) || (currentPlanet != prevPlanet) || dayChanged || locationChanged)
++	if ((currentObjStr != prevObjStr) || (currentPlanet != prevPlanet) || dayChanged || locationChanged || utcShift != prevUtcShift)
+ 	{
+ 		rts = getRTSTime(core);
+ 	}
+@@ -1938,6 +1940,7 @@ QVariantMap StelObject::getInfoMap(const StelCore *core) const
+ 	prevLatitude = currentLatitude;
+ 	prevLongitude = currentLongitude;
+ 	prevPlanet = currentPlanet;
++	prevUtcShift = utcShift;
+ 
+ 	return map;
+ }
