@@ -1059,3 +1059,12 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testStelIniParser
 ```
 
 The added case confirms that a pre-existing marker-like string with valid Base64 text remains unchanged.
+
+
+For plugin extension ownership, build the core target:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain
+```
+
+No focused extension ownership test currently exists.

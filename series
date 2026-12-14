@@ -534,3 +534,4 @@ patches/0533-clamp-tui-numeric-date-edits.patch
 patches/0534-preserve-special-ini-strings.patch
 patches/0535-delete-failed-rts2-replies.patch
 patches/0536-preserve-legacy-ini-marker-values.patch
+patches/0537-own-plugin-extensions.patch

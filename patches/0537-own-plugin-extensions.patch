@@ -1,0 +1,15 @@
+diff --git a/src/core/StelModuleMgr.cpp b/src/core/StelModuleMgr.cpp
+--- a/src/core/StelModuleMgr.cpp
++++ b/src/core/StelModuleMgr.cpp
+@@ -143,6 +143,11 @@ QObjectList StelModuleMgr::loadExtensions(const QString &moduleID)
+ 			QObjectList exts = desc.pluginInterface->getExtensionList();
+ 			if(!exts.isEmpty())
+ 			{
++				for (QObject* extension : exts)
++				{
++					if (extension && !extension->parent())
++						extension->setParent(this);
++				}
+ 				extensions.append(exts);
+ 				emit extensionsAdded(exts);
+ 				qDebug() << "Loaded"<<exts.size()<<"extensions for"<<moduleID;

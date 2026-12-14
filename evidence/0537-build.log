@@ -1,0 +1,2 @@
+Command: cmake --build .build-tmp/patch-0401-build --target stelMain -j4
+Result: successful (100% built)

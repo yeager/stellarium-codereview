@@ -6531,6 +6531,16 @@
         "src/tests/testStelIniParser.cpp",
         "src/tests/testStelIniParser.hpp"
       ]
+    },
+    {
+      "id": "0537",
+      "title": "Own plugin extension objects",
+      "patch": "patches/0537-own-plugin-extensions.patch",
+      "report": "reports/0537-own-plugin-extensions.md",
+      "sha256": "baf42e0f7583cd5802ffeda95b5ebd3ce982a3850182e1ff20dc7f59965616bc",
+      "files": [
+        "src/core/StelModuleMgr.cpp"
+      ]
     }
   ]
 }
