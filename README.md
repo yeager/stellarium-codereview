@@ -553,3 +553,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0489 | Low | [Constrain NebulaTextures image deletion](reports/0489-constrain-nebula-texture-image-deletion.md) | [patch](patches/0489-constrain-nebula-texture-image-deletion.patch) |
 | 0490 | Low | [Bound sky culture Mercator latitudes](reports/0490-bound-sky-culture-mercator-latitudes.md) | [patch](patches/0490-bound-sky-culture-mercator-latitudes.patch) |
 | 0491 | Medium | [Preserve RemoteSync observer transit](reports/0491-preserve-remotesync-observer-transit.md) | [patch](patches/0491-preserve-remotesync-observer-transit.patch) |
+| 0492 | Low | [Restart RemoteSync transit on target changes](reports/0492-restart-remotesync-transit-on-target-change.md) | [patch](patches/0492-restart-remotesync-transit-on-target-change.patch) |

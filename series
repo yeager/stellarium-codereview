@@ -489,3 +489,4 @@ patches/0488-keep-mirror-mesh-valid-at-narrow-widths.patch
 patches/0489-constrain-nebula-texture-image-deletion.patch
 patches/0490-bound-sky-culture-mercator-latitudes.patch
 patches/0491-preserve-remotesync-observer-transit.patch
+patches/0492-restart-remotesync-transit-on-target-change.patch

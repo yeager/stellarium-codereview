@@ -6001,6 +6001,18 @@
         "plugins/RemoteSync/src/test/testRemoteSyncTransitAction.cpp"
       ],
       "sha256": "9f14f901c73900126715025f5d54a08fbffc395fabab9ade4c71496d3961812e"
+    },
+    {
+      "id": "0492",
+      "title": "Restart RemoteSync transit on target changes",
+      "patch": "patches/0492-restart-remotesync-transit-on-target-change.patch",
+      "report": "reports/0492-restart-remotesync-transit-on-target-change.md",
+      "files": [
+        "plugins/RemoteSync/src/RemoteSyncTransitAction.hpp",
+        "plugins/RemoteSync/src/SyncClientHandlers.cpp",
+        "plugins/RemoteSync/src/test/testRemoteSyncTransitAction.cpp"
+      ],
+      "sha256": "03a6e32f413d00e863040b908316e387de1d824291cbfef5af501b8fb7fb97e8"
     }
   ]
 }

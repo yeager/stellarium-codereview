@@ -1,0 +1,62 @@
+diff --git a/plugins/RemoteSync/src/RemoteSyncTransitAction.hpp b/plugins/RemoteSync/src/RemoteSyncTransitAction.hpp
+index e0eb11b..8ce71b6 100644
+--- a/plugins/RemoteSync/src/RemoteSyncTransitAction.hpp
++++ b/plugins/RemoteSync/src/RemoteSyncTransitAction.hpp
+@@ -17,12 +17,12 @@ enum class RemoteSyncTransitAction
+ 	ApplyLocation
+ };
+ 
+-inline RemoteSyncTransitAction remoteSyncTransitAction(double totalDuration, bool observerIsTraveling)
++inline RemoteSyncTransitAction remoteSyncTransitAction(double totalDuration, bool observerIsTraveling, bool targetMatches)
+ {
+ 	if (totalDuration <= 0.0)
+ 		return RemoteSyncTransitAction::ApplyLocation;
+ 
+-	return observerIsTraveling ? RemoteSyncTransitAction::Continue : RemoteSyncTransitAction::Start;
++	return observerIsTraveling && targetMatches ? RemoteSyncTransitAction::Continue : RemoteSyncTransitAction::Start;
+ }
+ 
+ #endif // REMOTESYNCTRANSITACTION_HPP
+diff --git a/plugins/RemoteSync/src/test/testRemoteSyncTransitAction.cpp b/plugins/RemoteSync/src/test/testRemoteSyncTransitAction.cpp
+index ced0ff9..315d091 100644
+--- a/plugins/RemoteSync/src/test/testRemoteSyncTransitAction.cpp
++++ b/plugins/RemoteSync/src/test/testRemoteSyncTransitAction.cpp
+@@ -8,18 +8,19 @@ class TestRemoteSyncTransitAction : public QObject
+ private slots:
+ 	void startsTransitWhenObserverIsIdle()
+ 	{
+-		QCOMPARE(remoteSyncTransitAction(20.0, false), RemoteSyncTransitAction::Start);
++		QCOMPARE(remoteSyncTransitAction(20.0, false, false), RemoteSyncTransitAction::Start);
+ 	}
+ 
+ 	void preservesAnActiveTransit()
+ 	{
+-		QCOMPARE(remoteSyncTransitAction(12.0, true), RemoteSyncTransitAction::Continue);
++		QCOMPARE(remoteSyncTransitAction(12.0, true, true), RemoteSyncTransitAction::Continue);
++		QCOMPARE(remoteSyncTransitAction(12.0, true, false), RemoteSyncTransitAction::Start);
+ 	}
+ 
+ 	void appliesCompletedLocation()
+ 	{
+-		QCOMPARE(remoteSyncTransitAction(0.0, true), RemoteSyncTransitAction::ApplyLocation);
+-		QCOMPARE(remoteSyncTransitAction(-1.0, false), RemoteSyncTransitAction::ApplyLocation);
++		QCOMPARE(remoteSyncTransitAction(0.0, true, true), RemoteSyncTransitAction::ApplyLocation);
++		QCOMPARE(remoteSyncTransitAction(-1.0, false, false), RemoteSyncTransitAction::ApplyLocation);
+ 	}
+ };
+ 
+--- a/plugins/RemoteSync/src/SyncClientHandlers.cpp
++++ b/plugins/RemoteSync/src/SyncClientHandlers.cpp
+@@ -189,8 +189,11 @@
+ 
+ 	// Repeated messages describe the same in-progress transit. Keep the existing
+ 	// observer so each update does not restart its interpolation.
++	const SpaceShipObserver* activeTransit = qobject_cast<const SpaceShipObserver*>(core->getCurrentObserver());
++	const bool targetMatches = activeTransit
++		&& activeTransit->getTargetLocation().serializeToLine() == loc.serializeToLine();
+ 	const RemoteSyncTransitAction transitAction = remoteSyncTransitAction(
+-		msg.totalDuration, core->getCurrentObserver()->isTraveling());
++		msg.totalDuration, core->getCurrentObserver()->isTraveling(), targetMatches);
+ 	if (transitAction == RemoteSyncTransitAction::Start)
+ 	{
+ 		StelLocation curLoc = core->getCurrentLocation();
