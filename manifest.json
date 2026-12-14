@@ -5831,6 +5831,19 @@
         "src/CMakeLists.txt"
       ],
       "sha256": "f584475404353fe45afa5f2724df4105ca9265f8ed91ac862a4fabc38b154f7a"
+    },
+    {
+      "id": "0479",
+      "title": "Validate viewport stretch settings",
+      "patch": "patches/0479-validate-viewport-stretch-settings.patch",
+      "report": "reports/0479-validate-viewport-stretch-settings.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelCore.cpp",
+        "src/core/ViewportStretchSettings.hpp",
+        "src/tests/testViewportStretchSettings.cpp"
+      ],
+      "sha256": "185615694a327b9f255b80b5046e01214a406d034618247a47cb9d1229cbaf4d"
     }
   ]
 }
