@@ -617,3 +617,6 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0553 | Low | [Keep Mercator pole projection finite](reports/0553-keep-mercator-pole-projection-finite.md) | [patch](patches/0553-keep-mercator-pole-projection-finite.patch) |
 | 0554 | Low | [Process STEL_OPTS before early options](reports/0554-process-stel-opts-before-early-options.md) | [patch](patches/0554-process-stel-opts-before-early-options.patch) |
 | 0555 | Low | [Handle empty Remote Control service responses](reports/0555-handle-empty-remote-control-responses.md) | [patch](patches/0555-handle-empty-remote-control-responses.patch) |
+| 0556 | High | [Atomically update imported solar system objects](reports/0556-atomically-update-solar-system-imports.md) | [patch](patches/0556-atomically-update-solar-system-imports.patch) |
+| 0557 | Medium | [Reject mismatched TLE satellite IDs](reports/0557-reject-mismatched-tle-satellite-ids.md) | [patch](patches/0557-reject-mismatched-tle-satellite-ids.patch) |
+| 0558 | Medium | [Avoid duplicate Time Navigator button registration](reports/0558-avoid-duplicate-time-navigator-button-registration.md) | [patch](patches/0558-avoid-duplicate-time-navigator-button-registration.patch) |

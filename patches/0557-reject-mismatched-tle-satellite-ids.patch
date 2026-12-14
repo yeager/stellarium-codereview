@@ -1,0 +1,49 @@
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -3236,6 +3236,13 @@
+ 					incompleteRecord = true;
+ 					continue;
+ 				}
++				// The catalogue number occupies the same columns on both TLE lines.
++				const QString firstLineId = getSatIdFromLine2(lastData.first);
++				if (firstLineId.isEmpty() || firstLineId != id)
++				{
++					qWarning() << "[Satellites] mismatched or invalid satellite IDs in TLE pair:" << firstLineId << "and" << id;
++					continue;
++				}
+ 				lastData.id = id;
+ 				
+ 				if (id.toInt()>=100000)
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -388,3 +388,20 @@
+ 	QCOMPARE(SatelliteCsvField::escape(QStringLiteral("Object \"A\"")), QStringLiteral("\"Object \"\"A\"\"\""));
+ 	QCOMPARE(SatelliteCsvField::escape(QStringLiteral("Line one\nLine two")), QStringLiteral("\"Line one\nLine two\""));
+ }
++
++void TestSatellites::testMismatchedTleIdsRejected()
++{
++    const QByteArray contents =
++        "ISS\n"
++        "1 25544U 98067A   26001.00000000  .00000000  00000-0  00000-0 0  9992\n"
++        "2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157413667\n";
++
++    QTemporaryFile file;
++    QVERIFY(file.open());
++    QCOMPARE(file.write(contents), qint64(contents.size()));
++    QVERIFY(file.seek(0));
++
++    TleDataHash elements;
++    QVERIFY(!Satellites::parseDataFile(file, elements));
++    QVERIFY(elements.isEmpty());
++}
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -36,6 +36,7 @@
+     void testParseDataFileResult();
+     void testParseCsvQuotedCommaInObjectName();
+     void testParseUnnamedTwoLineElements();
++    void testMismatchedTleIdsRejected();
+     void testGuessGroupsForIncompleteIridiumName();
+     void testParseHintColor();
+     void testParseExtraDataLine();

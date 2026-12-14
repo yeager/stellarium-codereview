@@ -6752,6 +6752,41 @@
         "plugins/RemoteControl/src/test/testRemoteControl.cpp",
         "plugins/RemoteControl/src/test/testRemoteControl.hpp"
       ]
+    },
+    {
+      "id": "0556",
+      "title": "Atomically update imported solar system objects",
+      "patch": "patches/0556-atomically-update-solar-system-imports.patch",
+      "report": "reports/0556-atomically-update-solar-system-imports.md",
+      "sha256": "b9000f3d2a54bf9e7668b03ceb95200b773319553db1bc543d1fddf5918bbd56",
+      "files": [
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/SolarSystemFileCopy.hpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp"
+      ]
+    },
+    {
+      "id": "0557",
+      "title": "Reject mismatched TLE satellite IDs",
+      "patch": "patches/0557-reject-mismatched-tle-satellite-ids.patch",
+      "report": "reports/0557-reject-mismatched-tle-satellite-ids.md",
+      "sha256": "f5aac0aa54bbd6d2a3a9b2f75939c8cd98658593ded453aa4b160fe197a8d613",
+      "files": [
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ]
+    },
+    {
+      "id": "0558",
+      "title": "Avoid duplicate Time Navigator button registration",
+      "patch": "patches/0558-avoid-duplicate-time-navigator-button-registration.patch",
+      "report": "reports/0558-avoid-duplicate-time-navigator-button-registration.md",
+      "sha256": "f098030cd71917682c7e7170d1fee1128a4a7a6633f425bc99bf21b837607ea8",
+      "files": [
+        "plugins/TimeNavigator/src/TimeNavigator.cpp"
+      ]
     }
   ]
 }

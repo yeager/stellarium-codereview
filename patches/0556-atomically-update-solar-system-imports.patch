@@ -1,0 +1,393 @@
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -1,6 +1,6 @@
+ /*
+  * Solar System editor plug-in for Stellarium
+- * 
++ *
+  * Copyright (C) 2010 Bogdan Marinov
+  *
+  * This program is free software; you can redistribute it and/or
+@@ -22,6 +22,7 @@
+ #include "MpcOrbitDate.hpp"
+ #include "MpcNumberValidation.hpp"
+ #include "MpcCometOrbitValidity.hpp"
++#include "SolarSystemFileCopy.hpp"
+ #include "SolarSystemManagerWindow.hpp"
+ 
+ #include "StelUtils.hpp"
+@@ -59,7 +60,7 @@
+ {
+ 	// Allow to load the resources when used as a static plugin
+ 	Q_INIT_RESOURCE(SolarSystemEditor);
+-	
++
+ 	StelPluginInfo info;
+ 	info.id = "SolarSystemEditor";
+ 	info.displayedName = N_("Solar System Editor");
+@@ -1390,132 +1391,149 @@
+ 	// load all existing minor bodies
+ 	QHash<QString,QString> loadedObjects = listAllLoadedSsoIdentifiers();
+ 
+-	QSettings * solarSystemSettings = new QSettings(customSolarSystemFilePath, StelIniFormat);
+-	if (solarSystemSettings->status() != QSettings::NoError)
++	return SolarSystemFileCopy::updateAtomically(customSolarSystemFilePath, [&](const QString& stagedPath)
+ 	{
+-		qDebug() << "Error opening ssystem_minor.ini:" << QDir::toNativeSeparators(customSolarSystemFilePath);
+-		return false;
+-	}
++		{
++			QSettings solarSystemSettings(stagedPath, StelIniFormat);
++			if (solarSystemSettings.status() != QSettings::NoError)
++			{
++				qDebug() << "Error opening ssystem_minor.ini:" << QDir::toNativeSeparators(stagedPath);
++				return false;
++			}
+ 
+-	//Remove loaded objects (identified by name, not by section name) that are also in the proposed objectList
+-	for (const auto &object : objectList)
+-	{
+-		QString name = object.value("name").toString();
+-		if (name.isEmpty())
+-			continue;
++			//Remove loaded objects (identified by name, not by section name) that are also in the proposed objectList
++			for (const auto &object : objectList)
++			{
++				QString name = object.value("name").toString();
++				if (name.isEmpty())
++					continue;
+ 
+-		QString group = object.value("section_name").toString();
+-		if (group.isEmpty())
+-			continue;
++				QString group = object.value("section_name").toString();
++				if (group.isEmpty())
++					continue;
+ 
+-		if (loadedObjects.contains(name))
+-		{
+-			solarSystemSettings->remove(loadedObjects.value(name));
+-			loadedObjects.remove(name);
+-		}
+-		else if (solarSystemSettings->childGroups().contains(group))
+-		{
+-			loadedObjects.remove(solarSystemSettings->value(group + "/name").toString());
+-			solarSystemSettings->remove(group);
+-		}
+-	}
+-	solarSystemSettings->sync();
+-	delete solarSystemSettings;
+-	solarSystemSettings = nullptr;
++				if (loadedObjects.contains(name))
++				{
++					solarSystemSettings.remove(loadedObjects.value(name));
++					loadedObjects.remove(name);
++				}
++				else if (solarSystemSettings.childGroups().contains(group))
++				{
++					loadedObjects.remove(solarSystemSettings.value(group + "/name").toString());
++					solarSystemSettings.remove(group);
++				}
++			}
++			solarSystemSettings.sync();
++			if (solarSystemSettings.status() != QSettings::NoError)
++			{
++				qWarning() << "Could not update staged ssystem_minor.ini:" << QDir::toNativeSeparators(stagedPath);
++				return false;
++			}
+ 
+-	const int width = -30;
+-	QList<DiscoveryCircumstances> extraData;
++		}
+ 
+-	//Write to file. (Handle as regular text file, not QSettings.)
+-	//TODO: The usual validation
+-	qDebug() << "Appending to file...";
+-	QFile solarSystemConfigurationFile(customSolarSystemFilePath);
+-	if(solarSystemConfigurationFile.open(QFile::WriteOnly | QFile::Append | QFile::Text))
+-	{
+-		QTextStream output (&solarSystemConfigurationFile);
+-		bool appendedAtLeastOne = false;
++		const int width = -30;
++		QList<DiscoveryCircumstances> extraData;
+ 
+-		for (auto object : objectList)
++		//Write to file. (Handle as regular text file, not QSettings.)
++		//TODO: The usual validation
++		qDebug() << "Appending to file...";
++		QFile solarSystemConfigurationFile(stagedPath);
++		if(solarSystemConfigurationFile.open(QFile::WriteOnly | QFile::Append | QFile::Text))
+ 		{
+-			if (!object.contains("section_name"))
+-				continue;
++			QTextStream output (&solarSystemConfigurationFile);
++			bool appendedAtLeastOne = false;
+ 
+-			QString sectionName = object.value("section_name").toString();
+-			if (sectionName.isEmpty())
+-				continue;
+-			object.remove("section_name");
++			for (auto object : objectList)
++			{
++				if (!object.contains("section_name"))
++					continue;
+ 
+-			QString name = object.value("name").toString();
+-			if (name.isEmpty())
+-				continue;
++				QString sectionName = object.value("section_name").toString();
++				if (sectionName.isEmpty())
++					continue;
++				object.remove("section_name");
+ 
+-			output << StelUtils::getEndLineChar() << QString("[%1]").arg(sectionName) << "\n"; // << StelUtils::getEndLineChar();
+-			QHash<QString, QVariant>::const_iterator i=object.cbegin();
+-			while (i != object.cend())
+-			{
+-				// formatting strings
+-				output << QString("%1 = %2").arg(i.key(), width).arg(i.value().toString()) << "\n"; // << StelUtils::getEndLineChar();
+-				++i;
+-			}
++				QString name = object.value("name").toString();
++				if (name.isEmpty())
++					continue;
+ 
+-			extraData.clear();
+-			const int mpn = object.value("minor_planet_number").toInt();
+-			if (mpn==0)
+-			{
+-				// this is a minor planet
+-				DiscoveryCircumstances dc = numberedMinorPlanets.value(mpn, DiscoveryCircumstances("",""));
+-				if (!dc.first.isEmpty())
++				output << StelUtils::getEndLineChar() << QString("[%1]").arg(sectionName) << "\n"; // << StelUtils::getEndLineChar();
++				QHash<QString, QVariant>::const_iterator i=object.cbegin();
++				while (i != object.cend())
+ 				{
+-					extraData.append(DiscoveryCircumstances("discovery", dc.first));
+-					extraData.append(DiscoveryCircumstances("discoverer", dc.second));
++					// formatting strings
++					output << QString("%1 = %2").arg(i.key(), width).arg(i.value().toString()) << "\n"; // << StelUtils::getEndLineChar();
++					++i;
+ 				}
+-			}
+-			else
+-			{
+-				// this is a comet
+-				QString ckey = name.split("/").at(0).trimmed();
+-				CometDiscoveryData comet;
+-				if (cometCrossref.contains(ckey))
++
++				extraData.clear();
++				const int mpn = object.value("minor_planet_number").toInt();
++				if (mpn==0)
+ 				{
+-					// standard designation [1P]
+-					comet = cometCrossref.value(ckey);
+-					// add IAU designation in addition to the old-style designation
+-					if (!comet.date_code.isEmpty())
+-						extraData.append(DiscoveryCircumstances("iau_designation", comet.date_code));
++					// this is a minor planet
++					DiscoveryCircumstances dc = numberedMinorPlanets.value(mpn, DiscoveryCircumstances("",""));
++					if (!dc.first.isEmpty())
++					{
++						extraData.append(DiscoveryCircumstances("discovery", dc.first));
++						extraData.append(DiscoveryCircumstances("discoverer", dc.second));
++					}
+ 				}
+ 				else
+-					comet = cometCrossref.value(name.split("(").at(0).trimmed()); // IAU designation [P/1682 Q1]
++				{
++					// this is a comet
++					QString ckey = name.split("/").at(0).trimmed();
++					CometDiscoveryData comet;
++					if (cometCrossref.contains(ckey))
++					{
++						// standard designation [1P]
++						comet = cometCrossref.value(ckey);
++						// add IAU designation in addition to the old-style designation
++						if (!comet.date_code.isEmpty())
++							extraData.append(DiscoveryCircumstances("iau_designation", comet.date_code));
++					}
++					else
++						comet = cometCrossref.value(name.split("(").at(0).trimmed()); // IAU designation [P/1682 Q1]
++
++					if (!comet.perihelion_code.isEmpty())
++						extraData.append(DiscoveryCircumstances("perihelion_code", comet.perihelion_code));
++					if (!comet.discovery_code.isEmpty())
++						extraData.append(DiscoveryCircumstances("discovery_code", comet.discovery_code));
++					if (!comet.discovery_date.isEmpty())
++						extraData.append(DiscoveryCircumstances("discovery", comet.discovery_date));
++					if (!comet.discoverer.isEmpty())
++						extraData.append(DiscoveryCircumstances("discoverer", comet.discoverer));
++				}
++				for (const auto &ed : extraData)
++				{
++					// formatting strings
++					output << QString("%1 = %2").arg(ed.first, width).arg(ed.second) << "\n";
++				}
+ 
+-				if (!comet.perihelion_code.isEmpty())
+-					extraData.append(DiscoveryCircumstances("perihelion_code", comet.perihelion_code));
+-				if (!comet.discovery_code.isEmpty())
+-					extraData.append(DiscoveryCircumstances("discovery_code", comet.discovery_code));
+-				if (!comet.discovery_date.isEmpty())
+-					extraData.append(DiscoveryCircumstances("discovery", comet.discovery_date));
+-				if (!comet.discoverer.isEmpty())
+-					extraData.append(DiscoveryCircumstances("discoverer", comet.discoverer));
+-			}
+-			for (const auto &ed : extraData)
+-			{
+-				// formatting strings
+-				output << QString("%1 = %2").arg(ed.first, width).arg(ed.second) << "\n";
++				output.flush();
++				qDebug() << "Appended successfully" << sectionName;
++				appendedAtLeastOne = true;
+ 			}
+ 
+ 			output.flush();
+-			qDebug() << "Appended successfully" << sectionName;
+-			appendedAtLeastOne = true;
++			const bool writeSucceeded = output.status() == QTextStream::Ok
++				&& solarSystemConfigurationFile.flush()
++				&& solarSystemConfigurationFile.error() == QFile::NoError;
++			solarSystemConfigurationFile.close();
++			if (!writeSucceeded || !appendedAtLeastOne)
++			{
++				qWarning() << "Could not write imported objects to staged ssystem_minor.ini:" << QDir::toNativeSeparators(stagedPath);
++				return false;
++			}
++			qDebug() << "appendToSolarSystemConfigurationFile appended: " << appendedAtLeastOne;
++			return true;
+ 		}
+-
+-		solarSystemConfigurationFile.close();
+-		qDebug() << "appendToSolarSystemConfigurationFile appended: " << appendedAtLeastOne;
+-
+-		return appendedAtLeastOne;
+-	}
+-	else
+-	{
+-		qDebug() << "Unable to open for writing" << QDir::toNativeSeparators(customSolarSystemFilePath);
+-		return false;
+-	}
++		else
++		{
++			qDebug() << "Unable to open for writing" << QDir::toNativeSeparators(customSolarSystemFilePath);
++			return false;
++		}
++	});
+ }
+ 
+ bool SolarSystemEditor::appendToSolarSystemConfigurationFile(const SsoElements &object)
+--- a/plugins/SolarSystemEditor/src/SolarSystemFileCopy.hpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemFileCopy.hpp
+@@ -1,9 +1,12 @@
+ #ifndef SOLARSYSTEMFILECOPY_HPP
+ #define SOLARSYSTEMFILECOPY_HPP
+ 
++#include <QDir>
+ #include <QFile>
+ #include <QFileInfo>
+ #include <QSaveFile>
++#include <QTemporaryFile>
++#include <functional>
+ 
+ namespace SolarSystemFileCopy
+ {
+@@ -40,6 +43,30 @@
+ 
+ 	return destination.commit();
+ }
++inline bool updateAtomically(const QString& path, const std::function<bool(const QString&)>& update)
++{
++	QTemporaryFile staged(QFileInfo(path).dir().filePath(QStringLiteral(".ssystem_minor_XXXXXX")));
++	if (!staged.open())
++		return false;
++
++	QFile original(path);
++	if (!original.open(QIODevice::ReadOnly))
++		return false;
++	while (!original.atEnd())
++	{
++		const QByteArray data = original.read(64 * 1024);
++		if (data.isEmpty() || staged.write(data) != data.size())
++			return false;
++	}
++	if (original.error() != QFile::NoError || !staged.flush())
++		return false;
++
++	const QString stagedPath = staged.fileName();
++	staged.close();
++	if (!update(stagedPath))
++		return false;
++	return copy(stagedPath, path);
++}
+ }
+ 
+ #endif // SOLARSYSTEMFILECOPY_HPP
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -303,3 +303,52 @@
+ 	QVERIFY(destination.open(QIODevice::ReadOnly));
+ 	QCOMPARE(destination.readAll(), replacement);
+ }
++
++void TestSolarSystemEditor::testConfigurationUpdateFailurePreservesDestination()
++{
++	QTemporaryDir dir;
++	QVERIFY(dir.isValid());
++	const QString configPath = dir.filePath("ssystem_minor.ini");
++	const QByteArray originalContents("[Existing]\nname = Existing\n");
++	QFile original(configPath);
++	QVERIFY(original.open(QIODevice::WriteOnly));
++	QCOMPARE(original.write(originalContents), qint64(originalContents.size()));
++	original.close();
++
++	QVERIFY(!SolarSystemFileCopy::updateAtomically(configPath, [](const QString& stagedPath)
++	{
++		QFile staged(stagedPath);
++		if (!staged.open(QIODevice::WriteOnly | QIODevice::Truncate))
++			return false;
++		if (staged.write("partial") != 7)
++			return false;
++		return false;
++	}));
++
++	QFile result(configPath);
++	QVERIFY(result.open(QIODevice::ReadOnly));
++	QCOMPARE(result.readAll(), originalContents);
++}
++
++void TestSolarSystemEditor::testConfigurationUpdateSuccessReplacesDestination()
++{
++	QTemporaryDir dir;
++	QVERIFY(dir.isValid());
++	const QString configPath = dir.filePath("ssystem_minor.ini");
++	QFile original(configPath);
++	QVERIFY(original.open(QIODevice::WriteOnly));
++	QVERIFY(original.write("old") == 3);
++	original.close();
++
++	QVERIFY(SolarSystemFileCopy::updateAtomically(configPath, [](const QString& stagedPath)
++	{
++		QFile staged(stagedPath);
++		return staged.open(QIODevice::WriteOnly | QIODevice::Truncate)
++			&& staged.write("updated") == 7
++			&& staged.flush();
++	}));
++
++	QFile result(configPath);
++	QVERIFY(result.open(QIODevice::ReadOnly));
++	QCOMPARE(result.readAll(), QByteArray("updated"));
++}
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+@@ -49,6 +49,8 @@
+ 	void testConfigurationCopyPreservesDestinationOnSourceFailure();
+ 	void testConfigurationCopyToSourceIsSafe();
+ 	void testConfigurationCopyReplacesDestination();
++	void testConfigurationUpdateFailurePreservesDestination();
++	void testConfigurationUpdateSuccessReplacesDestination();
+ };
+ 
+ #endif // TESTSOLARSYSTEMEDITOR_HPP

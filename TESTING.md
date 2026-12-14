@@ -1188,3 +1188,18 @@ For empty Remote Control service responses, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testRemoteControl
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl" testEmptyApiResponse
 ```
+
+For solar system import persistence, build and run:
+
+```sh
+cmake --build "$STELLARIUM_BUILD_DIR" --target testSolarSystemEditor
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/SolarSystemEditor/src/test/testSolarSystemEditor" testConfigurationUpdateFailurePreservesDestination
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/SolarSystemEditor/src/test/testSolarSystemEditor" testConfigurationUpdateSuccessReplacesDestination
+```
+
+For TLE line ID validation, build and run:
+
+```sh
+cmake --build "$STELLARIUM_BUILD_DIR" --target testSatellites
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites" testMismatchedTleIdsRejected
+```

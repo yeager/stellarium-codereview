@@ -553,3 +553,6 @@ patches/0552-time-out-satellite-import-dialog-downloads.patch
 patches/0553-keep-mercator-pole-projection-finite.patch
 patches/0554-process-stel-opts-before-early-options.patch
 patches/0555-handle-empty-remote-control-responses.patch
+patches/0556-atomically-update-solar-system-imports.patch
+patches/0557-reject-mismatched-tle-satellite-ids.patch
+patches/0558-avoid-duplicate-time-navigator-button-registration.patch
