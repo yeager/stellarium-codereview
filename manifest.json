@@ -6519,6 +6519,18 @@
       "files": [
         "plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp"
       ]
+    },
+    {
+      "id": "0536",
+      "title": "Preserve legacy INI marker values",
+      "patch": "patches/0536-preserve-legacy-ini-marker-values.patch",
+      "report": "reports/0536-preserve-legacy-ini-marker-values.md",
+      "sha256": "532ec2c6c6f62a5aab8cf01eeeac5966eed0f8c35cdc203042a6b88eba7757e0",
+      "files": [
+        "src/core/StelIniParser.cpp",
+        "src/tests/testStelIniParser.cpp",
+        "src/tests/testStelIniParser.hpp"
+      ]
     }
   ]
 }

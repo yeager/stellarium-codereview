@@ -1,0 +1,44 @@
+--- a/src/core/StelIniParser.cpp
++++ b/src/core/StelIniParser.cpp
+@@ -59,7 +59,11 @@
+ 	if (decoded.toBase64() != encoded)
+ 		return value;
+ 
+-	return QString::fromUtf8(decoded);
++	const QString text = QString::fromUtf8(decoded);
++	if (encodeIniValue(QVariant(text)) != value)
++		return value;
++
++	return text;
+ }
+ }
+ 
+--- a/src/tests/testStelIniParser.cpp
++++ b/src/tests/testStelIniParser.cpp
+@@ -116,6 +116,16 @@
+ 	QCOMPARE(result, QString("first line\nsecond line"));
+ }
+ 
++void TestStelIniParser::testLegacyEncodingPrefixValue()
++{
++	QByteArray data("key = @StelIniBase64:dmFsdWU=\n");
++	QBuffer buffer(&data);
++	QVERIFY(buffer.open(QIODevice::ReadOnly));
++	QSettings::SettingsMap parsed;
++	QVERIFY(readStelIniFile(buffer, parsed));
++	QCOMPARE(parsed.value("key").toString(), QStringLiteral("@StelIniBase64:dmFsdWU="));
++}
++
+ void TestStelIniParser::testRoundTripEncodingPrefixLiteral()
+ {
+ 	QString result;
+--- a/src/tests/testStelIniParser.hpp
++++ b/src/tests/testStelIniParser.hpp
+@@ -35,6 +35,7 @@
+ 	void testRoundTripSurroundingWhitespace();
+ 	void testRoundTripLineBreaks();
+ 	void testRoundTripEncodingPrefixLiteral();
++	void testLegacyEncodingPrefixValue();
+ 	void testWriteFailure();
+ 	void testEmptyValue();
+ 

@@ -1049,3 +1049,13 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target TelescopeControl_Rts2
 ```
 
 There is no RTS2 client network-error test harness in this patch series; the fix adds deferred deletion to the existing error return paths.
+
+
+For the legacy INI marker compatibility regression, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelIniParser
+"$STELLARIUM_BUILD_DIR/src/testStelIniParser"
+```
+
+The added case confirms that a pre-existing marker-like string with valid Base64 text remains unchanged.

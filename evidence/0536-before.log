@@ -1,0 +1,2 @@
+Command: testStelIniParser testLegacyEncodingPrefixValue
+Result before fix: 1 failed. The parser returned "value" for the literal stored text "@StelIniBase64:dmFsdWU=".
