@@ -1,0 +1,43 @@
+diff --git a/plugins/Satellites/src/SatelliteUpdateSources.hpp b/plugins/Satellites/src/SatelliteUpdateSources.hpp
+index 13020ce..991d77c 100644
+--- a/plugins/Satellites/src/SatelliteUpdateSources.hpp
++++ b/plugins/Satellites/src/SatelliteUpdateSources.hpp
+@@ -14,6 +14,7 @@ struct SatelliteUpdateSourceRequest
+ inline QList<SatelliteUpdateSourceRequest> satelliteUpdateSourceRequests(const QStringList& configuredUrls, bool autoAddEnabled)
+ {
+ 	QList<SatelliteUpdateSourceRequest> requests;
++	QList<QUrl> seenUrls;
+ 	for (QString url : configuredUrls)
+ 	{
+ 		SatelliteUpdateSourceRequest request;
+@@ -26,8 +27,11 @@ inline QList<SatelliteUpdateSourceRequest> satelliteUpdateSourceRequests(const Q
+ 			url.remove(0, 2);
+ 
+ 		request.url.setUrl(url);
+-		if (request.url.isValid())
++		if (request.url.isValid() && !seenUrls.contains(request.url))
++		{
++			seenUrls.append(request.url);
+ 			requests.append(request);
++		}
+ 	}
+ 	return requests;
+ }
+diff --git a/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp b/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp
+index 36c72b1..595ee48 100644
+--- a/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp
++++ b/plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp
+@@ -29,6 +29,13 @@ private slots:
+ 	{
+ 		QVERIFY(satelliteUpdateSourceRequests({QStringLiteral("http://[")}, true).isEmpty());
+ 	}
++	void discardsDuplicateUpdateSources()
++	{
++		const QString url = QStringLiteral("https://example.com/updates.tle");
++		const auto sources = satelliteUpdateSourceRequests({url, QStringLiteral("1,") + url}, true);
++		QCOMPARE(sources.size(), 1);
++		QVERIFY(!sources.first().addNew);
++	}
+ 	void preparesOnlyValidImportSourceUrls()
+ 	{
+ 		QVERIFY(satelliteImportSourceUrls({}).isEmpty());

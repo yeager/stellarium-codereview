@@ -458,3 +458,4 @@ patches/0457-abort-hips-allsky-replies-on-removal.patch
 patches/0458-clear-failed-scenery3d-load-state.patch
 patches/0459-parse-quoted-fields-in-satellite-csv.patch
 patches/0460-reject-zero-mollweide-directions.patch
+patches/0461-ignore-duplicate-satellite-update-sources.patch

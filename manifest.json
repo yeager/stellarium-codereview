@@ -5606,6 +5606,17 @@
         "src/tests/testStelProjector.cpp"
       ],
       "sha256": "c1a3f4f2ae0f4a7c601e3f5b3b223575764d85e6abc2000da90b08a77b9b4e05"
+    },
+    {
+      "id": "0461",
+      "title": "Ignore duplicate satellite update sources",
+      "patch": "patches/0461-ignore-duplicate-satellite-update-sources.patch",
+      "report": "reports/0461-ignore-duplicate-satellite-update-sources.md",
+      "files": [
+        "plugins/Satellites/src/SatelliteUpdateSources.hpp",
+        "plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp"
+      ],
+      "sha256": "808166ddcf4c0e5f239ec703e152dc5149f938576cd1225cf524dec79df79961"
     }
   ]
 }
