@@ -536,3 +536,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0472 | Low | [Validate astronomical effect factors](reports/0472-validate-astronomical-effect-factors.md) | [patch](patches/0472-validate-astronomical-effect-factors.patch) |
 | 0473 | Low | [Reject non-finite FOV inputs](reports/0473-reject-nonfinite-fov-inputs.md) | [patch](patches/0473-reject-nonfinite-fov-inputs.patch) |
 | 0474 | Low | [Validate star display scales](reports/0474-validate-star-display-scales.md) | [patch](patches/0474-validate-star-display-scales.patch) |
+| 0475 | Low | [Validate the screen button scale](reports/0475-validate-screen-button-scale.md) | [patch](patches/0475-validate-screen-button-scale.patch) |

@@ -1,0 +1,118 @@
+From 2f32955870df500589b517c148eea90a6156fde4 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Mon, 14 Dec 2026 04:15:02 +0100
+Subject: [PATCH] Patch 0475: validate screen button scale
+
+---
+ src/CMakeLists.txt                  |  7 +++++++
+ src/core/ScreenButtonScale.hpp      | 14 ++++++++++++++
+ src/core/StelApp.cpp                | 10 ++++++----
+ src/tests/testScreenButtonScale.cpp | 28 ++++++++++++++++++++++++++++
+ 4 files changed, 55 insertions(+), 4 deletions(-)
+ create mode 100644 src/core/ScreenButtonScale.hpp
+ create mode 100644 src/tests/testScreenButtonScale.cpp
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index e60ae4c..fac6249 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1315,6 +1315,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testAstroEffectFactors testAstroEffectFactors)
+      SET_TARGET_PROPERTIES(testAstroEffectFactors PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testScreenButtonScale tests/testScreenButtonScale.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testScreenButtonScale PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testScreenButtonScale Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testScreenButtonScale)
++     ADD_TEST(testScreenButtonScale testScreenButtonScale)
++     SET_TARGET_PROPERTIES(testScreenButtonScale PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testStarDisplaySettings tests/testStarDisplaySettings.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testStarDisplaySettings PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
+      TARGET_LINK_LIBRARIES(testStarDisplaySettings Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+diff --git a/src/core/ScreenButtonScale.hpp b/src/core/ScreenButtonScale.hpp
+new file mode 100644
+index 0000000..facadde
+--- /dev/null
++++ b/src/core/ScreenButtonScale.hpp
+@@ -0,0 +1,14 @@
++#ifndef SCREENBUTTONSCALE_HPP
++#define SCREENBUTTONSCALE_HPP
++
++#include <algorithm>
++#include <cmath>
++
++inline double clampFiniteScreenButtonScale(double value, double fallback)
++{
++	if (!std::isfinite(value))
++		return fallback;
++	return std::clamp(value, 10.0, 500.0);
++}
++
++#endif // SCREENBUTTONSCALE_HPP
+diff --git a/src/core/StelApp.cpp b/src/core/StelApp.cpp
+index d7c20b1..ae3fcff 100644
+--- a/src/core/StelApp.cpp
++++ b/src/core/StelApp.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "StelApp.hpp"
++#include "ScreenButtonScale.hpp"
+ #include "core/NetworkCacheSize.hpp"
+ #include "StelSRGB.hpp"
+ #include "Dithering.hpp"
+@@ -1571,11 +1572,12 @@ void StelApp::setScreenFontSize(int s)
+ 
+ void StelApp::setScreenButtonScale(const double s)
+ {
+-	if (screenButtonScale!=s)
++	const double boundedScale = clampFiniteScreenButtonScale(s, screenButtonScale);
++	if (screenButtonScale!=boundedScale)
+ 	{
+-		screenButtonScale = s;
+-		StelApp::immediateSave("gui/screen_button_scale", s);
+-		emit screenButtonScaleChanged(s);
++		screenButtonScale = boundedScale;
++		StelApp::immediateSave("gui/screen_button_scale", boundedScale);
++		emit screenButtonScaleChanged(boundedScale);
+ 	}
+ }
+ 
+diff --git a/src/tests/testScreenButtonScale.cpp b/src/tests/testScreenButtonScale.cpp
+new file mode 100644
+index 0000000..1e602d6
+--- /dev/null
++++ b/src/tests/testScreenButtonScale.cpp
+@@ -0,0 +1,28 @@
++#include <QtTest>
++#include <limits>
++
++#include "ScreenButtonScale.hpp"
++
++class TestScreenButtonScale : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void clampsToUiRange()
++	{
++		QCOMPARE(clampFiniteScreenButtonScale(5.0, 100.0), 10.0);
++		QCOMPARE(clampFiniteScreenButtonScale(250.0, 100.0), 250.0);
++		QCOMPARE(clampFiniteScreenButtonScale(700.0, 100.0), 500.0);
++	}
++
++	void preservesCurrentValueForNonFiniteInput()
++	{
++		const double nan = std::numeric_limits<double>::quiet_NaN();
++		const double infinity = std::numeric_limits<double>::infinity();
++		QCOMPARE(clampFiniteScreenButtonScale(nan, 125.0), 125.0);
++		QCOMPARE(clampFiniteScreenButtonScale(infinity, 80.0), 80.0);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestScreenButtonScale)
++#include "testScreenButtonScale.moc"
+-- 
+2.55.0
+

@@ -472,3 +472,4 @@ patches/0471-sanitize-viewport-offsets.patch
 patches/0472-validate-astronomical-effect-factors.patch
 patches/0473-reject-nonfinite-fov-inputs.patch
 patches/0474-validate-star-display-scales.patch
+patches/0475-validate-screen-button-scale.patch
