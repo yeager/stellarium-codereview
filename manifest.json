@@ -6461,6 +6461,17 @@
         "src/tests/testStelProjector.cpp",
         "src/tests/testStelProjector.hpp"
       ]
+    },
+    {
+      "id": "0531",
+      "title": "Clamp TUI calendar date adjustments",
+      "patch": "patches/0531-clamp-tui-calendar-date-adjustments.patch",
+      "report": "reports/0531-clamp-tui-calendar-date-adjustments.md",
+      "sha256": "889f2672aed3d74dcf4b2bb8da40aa3f90de44eac4cd805f63a34c91b07107cf",
+      "files": [
+        "plugins/TextUserInterface/src/TuiNodeDateTime.cpp",
+        "plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp"
+      ]
     }
   ]
 }

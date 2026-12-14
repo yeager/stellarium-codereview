@@ -1000,3 +1000,13 @@ TMPDIR="$PWD/.build-tmp" cmake -S "$STELLARIUM_SOURCE_DIR" -B "$STELLARIUM_BUILD
 TMPDIR="$PWD/.build-tmp" cmake --build "$STELLARIUM_BUILD_DIR" --target testTuiNodeBool
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/testTuiNodeBool"
 ```
+
+
+For TUI month and year adjustment at month ends and the 1582 calendar cutover, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testTuiNodeDateTime
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/testTuiNodeDateTime"
+```
+
+The regression tests cover January 31 to February, leap day to a non-leap year, numeric year entry from leap day, and the missing October 5–14 dates in 1582. All four fail without the patch and pass with it.

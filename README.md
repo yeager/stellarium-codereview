@@ -592,3 +592,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0528 | Low | [Time out stalled HIP online queries](reports/0528-time-out-stalled-hip-online-queries.md) | [patch](patches/0528-time-out-stalled-hip-online-queries.patch) |
 | 0529 | Low | [Wrap Observability sidereal-time differences](reports/0529-wrap-observability-sidereal-time-differences.md) | [patch](patches/0529-wrap-observability-sidereal-time-differences.patch) |
 | 0530 | Low | [Guard zero vectors in map projections](reports/0530-guard-zero-vectors-in-map-projections.md) | [patch](patches/0530-guard-zero-vectors-in-map-projections.patch) |
+| 0531 | Medium | [Clamp TUI calendar date adjustments](reports/0531-clamp-tui-calendar-date-adjustments.md) | [patch](patches/0531-clamp-tui-calendar-date-adjustments.patch) |

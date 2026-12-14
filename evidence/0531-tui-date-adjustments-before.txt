@@ -1,0 +1,25 @@
+********* Start testing of TestTuiNodeDateTime *********
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestTuiNodeDateTime::initTestCase()
+PASS   : TestTuiNodeDateTime::yearStepAtUpperLimitKeepsDateInRange()
+FAIL!  : TestTuiNodeDateTime::monthStepClampsToMonthEnd() Compared values are not the same
+   Actual   (month): 3
+   Expected (2)    : 2
+   Loc: [/home/yeager/Dokument/ChatGPT/Github/stellarium-patches/.build-tmp/series-0394-base/plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp(93)]
+FAIL!  : TestTuiNodeDateTime::yearStepClampsLeapDay() Compared values are not the same
+   Actual   (month): 3
+   Expected (2)    : 2
+   Loc: [/home/yeager/Dokument/ChatGPT/Github/stellarium-patches/.build-tmp/series-0394-base/plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp(110)]
+FAIL!  : TestTuiNodeDateTime::typedYearClampsLeapDay() Compared values are not the same
+   Actual   (month): 3
+   Expected (2)    : 2
+   Loc: [/home/yeager/Dokument/ChatGPT/Github/stellarium-patches/.build-tmp/series-0394-base/plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp(128)]
+FAIL!  : TestTuiNodeDateTime::monthStepSkipsGregorianCutoverGap() Compared values are not the same
+   Actual   (day): 20
+   Expected (15) : 15
+   Loc: [/home/yeager/Dokument/ChatGPT/Github/stellarium-patches/.build-tmp/series-0394-base/plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp(147)]
+PASS   : TestTuiNodeDateTime::monthStepChangesYearAtBoundary()
+PASS   : TestTuiNodeDateTime::numericInputEditsSelectedMonth()
+PASS   : TestTuiNodeDateTime::cleanupTestCase()
+Totals: 5 passed, 4 failed, 0 skipped, 0 blacklisted, 1ms
+********* Finished testing of TestTuiNodeDateTime *********
