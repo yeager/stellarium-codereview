@@ -1,0 +1,5 @@
+Command: cmake --build .build-tmp/patch-0401-build --target TelescopeControl_Rts2 -j4
+Result: successful
+
+Command: plugins/Exoplanets/src/test/testExoplanetRequestTimeout
+Result: 3 passed, 0 failed, 0 skipped

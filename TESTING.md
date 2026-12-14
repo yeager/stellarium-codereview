@@ -1068,3 +1068,13 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target stelMain
 ```
 
 No focused extension ownership test currently exists.
+
+
+For RTS2 request timeouts, build the plugin and run the shared stalled-request test:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target TelescopeControl_Rts2
+"$STELLARIUM_BUILD_DIR/plugins/Exoplanets/src/test/testExoplanetRequestTimeout"
+```
+
+The test verifies that the shared timeout aborts a stalled HTTP request. The RTS2 client has no integration test for a stalled endpoint.

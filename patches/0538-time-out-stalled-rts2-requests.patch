@@ -1,0 +1,55 @@
+--- a/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp
++++ b/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp
+@@ -22,6 +22,7 @@
+ #include "StelUtils.hpp"
+ #include "StelModuleMgr.hpp"
+ #include "StelTranslator.hpp"
++#include "core/NetworkReplyTimeout.hpp"
+ 
+ #include "QByteArray"
+ #include "QJsonArray"
+@@ -96,7 +97,7 @@
+ 
+ 	connect(&networkManager, &QNetworkAccessManager::finished, this, &TelescopeClientJsonRts2::replyFinished);
+ 
+-	networkManager.get(cfgRequest);
++	NetworkReplyTimeout::abortAfter(networkManager.get(cfgRequest));
+ }
+ 
+ TelescopeClientJsonRts2::~TelescopeClientJsonRts2(void)
+@@ -106,7 +107,7 @@
+ void TelescopeClientJsonRts2::refreshTimer()
+ {
+ 	server_micros = getNow();
+-	networkManager.get(request);
++	NetworkReplyTimeout::abortAfter(networkManager.get(request));
+ }
+ 
+ void TelescopeClientJsonRts2::replyFinished(QNetworkReply *reply)
+@@ -261,7 +262,7 @@
+ 	qCDebug(Telescopes) << getLogPrefix() << "TelescopeRTS2(" << name
+ 	                    << ")::telescopeGoto: request: " << set.toString();
+ 
+-	networkManager.get(setR);
++	NetworkReplyTimeout::abortAfter(networkManager.get(setR));
+ }
+ 
+ //void TelescopeClientJsonRts2::telescopeSync(const Vec3d &j2000Pos, StelObjectP selectObject)
+@@ -284,7 +285,7 @@
+ 	if (event->timerId() == reconnectTimer)
+ 	{
+ 		qCDebug(Telescopes) << getLogPrefix() << "Telescope reconnect";
+-		networkManager.get(cfgRequest);
++		NetworkReplyTimeout::abortAfter(networkManager.get(cfgRequest));
+ 	}
+ }
+ 
+@@ -322,7 +323,7 @@
+ 	qCDebug(Telescopes) << getLogPrefix() << "TelescopeRTS2(" << name
+ 	                    << ")::replyFinished: request url:" << diurl.toString();
+ 
+-	networkManager.get(request);
++	NetworkReplyTimeout::abortAfter(networkManager.get(request));
+ }
+ 
+ void TelescopeClientJsonRts2::setReadOnly(bool readonly)

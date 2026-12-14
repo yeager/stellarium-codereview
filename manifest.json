@@ -6541,6 +6541,16 @@
       "files": [
         "src/core/StelModuleMgr.cpp"
       ]
+    },
+    {
+      "id": "0538",
+      "title": "Time out stalled RTS2 requests",
+      "patch": "patches/0538-time-out-stalled-rts2-requests.patch",
+      "report": "reports/0538-time-out-stalled-rts2-requests.md",
+      "sha256": "201d2ece594facd44b0c46ba11d6f1b1290d2c8cbac93266b068a2a4b7be7d8b",
+      "files": [
+        "plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp"
+      ]
     }
   ]
 }

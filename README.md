@@ -599,3 +599,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0535 | Medium | [Delete failed RTS2 replies](reports/0535-delete-failed-rts2-replies.md) | [patch](patches/0535-delete-failed-rts2-replies.patch) |
 | 0536 | Medium | [Preserve legacy INI marker values](reports/0536-preserve-legacy-ini-marker-values.md) | [patch](patches/0536-preserve-legacy-ini-marker-values.patch) |
 | 0537 | Low | [Own plugin extension objects](reports/0537-own-plugin-extensions.md) | [patch](patches/0537-own-plugin-extensions.patch) |
+| 0538 | Medium | [Time out stalled RTS2 requests](reports/0538-time-out-stalled-rts2-requests.md) | [patch](patches/0538-time-out-stalled-rts2-requests.patch) |
