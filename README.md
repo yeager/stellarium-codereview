@@ -257,7 +257,7 @@ Each report describes the defect, the fix, and the available validation. Severit
 </details>
 
 <details>
-<summary>0201–0274</summary>
+<summary>0201–0250</summary>
 
 | ID | Severity | Report | Patch |
 | --- | --- | --- | --- |
@@ -311,6 +311,13 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0248 | Low | [Default empty sky culture metadata](reports/0248-default-empty-sky-culture-metadata.md) | [patch](patches/0248-default-empty-sky-culture-metadata.patch) |
 | 0249 | Medium | [Fix antipodal location distances](reports/0249-fix-antipodal-location-distances.md) | [patch](patches/0249-fix-antipodal-location-distances.patch) |
 | 0250 | Medium | [Use robust geodesics for location distances](reports/0250-use-robust-geodesics-for-location-distances.md) | [patch](patches/0250-use-robust-geodesics-for-location-distances.patch) |
+</details>
+
+<details>
+<summary>0251–0300</summary>
+
+| ID | Severity | Report | Patch |
+| --- | --- | --- | --- |
 | 0251 | Medium | [Release completed online query replies](reports/0251-release-completed-online-query-replies.md) | [patch](patches/0251-release-completed-online-query-replies.patch) |
 | 0252 | Medium | [Avoid time sync timestamp overflow](reports/0252-avoid-time-sync-timestamp-overflow.md) | [patch](patches/0252-avoid-time-sync-timestamp-overflow.patch) |
 | 0253 | Medium | [Reject non-finite MPC orbital values](reports/0253-reject-nonfinite-mpc-numbers.md) | [patch](patches/0253-reject-nonfinite-mpc-numbers.patch) |
@@ -361,6 +368,13 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0298 | Medium | [Bound satellite orbit settings](reports/0298-bound-satellite-orbit-settings.md) | [patch](patches/0298-bound-satellite-orbit-settings.patch) |
 | 0299 | Medium | [Finalize failed satellite import downloads](reports/0299-finalize-failed-satellite-import-downloads.md) | [patch](patches/0299-finalize-failed-satellite-import-downloads.patch) |
 | 0300 | Medium | [Validate custom spheric-mirror grids](reports/0300-validate-custom-spheric-mirror-grid.md) | [patch](patches/0300-validate-custom-spheric-mirror-grid.patch) |
+</details>
+
+<details>
+<summary>0301–0350</summary>
+
+| ID | Severity | Report | Patch |
+| --- | --- | --- | --- |
 | 0301 | Medium | [Validate Alpaca response fields](reports/0301-validate-alpaca-response-fields.md) | [patch](patches/0301-validate-alpaca-response-fields.patch) |
 | 0302 | Medium | [Parse satellite sources atomically](reports/0302-parse-satellite-sources-atomically.md) | [patch](patches/0302-parse-satellite-sources-atomically.patch) |
 | 0303 | Medium | [Escape AstroCalc CSV fields](reports/0303-escape-astrocatalog-csv-fields.md) | [patch](patches/0303-escape-astrocatalog-csv-fields.patch) |
@@ -384,7 +398,6 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0321 | Medium | [Hash large star catalogs safely](reports/0321-hash-large-star-catalogs-safely.md) | [patch](patches/0321-hash-large-star-catalogs-safely.patch) |
 | 0322 | Low | [Release rejected star catalog files](reports/0322-release-rejected-star-catalog-files.md) | [patch](patches/0322-release-rejected-star-catalog-files.patch) |
 | 0323 | Medium | [Avoid unallocated geodesic leaf triangles](reports/0323-avoid-unallocated-geodesic-leaf-triangles.md) | [patch](patches/0323-avoid-unallocated-geodesic-leaf-triangles.patch) |
-</details>
 | 0324 | Medium | [Handle short triangle fans](reports/0324-handle-short-triangle-fans.md) | [patch](patches/0324-handle-short-triangle-fans.patch) |
 | 0325 | Medium | [Keep search selection in range](reports/0325-keep-search-selection-in-range.md) | [patch](patches/0325-keep-search-selection-in-range.patch) |
 | 0326 | Medium | [Advance TUI months across year boundaries](reports/0326-advance-tui-month-across-year-boundary.md) | [patch](patches/0326-advance-tui-month-across-year-boundary.patch) |
@@ -412,6 +425,13 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0348 | Medium | [Preserve locations when stream reads fail](reports/0348-preserve-location-on-failed-stream-read.md) | [patch](patches/0348-preserve-location-on-failed-stream-read.patch) |
 | 0349 | Medium | [Reject invalid vertex-array primitive types](reports/0349-reject-invalid-vertex-array-primitives.md) | [patch](patches/0349-reject-invalid-vertex-array-primitives.patch) |
 | 0350 | Medium | [Validate serialized vertex-array data](reports/0350-validate-serialized-vertex-array-data.md) | [patch](patches/0350-validate-serialized-vertex-array-data.patch) |
+</details>
+
+<details>
+<summary>0351–0400</summary>
+
+| ID | Severity | Report | Patch |
+| --- | --- | --- | --- |
 | 0351 | Medium | [Reject invalid serialized spherical points](reports/0351-reject-invalid-serialized-spherical-points.md) | [patch](patches/0351-reject-invalid-serialized-spherical-points.patch) |
 | 0352 | Medium | [Validate serialized spherical caps](reports/0352-validate-serialized-spherical-caps.md) | [patch](patches/0352-validate-serialized-spherical-caps.patch) |
 | 0353 | Medium | [Round-trip empty convex polygons](reports/0353-round-trip-empty-convex-polygons.md) | [patch](patches/0353-round-trip-empty-convex-polygons.patch) |
@@ -462,6 +482,13 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0398 | Medium | [Snapshot satellite replies before aborting](reports/0398-snapshot-satellite-replies-before-abort.md) | [patch](patches/0398-snapshot-satellite-replies-before-abort.patch) |
 | 0399 | Low | [Preserve the final star type list entry](reports/0399-preserve-star-list-final-line.md) | [patch](patches/0399-preserve-star-list-final-line.patch) |
 | 0400 | Medium | [Delete RemoteSync peers before message handlers](reports/0400-delete-remotesync-peers-before-handlers.md) | [patch](patches/0400-delete-remotesync-peers-before-handlers.patch) |
+</details>
+
+<details>
+<summary>0401–0450</summary>
+
+| ID | Severity | Report | Patch |
+| --- | --- | --- | --- |
 | 0401 | Medium | [Validate linked HiPS order ranges](reports/0401-validate-linked-hips-order-ranges.md) | [patch](patches/0401-validate-linked-hips-order-ranges.patch) |
 | 0402 | High | [Keep Planet OBJ loads independent of their owner](reports/0402-keep-planet-obj-loads-independent-of-owner.md) | [patch](patches/0402-keep-planet-obj-loads-independent-of-owner.patch) |
 | 0403 | Low | [Parent the TelescopeTCP socket](reports/0403-parent-telescope-tcp-socket.md) | [patch](patches/0403-parent-telescope-tcp-socket.patch) |
@@ -512,6 +539,13 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0448 | Medium | [Fix old-style landscape opacity sampling](reports/0448-fix-landscape-opacity-pixel-sampling.md) | [patch](patches/0448-fix-landscape-opacity-pixel-sampling.patch) |
 | 0449 | Medium | [Preserve digits in MPC minor-planet names](reports/0449-preserve-mpc-minor-planet-name-digits.md) | [patch](patches/0449-preserve-mpc-minor-planet-name-digits.patch) |
 | 0450 | Medium | [Reject non-finite angle conversions](reports/0450-reject-nonfinite-angle-parsing.md) | [patch](patches/0450-reject-nonfinite-angle-parsing.patch) |
+</details>
+
+<details>
+<summary>0451–0500</summary>
+
+| ID | Severity | Report | Patch |
+| --- | --- | --- | --- |
 | 0451 | Medium | [Cap MPC comet orbit validity before conversion](reports/0451-cap-mpc-comet-orbit-validity.md) | [patch](patches/0451-cap-mpc-comet-orbit-validity.patch) |
 | 0452 | Low | [Stabilize Mosaic Camera coordinate normalization](reports/0452-stabilize-mosaic-camera-coordinate-normalization.md) | [patch](patches/0452-stabilize-mosaic-camera-coordinate-normalization.patch) |
 | 0453 | Medium | [Reject invalid Scenery3d stored views](reports/0453-reject-invalid-scenery3d-stored-views.md) | [patch](patches/0453-reject-invalid-scenery3d-stored-views.patch) |
@@ -562,6 +596,13 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0498 | Low | [Prioritize exact object search matches](reports/0498-prioritize-exact-object-search-matches.md) | [patch](patches/0498-prioritize-exact-object-search-matches.patch) |
 | 0499 | Low | [Time out stalled MPC imports](reports/0499-time-out-stalled-mpc-imports.md) | [patch](patches/0499-time-out-stalled-mpc-imports.patch) |
 | 0500 | Low | [Normalize SIMBAD query limits](reports/0500-normalize-simbad-query-limits.md) | [patch](patches/0500-normalize-simbad-query-limits.patch) |
+</details>
+
+<details>
+<summary>0501–0550</summary>
+
+| ID | Severity | Report | Patch |
+| --- | --- | --- | --- |
 | 0501 | Low | [Reject invalid mouse unprojection results](reports/0501-reject-invalid-mouse-unprojection.md) | [patch](patches/0501-reject-invalid-mouse-unprojection.patch) |
 | 0502 | Low | [Use HIP designations for unnamed stars in Online Queries](reports/0502-fallback-to-hip-name-in-online-queries.md) | [patch](patches/0502-fallback-to-hip-name-in-online-queries.patch) |
 | 0503 | Medium | [Reject empty observing-list maps](reports/0503-reject-empty-observing-lists.md) | [patch](patches/0503-reject-empty-observing-lists.patch) |
@@ -612,6 +653,13 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0548 | Low | [Delete audio players when the manager is destroyed](reports/0548-delete-audio-players-on-manager-destruction.md) | [patch](patches/0548-delete-audio-players-on-manager-destruction.patch) |
 | 0549 | Medium | [Reject invalid binary DSO coordinates](reports/0549-reject-invalid-binary-dso-coordinates.md) | [patch](patches/0549-reject-invalid-binary-dso-coordinates.patch) |
 | 0550 | Low | [Reject unusable asteroid mean motions](reports/0550-reject-unusable-asteroid-mean-motions.md) | [patch](patches/0550-reject-unusable-asteroid-mean-motions.patch) |
+</details>
+
+<details>
+<summary>0551–0564</summary>
+
+| ID | Severity | Report | Patch |
+| --- | --- | --- | --- |
 | 0551 | Low | [Check Sky Culture Maker archive writes](reports/0551-check-sky-culture-archive-entry-writes.md) | [patch](patches/0551-check-sky-culture-archive-entry-writes.patch) |
 | 0552 | Low | [Time out satellite import dialog downloads](reports/0552-time-out-satellite-import-dialog-downloads.md) | [patch](patches/0552-time-out-satellite-import-dialog-downloads.patch) |
 | 0553 | Low | [Keep Mercator pole projection finite](reports/0553-keep-mercator-pole-projection-finite.md) | [patch](patches/0553-keep-mercator-pole-projection-finite.patch) |
@@ -626,4 +674,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0562 | Medium | [Handle empty sky culture descriptions](reports/0562-handle-empty-sky-culture-descriptions.md) | [patch](patches/0562-handle-empty-sky-culture-descriptions.patch) |
 | 0563 | Medium | [Bound the hyperbolic position solver](reports/0563-bound-hyperbolic-position-solver.md) | [patch](patches/0563-bound-hyperbolic-position-solver.patch) |
 | 0564 | Low | [Remove unused update timers](reports/0564-remove-unused-update-timers.md) | [patch](patches/0564-remove-unused-update-timers.patch) |
-| 0564 | Low | [Remove unused update timers](reports/0564-remove-unused-update-timers.md) | [patch](patches/0564-remove-unused-update-timers.patch) |
+</details>
