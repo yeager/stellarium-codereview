@@ -6346,6 +6346,16 @@
       "files": [
         "plugins/Satellites/src/Satellites.cpp"
       ]
+    },
+    {
+      "id": "0521",
+      "title": "Time out stalled HiPS source catalogue requests",
+      "patch": "patches/0521-time-out-stalled-hips-source-catalogue-requests.patch",
+      "report": "reports/0521-time-out-stalled-hips-source-catalogue-requests.md",
+      "sha256": "61dd92057a807c578ee92caa46837a29d153d1a3af308e6c31f1bee70b41ba0e",
+      "files": [
+        "src/core/modules/HipsMgr.cpp"
+      ]
     }
   ]
 }
