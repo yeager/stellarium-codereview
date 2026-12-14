@@ -1,0 +1,110 @@
+diff --git a/plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp b/plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp
+index cc855bc..5599a99 100644
+--- a/plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp
++++ b/plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp
+@@ -392,6 +392,9 @@ void AlpacaDevice::slewToCoordinates(double ra, double dec)
+ 
+ void AlpacaDevice::doSlew(double ra, double dec, quint64 generation)
+ {
++	// This newer command supersedes any deferred abort for an older slew. Keep the
++	// abort pending until a GoTo passes its checks and is actually sent.
++	mAbortAfterSlew = false;
+ 	QUrlQuery q;
+ 	q.addQueryItem(QStringLiteral("RightAscension"), QString::number(ra, 'f', 8));
+ 	q.addQueryItem(QStringLiteral("Declination"), QString::number(dec, 'f', 8));
+diff --git a/plugins/TelescopeControl/src/Alpaca/test/FakeAlpacaServer.hpp b/plugins/TelescopeControl/src/Alpaca/test/FakeAlpacaServer.hpp
+index 2c53478..7554e69 100644
+--- a/plugins/TelescopeControl/src/Alpaca/test/FakeAlpacaServer.hpp
++++ b/plugins/TelescopeControl/src/Alpaca/test/FakeAlpacaServer.hpp
+@@ -23,6 +23,7 @@
+ #include <QJsonArray>
+ #include <QJsonDocument>
+ #include <QJsonObject>
++#include <QHash>
+ #include <QPointer>
+ #include <QTcpServer>
+ #include <QTcpSocket>
+@@ -44,6 +45,7 @@ public:
+ 	bool unreachable = false; //!< answer every request with HTTP 503 (hub down or restarting)
+ 	bool answersWhileDisconnected = false; //!< like OmniSim: no NotConnected errors, full DeviceState
+ 	int responseDelayMs = 0;
++	QHash<QString, int> responseDelays;
+ 	QList<Request> requests;
+ 	QList<QPair<double, double>> slews;
+ 	QList<QPair<double, double>> syncs;
+@@ -98,7 +100,8 @@ private:
+ 				requests.append({method, member, params});
+ 				const QByteArray reply = handle(method, member, params);
+ 				QPointer<QTcpSocket> sock(s);
+-				QTimer::singleShot(responseDelayMs, this, [sock, reply]() {
++				const int delay = responseDelays.value(member, responseDelayMs);
++				QTimer::singleShot(delay, this, [sock, reply]() {
+ 					if (!sock) return;
+ 					sock->write(reply);
+ 					sock->disconnectFromHost();
+diff --git a/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp b/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp
+index 1cc5795..af01f11 100644
+--- a/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp
++++ b/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp
+@@ -278,6 +278,48 @@ void TestTelescopeControl_Alpaca::abortIsRepeatedAfterASlewAlreadySent()
+ 	QCOMPARE(lastPut, QStringLiteral("abortslew"));
+ }
+ 
++void TestTelescopeControl_Alpaca::abortDoesNotCancelANewerSlew()
++{
++	FakeAlpacaServer server;
++	server.props["tracking"] = true;
++	server.responseDelays[QStringLiteral("slewtocoordinatesasync")] = 500;
++	QScopedPointer<AlpacaDevice> dev(makeDevice(server));
++	QSignalSpy ready(dev.data(), &AlpacaDevice::ready);
++	dev->start(100);
++	QVERIFY(ready.wait(WAIT_MS));
++
++	dev->slewToCoordinates(10.684, 41.269);
++	QTRY_COMPARE_WITH_TIMEOUT(server.slews.size(), 1, WAIT_MS);
++	server.responseDelays[QStringLiteral("slewtocoordinatesasync")] = 0;
++	dev->abortSlew();
++	QTRY_COMPARE_WITH_TIMEOUT(server.aborts, 1, WAIT_MS);
++	dev->slewToCoordinates(11.0, 42.0);
++	QTRY_COMPARE_WITH_TIMEOUT(server.slews.size(), 2, WAIT_MS);
++	QTest::qWait(600); // let the first slew response arrive after the newer slew
++	QCOMPARE(server.aborts, 1);
++	QCOMPARE(server.slews.last(), qMakePair(11.0, 42.0));
++}
++
++void TestTelescopeControl_Alpaca::abortRemainsPendingWhenNewSlewIsRefused()
++{
++	FakeAlpacaServer server;
++	server.props["tracking"] = true;
++	server.responseDelays[QStringLiteral("slewtocoordinatesasync")] = 500;
++	QScopedPointer<AlpacaDevice> dev(makeDevice(server));
++	QSignalSpy ready(dev.data(), &AlpacaDevice::ready);
++	dev->start(100);
++	QVERIFY(ready.wait(WAIT_MS));
++
++	dev->slewToCoordinates(10.684, 41.269);
++	QTRY_COMPARE_WITH_TIMEOUT(server.slews.size(), 1, WAIT_MS);
++	dev->abortSlew();
++	QTRY_COMPARE_WITH_TIMEOUT(server.aborts, 1, WAIT_MS);
++	server.props["atpark"] = true;
++	dev->slewToCoordinates(11.0, 42.0);
++	QTRY_COMPARE_WITH_TIMEOUT(server.aborts, 2, WAIT_MS);
++	QCOMPARE(server.slews.size(), 1);
++}
++
+ void TestTelescopeControl_Alpaca::reportsCommandErrorsFromTheMount()
+ {
+ 	// Real AM5: "SMMC failed with mount error e9 (sync coordinates are on opposite sides of meridian)"
+diff --git a/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp b/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp
+index 5f8eff8..50841f1 100644
+--- a/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp
++++ b/plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp
+@@ -50,6 +50,8 @@ private slots:
+ 	void syncAndAbort();
+ 	void abortCancelsAGotoStillInItsChecks();
+ 	void abortIsRepeatedAfterASlewAlreadySent();
++	void abortDoesNotCancelANewerSlew();
++	void abortRemainsPendingWhenNewSlewIsRefused();
+ 	void reportsCommandErrorsFromTheMount();
+ 	void pollFailuresAreNotReportedAsCommandErrors();
+ 

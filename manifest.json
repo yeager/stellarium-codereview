@@ -6187,6 +6187,19 @@
         "src/gui/AstroCalcDialog.cpp"
       ],
       "sha256": "addc10bffde6f08d72cfdf86878e50e8a407e48f844dd4bfc2eec69e9af42036"
+    },
+    {
+      "id": "0507",
+      "title": "Supersede deferred Alpaca aborts with newer slews",
+      "patch": "patches/0507-supersede-deferred-alpaca-aborts.patch",
+      "report": "reports/0507-supersede-deferred-alpaca-aborts.md",
+      "files": [
+        "plugins/TelescopeControl/src/Alpaca/AlpacaDevice.cpp",
+        "plugins/TelescopeControl/src/Alpaca/test/FakeAlpacaServer.hpp",
+        "plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.cpp",
+        "plugins/TelescopeControl/src/Alpaca/test/testTelescopeControl_Alpaca.hpp"
+      ],
+      "sha256": "eba599e2e8192d67b3b8c5e70edb5904cce3df1522123216cbeab77e8e86cb02"
     }
   ]
 }
