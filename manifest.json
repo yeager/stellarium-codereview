@@ -5617,6 +5617,20 @@
         "plugins/Satellites/src/test/testSatelliteUpdateSchedule.cpp"
       ],
       "sha256": "808166ddcf4c0e5f239ec703e152dc5149f938576cd1225cf524dec79df79961"
+    },
+    {
+      "id": "0462",
+      "title": "Validate RemoteSync port values",
+      "patch": "patches/0462-validate-remote-sync-ports.patch",
+      "report": "reports/0462-validate-remote-sync-ports.md",
+      "files": [
+        "plugins/RemoteSync/src/CMakeLists.txt",
+        "plugins/RemoteSync/src/RemoteSync.cpp",
+        "plugins/RemoteSync/src/RemoteSyncPort.hpp",
+        "plugins/RemoteSync/src/test/CMakeLists.txt",
+        "plugins/RemoteSync/src/test/testRemoteSyncPort.cpp"
+      ],
+      "sha256": "46c6a9acb3a7a209cc10b9b4bab8a7efd7aeeebc1ef91a1640d43acdfe9a193d"
     }
   ]
 }

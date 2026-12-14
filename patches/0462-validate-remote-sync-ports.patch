@@ -1,0 +1,154 @@
+diff --git a/plugins/RemoteSync/src/CMakeLists.txt b/plugins/RemoteSync/src/CMakeLists.txt
+index d6a66cd..5fc0f39 100644
+--- a/plugins/RemoteSync/src/CMakeLists.txt
++++ b/plugins/RemoteSync/src/CMakeLists.txt
+@@ -2,6 +2,7 @@ INCLUDE_DIRECTORIES(. gui)
+ LINK_DIRECTORIES(${CMAKE_BINARY_DIR}/src)
+ 
+ SET(RemoteSync_SRCS
++  RemoteSyncPort.hpp
+   RemoteSync.hpp
+   RemoteSync.cpp
+   SyncClient.hpp
+@@ -54,3 +55,7 @@ SET_TARGET_PROPERTIES(RemoteSync-static PROPERTIES COMPILE_FLAGS "-DQT_STATICPLU
+ ADD_DEPENDENCIES(AllStaticPlugins RemoteSync-static)
+ 
+ SET_TARGET_PROPERTIES(RemoteSync-static PROPERTIES FOLDER "plugins/RemoteSync")
++
++IF(ENABLE_TESTING)
++  ADD_SUBDIRECTORY(test)
++ENDIF()
+diff --git a/plugins/RemoteSync/src/RemoteSync.cpp b/plugins/RemoteSync/src/RemoteSync.cpp
+index 2790500..ee75ed4 100644
+--- a/plugins/RemoteSync/src/RemoteSync.cpp
++++ b/plugins/RemoteSync/src/RemoteSync.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "RemoteSync.hpp"
+ #include "ReconnectInterval.hpp"
++#include "RemoteSyncPort.hpp"
+ #ifndef NO_GUI
+   #include "RemoteSyncDialog.hpp"
+ #endif
+@@ -177,16 +178,20 @@ void RemoteSync::init()
+ 	QStringList args = StelApp::getCommandlineArguments();
+ 	QString syncMode = argsGetOptionWithArg(args,"","--syncMode","").toString();
+ 	QString syncHost = argsGetOptionWithArg(args,"","--syncHost","").toString();
+-	int syncPort = argsGetOptionWithArg(args,"","--syncPort",0).toInt();
++	bool syncPortOk = false;
++	int syncPort = argsGetOptionWithArg(args,"","--syncPort",0).toInt(&syncPortOk);
++	const bool syncPortValid = syncPortOk && (syncPort == 0 || isValidRemoteSyncPort(syncPort));
++	if (!syncPortValid)
++		qCWarning(remoteSync) << "Ignoring invalid --syncPort value";
+ 
+-	if(syncMode=="server")
++	if(syncPortValid && syncMode=="server")
+ 	{
+ 		if(syncPort!=0)
+ 			setServerPort(syncPort);
+ 		qCInfo(remoteSync)<<"Starting server from command line";
+ 		startServer();
+ 	}
+-	else if(syncMode=="client")
++	else if(syncPortValid && syncMode=="client")
+ 	{
+ 		if(!syncHost.isEmpty())
+ 			setClientServerHost(syncHost);
+@@ -230,6 +235,11 @@ void RemoteSync::setClientServerHost(const QString &clientServerHost)
+ 
+ void RemoteSync::setClientServerPort(const int port)
+ {
++	if (!isValidRemoteSyncPort(port))
++	{
++		qCWarning(remoteSync) << "Ignoring invalid client server port" << port;
++		return;
++	}
+ 	if(port != this->clientServerPort)
+ 	{
+ 		this->clientServerPort = static_cast<quint16>(port);
+@@ -239,6 +249,11 @@ void RemoteSync::setClientServerPort(const int port)
+ 
+ void RemoteSync::setServerPort(const int port)
+ {
++	if (!isValidRemoteSyncPort(port))
++	{
++		qCWarning(remoteSync) << "Ignoring invalid server port" << port;
++		return;
++	}
+ 	if(port!= serverPort)
+ 	{
+ 		serverPort = static_cast<quint16>(port);
+@@ -397,8 +412,8 @@ void RemoteSync::loadSettings()
+ {
+ 	conf->beginGroup("RemoteSync");
+ 	setClientServerHost(conf->value("clientServerHost","127.0.0.1").toString());
+-	setClientServerPort(static_cast<quint16>(conf->value("clientServerPort",20180).toUInt()));
+-	setServerPort(static_cast<quint16>(conf->value("serverPort",20180).toUInt()));
++	setClientServerPort(conf->value("clientServerPort",20180).toInt());
++	setServerPort(conf->value("serverPort",20180).toInt());
+ 	setClientSyncOptions(SyncClient::SyncOptions(conf->value("clientSyncOptions", SyncClient::ALL).toInt()));
+ 	setStelPropFilter(unpackStringList(conf->value("stelPropFilter").toString()));
+ 	setConnectionLostBehavior(static_cast<ClientBehavior>(conf->value("connectionLostBehavior",1).toInt()));
+diff --git a/plugins/RemoteSync/src/RemoteSyncPort.hpp b/plugins/RemoteSync/src/RemoteSyncPort.hpp
+new file mode 100644
+index 0000000..08081f0
+--- /dev/null
++++ b/plugins/RemoteSync/src/RemoteSyncPort.hpp
+@@ -0,0 +1,9 @@
++#ifndef REMOTESYNCPORT_HPP
++#define REMOTESYNCPORT_HPP
++
++constexpr bool isValidRemoteSyncPort(int port)
++{
++	return port >= 1 && port <= 65535;
++}
++
++#endif // REMOTESYNCPORT_HPP
+diff --git a/plugins/RemoteSync/src/test/CMakeLists.txt b/plugins/RemoteSync/src/test/CMakeLists.txt
+new file mode 100644
+index 0000000..508a19a
+--- /dev/null
++++ b/plugins/RemoteSync/src/test/CMakeLists.txt
+@@ -0,0 +1,9 @@
++SET(CMAKE_INCLUDE_CURRENT_DIR ON)
++SET(CMAKE_AUTOMOC ON)
++
++FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++
++ADD_EXECUTABLE(testRemoteSyncPort testRemoteSyncPort.cpp)
++TARGET_LINK_LIBRARIES(testRemoteSyncPort Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testRemoteSyncPort testRemoteSyncPort)
++SET_TARGET_PROPERTIES(testRemoteSyncPort PROPERTIES FOLDER "plugins/RemoteSync/test")
+diff --git a/plugins/RemoteSync/src/test/testRemoteSyncPort.cpp b/plugins/RemoteSync/src/test/testRemoteSyncPort.cpp
+new file mode 100644
+index 0000000..fd41a46
+--- /dev/null
++++ b/plugins/RemoteSync/src/test/testRemoteSyncPort.cpp
+@@ -0,0 +1,27 @@
++#include <QtTest>
++
++#include "../RemoteSyncPort.hpp"
++
++class TestRemoteSyncPort : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsValidPortRange()
++	{
++		QVERIFY(isValidRemoteSyncPort(1));
++		QVERIFY(isValidRemoteSyncPort(20180));
++		QVERIFY(isValidRemoteSyncPort(65535));
++	}
++
++	void rejectsValuesOutsidePortRange()
++	{
++		QVERIFY(!isValidRemoteSyncPort(-1));
++		QVERIFY(!isValidRemoteSyncPort(0));
++		QVERIFY(!isValidRemoteSyncPort(65536));
++		QVERIFY(!isValidRemoteSyncPort(65537));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestRemoteSyncPort)
++#include "testRemoteSyncPort.moc"
