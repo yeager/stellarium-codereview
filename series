@@ -481,3 +481,4 @@ patches/0480-time-out-stalled-exoplanet-downloads.patch
 patches/0481-time-out-stalled-catalogue-updates.patch
 patches/0482-reject-circular-solar-system-parents.patch
 patches/0483-validate-navigation-speed-settings.patch
+patches/0484-time-out-release-checks.patch

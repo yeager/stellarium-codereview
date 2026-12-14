@@ -5903,6 +5903,16 @@
         "src/tests/testNavigationSpeedSettings.cpp"
       ],
       "sha256": "fed29122d5d89234ee88dd6df29563a2ca5c38f09e758ec159d0d6120bef5c1a"
+    },
+    {
+      "id": "0484",
+      "title": "Time out release checks",
+      "patch": "patches/0484-time-out-release-checks.patch",
+      "report": "reports/0484-time-out-release-checks.md",
+      "files": [
+        "src/gui/HelpDialog.cpp"
+      ],
+      "sha256": "80fa86671b8da6a28accc5fa9d18755552cac3278435a1a0c655d7d90dcc03e9"
     }
   ]
 }

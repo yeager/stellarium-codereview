@@ -1,0 +1,32 @@
+From 03c547daa915fd2e223658158da719c933680d72 Mon Sep 17 00:00:00 2001
+From: Daniel Nylander <po@danielnylander.se>
+Date: Mon, 14 Dec 2026 05:03:07 +0100
+Subject: [PATCH] Patch 0484: time out release checks
+
+---
+ src/gui/HelpDialog.cpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/gui/HelpDialog.cpp b/src/gui/HelpDialog.cpp
+index d6c2229..a42fc3a 100644
+--- a/src/gui/HelpDialog.cpp
++++ b/src/gui/HelpDialog.cpp
+@@ -44,6 +44,7 @@
+ 
+ #include "ui_helpDialogGui.h"
+ #include "HelpDialog.hpp"
++#include "core/NetworkReplyTimeout.hpp"
+ 
+ #include "StelUtils.hpp"
+ #include "StelApp.hpp"
+@@ -179,6 +180,7 @@ void HelpDialog::checkUpdates()
+ 		request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, true);
+ #endif
+ 		downloadReply = networkManager->get(request);
++		NetworkReplyTimeout::abortAfter(downloadReply);
+ 
+ 		updateState = HelpDialog::Updating;
+ 	}
+-- 
+2.55.0
+
