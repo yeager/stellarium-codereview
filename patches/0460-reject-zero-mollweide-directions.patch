@@ -1,0 +1,43 @@
+diff --git a/src/core/StelProjectorClasses.cpp b/src/core/StelProjectorClasses.cpp
+index a3ebed7..2f1e373 100644
+--- a/src/core/StelProjectorClasses.cpp
++++ b/src/core/StelProjectorClasses.cpp
+@@ -598,6 +598,13 @@ QString StelProjectorMollweide::getDescriptionI18() const
+ bool StelProjectorMollweide::forward(Vec3f &v) const
+ {
+     const float r = std::sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
++    if (!(r > 0.f) || !std::isfinite(r))
++    {
++        v[0] = 0.f;
++        v[1] = 0.f;
++        v[2] = -std::numeric_limits<float>::max();
++        return false;
++    }
+     const float lambda = std::atan2(v[0], -v[2]);
+     const float sinDelta = std::clamp(v[1] / r, -1.f, 1.f);
+     const float delta = std::asin(sinDelta);
+@@ -681,6 +688,8 @@ highp vec3 projectorForwardTransform(highp vec3 v)
+     highp float widthStretch = PROJECTOR_FWD_widthStretch;
+ 
+     highp float r = length(v);
++    if (!(r > 0.))
++        return vec3(0., 0., -3.4028235e38);
+     highp float lambda = atan(v[0], -v[2]);
+     highp float sinDelta = clamp(v[1] / r, -1.0, 1.0);
+     highp float delta = asin(sinDelta);
+diff --git a/src/tests/testStelProjector.cpp b/src/tests/testStelProjector.cpp
+index ae15bb1..681fc76 100644
+--- a/src/tests/testStelProjector.cpp
++++ b/src/tests/testStelProjector.cpp
+@@ -372,6 +372,11 @@ void TestStelProjector::testStelProjectorMollweide()
+ 						.toUtf8());
+ 
+ 	// Test forward
++	Vec3f zero = Vec3f(0.f, 0.f, 0.f);
++	QVERIFY(!projection->forward(zero));
++	QVERIFY(std::isfinite(zero[0]) && std::isfinite(zero[1]) && std::isfinite(zero[2]));
++	QVERIFY(zero[2] < 0.f);
++
+ 	Vec3f a = Vec3f(0.f, 0.f, -1.f); // Center point (looking toward -z)
+ 	QVERIFY(projection->forward(a));
+ 	QVERIFY2(qAbs(a[0]) <= ERROR_LIMIT && qAbs(a[1]) <= ERROR_LIMIT,

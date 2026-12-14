@@ -5595,6 +5595,17 @@
         "plugins/Satellites/src/test/testSatellites.hpp"
       ],
       "sha256": "511043ee59bf631e1319e015cf17ddd7d4c332cabcf63fdd644d54e93b4cedb1"
+    },
+    {
+      "id": "0460",
+      "title": "Reject zero directions in the Mollweide projection",
+      "patch": "patches/0460-reject-zero-mollweide-directions.patch",
+      "report": "reports/0460-reject-zero-mollweide-directions.md",
+      "files": [
+        "src/core/StelProjectorClasses.cpp",
+        "src/tests/testStelProjector.cpp"
+      ],
+      "sha256": "c1a3f4f2ae0f4a7c601e3f5b3b223575764d85e6abc2000da90b08a77b9b4e05"
     }
   ]
 }
