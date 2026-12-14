@@ -12,7 +12,7 @@ index ce5a7f5..bcd6f1a 100644
  		if (!texCoordList.isEmpty())
  		{
 diff --git a/src/tests/testStelSkyImageTile.cpp b/src/tests/testStelSkyImageTile.cpp
-index 5e30947..367fef7 100644
+index a8ed6c5..367fef7 100644
 --- a/src/tests/testStelSkyImageTile.cpp
 +++ b/src/tests/testStelSkyImageTile.cpp
 @@ -170,6 +170,22 @@ void TestStelSkyImageTile::malformedWorldCoordinatesAreRejected()
@@ -38,6 +38,17 @@ index 5e30947..367fef7 100644
  void TestStelSkyImageTile::nonFiniteMinResolutionIsRejected()
  {
  	for (const QVariant& value : {QVariant("nan"), QVariant("inf"), QVariant("-inf")})
+@@ -246,8 +262,8 @@ void TestStelSkyImageTile::serverCreditsAreSerializedSeparately()
+ void TestStelSkyImageTile::polygonDataIsSerialized()
+ {
+ 	const QVariantList worldPolygon{
+-		QVariantList{0.0, 0.0}, QVariantList{1.0, 0.0},
+-		QVariantList{1.0, 1.0}, QVariantList{0.0, 1.0}};
++		QVariantList{0.0, 0.0}, QVariantList{0.0, 1.0},
++		QVariantList{1.0, 1.0}, QVariantList{1.0, 0.0}};
+ 	const QVariantList texturePolygon{
+ 		QVariantList{0.0, 0.0}, QVariantList{1.0, 0.0},
+ 		QVariantList{1.0, 1.0}, QVariantList{0.0, 1.0}};
 diff --git a/src/tests/testStelSkyImageTile.hpp b/src/tests/testStelSkyImageTile.hpp
 index 78e1cef..159c1cf 100644
 --- a/src/tests/testStelSkyImageTile.hpp
