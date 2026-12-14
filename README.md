@@ -607,3 +607,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0543 | Medium | [Unregister module properties on unload](reports/0543-unregister-module-properties.md) | [patch](patches/0543-unregister-module-properties.patch) |
 | 0544 | Low | [Time out stalled star-catalog downloads](reports/0544-time-out-stalled-star-catalog-downloads.md) | [patch](patches/0544-time-out-stalled-star-catalog-downloads.patch) |
 | 0545 | Medium | [Reject incomplete landscape archive installations](reports/0545-reject-incomplete-landscape-archive-installations.md) | [patch](patches/0545-reject-incomplete-landscape-archive-installations.patch) |
+| 0546 | Low | [Make MeteorShowers toolbar settings idempotent](reports/0546-make-meteor-shower-toolbar-settings-idempotent.md) | [patch](patches/0546-make-meteor-shower-toolbar-settings-idempotent.patch) |

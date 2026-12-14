@@ -6642,6 +6642,16 @@
         "src/core/modules/LandscapeMgr.cpp",
         "src/tests/testLandscapeArchiveWriter.cpp"
       ]
+    },
+    {
+      "id": "0546",
+      "title": "Make MeteorShowers toolbar settings idempotent",
+      "patch": "patches/0546-make-meteor-shower-toolbar-settings-idempotent.patch",
+      "report": "reports/0546-make-meteor-shower-toolbar-settings-idempotent.md",
+      "sha256": "2717af54179a470d0c79fdd2a819a42ef5ebfbeb244155029f25d69416fb2aa1",
+      "files": [
+        "plugins/MeteorShowers/src/MeteorShowersMgr.cpp"
+      ]
     }
   ]
 }

@@ -543,3 +543,4 @@ patches/0542-make-scenery3d-cancellation-atomic.patch
 patches/0543-unregister-module-properties.patch
 patches/0544-time-out-stalled-star-catalog-downloads.patch
 patches/0545-reject-incomplete-landscape-archive-installations.patch
+patches/0546-make-meteor-shower-toolbar-settings-idempotent.patch

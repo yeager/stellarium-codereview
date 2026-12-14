@@ -1,0 +1,35 @@
+diff --git a/plugins/MeteorShowers/src/MeteorShowersMgr.cpp b/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
+index aacc0a0..25f027d 100644
+--- a/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
++++ b/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
+@@ -59,8 +59,8 @@ MeteorShowersMgr::MeteorShowersMgr()
+ 	, m_enableAtStartup(true)
+ 	, m_enableLabels(true)
+ 	, m_enableMarker(true)
+-	, m_showEnableButton(true)
+-	, m_showSearchButton(true)
++	, m_showEnableButton(false)
++	, m_showSearchButton(false)
+ 	//, m_isUpdating(false)
+ 	, m_enableAutoUpdates(true)
+ 	, m_updateFrequencyHours(0)
+@@ -508,6 +508,9 @@ void MeteorShowersMgr::setActiveRadiantOnly(const bool& b)
+ 
+ void MeteorShowersMgr::setShowEnableButton(const bool& show)
+ {
++	if (m_showEnableButton == show)
++		return;
++
+ #ifndef NO_GUI
+ 	try
+ 	{
+@@ -545,6 +548,9 @@ void MeteorShowersMgr::setShowEnableButton(const bool& show)
+ 
+ void MeteorShowersMgr::setShowSearchButton(const bool& show)
+ {
++	if (m_showSearchButton == show)
++		return;
++
+ #ifndef NO_GUI
+ 	try
+ 	{
