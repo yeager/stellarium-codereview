@@ -625,3 +625,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0561 | Low | [Fall back for tiny spherical mirror image distances](reports/0561-fallback-for-tiny-spheric-mirror-image-distance.md) | [patch](patches/0561-fallback-for-tiny-spheric-mirror-image-distance.patch) |
 | 0562 | Medium | [Handle empty sky culture descriptions](reports/0562-handle-empty-sky-culture-descriptions.md) | [patch](patches/0562-handle-empty-sky-culture-descriptions.patch) |
 | 0563 | Medium | [Bound the hyperbolic position solver](reports/0563-bound-hyperbolic-position-solver.md) | [patch](patches/0563-bound-hyperbolic-position-solver.patch) |
+| 0564 | Low | [Remove unused update timers](reports/0564-remove-unused-update-timers.md) | [patch](patches/0564-remove-unused-update-timers.patch) |
+| 0564 | Low | [Remove unused update timers](reports/0564-remove-unused-update-timers.md) | [patch](patches/0564-remove-unused-update-timers.patch) |

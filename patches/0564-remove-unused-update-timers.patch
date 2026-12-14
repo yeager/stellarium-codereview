@@ -1,0 +1,99 @@
+diff --git a/plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp b/plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp
+index 0000000..1111111 100644
+--- a/plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp
++++ b/plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp
+@@ -750,8 +750,6 @@
+ 	// display the status for another full interval before refreshing status
+ 	updateTimer->start();
+ 	ui->lastUpdateDateTimeEdit->setDateTime(ep->getLastUpdate());
+-	QTimer *timer = new QTimer(this);
+-	connect(timer, &QTimer::timeout, this, &ExoplanetsDialog::refreshUpdateValues);
+ 	setAboutHtml();	
+ 	fillExoplanetsTable();
+ }
+diff --git a/plugins/Quasars/src/gui/QuasarsDialog.cpp b/plugins/Quasars/src/gui/QuasarsDialog.cpp
+index 0000000..1111111 100644
+--- a/plugins/Quasars/src/gui/QuasarsDialog.cpp
++++ b/plugins/Quasars/src/gui/QuasarsDialog.cpp
+@@ -233,8 +233,6 @@
+ 	// display the status for another full interval before refreshing status
+ 	updateTimer->start();
+ 	ui->lastUpdateDateTimeEdit->setDateTime(qsr->getLastUpdate());
+-	QTimer *timer = new QTimer(this);
+-	connect(timer, &QTimer::timeout, this, &QuasarsDialog::refreshUpdateValues);
+ 	setAboutHtml();
+ }
+ 
+diff --git a/plugins/Novae/src/gui/NovaeDialog.cpp b/plugins/Novae/src/gui/NovaeDialog.cpp
+index 0000000..1111111 100644
+--- a/plugins/Novae/src/gui/NovaeDialog.cpp
++++ b/plugins/Novae/src/gui/NovaeDialog.cpp
+@@ -212,8 +212,6 @@
+ 	// display the status for another full interval before refreshing status
+ 	updateTimer->start();
+ 	ui->lastUpdateDateTimeEdit->setDateTime(nova->getLastUpdate());
+-	QTimer *timer = new QTimer(this);
+-	connect(timer, &QTimer::timeout, this, &NovaeDialog::refreshUpdateValues);
+ 	setAboutHtml();
+ }
+ 
+diff --git a/plugins/MeteorShowers/src/gui/MSConfigDialog.cpp b/plugins/MeteorShowers/src/gui/MSConfigDialog.cpp
+index 0000000..1111111 100644
+--- a/plugins/MeteorShowers/src/gui/MSConfigDialog.cpp
++++ b/plugins/MeteorShowers/src/gui/MSConfigDialog.cpp
+@@ -176,8 +176,6 @@
+ {
+ 	m_ui->status->setText(QString(q_("Successfully updated")));
+ 	m_updateTimer->start();
+-	QTimer *timer = new QTimer(this);
+-	connect(timer, &QTimer::timeout, this, &MSConfigDialog::refreshUpdateTab);
+ 	setAboutHtml();
+ }
+ 
+@@ -215,8 +213,7 @@
+ 	+ q_(
+ 	"<p>"
+ 		"It has three types of markers:"
+-	"</p>"
+-	"<dl>"
++		"<dl>"
+ 			"<dt><strong>Confirmed</strong></dt><dd>"
+ 				"The radiant is active and its data was confirmed."
+ 				" Thus, this is a historical (really occurred in the past) or predicted"
+@@ -229,8 +226,9 @@
+ 			"</dd>"
+ 			"<dt><strong>Inactive</strong></dt><dd>"
+ 				"The radiant is inactive for the current sky date."
+-			"</dd>"
++			"</dt>"
+ 		"</dl>"
++	"</p>"
+ 	)
+ 	+ "<p>"
+ 	+ q_("This plugin uses two models to calculate ZHR, assuming that the activity profile of meteor "
+diff --git a/plugins/Pulsars/src/gui/PulsarsDialog.cpp b/plugins/Pulsars/src/gui/PulsarsDialog.cpp
+index 0000000..1111111 100644
+--- a/plugins/Pulsars/src/gui/PulsarsDialog.cpp
++++ b/plugins/Pulsars/src/gui/PulsarsDialog.cpp
+@@ -270,8 +270,6 @@
+ 	// display the status for another full interval before refreshing status
+ 	updateTimer->start();
+ 	ui->lastUpdateDateTimeEdit->setDateTime(psr->getLastUpdate());
+-	QTimer *timer = new QTimer(this);
+-	connect(timer, &QTimer::timeout, this, &PulsarsDialog::refreshUpdateValues);
+ 	setAboutHtml();
+ }
+ 
+diff --git a/plugins/Supernovae/src/gui/SupernovaeDialog.cpp b/plugins/Supernovae/src/gui/SupernovaeDialog.cpp
+index 0000000..1111111 100644
+--- a/plugins/Supernovae/src/gui/SupernovaeDialog.cpp
++++ b/plugins/Supernovae/src/gui/SupernovaeDialog.cpp
+@@ -217,8 +217,6 @@
+ 	// display the status for another full interval before refreshing status
+ 	updateTimer->start();
+ 	ui->lastUpdateDateTimeEdit->setDateTime(sn->getLastUpdate());
+-	QTimer *timer = new QTimer(this);
+-	connect(timer, &QTimer::timeout, this, &SupernovaeDialog::refreshUpdateValues);
+ 	setAboutHtml();
+ }
+ 

@@ -6847,6 +6847,21 @@
         "src/tests/testSiderealTime.cpp",
         "src/tests/testSiderealTime.hpp"
       ]
+    },
+    {
+      "id": "0564",
+      "title": "Remove unused update timers",
+      "patch": "patches/0564-remove-unused-update-timers.patch",
+      "report": "reports/0564-remove-unused-update-timers.md",
+      "sha256": "4c456ded79aa0509b8cc0445a22227a897214d04c8be18da8e13cfb737a6ffc7",
+      "files": [
+        "plugins/Exoplanets/src/gui/ExoplanetsDialog.cpp",
+        "plugins/Quasars/src/gui/QuasarsDialog.cpp",
+        "plugins/Novae/src/gui/NovaeDialog.cpp",
+        "plugins/MeteorShowers/src/gui/MSConfigDialog.cpp",
+        "plugins/Pulsars/src/gui/PulsarsDialog.cpp",
+        "plugins/Supernovae/src/gui/SupernovaeDialog.cpp"
+      ]
     }
   ]
 }
