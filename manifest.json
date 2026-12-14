@@ -6052,6 +6052,18 @@
         "src/tests/testOculusResourceState.cpp"
       ],
       "sha256": "15a30cd6154839841f1f8c1a792f899b5061f3517df512057e8b9adaef35bd55"
+    },
+    {
+      "id": "0496",
+      "title": "Parse unnamed two-line element sets",
+      "patch": "patches/0496-parse-unnamed-two-line-elements.patch",
+      "report": "reports/0496-parse-unnamed-two-line-elements.md",
+      "files": [
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ],
+      "sha256": "5d20adecc734e25c1093bf99af331991725fd074e65bfe850d5cd92bb25c2fa3"
     }
   ]
 }

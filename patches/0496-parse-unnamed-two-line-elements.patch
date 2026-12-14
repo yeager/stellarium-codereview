@@ -1,0 +1,72 @@
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -3211,7 +3211,14 @@
+ 			static const QRegularExpression reL2("^2 .*");
+ 			if (reL1.match(line).hasMatch())
+ 			{
+-				if (!lastData.first.isEmpty() && lastData.second.isEmpty())
++				if (!lastData.second.isEmpty())
++				{
++					// Consecutive two-line sets have no title line to reset the record.
++					lastData = TleData();
++					lastData.addThis = addFlagValue;
++					lastData.sourceURL = tleURL;
++				}
++				else if (!lastData.first.isEmpty())
+ 					incompleteRecord = true;
+ 				lastData.first = line;
+ 			}
+@@ -3236,9 +3243,13 @@
+ 					lastData.second.replace(2, 5, "00000");
+ 				}
+ 				
++				// Two-line element files omit the optional name line.
++				if (lastData.name.isEmpty())
++					lastData.name = QStringLiteral("NORAD %1").arg(id);
++
+ 				// This is the second line and there will be no more,
+ 				// so if everything is OK, save the elements.
+-				if (!lastData.name.isEmpty() && !lastData.first.isEmpty())
++				if (!lastData.first.isEmpty())
+ 				{
+ 					parsedElements = true;
+ 					mergeTleData(tleList, lastData);
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -311,6 +311,26 @@
+     QCOMPARE(elements.value(QStringLiteral("7539")).name, QStringLiteral("SATELLITE,\nALPHA"));
+ }
+ 
++void TestSatellites::testParseUnnamedTwoLineElements()
++{
++    const QByteArray contents =
++        "1 07530U 74089A   26001.00000000  .00000000  00000-0  00000-0 0  9992\n"
++        "2 07530 101.7770 337.7317 0012122 318.4445 104.4962 12.53641440 65623\n"
++        "1 07531U 74089B   26001.00000000  .00000000  00000-0  00000-0 0  9993\n"
++        "2 07531 101.7770 337.7317 0012122 318.4445 104.4962 12.53641440 65624\n";
++
++    QTemporaryFile file;
++    QVERIFY(file.open());
++    QCOMPARE(file.write(contents), qint64(contents.size()));
++    QVERIFY(file.seek(0));
++
++    TleDataHash elements;
++    QVERIFY(Satellites::parseDataFile(file, elements));
++    QCOMPARE(elements.size(), 2);
++    QCOMPARE(elements.value(QStringLiteral("7530")).name, QStringLiteral("NORAD 7530"));
++    QCOMPARE(elements.value(QStringLiteral("7531")).name, QStringLiteral("NORAD 7531"));
++}
++
+ void TestSatellites::testGuessGroupsForIncompleteIridiumName()
+ {
+     TleData data{};
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -35,6 +35,7 @@
+     void testParseDataFileResult_data();
+     void testParseDataFileResult();
+     void testParseCsvQuotedCommaInObjectName();
++    void testParseUnnamedTwoLineElements();
+     void testGuessGroupsForIncompleteIridiumName();
+     void testParseHintColor();
+     void testParseExtraDataLine();

@@ -557,3 +557,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0493 | Low | [Retarget ScreenImage scale animations smoothly](reports/0493-retarget-screen-image-scale-animations.md) | [patch](patches/0493-retarget-screen-image-scale-animations.patch) |
 | 0494 | Low | [Validate landscape counts before narrowing](reports/0494-validate-landscape-counts-before-narrowing.md) | [patch](patches/0494-validate-landscape-counts-before-narrowing.patch) |
 | 0495 | Medium | [Guard Oculus resource cleanup](reports/0495-guard-oculus-resource-cleanup.md) | [patch](patches/0495-guard-oculus-resource-cleanup.patch) |
+| 0496 | Medium | [Parse unnamed two-line element sets](reports/0496-parse-unnamed-two-line-elements.md) | [patch](patches/0496-parse-unnamed-two-line-elements.patch) |
