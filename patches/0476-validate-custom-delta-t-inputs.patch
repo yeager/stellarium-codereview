@@ -1,0 +1,155 @@
+From 50660948e52c5235f35590947e8eaa401e04bab3 Mon Sep 17 00:00:00 2001
+From: Daniel Nylander <po@danielnylander.se>
+Date: Mon, 14 Dec 2026 04:33:33 +0100
+Subject: [PATCH] Patch 0476: validate custom Delta-T inputs
+
+---
+ src/CMakeLists.txt                     |  7 ++++++
+ src/core/CustomDeltaTSettings.hpp      | 16 ++++++++++++
+ src/core/StelCore.cpp                  |  6 +++++
+ src/core/StelCore.hpp                  | 11 ++++++---
+ src/tests/testCustomDeltaTSettings.cpp | 34 ++++++++++++++++++++++++++
+ 5 files changed, 71 insertions(+), 3 deletions(-)
+ create mode 100644 src/core/CustomDeltaTSettings.hpp
+ create mode 100644 src/tests/testCustomDeltaTSettings.cpp
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index fac6249..9e67b9e 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1315,6 +1315,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testAstroEffectFactors testAstroEffectFactors)
+      SET_TARGET_PROPERTIES(testAstroEffectFactors PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testCustomDeltaTSettings tests/testCustomDeltaTSettings.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testCustomDeltaTSettings PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testCustomDeltaTSettings Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testCustomDeltaTSettings)
++     ADD_TEST(testCustomDeltaTSettings testCustomDeltaTSettings)
++     SET_TARGET_PROPERTIES(testCustomDeltaTSettings PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testScreenButtonScale tests/testScreenButtonScale.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testScreenButtonScale PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
+      TARGET_LINK_LIBRARIES(testScreenButtonScale Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+diff --git a/src/core/CustomDeltaTSettings.hpp b/src/core/CustomDeltaTSettings.hpp
+new file mode 100644
+index 0000000..33104b0
+--- /dev/null
++++ b/src/core/CustomDeltaTSettings.hpp
+@@ -0,0 +1,16 @@
++#ifndef CUSTOMDELTASETTINGS_HPP
++#define CUSTOMDELTASETTINGS_HPP
++
++#include <cmath>
++
++inline double finiteCustomDeltaTValueOr(double value, double fallback)
++{
++	return std::isfinite(value) ? value : fallback;
++}
++
++inline bool hasFiniteCustomDeltaTCoefficients(double c0, double c1, double c2)
++{
++	return std::isfinite(c0) && std::isfinite(c1) && std::isfinite(c2);
++}
++
++#endif // CUSTOMDELTASETTINGS_HPP
+diff --git a/src/core/StelCore.cpp b/src/core/StelCore.cpp
+index f67f9e9..fd9977c 100644
+--- a/src/core/StelCore.cpp
++++ b/src/core/StelCore.cpp
+@@ -107,6 +107,7 @@ StelCore::StelCore()
+ 	, flagUseDST(true)
+ 	, flagUseCTZ(false)
+ 	, startupTimeStop(false)
++	, deltaTCustomEquationCoeff(-20.0, 0.0, 32.0)
+ 	, deltaTCustomNDot(-26.0)
+ 	, deltaTCustomYear(1820.0)
+ 	, deltaTnDot(-26.0)
+@@ -2501,6 +2502,11 @@ double StelCore::computeDeltaT(const double JD)
+ 										 (de430Active&&EphemWrapper::jd_fits_de430(JD)) ||
+ 										 (de431Active&&EphemWrapper::jd_fits_de431(JD))));
+ 
++	if (!std::isfinite(DeltaT))
++	{
++		qWarning() << "StelCore: invalid DeltaT result; using zero" << DeltaT;
++		DeltaT = 0.0;
++	}
+ 	return DeltaT;
+ }
+ 
+diff --git a/src/core/StelCore.hpp b/src/core/StelCore.hpp
+index 1877108..cb3bce5 100644
+--- a/src/core/StelCore.hpp
++++ b/src/core/StelCore.hpp
+@@ -22,6 +22,7 @@
+ #define STELCORE_HPP
+ 
+ #include "StelProjector.hpp"
++#include "CustomDeltaTSettings.hpp"
+ #include "StelProjectorType.hpp"
+ #include "StelLocation.hpp"
+ #include "StelSkyDrawer.hpp"
+@@ -831,13 +832,17 @@ public slots:
+ 
+ 	//! Set central year for custom equation for calculation of DeltaT
+ 	//! @param y the year, e.g. 1820
+-	void setDeltaTCustomYear(double y) { deltaTCustomYear=y; }
++	void setDeltaTCustomYear(double y) { deltaTCustomYear=finiteCustomDeltaTValueOr(y, deltaTCustomYear); }
+ 	//! Set n-dot for custom equation for calculation of DeltaT
+ 	//! @param v the n-dot value, e.g. -26.0
+-	void setDeltaTCustomNDot(double v) { deltaTCustomNDot=v; }
++	void setDeltaTCustomNDot(double v) { deltaTCustomNDot=finiteCustomDeltaTValueOr(v, deltaTCustomNDot); }
+ 	//! Set coefficients for custom equation for calculation of DeltaT
+ 	//! @param c the coefficients, e.g. -20,0,32
+-	void setDeltaTCustomEquationCoefficients(const Vec3d &c) { deltaTCustomEquationCoeff=c; }
++	void setDeltaTCustomEquationCoefficients(const Vec3d &c)
++	{
++		if (hasFiniteCustomDeltaTCoefficients(c[0], c[1], c[2]))
++			deltaTCustomEquationCoeff=c;
++	}
+ 
+ 	//! Get central year for custom equation for calculation of DeltaT
+ 	double getDeltaTCustomYear() const { return deltaTCustomYear; }
+diff --git a/src/tests/testCustomDeltaTSettings.cpp b/src/tests/testCustomDeltaTSettings.cpp
+new file mode 100644
+index 0000000..8bb0bef
+--- /dev/null
++++ b/src/tests/testCustomDeltaTSettings.cpp
+@@ -0,0 +1,34 @@
++#include <QtTest>
++#include <limits>
++
++#include "CustomDeltaTSettings.hpp"
++
++class TestCustomDeltaTSettings : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void keepsFiniteValues()
++	{
++		QCOMPARE(finiteCustomDeltaTValueOr(1820.0, 2000.0), 1820.0);
++		QVERIFY(hasFiniteCustomDeltaTCoefficients(-20.0, 0.0, 32.0));
++	}
++
++	void replacesNonFiniteScalarWithFallback()
++	{
++		const double nan = std::numeric_limits<double>::quiet_NaN();
++		const double infinity = std::numeric_limits<double>::infinity();
++		QCOMPARE(finiteCustomDeltaTValueOr(nan, 1820.0), 1820.0);
++		QCOMPARE(finiteCustomDeltaTValueOr(infinity, -26.0), -26.0);
++	}
++
++	void rejectsNonFiniteCoefficients()
++	{
++		const double nan = std::numeric_limits<double>::quiet_NaN();
++		QVERIFY(!hasFiniteCustomDeltaTCoefficients(nan, 0.0, 32.0));
++		QVERIFY(!hasFiniteCustomDeltaTCoefficients(-20.0, 0.0, std::numeric_limits<double>::infinity()));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestCustomDeltaTSettings)
++#include "testCustomDeltaTSettings.moc"
+-- 
+2.55.0
+

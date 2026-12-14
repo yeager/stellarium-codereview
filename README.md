@@ -537,3 +537,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0473 | Low | [Reject non-finite FOV inputs](reports/0473-reject-nonfinite-fov-inputs.md) | [patch](patches/0473-reject-nonfinite-fov-inputs.patch) |
 | 0474 | Low | [Validate star display scales](reports/0474-validate-star-display-scales.md) | [patch](patches/0474-validate-star-display-scales.patch) |
 | 0475 | Low | [Validate the screen button scale](reports/0475-validate-screen-button-scale.md) | [patch](patches/0475-validate-screen-button-scale.patch) |
+| 0476 | Low | [Validate custom Delta-T inputs](reports/0476-validate-custom-delta-t-inputs.md) | [patch](patches/0476-validate-custom-delta-t-inputs.patch) |

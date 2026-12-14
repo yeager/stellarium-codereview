@@ -5795,6 +5795,20 @@
         "src/tests/testScreenButtonScale.cpp"
       ],
       "sha256": "0993203525aac5017bd2361abe813c7fcdbdc11a488f7df2cacf68651d01b6b1"
+    },
+    {
+      "id": "0476",
+      "title": "Validate custom Delta-T inputs",
+      "patch": "patches/0476-validate-custom-delta-t-inputs.patch",
+      "report": "reports/0476-validate-custom-delta-t-inputs.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/CustomDeltaTSettings.hpp",
+        "src/core/StelCore.cpp",
+        "src/core/StelCore.hpp",
+        "src/tests/testCustomDeltaTSettings.cpp"
+      ],
+      "sha256": "98ae0cfc745ae9baf94f4f7e057d0864210da8c36258f4a0e3b60c39513b7f1d"
     }
   ]
 }
