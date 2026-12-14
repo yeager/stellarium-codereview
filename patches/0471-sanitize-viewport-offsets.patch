@@ -1,0 +1,168 @@
+From d11efce90b4c317ccd3c23d11660c295aeac75d7 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Mon, 14 Dec 2026 03:58:02 +0100
+Subject: [PATCH] Patch 0471: sanitize viewport offsets
+
+---
+ src/CMakeLists.txt               |  7 +++++++
+ src/core/StelCore.cpp            | 13 +++++++------
+ src/core/StelMovementMgr.cpp     |  7 ++++---
+ src/core/ViewportOffset.hpp      | 14 ++++++++++++++
+ src/tests/testViewportOffset.cpp | 29 +++++++++++++++++++++++++++++
+ 5 files changed, 61 insertions(+), 9 deletions(-)
+ create mode 100644 src/core/ViewportOffset.hpp
+ create mode 100644 src/tests/testViewportOffset.cpp
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index fe7e02c..42d5a75 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1308,6 +1308,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testFrameRateSettings testFrameRateSettings)
+      SET_TARGET_PROPERTIES(testFrameRateSettings PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testViewportOffset tests/testViewportOffset.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testViewportOffset PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testViewportOffset Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testViewportOffset)
++     ADD_TEST(testViewportOffset testViewportOffset)
++     SET_TARGET_PROPERTIES(testViewportOffset PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testTimeRateValidation tests/testTimeRateValidation.cpp)
+      TARGET_LINK_LIBRARIES(testTimeRateValidation ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testTimeRateValidation)
+diff --git a/src/core/StelCore.cpp b/src/core/StelCore.cpp
+index 433b63f..19adac3 100644
+--- a/src/core/StelCore.cpp
++++ b/src/core/StelCore.cpp
+@@ -31,6 +31,7 @@
+ #include "StelUtils.hpp"
+ #include "StelGeodesicGrid.hpp"
+ #include "StelMovementMgr.hpp"
++#include "ViewportOffset.hpp"
+ #include "StelModuleMgr.hpp"
+ #include "StelPainter.hpp"
+ #include "StelLocationMgr.hpp"
+@@ -142,8 +143,8 @@ StelCore::StelCore()
+ 	const qreal viewportCenterX = conf->value("projection/viewport_center_x",0.5*viewport_width).toDouble();
+ 	const qreal viewportCenterY = conf->value("projection/viewport_center_y",0.5*viewport_height).toDouble();
+ 	currentProjectorParams.viewportCenter.set(viewportCenterX, viewportCenterY);
+-	const qreal viewportCenterOffsetX = conf->value("projection/viewport_center_offset_x",0.).toDouble();
+-	const qreal viewportCenterOffsetY = conf->value("projection/viewport_center_offset_y",0.).toDouble();
++	const qreal viewportCenterOffsetX = sanitizeViewportOffsetPercent(conf->value("projection/viewport_center_offset_x",0.).toDouble());
++	const qreal viewportCenterOffsetY = sanitizeViewportOffsetPercent(conf->value("projection/viewport_center_offset_y",0.).toDouble());
+ 	currentProjectorParams.viewportCenterOffset.set(viewportCenterOffsetX/100., viewportCenterOffsetY/100.);
+ 
+ 	currentProjectorParams.viewportFovDiameter = conf->value("projection/viewport_fov_diameter", qMin(viewport_width,viewport_height)).toDouble();
+@@ -759,7 +760,7 @@ double StelCore::getViewportHorizontalOffset(void) const
+ // Set horizontal viewport offset. Argument will be clamped to be inside [-50...50]
+ void StelCore::setViewportHorizontalOffset(double newOffsetPct)
+ {
+-	currentProjectorParams.viewportCenterOffset[0]=0.01* qBound(-50., newOffsetPct, 50.);
++	currentProjectorParams.viewportCenterOffset[0]=0.01*sanitizeViewportOffsetPercent(newOffsetPct);
+ 	currentProjectorParams.viewportCenter.set(currentProjectorParams.viewportXywh[0]+(0.5+currentProjectorParams.viewportCenterOffset.v[0])*currentProjectorParams.viewportXywh[2],
+ 						currentProjectorParams.viewportXywh[1]+(0.5+currentProjectorParams.viewportCenterOffset.v[1])*currentProjectorParams.viewportXywh[3]);
+ }
+@@ -772,7 +773,7 @@ double StelCore::getViewportVerticalOffset(void) const
+ // Set vertical viewport offset. Argument will be clamped to be inside [-50...50]
+ void StelCore::setViewportVerticalOffset(double newOffsetPct)
+ {
+-	currentProjectorParams.viewportCenterOffset[1]=0.01* qBound(-50., newOffsetPct, 50.);
++	currentProjectorParams.viewportCenterOffset[1]=0.01*sanitizeViewportOffsetPercent(newOffsetPct);
+ 	currentProjectorParams.viewportCenter.set(currentProjectorParams.viewportXywh[0]+(0.5+currentProjectorParams.viewportCenterOffset.v[0])*currentProjectorParams.viewportXywh[2],
+ 						currentProjectorParams.viewportXywh[1]+(0.5+currentProjectorParams.viewportCenterOffset.v[1])*currentProjectorParams.viewportXywh[3]);
+ }
+@@ -780,8 +781,8 @@ void StelCore::setViewportVerticalOffset(double newOffsetPct)
+ // Set both viewport offsets. Arguments will be clamped to be inside [-50...50]. I (GZ) hope this will avoid some of the shaking.
+ void StelCore::setViewportOffset(double newHorizontalOffsetPct, double newVerticalOffsetPct)
+ {
+-	currentProjectorParams.viewportCenterOffset[0]=0.01* qBound(-50., newHorizontalOffsetPct, 50.);
+-	currentProjectorParams.viewportCenterOffset[1]=0.01* qBound(-50., newVerticalOffsetPct,   50.);
++	currentProjectorParams.viewportCenterOffset[0]=0.01*sanitizeViewportOffsetPercent(newHorizontalOffsetPct);
++	currentProjectorParams.viewportCenterOffset[1]=0.01*sanitizeViewportOffsetPercent(newVerticalOffsetPct);
+ 	currentProjectorParams.viewportCenter.set(currentProjectorParams.viewportXywh[0]+(0.5+currentProjectorParams.viewportCenterOffset.v[0])*currentProjectorParams.viewportXywh[2],
+ 						currentProjectorParams.viewportXywh[1]+(0.5+currentProjectorParams.viewportCenterOffset.v[1])*currentProjectorParams.viewportXywh[3]);
+ }
+diff --git a/src/core/StelMovementMgr.cpp b/src/core/StelMovementMgr.cpp
+index f3704af..f482c2f 100644
+--- a/src/core/StelMovementMgr.cpp
++++ b/src/core/StelMovementMgr.cpp
+@@ -39,6 +39,7 @@
+ #include "Orbit.hpp"
+ #include "StelActionMgr.hpp"
+ #include "MovementDuration.hpp"
++#include "ViewportOffset.hpp"
+ 
+ #include <cmath>
+ #include <QString>
+@@ -1833,9 +1834,9 @@ void StelMovementMgr::setUserMaxFov(double max)
+ 
+ void StelMovementMgr::moveViewport(double offsetX, double offsetY, const float duration)
+ {
+-	//clamp to valid range
+-	offsetX = qBound(-50., offsetX, 50.);
+-	offsetY = qBound(-50., offsetY, 50.);
++	// Clamp to the supported range and replace non-finite values.
++	offsetX = sanitizeViewportOffsetPercent(offsetX);
++	offsetY = sanitizeViewportOffsetPercent(offsetY);
+ 
+ 	Vec2d oldTargetViewportOffset = targetViewportOffset;
+ 	targetViewportOffset.set(offsetX, offsetY);
+diff --git a/src/core/ViewportOffset.hpp b/src/core/ViewportOffset.hpp
+new file mode 100644
+index 0000000..8aaba92
+--- /dev/null
++++ b/src/core/ViewportOffset.hpp
+@@ -0,0 +1,14 @@
++#ifndef VIEWPORTOFFSET_HPP
++#define VIEWPORTOFFSET_HPP
++
++#include <algorithm>
++#include <cmath>
++
++inline double sanitizeViewportOffsetPercent(double offset)
++{
++	if (!std::isfinite(offset))
++		return 0.0;
++	return std::clamp(offset, -50.0, 50.0);
++}
++
++#endif // VIEWPORTOFFSET_HPP
+diff --git a/src/tests/testViewportOffset.cpp b/src/tests/testViewportOffset.cpp
+new file mode 100644
+index 0000000..2075630
+--- /dev/null
++++ b/src/tests/testViewportOffset.cpp
+@@ -0,0 +1,29 @@
++#include <QtTest>
++#include <limits>
++
++#include "ViewportOffset.hpp"
++
++class TestViewportOffset : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void clampsFiniteOffsets()
++	{
++		QCOMPARE(sanitizeViewportOffsetPercent(25.0), 25.0);
++		QCOMPARE(sanitizeViewportOffsetPercent(-75.0), -50.0);
++		QCOMPARE(sanitizeViewportOffsetPercent(75.0), 50.0);
++	}
++
++	void replacesNonFiniteOffsets()
++	{
++		const double nan = std::numeric_limits<double>::quiet_NaN();
++		const double infinity = std::numeric_limits<double>::infinity();
++		QCOMPARE(sanitizeViewportOffsetPercent(nan), 0.0);
++		QCOMPARE(sanitizeViewportOffsetPercent(infinity), 0.0);
++		QCOMPARE(sanitizeViewportOffsetPercent(-infinity), 0.0);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestViewportOffset)
++#include "testViewportOffset.moc"
+-- 
+2.55.0
+

@@ -468,3 +468,4 @@ patches/0467-timeout-aircraft-requests.patch
 patches/0468-clear-satellite-details-without-selection.patch
 patches/0469-sanitize-spheric-mirror-viewport-settings.patch
 patches/0470-validate-vts-server-port.patch
+patches/0471-sanitize-viewport-offsets.patch

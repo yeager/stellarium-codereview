@@ -5728,6 +5728,20 @@
         "src/tests/testVtsProtocol.cpp"
       ],
       "sha256": "b7fd8397d1ac5eb82cc40e9e0e408b1c43a36d0acbcdca5bab3ec0188e5e4256"
+    },
+    {
+      "id": "0471",
+      "title": "Sanitize viewport offsets",
+      "patch": "patches/0471-sanitize-viewport-offsets.patch",
+      "report": "reports/0471-sanitize-viewport-offsets.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelCore.cpp",
+        "src/core/StelMovementMgr.cpp",
+        "src/core/ViewportOffset.hpp",
+        "src/tests/testViewportOffset.cpp"
+      ],
+      "sha256": "9dccf5b8d5bc853958e9bb79914afdc58b9abdd03dbc7ebac068ea423f3ff513"
     }
   ]
 }
