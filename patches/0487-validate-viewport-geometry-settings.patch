@@ -1,0 +1,130 @@
+From 00af9edb6a6696dfae9ddbafbf4d77353fa4efe0 Mon Sep 17 00:00:00 2001
+From: Daniel Nylander <po@danielnylander.se>
+Date: Mon, 14 Dec 2026 05:09:28 +0100
+Subject: [PATCH] Patch 0487: validate viewport geometry settings
+
+---
+ src/CMakeLists.txt                         |  7 +++++
+ src/core/StelCore.cpp                      |  9 ++++--
+ src/core/ViewportGeometrySettings.hpp      | 18 ++++++++++++
+ src/tests/testViewportGeometrySettings.cpp | 33 ++++++++++++++++++++++
+ 4 files changed, 64 insertions(+), 3 deletions(-)
+ create mode 100644 src/core/ViewportGeometrySettings.hpp
+ create mode 100644 src/tests/testViewportGeometrySettings.cpp
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 6267ff4..209343e 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1364,6 +1364,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testViewportStretchSettings testViewportStretchSettings)
+      SET_TARGET_PROPERTIES(testViewportStretchSettings PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testViewportGeometrySettings tests/testViewportGeometrySettings.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testViewportGeometrySettings PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testViewportGeometrySettings Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testViewportGeometrySettings)
++     ADD_TEST(testViewportGeometrySettings testViewportGeometrySettings)
++     SET_TARGET_PROPERTIES(testViewportGeometrySettings PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testNavigationSpeedSettings tests/testNavigationSpeedSettings.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testNavigationSpeedSettings PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
+      TARGET_LINK_LIBRARIES(testNavigationSpeedSettings Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+diff --git a/src/core/StelCore.cpp b/src/core/StelCore.cpp
+index c21f5b0..5820b73 100644
+--- a/src/core/StelCore.cpp
++++ b/src/core/StelCore.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "StelCore.hpp"
+ #include "ViewportStretchSettings.hpp"
++#include "ViewportGeometrySettings.hpp"
+ #include "ReturnHomeTarget.hpp"
+ #include "ElapsedMilliseconds.hpp"
+ #include "DeltaTAlgorithmValidation.hpp"
+@@ -143,14 +144,16 @@ StelCore::StelCore()
+ 	const int viewport_y = conf->value("projection/viewport_y", 0).toInt();
+ 	currentProjectorParams.viewportXywh.set(viewport_x,viewport_y,viewport_width,viewport_height);
+ 
+-	const qreal viewportCenterX = conf->value("projection/viewport_center_x",0.5*viewport_width).toDouble();
+-	const qreal viewportCenterY = conf->value("projection/viewport_center_y",0.5*viewport_height).toDouble();
++	const qreal viewportCenterX = finiteViewportCenterOr(conf->value("projection/viewport_center_x",0.5*viewport_width).toDouble(), 0.5*viewport_width);
++	const qreal viewportCenterY = finiteViewportCenterOr(conf->value("projection/viewport_center_y",0.5*viewport_height).toDouble(), 0.5*viewport_height);
+ 	currentProjectorParams.viewportCenter.set(viewportCenterX, viewportCenterY);
+ 	const qreal viewportCenterOffsetX = sanitizeViewportOffsetPercent(conf->value("projection/viewport_center_offset_x",0.).toDouble());
+ 	const qreal viewportCenterOffsetY = sanitizeViewportOffsetPercent(conf->value("projection/viewport_center_offset_y",0.).toDouble());
+ 	currentProjectorParams.viewportCenterOffset.set(viewportCenterOffsetX/100., viewportCenterOffsetY/100.);
+ 
+-	currentProjectorParams.viewportFovDiameter = conf->value("projection/viewport_fov_diameter", qMin(viewport_width,viewport_height)).toDouble();
++	const qreal viewportFovDiameterFallback = qMin(viewport_width,viewport_height);
++	currentProjectorParams.viewportFovDiameter = positiveViewportFovDiameterOr(
++			conf->value("projection/viewport_fov_diameter", viewportFovDiameterFallback).toDouble(), viewportFovDiameterFallback);
+ 	currentProjectorParams.flipHorz = conf->value("projection/flip_horz",false).toBool();
+ 	currentProjectorParams.flipVert = conf->value("projection/flip_vert",false).toBool();
+ 
+diff --git a/src/core/ViewportGeometrySettings.hpp b/src/core/ViewportGeometrySettings.hpp
+new file mode 100644
+index 0000000..29f16d0
+--- /dev/null
++++ b/src/core/ViewportGeometrySettings.hpp
+@@ -0,0 +1,18 @@
++#ifndef VIEWPORTGEOMETRYSETTINGS_HPP
++#define VIEWPORTGEOMETRYSETTINGS_HPP
++
++#include <cmath>
++
++inline double finiteViewportCenterOr(double value, double fallback)
++{
++	return std::isfinite(value) ? value : fallback;
++}
++
++inline double positiveViewportFovDiameterOr(double value, double fallback)
++{
++	if (std::isfinite(value) && value > 0.0)
++		return value;
++	return std::isfinite(fallback) && fallback > 0.0 ? fallback : 1.0;
++}
++
++#endif // VIEWPORTGEOMETRYSETTINGS_HPP
+diff --git a/src/tests/testViewportGeometrySettings.cpp b/src/tests/testViewportGeometrySettings.cpp
+new file mode 100644
+index 0000000..6292eb9
+--- /dev/null
++++ b/src/tests/testViewportGeometrySettings.cpp
+@@ -0,0 +1,33 @@
++#include "ViewportGeometrySettings.hpp"
++#include <QtTest>
++#include <limits>
++
++class TestViewportGeometrySettings : public QObject
++{
++	Q_OBJECT
++private slots:
++	void replacesNonFiniteCenterValues()
++	{
++		const double nan = std::numeric_limits<double>::quiet_NaN();
++		const double inf = std::numeric_limits<double>::infinity();
++		QCOMPARE(finiteViewportCenterOr(nan, 320.0), 320.0);
++		QCOMPARE(finiteViewportCenterOr(inf, 240.0), 240.0);
++		QCOMPARE(finiteViewportCenterOr(-inf, 128.0), 128.0);
++		QCOMPARE(finiteViewportCenterOr(12.5, 0.0), 12.5);
++	}
++
++	void requiresPositiveFiniteFovDiameter()
++	{
++		const double nan = std::numeric_limits<double>::quiet_NaN();
++		const double inf = std::numeric_limits<double>::infinity();
++		QCOMPARE(positiveViewportFovDiameterOr(720.0, 480.0), 720.0);
++		QCOMPARE(positiveViewportFovDiameterOr(0.0, 480.0), 480.0);
++		QCOMPARE(positiveViewportFovDiameterOr(-1.0, 480.0), 480.0);
++		QCOMPARE(positiveViewportFovDiameterOr(nan, 480.0), 480.0);
++		QCOMPARE(positiveViewportFovDiameterOr(inf, 480.0), 480.0);
++		QCOMPARE(positiveViewportFovDiameterOr(0.0, 0.0), 1.0);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestViewportGeometrySettings)
++#include "testViewportGeometrySettings.moc"
+-- 
+2.55.0
+

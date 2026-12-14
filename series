@@ -484,3 +484,4 @@ patches/0483-validate-navigation-speed-settings.patch
 patches/0484-time-out-release-checks.patch
 patches/0485-keep-mirror-mesh-valid-at-short-heights.patch
 patches/0486-time-out-remote-json-descriptors.patch
+patches/0487-validate-viewport-geometry-settings.patch

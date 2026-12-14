@@ -5935,6 +5935,19 @@
         "src/core/MultiLevelJsonBase.cpp"
       ],
       "sha256": "b99831f5e8b5ce43353f071c3a2ca5864afe10bf1346a75e91315816a9347d05"
+    },
+    {
+      "id": "0487",
+      "title": "Validate viewport geometry settings",
+      "patch": "patches/0487-validate-viewport-geometry-settings.patch",
+      "report": "reports/0487-validate-viewport-geometry-settings.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelCore.cpp",
+        "src/core/ViewportGeometrySettings.hpp",
+        "src/tests/testViewportGeometrySettings.cpp"
+      ],
+      "sha256": "dc4e99de623c968201c54eb7735a8d232ca3f936f266c87ce3974689e0c8fcf3"
     }
   ]
 }
