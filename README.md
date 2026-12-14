@@ -563,3 +563,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0499 | Low | [Time out stalled MPC imports](reports/0499-time-out-stalled-mpc-imports.md) | [patch](patches/0499-time-out-stalled-mpc-imports.patch) |
 | 0500 | Low | [Normalize SIMBAD query limits](reports/0500-normalize-simbad-query-limits.md) | [patch](patches/0500-normalize-simbad-query-limits.patch) |
 | 0501 | Low | [Reject invalid mouse unprojection results](reports/0501-reject-invalid-mouse-unprojection.md) | [patch](patches/0501-reject-invalid-mouse-unprojection.patch) |
+| 0502 | Low | [Use HIP designations for unnamed stars in Online Queries](reports/0502-fallback-to-hip-name-in-online-queries.md) | [patch](patches/0502-fallback-to-hip-name-in-online-queries.patch) |

@@ -1,0 +1,70 @@
+diff --git a/plugins/OnlineQueries/src/OnlineQueries.cpp b/plugins/OnlineQueries/src/OnlineQueries.cpp
+index cac6d9a..239780c 100644
+--- a/plugins/OnlineQueries/src/OnlineQueries.cpp
++++ b/plugins/OnlineQueries/src/OnlineQueries.cpp
+@@ -28,6 +28,7 @@
+ #include "Constellation.hpp"
+ #include "Asterism.hpp"
+ #include "OnlineQueries.hpp"
++#include "StarQueryName.hpp"
+ #include "AavsoSelection.hpp"
+ #include "OnlineQueriesDialog.hpp"
+ 
+@@ -348,7 +349,7 @@ void OnlineQueries::query(const QString &url, bool useHip)
+ 				return;
+ 			}
+ 			int hipNr=hipStr.split(' ').at(1).toInt();
+-			objName=StarMgr::getCommonEnglishName(hipNr);
++			objName=starNameForOnlineQuery(StarMgr::getCommonEnglishName(hipNr), obj->getEnglishName());
+ 		}
+ 		else if (obj->getType()==Planet::PLANET_TYPE)
+ 		{
+diff --git a/plugins/OnlineQueries/src/StarQueryName.hpp b/plugins/OnlineQueries/src/StarQueryName.hpp
+new file mode 100644
+index 0000000..f6d8293
+--- /dev/null
++++ b/plugins/OnlineQueries/src/StarQueryName.hpp
+@@ -0,0 +1,16 @@
++/*
++ * Stellarium Online Queries plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef STAR_QUERY_NAME_HPP
++#define STAR_QUERY_NAME_HPP
++
++#include <QString>
++
++inline QString starNameForOnlineQuery(const QString& commonName, const QString& catalogDesignation)
++{
++	return commonName.isEmpty() ? catalogDesignation : commonName;
++}
++
++#endif // STAR_QUERY_NAME_HPP
+diff --git a/plugins/OnlineQueries/src/test/testAavsoSelection.cpp b/plugins/OnlineQueries/src/test/testAavsoSelection.cpp
+index 4c8bb38..29deb5f 100644
+--- a/plugins/OnlineQueries/src/test/testAavsoSelection.cpp
++++ b/plugins/OnlineQueries/src/test/testAavsoSelection.cpp
+@@ -6,6 +6,7 @@
+ #include <QtTest>
+ 
+ #include "../AavsoSelection.hpp"
++#include "../StarQueryName.hpp"
+ 
+ class TestAavsoSelection : public QObject
+ {
+@@ -32,6 +33,14 @@ private slots:
+ 		QCOMPARE(validateAavsoSelection(true, true, QStringLiteral("HIP 0")).error,
+ 		         AavsoSelectionError::InvalidHipNumber);
+ 	}
++	void fallsBackToHipDesignationWhenCommonNameIsMissing()
++	{
++		QCOMPARE(starNameForOnlineQuery(QStringLiteral("Sirius"), QStringLiteral("HIP 32349")),
++		         QStringLiteral("Sirius"));
++		QCOMPARE(starNameForOnlineQuery(QString(), QStringLiteral("HIP 100000")),
++		         QStringLiteral("HIP 100000"));
++	}
++
+ };
+ 
+ QTEST_GUILESS_MAIN(TestAavsoSelection)

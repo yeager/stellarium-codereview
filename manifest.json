@@ -6129,6 +6129,18 @@
         "src/tests/testStelProjector.hpp"
       ],
       "sha256": "22b6d8fdf34b1890dbdcda09378dc678ae5cc3470f7803a9a86a22e5d6f951b3"
+    },
+    {
+      "id": "0502",
+      "title": "Use HIP designations for unnamed stars in Online Queries",
+      "patch": "patches/0502-fallback-to-hip-name-in-online-queries.patch",
+      "report": "reports/0502-fallback-to-hip-name-in-online-queries.md",
+      "files": [
+        "plugins/OnlineQueries/src/OnlineQueries.cpp",
+        "plugins/OnlineQueries/src/StarQueryName.hpp",
+        "plugins/OnlineQueries/src/test/testAavsoSelection.cpp"
+      ],
+      "sha256": "98329fa85adc6b006579ca993dbda9493cad58ea6988f4ebd1354a504c3fc20b"
     }
   ]
 }
