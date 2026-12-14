@@ -5558,6 +5558,31 @@
         "plugins/OnlineQueries/src/test/testAavsoSelection.cpp"
       ],
       "sha256": "c6df4ba5d31321eaf9d3f097f0ad5309ede6b9457a3269a675b0e11992fe4106"
+    },
+    {
+      "id": "0457",
+      "title": "Abort HiPS allsky replies on survey removal",
+      "patch": "patches/0457-abort-hips-allsky-replies-on-removal.patch",
+      "report": "reports/0457-abort-hips-allsky-replies-on-removal.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StelHips.cpp",
+        "src/tests/testNetworkReplyCleanup.cpp"
+      ],
+      "sha256": "2e1e75a64a1393d1917b18b80fbd9a23b1e39c75d0088a89570c062d791a1b16"
+    },
+    {
+      "id": "0458",
+      "title": "Clear failed Scenery3d loading state",
+      "patch": "patches/0458-clear-failed-scenery3d-load-state.patch",
+      "report": "reports/0458-clear-failed-scenery3d-load-state.md",
+      "files": [
+        "plugins/Scenery3d/src/CMakeLists.txt",
+        "plugins/Scenery3d/src/SceneLoadState.hpp",
+        "plugins/Scenery3d/src/Scenery3d.cpp",
+        "src/tests/testSceneLoadState.cpp"
+      ],
+      "sha256": "33bc4fbc18a1db5f213ed4dbd1446df1dfbb43e2080650fc0f14e2f37879194d"
     }
   ]
 }

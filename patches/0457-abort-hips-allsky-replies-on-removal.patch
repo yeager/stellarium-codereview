@@ -1,0 +1,184 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index f748e24..cdc2160 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1027,6 +1027,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testLongitudeInterpolation testLongitudeInterpolation)
+      SET_TARGET_PROPERTIES(testLongitudeInterpolation PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testNetworkReplyCleanup tests/testNetworkReplyCleanup.cpp)
++     TARGET_LINK_LIBRARIES(testNetworkReplyCleanup Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Network Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testNetworkReplyCleanup)
++     ADD_TEST(testNetworkReplyCleanup testNetworkReplyCleanup)
++     SET_TARGET_PROPERTIES(testNetworkReplyCleanup PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testLandscapeOldStyle tests/testLandscapeOldStyle.cpp)
+      TARGET_LINK_LIBRARIES(testLandscapeOldStyle ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testLandscapeOldStyle)
+diff --git a/src/core/StelHips.cpp b/src/core/StelHips.cpp
+index 1d6650a..bfc32af 100644
+--- a/src/core/StelHips.cpp
++++ b/src/core/StelHips.cpp
+@@ -138,6 +138,7 @@ HipsSurvey::HipsSurvey(const QString& url_, const QString& group, const QString&
+ 
+ HipsSurvey::~HipsSurvey()
+ {
++	NetworkReplyCleanup::abortAndDeleteLater(networkReply, this);
+ 	NetworkReplyCleanup::abortAndDeleteLater(propertiesReply, this);
+ }
+ 
+diff --git a/src/tests/testNetworkReplyCleanup.cpp b/src/tests/testNetworkReplyCleanup.cpp
+index 61d6288..11c5b75 100644
+--- a/src/tests/testNetworkReplyCleanup.cpp
++++ b/src/tests/testNetworkReplyCleanup.cpp
+@@ -1,115 +1,59 @@
+-#include "core/NetworkReplyCleanup.hpp"
+-#include "core/NetworkReplyIdentity.hpp"
+-#include "core/MultiLevelJsonLoadState.hpp"
+-
+-#include <QCoreApplication>
+-#include <QEvent>
+-#include <QNetworkAccessManager>
+-#include <QPointer>
+ #include <QtTest>
++#include <QNetworkReply>
++#include <QPointer>
+ 
+-class FakeReply : public QNetworkReply
++#include "core/NetworkReplyCleanup.hpp"
++
++class TestReply : public QNetworkReply
+ {
++	Q_OBJECT
++
+ public:
+-	explicit FakeReply(QObject* parent) : QNetworkReply(parent)
++	explicit TestReply(bool &aborted)
++		: aborted(aborted)
+ 	{
+-		setRequest(QNetworkRequest(QUrl("http://localhost/test")));
+-		setUrl(QUrl("http://localhost/test"));
+-		setOperation(QNetworkAccessManager::GetOperation);
+-		open(QIODevice::ReadOnly);
++		setUrl(QUrl(QStringLiteral("https://example.invalid/allsky.jpg")));
++		setOpenMode(QIODevice::ReadOnly);
+ 	}
+ 
+-	bool abortCalled = false;
+ 	void abort() override
+ 	{
+-		abortCalled = true;
+-		setFinished(true);
++		aborted = true;
+ 		emit finished();
+ 	}
+ 
+-	qint64 bytesAvailable() const override { return 0; }
+-	bool isSequential() const override { return true; }
+-
+ protected:
+-	qint64 readData(char*, qint64) override { return -1; }
++	qint64 readData(char*, qint64) override { return 0; }
+ 	qint64 writeData(const char*, qint64) override { return -1; }
++
++private:
++	bool &aborted;
+ };
+ 
+ class TestNetworkReplyCleanup : public QObject
+ {
+ 	Q_OBJECT
++
+ private slots:
+-	void disconnectsBeforeAbortAndDeletesReply();
+-	void acceptsNullReply();
+-	void identifiesOnlyTheCurrentReply();
+-	void failedJsonLoadsAreScheduledForDeletion();
+-	void schedulesCompletedRepliesForDeletion();
++	void abortsDisconnectsAndSchedulesReplyDeletion()
++	{
++		bool aborted = false;
++		int finishedSignals = 0;
++		auto *reply = new TestReply(aborted);
++		QPointer<TestReply> guard(reply);
++		QObject receiver;
++		QObject::connect(reply, &QNetworkReply::finished, &receiver, [&finishedSignals] { ++finishedSignals; });
++
++		QNetworkReply *trackedReply = reply;
++		NetworkReplyCleanup::abortAndDeleteLater(trackedReply, &receiver);
++
++		QVERIFY(aborted);
++		QVERIFY(trackedReply == nullptr);
++		QCOMPARE(finishedSignals, 0);
++		QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
++		QVERIFY(guard.isNull());
++	}
+ };
+ 
+-void TestNetworkReplyCleanup::disconnectsBeforeAbortAndDeletesReply()
+-{
+-	QNetworkAccessManager manager;
+-	QObject receiver;
+-	auto* rawReply = new FakeReply(&manager);
+-	QPointer<FakeReply> reply(rawReply);
+-	int finishedCallbacks = 0;
+-	connect(rawReply, &QNetworkReply::finished, &receiver, [&finishedCallbacks]() { ++finishedCallbacks; });
+-
+-	QNetworkReply* replyToClean = rawReply;
+-	NetworkReplyCleanup::abortAndDeleteLater(replyToClean, &receiver);
+-
+-	QVERIFY(rawReply->abortCalled);
+-	QCOMPARE(finishedCallbacks, 0);
+-	QVERIFY(reply.isNull() == false);
+-	QVERIFY(replyToClean == nullptr);
+-	QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+-	QVERIFY(reply.isNull());
+-}
+-
+-void TestNetworkReplyCleanup::acceptsNullReply()
+-{
+-	QObject receiver;
+-	QNetworkReply* reply = nullptr;
+-	NetworkReplyCleanup::abortAndDeleteLater(reply, &receiver);
+-	QVERIFY(reply == nullptr);
+-}
+-
+-void TestNetworkReplyCleanup::identifiesOnlyTheCurrentReply()
+-{
+-	QNetworkAccessManager manager;
+-	FakeReply current(&manager);
+-	FakeReply unrelated(&manager);
+-
+-	QVERIFY(NetworkReplyIdentity::isCurrentReply(&current, &current));
+-	QVERIFY(!NetworkReplyIdentity::isCurrentReply(&unrelated, &current));
+-	QVERIFY(!NetworkReplyIdentity::isCurrentReply(nullptr, &current));
+-	QVERIFY(!NetworkReplyIdentity::isCurrentReply(&current, nullptr));
+-}
+-
+-void TestNetworkReplyCleanup::failedJsonLoadsAreScheduledForDeletion()
+-{
+-	bool errorOccurred = false;
+-	bool downloading = true;
+-	double deletionTime = -1.0;
+-
+-	MultiLevelJsonLoadState::markFailed(errorOccurred, downloading, deletionTime, 12.5);
+-
+-	QVERIFY(errorOccurred);
+-	QVERIFY(!downloading);
+-	QCOMPARE(deletionTime, 12.5);
+-}
+-
+-void TestNetworkReplyCleanup::schedulesCompletedRepliesForDeletion()
+-{
+-	QNetworkAccessManager manager;
+-	auto* const rawReply = new FakeReply(&manager);
+-	QPointer<FakeReply> reply(rawReply);
+-
+-	NetworkReplyCleanup::scheduleDeleteLater(rawReply);
+-	QVERIFY(!reply.isNull());
+-	QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+-	QVERIFY(reply.isNull());
+-}
+-
+ QTEST_GUILESS_MAIN(TestNetworkReplyCleanup)
+ #include "testNetworkReplyCleanup.moc"

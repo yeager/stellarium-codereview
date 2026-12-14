@@ -1,0 +1,77 @@
+diff --git a/plugins/Scenery3d/src/CMakeLists.txt b/plugins/Scenery3d/src/CMakeLists.txt
+index 867cb57..4ebeba3 100644
+--- a/plugins/Scenery3d/src/CMakeLists.txt
++++ b/plugins/Scenery3d/src/CMakeLists.txt
+@@ -19,6 +19,7 @@ SET(Scenery3d_SRCS
+      Polyhedron.cpp
+      S3DEnum.hpp
+      SceneInfo.hpp
++     SceneLoadState.hpp
+      SceneInfo.cpp
+      SceneShadowSplitWeight.hpp
+      S3DScene.hpp
+diff --git a/plugins/Scenery3d/src/SceneLoadState.hpp b/plugins/Scenery3d/src/SceneLoadState.hpp
+new file mode 100644
+index 0000000..c35779f
+--- /dev/null
++++ b/plugins/Scenery3d/src/SceneLoadState.hpp
+@@ -0,0 +1,16 @@
++/*
++ * Stellarium Scenery3d plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SCENELOADSTATE_HPP
++#define SCENELOADSTATE_HPP
++
++#include "SceneInfo.hpp"
++
++inline void clearFailedSceneLoad(SceneInfo &loadingScene)
++{
++	loadingScene = SceneInfo();
++}
++
++#endif // SCENELOADSTATE_HPP
+diff --git a/plugins/Scenery3d/src/Scenery3d.cpp b/plugins/Scenery3d/src/Scenery3d.cpp
+index 7ba539c..e4006a9 100644
+--- a/plugins/Scenery3d/src/Scenery3d.cpp
++++ b/plugins/Scenery3d/src/Scenery3d.cpp
+@@ -545,6 +545,8 @@ void Scenery3d::loadSceneCompleted()
+ 
+ 	if(!result)
+ 	{
++		clearFailedSceneLoad(currentLoadScene);
++		emit loadingSceneIDChanged(QString());
+ 		showMessage(q_("Could not load scene, please check log for error messages!"));
+ 		return;
+ 	}
+diff --git a/src/tests/testSceneLoadState.cpp b/src/tests/testSceneLoadState.cpp
+new file mode 100644
+index 0000000..350d358
+--- /dev/null
++++ b/src/tests/testSceneLoadState.cpp
+@@ -0,0 +1,24 @@
++#include <QtTest>
++
++#include "SceneLoadState.hpp"
++
++class TestSceneLoadState : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void clearsSceneStateAfterFailedLoad()
++	{
++		SceneInfo loadingScene;
++		loadingScene.isValid = true;
++		loadingScene.id = QStringLiteral("test-scene");
++
++		clearFailedSceneLoad(loadingScene);
++
++		QVERIFY(!loadingScene.isValid);
++		QVERIFY(loadingScene.id.isEmpty());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestSceneLoadState)
++#include "testSceneLoadState.moc"
