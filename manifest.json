@@ -5645,6 +5645,19 @@
         "src/core/modules/SolarSystem.cpp"
       ],
       "sha256": "adf6c58d1ddc25aa711ba0f093f5ca0ae6d9496102ed4c65ea7b20767af8c431"
+    },
+    {
+      "id": "0464",
+      "title": "Time out stalled Astrometry requests",
+      "patch": "patches/0464-timeout-astrometry-requests.patch",
+      "report": "reports/0464-timeout-astrometry-requests.md",
+      "files": [
+        "plugins/NebulaTextures/src/CMakeLists.txt",
+        "plugins/NebulaTextures/src/PlateSolver.cpp",
+        "plugins/NebulaTextures/src/PlateSolverRequestTimeout.hpp",
+        "plugins/NebulaTextures/src/testPlateSolver.cpp"
+      ],
+      "sha256": "5a1c2fc4c94b152d616705022be6fd61175a813a55877aa585ec3ccda1d419a5"
     }
   ]
 }

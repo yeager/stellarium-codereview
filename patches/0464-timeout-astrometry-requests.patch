@@ -1,0 +1,137 @@
+diff --git a/plugins/NebulaTextures/src/CMakeLists.txt b/plugins/NebulaTextures/src/CMakeLists.txt
+index 6650b44..8ba0a6c 100644
+--- a/plugins/NebulaTextures/src/CMakeLists.txt
++++ b/plugins/NebulaTextures/src/CMakeLists.txt
+@@ -15,6 +15,7 @@ SET(NebulaTextures_SRCS
+      gui/NebulaTexturesDialog.cpp
+      PlateSolver.hpp
+      PlateSolver.cpp
++     PlateSolverRequestTimeout.hpp
+      PlateSolverResponse.hpp
+      TextureConfigManager.hpp
+      TextureConfigManager.cpp
+diff --git a/plugins/NebulaTextures/src/PlateSolver.cpp b/plugins/NebulaTextures/src/PlateSolver.cpp
+index 2ff90d1..be9ff82 100644
+--- a/plugins/NebulaTextures/src/PlateSolver.cpp
++++ b/plugins/NebulaTextures/src/PlateSolver.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "PlateSolver.hpp"
++#include "PlateSolverRequestTimeout.hpp"
+ #include "PlateSolverResponse.hpp"
+ #include <QFile>
+ #include <QFileInfo>
+@@ -177,6 +178,7 @@ void PlateSolver::sendLoginRequest()
+ 	QNetworkReply* reply = networkManager->post(request, query.toString().toUtf8());
+ 	activeReplies.append(reply);
+ 	connect(reply, &QNetworkReply::finished, this, &PlateSolver::onLoginReply);
++	abortReplyAfterTimeout(reply);
+ 
+ 	emit solvingStatusUpdated(q_("Sending login request..."));
+ }
+@@ -262,6 +264,7 @@ void PlateSolver::sendUploadRequest()
+ 	QNetworkReply* reply = networkManager->post(request, body);
+ 	activeReplies.append(reply);
+ 	connect(reply, &QNetworkReply::finished, this, &PlateSolver::onUploadReply);
++	abortReplyAfterTimeout(reply);
+ 
+ 	emit solvingStatusUpdated(q_("Uploading image..."));
+ }
+@@ -437,6 +440,7 @@ void PlateSolver::downloadWcsFile()
+ 	QNetworkReply* reply = networkManager->get(request);
+ 	activeReplies.append(reply);
+ 	connect(reply, &QNetworkReply::finished, this, &PlateSolver::onWcsDownloadReply);
++	abortReplyAfterTimeout(reply);
+ }
+ 
+ /**
+diff --git a/plugins/NebulaTextures/src/PlateSolverRequestTimeout.hpp b/plugins/NebulaTextures/src/PlateSolverRequestTimeout.hpp
+new file mode 100644
+index 0000000..9d16489
+--- /dev/null
++++ b/plugins/NebulaTextures/src/PlateSolverRequestTimeout.hpp
+@@ -0,0 +1,25 @@
++#ifndef PLATESOLVERREQUESTTIMEOUT_HPP
++#define PLATESOLVERREQUESTTIMEOUT_HPP
++
++#include <QDebug>
++#include <QNetworkReply>
++#include <QTimer>
++
++constexpr int PLATE_SOLVER_REQUEST_TIMEOUT_MS = 60000;
++
++inline void abortReplyAfterTimeout(QNetworkReply* reply, int timeoutMs = PLATE_SOLVER_REQUEST_TIMEOUT_MS)
++{
++	if (!reply)
++		return;
++
++	QTimer::singleShot(timeoutMs, reply, [reply]()
++	{
++		if (reply->isRunning())
++		{
++			qDebug() << "[NebulaTextures] Astrometry request timed out, aborting...";
++			reply->abort();
++		}
++	});
++}
++
++#endif // PLATESOLVERREQUESTTIMEOUT_HPP
+diff --git a/plugins/NebulaTextures/src/testPlateSolver.cpp b/plugins/NebulaTextures/src/testPlateSolver.cpp
+index 8834a8e..06d65f1 100644
+--- a/plugins/NebulaTextures/src/testPlateSolver.cpp
++++ b/plugins/NebulaTextures/src/testPlateSolver.cpp
+@@ -4,15 +4,53 @@
+  */
+ 
+ #include <QtTest>
++#include <QNetworkAccessManager>
++#include <QNetworkReply>
+ 
+ #include "PlateSolver.hpp"
+ #include "PlateSolverResponse.hpp"
++#include "PlateSolverRequestTimeout.hpp"
++
++class HangingReply : public QNetworkReply
++{
++public:
++	HangingReply()
++	{
++		setUrl(QUrl(QStringLiteral("https://example.test/")));
++		setOperation(QNetworkAccessManager::GetOperation);
++		open(QIODevice::ReadOnly);
++	}
++
++	void abort() override
++	{
++		if (isFinished())
++			return;
++		setError(OperationCanceledError, QStringLiteral("Request timed out"));
++		setFinished(true);
++		emit finished();
++	}
++
++protected:
++	qint64 readData(char*, qint64) override
++	{
++		return -1;
++	}
++};
+ 
+ class TestPlateSolver : public QObject
+ {
+ 	Q_OBJECT
+ 
+ private slots:
++	void abortsRunningRequestsAfterTimeout()
++	{
++		HangingReply reply;
++		QSignalSpy finishedSpy(&reply, &QNetworkReply::finished);
++		abortReplyAfterTimeout(&reply, 10);
++		QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 1000);
++		QCOMPARE(reply.error(), QNetworkReply::OperationCanceledError);
++	}
++
+ 	void parsesValidSubmissionId()
+ 	{
+ 		QString submissionId;
