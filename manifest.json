@@ -5913,6 +5913,18 @@
         "src/gui/HelpDialog.cpp"
       ],
       "sha256": "80fa86671b8da6a28accc5fa9d18755552cac3278435a1a0c655d7d90dcc03e9"
+    },
+    {
+      "id": "0485",
+      "title": "Keep the mirror mesh valid at short heights",
+      "patch": "patches/0485-keep-mirror-mesh-valid-at-short-heights.patch",
+      "report": "reports/0485-keep-mirror-mesh-valid-at-short-heights.md",
+      "files": [
+        "src/core/SphericMirrorViewportSettings.hpp",
+        "src/core/StelViewportEffect.cpp",
+        "src/tests/testSphericMirrorViewportSettings.cpp"
+      ],
+      "sha256": "84b799ee8ed5b2f280d2c914165c22057b654d7fd48e14882b0a15e2648be4e9"
     }
   ]
 }
