@@ -1,0 +1,65 @@
+--- a/plugins/RemoteControl/src/APIController.cpp
++++ b/plugins/RemoteControl/src/APIController.cpp
+@@ -178,6 +178,7 @@
+ 		httpresponse.getHeaders().clear();
+ 		httpresponse.setStatus(500,"Internal Server Error");
+ 		httpresponse.write("Service provided no response",true);
++		return;
+ 	}
+ 	httpresponse.write(apiresponse.responseData,true);
+ }
+--- a/plugins/RemoteControl/src/APIController.hpp
++++ b/plugins/RemoteControl/src/APIController.hpp
+@@ -57,6 +57,7 @@
+ 	void performPost(RemoteControlServiceInterface* service, const QByteArray& operation, const APIParameters& parameters, const QByteArray& data, APIServiceResponse* response);
+ private:
+ 	static void applyAPIResponse(const APIServiceResponse& apiresponse, HttpResponse& httpresponse);
++	friend class TestRemoteControl;
+ 	int m_prefixLength;
+ 	typedef QMap<QByteArray,RemoteControlServiceInterface*> ServiceMap;
+ 	ServiceMap m_serviceMap;
+--- a/plugins/RemoteControl/src/test/testRemoteControl.cpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.cpp
+@@ -31,6 +31,7 @@
+ 
+ #include "qtwebapp/httpserver/httprequest.h"
+ #include "qtwebapp/httpserver/httpresponse.h"
++#include "APIController.hpp"
+ #include "qtwebapp/httpserver/staticfilecontroller.h"
+ #include "LocationCoordinate.hpp"
+ #include "RemoteControlNumeric.hpp"
+@@ -727,3 +728,24 @@
+ 	QVERIFY(isValidJulianDay(MaximumJulianDay));
+ 	QVERIFY(!isValidJulianDay(MaximumJulianDay + 0.000012));
+ }
++
++void TestRemoteControl::testEmptyApiResponse()
++{
++    QTcpServer server;
++    QVERIFY(server.listen(QHostAddress::LocalHost));
++    QTcpSocket client;
++    client.connectToHost(QHostAddress::LocalHost, server.serverPort());
++    QVERIFY(client.waitForConnected());
++    QVERIFY(server.waitForNewConnection(2000));
++    QScopedPointer<QTcpSocket> peer(server.nextPendingConnection());
++    QVERIFY(peer);
++
++    APIServiceResponse apiresponse;
++    HttpResponse response(peer.data());
++    APIController::applyAPIResponse(apiresponse, response);
++    QVERIFY(response.hasSentLastPart());
++    QCOMPARE(response.getStatusCode(), 500);
++    QVERIFY(client.waitForReadyRead());
++    const QByteArray output = client.readAll();
++    QVERIFY(output.contains("Service provided no response"));
++}
+--- a/plugins/RemoteControl/src/test/testRemoteControl.hpp
++++ b/plugins/RemoteControl/src/test/testRemoteControl.hpp
+@@ -31,6 +31,7 @@
+ private slots:
+     void initTestCase();
+     void testAssetPaths();
++    void testEmptyApiResponse();
+     void testPaths_data();
+     void testPaths();
+     void testMultipartFile_data();

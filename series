@@ -552,3 +552,4 @@ patches/0551-check-sky-culture-archive-entry-writes.patch
 patches/0552-time-out-satellite-import-dialog-downloads.patch
 patches/0553-keep-mercator-pole-projection-finite.patch
 patches/0554-process-stel-opts-before-early-options.patch
+patches/0555-handle-empty-remote-control-responses.patch

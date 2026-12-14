@@ -616,3 +616,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0552 | Low | [Time out satellite import dialog downloads](reports/0552-time-out-satellite-import-dialog-downloads.md) | [patch](patches/0552-time-out-satellite-import-dialog-downloads.patch) |
 | 0553 | Low | [Keep Mercator pole projection finite](reports/0553-keep-mercator-pole-projection-finite.md) | [patch](patches/0553-keep-mercator-pole-projection-finite.patch) |
 | 0554 | Low | [Process STEL_OPTS before early options](reports/0554-process-stel-opts-before-early-options.md) | [patch](patches/0554-process-stel-opts-before-early-options.patch) |
+| 0555 | Low | [Handle empty Remote Control service responses](reports/0555-handle-empty-remote-control-responses.md) | [patch](patches/0555-handle-empty-remote-control-responses.patch) |

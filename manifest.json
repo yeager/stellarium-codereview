@@ -6739,6 +6739,19 @@
       "files": [
         "src/main.cpp"
       ]
+    },
+    {
+      "id": "0555",
+      "title": "Handle empty Remote Control service responses",
+      "patch": "patches/0555-handle-empty-remote-control-responses.patch",
+      "report": "reports/0555-handle-empty-remote-control-responses.md",
+      "sha256": "9ac5479dddc9df2f50c0b88649ad5e1d7d6a55bcc4f491dbc051fde72368062d",
+      "files": [
+        "plugins/RemoteControl/src/APIController.cpp",
+        "plugins/RemoteControl/src/APIController.hpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.cpp",
+        "plugins/RemoteControl/src/test/testRemoteControl.hpp"
+      ]
     }
   ]
 }

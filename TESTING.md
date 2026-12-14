@@ -1181,3 +1181,10 @@ STEL_OPTS="--user-dir $STELLARIUM_BUILD_DIR/stel-opts-user-dir --version" "$STEL
 ```
 
 The requested directory should be created before the version command exits.
+
+For empty Remote Control service responses, build and run:
+
+```sh
+cmake --build "$STELLARIUM_BUILD_DIR" --target testRemoteControl
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/RemoteControl/src/test/testRemoteControl" testEmptyApiResponse
+```
