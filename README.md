@@ -530,3 +530,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0466 | Low | [Reuse the separate dialog night cover](reports/0466-reuse-separate-dialog-night-cover.md) | [patch](patches/0466-reuse-separate-dialog-night-cover.patch) |
 | 0467 | Low | [Time out stalled aircraft requests](reports/0467-timeout-aircraft-requests.md) | [patch](patches/0467-timeout-aircraft-requests.patch) |
 | 0468 | Low | [Clear satellite details when selection is empty](reports/0468-clear-satellite-details-without-selection.md) | [patch](patches/0468-clear-satellite-details-without-selection.patch) |
+| 0469 | Low | [Sanitize spherical mirror viewport settings](reports/0469-sanitize-spheric-mirror-viewport-settings.md) | [patch](patches/0469-sanitize-spheric-mirror-viewport-settings.patch) |

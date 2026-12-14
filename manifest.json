@@ -5703,6 +5703,19 @@
         "plugins/Satellites/src/gui/SatellitesDialog.cpp"
       ],
       "sha256": "b61ad38a9e78a248f796fc7a246f199b9d0656c99c3e5b26ef9b16b4f2f21e19"
+    },
+    {
+      "id": "0469",
+      "title": "Sanitize spherical mirror viewport settings",
+      "patch": "patches/0469-sanitize-spheric-mirror-viewport-settings.patch",
+      "report": "reports/0469-sanitize-spheric-mirror-viewport-settings.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/SphericMirrorViewportSettings.hpp",
+        "src/core/StelViewportEffect.cpp",
+        "src/tests/testSphericMirrorViewportSettings.cpp"
+      ],
+      "sha256": "3fb5f95ab7c2d86a202f3eb732cfa8df4c8a6089f0dbc0944751ad6bf72e37f0"
     }
   ]
 }
