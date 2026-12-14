@@ -6829,11 +6829,23 @@
       "title": "Handle empty sky culture descriptions",
       "patch": "patches/0562-handle-empty-sky-culture-descriptions.patch",
       "report": "reports/0562-handle-empty-sky-culture-descriptions.md",
-      "sha256": "8d2133517fd0c698924a67cafcd4ec310b8d308ada81142a0530c6ed864ce29d",
+      "sha256": "244ce5f075af272e24067ce72d6b7f6225fda8ee8636f2d4981a7538635f8afa",
       "files": [
         "src/core/StelSkyCultureMgr.cpp",
         "src/tests/testStelSkyCultureMgr.cpp",
         "src/tests/testStelSkyCultureMgr.hpp"
+      ]
+    },
+    {
+      "id": "0563",
+      "title": "Bound the hyperbolic position solver",
+      "patch": "patches/0563-bound-hyperbolic-position-solver.patch",
+      "report": "reports/0563-bound-hyperbolic-position-solver.md",
+      "sha256": "9f4fc7adfdb88be4d0647365b5bdc6feb945522b4e295c146b995354c4e1c97e",
+      "files": [
+        "src/core/modules/Orbit.cpp",
+        "src/tests/testSiderealTime.cpp",
+        "src/tests/testSiderealTime.hpp"
       ]
     }
   ]
