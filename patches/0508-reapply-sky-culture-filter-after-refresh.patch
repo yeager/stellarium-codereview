@@ -1,0 +1,12 @@
+diff --git a/src/gui/ViewDialog.cpp b/src/gui/ViewDialog.cpp
+index 6d60af9..65ab439 100644
+--- a/src/gui/ViewDialog.cpp
++++ b/src/gui/ViewDialog.cpp
+@@ -2317,6 +2317,7 @@ void ViewDialog::updateSkyCultureGUI()
+ 	ui->skyCultureMaxTimeSpinBox->setValue(maxYear);
+ 	ui->skyCultureTimeSlider->setMinimum(minYear);
+ 	ui->skyCultureTimeSlider->setMaximum(maxYear);
++	filterSkyCultures();
+ }
+ 
+ void ViewDialog::populatePlanetMagnitudeAlgorithmsList()

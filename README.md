@@ -569,3 +569,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0505 | Medium | [Parse GCVS records with missing ephemeris fields](reports/0505-parse-gcvs-records-with-missing-ephemerides.md) | [patch](patches/0505-parse-gcvs-records-with-missing-ephemerides.patch) |
 | 0506 | Low | [Preserve ephemeris selection reset](reports/0506-preserve-ephemeris-selection-reset.md) | [patch](patches/0506-preserve-ephemeris-selection-reset.patch) |
 | 0507 | Medium | [Supersede deferred Alpaca aborts with newer slews](reports/0507-supersede-deferred-alpaca-aborts.md) | [patch](patches/0507-supersede-deferred-alpaca-aborts.patch) |
+| 0508 | Low | [Reapply sky culture filters after refresh](reports/0508-reapply-sky-culture-filter-after-refresh.md) | [patch](patches/0508-reapply-sky-culture-filter-after-refresh.patch) |
