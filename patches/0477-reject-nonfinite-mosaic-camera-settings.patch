@@ -1,0 +1,112 @@
+From e77ec01dfa4442f578de04129ae794349bf8746b Mon Sep 17 00:00:00 2001
+From: Daniel Nylander <po@danielnylander.se>
+Date: Mon, 14 Dec 2026 04:36:43 +0100
+Subject: [PATCH] Patch 0477: reject non-finite mosaic camera settings
+
+---
+ plugins/MosaicCamera/src/MosaicCamera.cpp          | 13 ++++++++++---
+ plugins/MosaicCamera/src/MosaicCameraSettings.hpp  | 11 +++++++++++
+ plugins/MosaicCamera/src/test/testMosaicCamera.cpp | 10 ++++++++++
+ 3 files changed, 31 insertions(+), 3 deletions(-)
+ create mode 100644 plugins/MosaicCamera/src/MosaicCameraSettings.hpp
+
+diff --git a/plugins/MosaicCamera/src/MosaicCamera.cpp b/plugins/MosaicCamera/src/MosaicCamera.cpp
+index 4582c9e..41ee775 100644
+--- a/plugins/MosaicCamera/src/MosaicCamera.cpp
++++ b/plugins/MosaicCamera/src/MosaicCamera.cpp
+@@ -29,6 +29,7 @@
+ #include "StelObjectMgr.hpp"
+ #include "MosaicCamera.hpp"
+ #include "MosaicCameraJson.hpp"
++#include "MosaicCameraSettings.hpp"
+ #include "MosaicCameraDialog.hpp"
+ #include "StelUtils.hpp"
+ #include "StelVersion.hpp"
+@@ -106,9 +107,9 @@ void MosaicCamera::loadSettings()
+ 		if (cameras.contains(name))
+ 		{
+ 			cameras[name].visible = visible;
+-			cameras[name].ra = conf->value("ra").toDouble();
+-			cameras[name].dec = conf->value("dec").toDouble();
+-			cameras[name].rotation = conf->value("rotation").toDouble();
++			cameras[name].ra = finiteMosaicCameraSettingOr(conf->value("ra").toDouble(), cameras[name].ra);
++			cameras[name].dec = finiteMosaicCameraSettingOr(conf->value("dec").toDouble(), cameras[name].dec);
++			cameras[name].rotation = finiteMosaicCameraSettingOr(conf->value("rotation").toDouble(), cameras[name].rotation);
+ 		}
+ 	}
+ 	conf->endArray();
+@@ -423,6 +424,8 @@ double MosaicCamera::gnomonicChordSeparationSquared(const QPointF& p1, const QPo
+ 
+ void MosaicCamera::setRA(const QString& cameraName, double ra)
+ {
++	if (!std::isfinite(ra))
++		return;
+ 	if (cameras.contains(cameraName))
+ 	{
+ 		cameras[cameraName].ra = ra;
+@@ -438,6 +441,8 @@ void MosaicCamera::setRA(const QString& cameraName, double ra)
+ 
+ void MosaicCamera::setDec(const QString& cameraName, double dec)
+ {
++	if (!std::isfinite(dec))
++		return;
+ 	if (cameras.contains(cameraName))
+ 	{
+ 		cameras[cameraName].dec = dec;
+@@ -453,6 +458,8 @@ void MosaicCamera::setDec(const QString& cameraName, double dec)
+ 
+ void MosaicCamera::setRotation(const QString& cameraName, double rotation)
+ {
++	if (!std::isfinite(rotation))
++		return;
+ 	if (cameras.contains(cameraName))
+ 	{
+ 		cameras[cameraName].rotation = rotation;
+diff --git a/plugins/MosaicCamera/src/MosaicCameraSettings.hpp b/plugins/MosaicCamera/src/MosaicCameraSettings.hpp
+new file mode 100644
+index 0000000..fe8deee
+--- /dev/null
++++ b/plugins/MosaicCamera/src/MosaicCameraSettings.hpp
+@@ -0,0 +1,11 @@
++#ifndef MOSAICCAMERASETTINGS_HPP
++#define MOSAICCAMERASETTINGS_HPP
++
++#include <cmath>
++
++inline double finiteMosaicCameraSettingOr(double value, double fallback)
++{
++	return std::isfinite(value) ? value : fallback;
++}
++
++#endif
+diff --git a/plugins/MosaicCamera/src/test/testMosaicCamera.cpp b/plugins/MosaicCamera/src/test/testMosaicCamera.cpp
+index ab9340c..e032b62 100644
+--- a/plugins/MosaicCamera/src/test/testMosaicCamera.cpp
++++ b/plugins/MosaicCamera/src/test/testMosaicCamera.cpp
+@@ -1,6 +1,8 @@
+ #include "MosaicCamera.hpp"
+ #include "MosaicCameraJson.hpp"
++#include "MosaicCameraSettings.hpp"
+ #include <QtTest>
++#include <limits>
+ 
+ class TestMosaicCamera : public QObject
+ {
+@@ -13,6 +15,14 @@ private slots:
+ 		QVERIFY(MosaicCamera::hasPolygonSetMetadata(QJsonArray{QJsonObject{{"camera_name", "Test"}}}));
+ 	}
+ 
++	void cameraSettingsMustBeFinite()
++	{
++		QCOMPARE(finiteMosaicCameraSettingOr(12.5, 0.0), 12.5);
++		QCOMPARE(finiteMosaicCameraSettingOr(std::numeric_limits<double>::quiet_NaN(), 18.0), 18.0);
++		QCOMPARE(finiteMosaicCameraSettingOr(std::numeric_limits<double>::infinity(), -4.0), -4.0);
++		QCOMPARE(finiteMosaicCameraSettingOr(-std::numeric_limits<double>::infinity(), 7.0), 7.0);
++	}
++
+ 	void gnomonicChordSeparationHandlesExtremeFiniteCoordinates()
+ 	{
+ 		QCOMPARE(mosaicCameraGnomonicChordSeparationSquared(QPointF(1.0e200, 0.0), QPointF(-1.0e200, 0.0)), 4.0);
+-- 
+2.55.0
+

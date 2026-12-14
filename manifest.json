@@ -5809,6 +5809,18 @@
         "src/tests/testCustomDeltaTSettings.cpp"
       ],
       "sha256": "98ae0cfc745ae9baf94f4f7e057d0864210da8c36258f4a0e3b60c39513b7f1d"
+    },
+    {
+      "id": "0477",
+      "title": "Reject non-finite Mosaic Camera settings",
+      "patch": "patches/0477-reject-nonfinite-mosaic-camera-settings.patch",
+      "report": "reports/0477-reject-nonfinite-mosaic-camera-settings.md",
+      "files": [
+        "plugins/MosaicCamera/src/MosaicCamera.cpp",
+        "plugins/MosaicCamera/src/MosaicCameraSettings.hpp",
+        "plugins/MosaicCamera/src/test/testMosaicCamera.cpp"
+      ],
+      "sha256": "6b8283e6c659043dd4a060c7cff8f2c9257c673a1b64ce0a63e2e1d2f7809d08"
     }
   ]
 }
