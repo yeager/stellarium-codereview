@@ -1,0 +1,21 @@
+diff --git a/src/core/StelHips.cpp b/src/core/StelHips.cpp
+--- a/src/core/StelHips.cpp
++++ b/src/core/StelHips.cpp
+@@ -43,3 +43,4 @@
+ #include "HipsReleaseVersion.hpp"
+ #include "NetworkReplyCleanup.hpp"
++#include "core/NetworkReplyTimeout.hpp"
+ #include "HipsSurveyAttachment.hpp"
+@@ -105,5 +105,6 @@ HipsSurvey::HipsSurvey(const QString& url_, const QString& group, const QString& frame, const QString& type,
+ 	QNetworkRequest req = QNetworkRequest(getUrlFor("properties"));
+ 	req.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::PreferCache);
+ 	req.setRawHeader("User-Agent", StelUtils::getUserAgentString().toLatin1());
+ 	propertiesReply = StelApp::getInstance().getNetworkAccessManager()->get(req);
++	NetworkReplyTimeout::abortAfter(propertiesReply);
+ 	connect(propertiesReply, &QNetworkReply::finished, this, [this, reply = propertiesReply] {
+@@ -334,4 +334,5 @@ bool HipsSurvey::getAllsky()
+ 		req.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::PreferCache);
+ 		req.setRawHeader("User-Agent", StelUtils::getUserAgentString().toLatin1());
+ 		networkReply = StelApp::getInstance().getNetworkAccessManager()->get(req);
++		NetworkReplyTimeout::abortAfter(networkReply);
+ 		emit statusChanged();

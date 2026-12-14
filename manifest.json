@@ -6370,6 +6370,16 @@
         "plugins/RemoteSync/src/test/CMakeLists.txt",
         "plugins/RemoteSync/src/test/testRemoteSyncTimeValidation.cpp"
       ]
+    },
+    {
+      "id": "0523",
+      "title": "Time out stalled HiPS survey resource requests",
+      "patch": "patches/0523-time-out-stalled-hips-survey-resources.patch",
+      "report": "reports/0523-time-out-stalled-hips-survey-resources.md",
+      "sha256": "02495a5754a9a5ff051d504c31b7f1b6aded1741f7c30dc1a7b5b067a5d3f3f1",
+      "files": [
+        "src/core/StelHips.cpp"
+      ]
     }
   ]
 }
