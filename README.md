@@ -583,3 +583,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0519 | Low | [Recalculate rise and set times after timezone changes](reports/0519-recalculate-rise-set-times-after-timezone-changes.md) | [patch](patches/0519-recalculate-rise-set-times-after-timezone-changes.patch) |
 | 0520 | Low | [Time out stalled satellite catalogue downloads](reports/0520-time-out-stalled-satellite-catalogue-downloads.md) | [patch](patches/0520-time-out-stalled-satellite-catalogue-downloads.patch) |
 | 0521 | Low | [Time out stalled HiPS source catalogue requests](reports/0521-time-out-stalled-hips-source-catalogue-requests.md) | [patch](patches/0521-time-out-stalled-hips-source-catalogue-requests.patch) |
+| 0522 | Low | [Reject partial RemoteSync time updates](reports/0522-reject-partial-remotesync-time-updates.md) | [patch](patches/0522-reject-partial-remotesync-time-updates.patch) |

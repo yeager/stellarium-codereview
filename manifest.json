@@ -6356,6 +6356,20 @@
       "files": [
         "src/core/modules/HipsMgr.cpp"
       ]
+    },
+    {
+      "id": "0522",
+      "title": "Reject partial RemoteSync time updates",
+      "patch": "patches/0522-reject-partial-remotesync-time-updates.patch",
+      "report": "reports/0522-reject-partial-remotesync-time-updates.md",
+      "sha256": "27118752105641cdb09a7d474951647f812c24657304647baf9df144571f64f4",
+      "files": [
+        "plugins/RemoteSync/src/RemoteSyncTimeValidation.hpp",
+        "plugins/RemoteSync/src/SyncClientHandlers.cpp",
+        "plugins/RemoteSync/src/CMakeLists.txt",
+        "plugins/RemoteSync/src/test/CMakeLists.txt",
+        "plugins/RemoteSync/src/test/testRemoteSyncTimeValidation.cpp"
+      ]
     }
   ]
 }

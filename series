@@ -519,3 +519,4 @@ patches/0518-apply-vts-time-commands-atomically.patch
 patches/0519-recalculate-rise-set-times-after-timezone-changes.patch
 patches/0520-time-out-stalled-satellite-catalogue-downloads.patch
 patches/0521-time-out-stalled-hips-source-catalogue-requests.patch
+patches/0522-reject-partial-remotesync-time-updates.patch

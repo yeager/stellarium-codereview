@@ -1,0 +1,100 @@
+diff --git a/plugins/RemoteSync/src/RemoteSyncTimeValidation.hpp b/plugins/RemoteSync/src/RemoteSyncTimeValidation.hpp
+new file mode 100644
+--- /dev/null
++++ b/plugins/RemoteSync/src/RemoteSyncTimeValidation.hpp
+@@ -0,0 +1,19 @@
++/*
++ * Stellarium Remote Sync plugin
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef REMOTESYNCTIMEVALIDATION_HPP
++#define REMOTESYNCTIMEVALIDATION_HPP
++
++#include <cmath>
++
++#include "core/JulianDayValidation.hpp"
++
++inline bool isValidRemoteSyncTime(double julianDay, double timeRate) noexcept
++{
++	return isValidJulianDay(julianDay) && std::isfinite(timeRate);
++}
++
++#endif // REMOTESYNCTIMEVALIDATION_HPP
+diff --git a/plugins/RemoteSync/src/SyncClientHandlers.cpp b/plugins/RemoteSync/src/SyncClientHandlers.cpp
+--- a/plugins/RemoteSync/src/SyncClientHandlers.cpp
++++ b/plugins/RemoteSync/src/SyncClientHandlers.cpp
+@@ -20,6 +20,7 @@
+ 
+ #include "SyncClientHandlers.hpp"
+ #include "RemoteSyncTransitAction.hpp"
++#include "RemoteSyncTimeValidation.hpp"
+ #include "LandscapeMgr.hpp"
+ #include "StelLocationMgr.hpp"
+ #include "StelModuleMgr.hpp"
+@@ -164,6 +164,11 @@ bool ClientTimeHandler::handleMessage(QDataStream &stream, SyncProtocol::tPayloadSize dataSize, SyncRemotePeer &peer)
+ 	bool ok = msg.deserialize(stream, dataSize);
+ 
+ 	if(!ok)
+ 		return false;
++	if (!isValidRemoteSyncTime(msg.jDay, msg.timeRate))
++	{
++		qCWarning(syncClient) << "Ignoring invalid time synchronization message";
++		return false;
++	}
+ 
+ 	//set time variables, time rate first because it causes a resetSync which we overwrite
+diff --git a/plugins/RemoteSync/src/CMakeLists.txt b/plugins/RemoteSync/src/CMakeLists.txt
+--- a/plugins/RemoteSync/src/CMakeLists.txt
++++ b/plugins/RemoteSync/src/CMakeLists.txt
+@@ -4,6 +4,7 @@
+ SET(RemoteSync_SRCS
+   RemoteSyncPort.hpp
+   RemoteSyncTransitAction.hpp
++  RemoteSyncTimeValidation.hpp
+   RemoteSync.hpp
+   RemoteSync.cpp
+   SyncClient.hpp
+diff --git a/plugins/RemoteSync/src/test/CMakeLists.txt b/plugins/RemoteSync/src/test/CMakeLists.txt
+--- a/plugins/RemoteSync/src/test/CMakeLists.txt
++++ b/plugins/RemoteSync/src/test/CMakeLists.txt
+@@ -14,2 +14,7 @@
+ ADD_TEST(testRemoteSyncTransitAction testRemoteSyncTransitAction)
+ SET_TARGET_PROPERTIES(testRemoteSyncTransitAction PROPERTIES FOLDER "plugins/RemoteSync/test")
++
++ADD_EXECUTABLE(testRemoteSyncTimeValidation testRemoteSyncTimeValidation.cpp)
++TARGET_LINK_LIBRARIES(testRemoteSyncTimeValidation Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testRemoteSyncTimeValidation testRemoteSyncTimeValidation)
++SET_TARGET_PROPERTIES(testRemoteSyncTimeValidation PROPERTIES FOLDER "plugins/RemoteSync/test")
+diff --git a/plugins/RemoteSync/src/test/testRemoteSyncTimeValidation.cpp b/plugins/RemoteSync/src/test/testRemoteSyncTimeValidation.cpp
+new file mode 100644
+--- /dev/null
++++ b/plugins/RemoteSync/src/test/testRemoteSyncTimeValidation.cpp
+@@ -0,0 +1,26 @@
++#include <QtTest>
++#include <limits>
++
++#include "../RemoteSyncTimeValidation.hpp"
++
++class TestRemoteSyncTimeValidation : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsValidTimeAndRate()
++	{
++		QVERIFY(isValidRemoteSyncTime(2461042.0, 1.0));
++		QVERIFY(isValidRemoteSyncTime(-71328212.500012, -2.0));
++	}
++
++	void rejectsInvalidDateOrRate()
++	{
++		QVERIFY(!isValidRemoteSyncTime(74769924.499989, 1.0));
++		QVERIFY(!isValidRemoteSyncTime(2461042.0, std::numeric_limits<double>::quiet_NaN()));
++		QVERIFY(!isValidRemoteSyncTime(2461042.0, std::numeric_limits<double>::infinity()));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestRemoteSyncTimeValidation)
++#include "testRemoteSyncTimeValidation.moc"
