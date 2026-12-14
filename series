@@ -506,3 +506,4 @@ patches/0505-parse-gcvs-records-with-missing-ephemerides.patch
 patches/0506-preserve-ephemeris-selection-reset.patch
 patches/0507-supersede-deferred-alpaca-aborts.patch
 patches/0508-reapply-sky-culture-filter-after-refresh.patch
+patches/0509-guard-empty-script-selection.patch

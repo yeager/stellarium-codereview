@@ -1,0 +1,16 @@
+diff --git a/src/gui/ConfigurationDialog.cpp b/src/gui/ConfigurationDialog.cpp
+index b29db1b..fe13385 100644
+--- a/src/gui/ConfigurationDialog.cpp
++++ b/src/gui/ConfigurationDialog.cpp
+@@ -124,7 +126,10 @@ void ConfigurationDialog::retranslate()
+ 		//Script information
+ 		//(trigger re-displaying the description of the current item)
+ 		#ifdef ENABLE_SCRIPTING
+-		scriptSelectionChanged(ui->scriptListWidget->currentItem()->text());
++		if (QListWidgetItem* currentScript = ui->scriptListWidget->currentItem())
++			scriptSelectionChanged(currentScript->text());
++		else
++			ui->scriptInfoBrowser->clear();
+ 		#else
+ 		// we had hidden and re-sorted the tabs, and must now manually re-set the label.
+ 		ui->stackListWidget->item(5)->setText(QCoreApplication::translate("configurationDialogForm", "Plugins", nullptr));
