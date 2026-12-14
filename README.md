@@ -526,3 +526,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0462 | Low | [Validate RemoteSync port values](reports/0462-validate-remote-sync-ports.md) | [patch](patches/0462-validate-remote-sync-ports.patch) |
 | 0463 | Medium | [Reject nonpositive MPCORB mean motion](reports/0463-reject-nonpositive-mpcorb-motion.md) | [patch](patches/0463-reject-nonpositive-mpcorb-motion.patch) |
 | 0464 | Low | [Time out stalled Astrometry requests](reports/0464-timeout-astrometry-requests.md) | [patch](patches/0464-timeout-astrometry-requests.patch) |
+| 0465 | Medium | [Limit annual observability events to the current year](reports/0465-limit-observability-events-to-year.md) | [patch](patches/0465-limit-observability-events-to-year.patch) |

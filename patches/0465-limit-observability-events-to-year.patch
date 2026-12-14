@@ -1,0 +1,57 @@
+diff --git a/plugins/Observability/src/Observability.cpp b/plugins/Observability/src/Observability.cpp
+index f77cdb1..3984d95 100644
+--- a/plugins/Observability/src/Observability.cpp
++++ b/plugins/Observability/src/Observability.cpp
+@@ -868,7 +868,7 @@ int Observability::calculateHeli(int imethod, int &heliRise, int &heliSet)
+ 	double hourDiffHeliRise, hourDiffHeliSet;
+ 	bool success = false;
+ 
+-	for (int i=0; i<366; i++)
++	for (int i=0; ObservabilityEventDay::isDayWithinYear(i, nDays); ++i)
+ 	{
+ 		if (objectH0[i]>0.0 && sunSidT[0][i]>0.0 && sunSidT[1][i]>0.0)
+ 		{
+@@ -919,7 +919,7 @@ int Observability::calculateAcroCos(int &acroRise, int &acroSet,
+ 	double hourDiffAcroRise, hourDiffAcroSet, hourDiffCosRise, hourCosDiffSet;
+ 	bool success = false;
+ 
+-	for (int i=0; i<366; i++)
++	for (int i=0; ObservabilityEventDay::isDayWithinYear(i, nDays); ++i)
+ 	{
+ 		if (objectH0[i]>0.0 && sunSidT[2][i]>0.0 && sunSidT[3][i]>0.0)
+ 		{
+diff --git a/plugins/Observability/src/ObservabilityEventDay.hpp b/plugins/Observability/src/ObservabilityEventDay.hpp
+index 97933d6..b54da3f 100644
+--- a/plugins/Observability/src/ObservabilityEventDay.hpp
++++ b/plugins/Observability/src/ObservabilityEventDay.hpp
+@@ -9,6 +9,12 @@
+ namespace ObservabilityEventDay
+ {
+ constexpr double maximumDifferenceHours = 0.083;
++constexpr int maximumDaysInYear = 366;
++
++inline bool isDayWithinYear(int day, int daysInYear)
++{
++	return day >= 0 && day < daysInYear && day < maximumDaysInYear;
++}
+ 
+ inline int withinTolerance(int day, double differenceHours)
+ {
+diff --git a/plugins/Observability/src/test/testObservabilityEventDay.cpp b/plugins/Observability/src/test/testObservabilityEventDay.cpp
+index f9b3815..2366b6f 100644
+--- a/plugins/Observability/src/test/testObservabilityEventDay.cpp
++++ b/plugins/Observability/src/test/testObservabilityEventDay.cpp
+@@ -7,6 +7,13 @@ class TestObservabilityEventDay : public QObject
+ 	Q_OBJECT
+ 
+ private slots:
++	void excludesStaleLeapDayFromCommonYear()
++	{
++		QVERIFY(!ObservabilityEventDay::isDayWithinYear(365, 365));
++		QVERIFY(ObservabilityEventDay::isDayWithinYear(365, 366));
++		QVERIFY(!ObservabilityEventDay::isDayWithinYear(366, 366));
++	}
++
+ 	void acceptsFirstDayWhenWithinTolerance()
+ 	{
+ 		const int day = ObservabilityEventDay::withinTolerance(0, 0.083);

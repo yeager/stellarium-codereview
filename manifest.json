@@ -5658,6 +5658,18 @@
         "plugins/NebulaTextures/src/testPlateSolver.cpp"
       ],
       "sha256": "5a1c2fc4c94b152d616705022be6fd61175a813a55877aa585ec3ccda1d419a5"
+    },
+    {
+      "id": "0465",
+      "title": "Limit annual observability events to the current year",
+      "patch": "patches/0465-limit-observability-events-to-year.patch",
+      "report": "reports/0465-limit-observability-events-to-year.md",
+      "files": [
+        "plugins/Observability/src/Observability.cpp",
+        "plugins/Observability/src/ObservabilityEventDay.hpp",
+        "plugins/Observability/src/test/testObservabilityEventDay.cpp"
+      ],
+      "sha256": "4837d631bc8a831942d06e29e6d6f015c6c09b9d8fa13abb7b689d7e23a44b33"
     }
   ]
 }
