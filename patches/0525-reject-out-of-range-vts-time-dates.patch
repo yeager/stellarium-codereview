@@ -1,0 +1,59 @@
+diff --git a/plugins/Vts/src/VtsProtocol.hpp b/plugins/Vts/src/VtsProtocol.hpp
+--- a/plugins/Vts/src/VtsProtocol.hpp
++++ b/plugins/Vts/src/VtsProtocol.hpp
+@@ -16,4 +16,13 @@
+ #include <QString>
+ #include <QtGlobal>
+ 
++#include "core/JulianDayValidation.hpp"
++
++constexpr double VtsTimeEpochJulianDay = 2433282.5;
++
++inline bool isValidVtsTimeOffset(double offset)
++{
++	return isValidJulianDay(offset + VtsTimeEpochJulianDay);
++}
++
+ inline bool vtsTimeCommandHasArgument(const QList<QByteArray>& tokens)
+@@ -56,6 +67,8 @@ inline bool parseVtsTimeCommand(const QList<QByteArray>& tokens, VtsTimeCommand& command)
+ 	VtsTimeCommand parsed{};
+ 	if (!parseVtsFiniteNumber(tokens.at(1), parsed.timeOffset))
+ 		return false;
++	if (!isValidVtsTimeOffset(parsed.timeOffset))
++		return false;
+ 	parsed.hasTimeRate = tokens.size() > 2;
+ 	if (parsed.hasTimeRate && !parseVtsFiniteNumber(tokens.at(2), parsed.timeRate))
+ 		return false;
+diff --git a/plugins/Vts/src/Vts.cpp b/plugins/Vts/src/Vts.cpp
+--- a/plugins/Vts/src/Vts.cpp
++++ b/plugins/Vts/src/Vts.cpp
+@@ -116,10 +116,9 @@
+ 		if (!vtsTimeCommandHasArgument(token)) goto error;
+ 		if (token[1] == "TimeModeChanged")
+ 			return;
+-		const double JD1950 = 2433282.5;
+ 		VtsTimeCommand timeCommand{};
+ 		if (!parseVtsTimeCommand(token, timeCommand)) goto error;
+-		core->setJD(timeCommand.timeOffset + JD1950);
++		core->setJD(timeCommand.timeOffset + VtsTimeEpochJulianDay);
+ 		if (timeCommand.hasTimeRate)
+ 			core->setTimeRate(StelCore::JD_SECOND * timeCommand.timeRate);
+ 		return;
+diff --git a/src/tests/testVtsProtocol.cpp b/src/tests/testVtsProtocol.cpp
+--- a/src/tests/testVtsProtocol.cpp
++++ b/src/tests/testVtsProtocol.cpp
+@@ -46,4 +46,14 @@
+ 		for (const QByteArray token : {QByteArray("nan"), QByteArray("inf"), QByteArray("-inf"), QByteArray("invalid")})
+ 			QVERIFY(!parseVtsFiniteNumber(token, value));
+ 	}
++
++	void rejectsOutOfRangeDateWithoutChangingOutput()
++	{
++		VtsTimeCommand command{1.0, true, 2.0};
++		QVERIFY(!parseVtsTimeCommand({"TIME", "1e100", "3"}, command));
++		QCOMPARE(command.timeOffset, 1.0);
++		QVERIFY(command.hasTimeRate);
++		QCOMPARE(command.timeRate, 2.0);
++		QVERIFY(!isValidVtsTimeOffset(74769924.499989 - VtsTimeEpochJulianDay));
++	}
+ };

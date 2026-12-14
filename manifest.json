@@ -6392,6 +6392,18 @@
         "plugins/RemoteSync/src/SyncClientHandlers.cpp",
         "plugins/RemoteSync/src/test/testRemoteSyncTimeValidation.cpp"
       ]
+    },
+    {
+      "id": "0525",
+      "title": "Reject out-of-range VTS time dates",
+      "patch": "patches/0525-reject-out-of-range-vts-time-dates.patch",
+      "report": "reports/0525-reject-out-of-range-vts-time-dates.md",
+      "sha256": "fdb04e384e58d0d5869fddeb304144be2dc9c00aa0d9f2df57d736eb5b1a7c1d",
+      "files": [
+        "plugins/Vts/src/VtsProtocol.hpp",
+        "plugins/Vts/src/Vts.cpp",
+        "src/tests/testVtsProtocol.cpp"
+      ]
     }
   ]
 }

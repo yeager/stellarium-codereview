@@ -522,3 +522,4 @@ patches/0521-time-out-stalled-hips-source-catalogue-requests.patch
 patches/0522-reject-partial-remotesync-time-updates.patch
 patches/0523-time-out-stalled-hips-survey-resources.patch
 patches/0524-reject-invalid-remotesync-observer-transits.patch
+patches/0525-reject-out-of-range-vts-time-dates.patch
