@@ -524,3 +524,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0460 | Low | [Reject zero directions in the Mollweide projection](reports/0460-reject-zero-mollweide-directions.md) | [patch](patches/0460-reject-zero-mollweide-directions.patch) |
 | 0461 | Low | [Ignore duplicate satellite update sources](reports/0461-ignore-duplicate-satellite-update-sources.md) | [patch](patches/0461-ignore-duplicate-satellite-update-sources.patch) |
 | 0462 | Low | [Validate RemoteSync port values](reports/0462-validate-remote-sync-ports.md) | [patch](patches/0462-validate-remote-sync-ports.patch) |
+| 0463 | Medium | [Reject nonpositive MPCORB mean motion](reports/0463-reject-nonpositive-mpcorb-motion.md) | [patch](patches/0463-reject-nonpositive-mpcorb-motion.patch) |

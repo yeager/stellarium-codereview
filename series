@@ -460,3 +460,4 @@ patches/0459-parse-quoted-fields-in-satellite-csv.patch
 patches/0460-reject-zero-mollweide-directions.patch
 patches/0461-ignore-duplicate-satellite-update-sources.patch
 patches/0462-validate-remote-sync-ports.patch
+patches/0463-reject-nonpositive-mpcorb-motion.patch

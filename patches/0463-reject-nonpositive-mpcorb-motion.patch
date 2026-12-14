@@ -1,0 +1,74 @@
+diff --git a/plugins/SolarSystemEditor/src/MpcNumberValidation.hpp b/plugins/SolarSystemEditor/src/MpcNumberValidation.hpp
+index 282a93a..8a47638 100644
+--- a/plugins/SolarSystemEditor/src/MpcNumberValidation.hpp
++++ b/plugins/SolarSystemEditor/src/MpcNumberValidation.hpp
+@@ -19,4 +19,9 @@ inline bool parseFiniteMpcNumber(const QString &text, double &value)
+ 	return true;
+ }
+ 
++inline bool isValidMpcMeanDailyMotion(double motion)
++{
++	return std::isfinite(motion) && motion > 0.0;
++}
++
+ #endif // MPCNUMBERVALIDATION_HPP
+diff --git a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+index 9db7027..171a1b6 100644
+--- a/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/SolarSystemEditor.cpp
+@@ -1188,7 +1188,7 @@ SsoElements SolarSystemEditor::readMpcOneLineMinorPlanetElements(const QString &
+ 
+ 	column = oneLineElements.mid(80, 11).trimmed();
+ 	double meanDailyMotion = 0.0;
+-	if (!parseFiniteMpcNumber(column, meanDailyMotion))//degrees per day
++	if (!parseFiniteMpcNumber(column, meanDailyMotion) || !isValidMpcMeanDailyMotion(meanDailyMotion))//degrees per day
+ 		return SsoElements();
+ 	result.insert("orbit_MeanMotion", meanDailyMotion);
+ 
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+index f52d0e2..1a6dba1 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp
+@@ -211,6 +211,14 @@ void TestSolarSystemEditor::testMpcOrbitalNumbersMustBeFinite()
+ 	QVERIFY(!isMpcPlutinoSemiMajorAxis(-39.5));
+ }
+ 
++void TestSolarSystemEditor::testMpcMeanMotionMustBePositive()
++{
++	QVERIFY(isValidMpcMeanDailyMotion(0.9977217));
++	QVERIFY(!isValidMpcMeanDailyMotion(0.0));
++	QVERIFY(!isValidMpcMeanDailyMotion(-0.9977217));
++	QVERIFY(!isValidMpcMeanDailyMotion(std::numeric_limits<double>::infinity()));
++}
++
+ void TestSolarSystemEditor::testManualImportColorRejectsNonFiniteChannels()
+ {
+ 	QColor color("#12345678");
+diff --git a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+index f2cb151..778f8d3 100644
+--- a/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
++++ b/plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp
+@@ -40,6 +40,7 @@ private slots:
+ 	void testMpcQueryCountdownResets();
+ 	void testMpcPerihelionDateValidation();
+ 	void testMpcOrbitalNumbersMustBeFinite();
++	void testMpcMeanMotionMustBePositive();
+ 	void testMpcImportPreservesDigitsInNames();
+ 	void testMpcCometOrbitValidityCapsExtremePeriods();
+ 	void testManualImportColorRejectsNonFiniteChannels();
+diff --git a/src/core/modules/SolarSystem.cpp b/src/core/modules/SolarSystem.cpp
+index 834cf59..10e55b8 100644
+--- a/src/core/modules/SolarSystem.cpp
++++ b/src/core/modules/SolarSystem.cpp
+@@ -1120,6 +1120,11 @@ bool SolarSystem::loadPlanets(const QString& filePath)
+ 			} else {
+ 				meanMotion *= (M_PI/180.0);
+ 			}
++			if (!std::isfinite(meanMotion) || meanMotion <= 0.0) {
++				qWarning().noquote() << "ERROR: " << englishName
++						   << ": mean motion must be finite and positive. Skipping this object.";
++				continue;
++			}
+ 
+ 			const double ascending_node = pd.value(secname+"/orbit_AscendingNode", 0.0).toDouble()*(M_PI/180.0);
+ 			double arg_of_pericenter = pd.value(secname+"/orbit_ArgOfPericenter",-1e100).toDouble();

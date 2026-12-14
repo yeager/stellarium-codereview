@@ -5631,6 +5631,20 @@
         "plugins/RemoteSync/src/test/testRemoteSyncPort.cpp"
       ],
       "sha256": "46c6a9acb3a7a209cc10b9b4bab8a7efd7aeeebc1ef91a1640d43acdfe9a193d"
+    },
+    {
+      "id": "0463",
+      "title": "Reject nonpositive MPCORB mean motion",
+      "patch": "patches/0463-reject-nonpositive-mpcorb-motion.patch",
+      "report": "reports/0463-reject-nonpositive-mpcorb-motion.md",
+      "files": [
+        "plugins/SolarSystemEditor/src/MpcNumberValidation.hpp",
+        "plugins/SolarSystemEditor/src/SolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.cpp",
+        "plugins/SolarSystemEditor/src/test/testSolarSystemEditor.hpp",
+        "src/core/modules/SolarSystem.cpp"
+      ],
+      "sha256": "adf6c58d1ddc25aa711ba0f093f5ca0ae6d9496102ed4c65ea7b20767af8c431"
     }
   ]
 }
