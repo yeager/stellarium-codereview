@@ -560,3 +560,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0496 | Medium | [Parse unnamed two-line element sets](reports/0496-parse-unnamed-two-line-elements.md) | [patch](patches/0496-parse-unnamed-two-line-elements.patch) |
 | 0497 | Medium | [Handle Oculus initialization failures](reports/0497-handle-oculus-initialization-failures.md) | [patch](patches/0497-handle-oculus-initialization-failures.patch) |
 | 0498 | Low | [Prioritize exact object search matches](reports/0498-prioritize-exact-object-search-matches.md) | [patch](patches/0498-prioritize-exact-object-search-matches.patch) |
+| 0499 | Low | [Time out stalled MPC imports](reports/0499-time-out-stalled-mpc-imports.md) | [patch](patches/0499-time-out-stalled-mpc-imports.patch) |

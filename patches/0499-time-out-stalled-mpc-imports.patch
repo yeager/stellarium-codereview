@@ -1,0 +1,112 @@
+--- a/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
++++ b/plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp
+@@ -21,6 +21,7 @@
+ #include "SolarSystemEditor.hpp"
+ 
+ #include "MpcImportWindow.hpp"
++#include "MpcImportDownloadTimeout.hpp"
+ #include "MpcQueryRedirect.hpp"
+ #include "MpcQueryCountdown.hpp"
+ #include "ui_mpcImportWindow.h"
+@@ -610,6 +611,7 @@
+ 	request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, true);
+ #endif
+ 	downloadReply = networkManager->get(request);
++	MpcImportDownloadTimeout::attach(downloadReply);
+ 	connect(downloadReply, &QNetworkReply::downloadProgress, this, &MpcImportWindow::updateDownloadProgress);
+ }
+ 
+--- /dev/null
++++ b/plugins/SolarSystemEditor/src/gui/MpcImportDownloadTimeout.hpp
+@@ -0,0 +1,34 @@
++/*
++ * Stellarium
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef MPCIMPORTDOWNLOADTIMEOUT_HPP
++#define MPCIMPORTDOWNLOADTIMEOUT_HPP
++
++#include <QNetworkReply>
++#include <QTimer>
++
++namespace MpcImportDownloadTimeout
++{
++constexpr int TimeoutMs = 30000;
++
++inline QTimer* attach(QNetworkReply* reply, int timeoutMs = TimeoutMs)
++{
++	auto* timer = new QTimer(reply);
++	timer->setSingleShot(true);
++	timer->setInterval(timeoutMs);
++	QObject::connect(reply, &QNetworkReply::downloadProgress, timer,
++	                 [timer](qint64, qint64) { timer->start(); });
++	QObject::connect(reply, &QNetworkReply::finished, timer, &QTimer::stop);
++	QObject::connect(timer, &QTimer::timeout, reply, &QNetworkReply::abort);
++	timer->start();
++	return timer;
++}
++}
++
++#endif // MPCIMPORTDOWNLOADTIMEOUT_HPP
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1725,6 +1725,12 @@
+      ADD_TEST(testOculusResourceState testOculusResourceState)
+      SET_TARGET_PROPERTIES(testOculusResourceState PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testMpcImportDownloadTimeout tests/testMpcImportDownloadTimeout.cpp)
++     TARGET_LINK_LIBRARIES(testMpcImportDownloadTimeout ${TESTS_LIBRARIES} Qt${QT_VERSION_MAJOR}::Network)
++     ADD_DEPENDENCIES(buildTests testMpcImportDownloadTimeout)
++     ADD_TEST(testMpcImportDownloadTimeout testMpcImportDownloadTimeout)
++     SET_TARGET_PROPERTIES(testMpcImportDownloadTimeout PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testPrecession_SRCS
+           tests/testPrecession.hpp
+           tests/testPrecession.cpp
+--- /dev/null
++++ b/src/tests/testMpcImportDownloadTimeout.cpp
+@@ -0,0 +1,39 @@
++#include <QNetworkAccessManager>
++#include <QNetworkReply>
++#include <QSignalSpy>
++#include <QTcpServer>
++#include <QTcpSocket>
++#include <QTest>
++
++#include "../../plugins/SolarSystemEditor/src/gui/MpcImportDownloadTimeout.hpp"
++
++class TestMpcImportDownloadTimeout : public QObject
++{
++	Q_OBJECT
++private slots:
++	void abortsAReplyThatStopsMakingProgress()
++	{
++		QTcpServer server;
++		QVERIFY(server.listen(QHostAddress::LocalHost));
++		connect(&server, &QTcpServer::newConnection, &server, [&server]() {
++			while (server.hasPendingConnections())
++			{
++				QTcpSocket* socket = server.nextPendingConnection();
++				connect(socket, &QTcpSocket::readyRead, socket, [socket]() { socket->readAll(); });
++			}
++		});
++
++		QNetworkAccessManager manager;
++		QNetworkReply* reply = manager.get(QNetworkRequest(
++			QUrl(QStringLiteral("http://127.0.0.1:%1/stall").arg(server.serverPort()))));
++		MpcImportDownloadTimeout::attach(reply, 50);
++		QSignalSpy finished(reply, &QNetworkReply::finished);
++
++		QVERIFY(finished.wait(1000));
++		QCOMPARE(reply->error(), QNetworkReply::OperationCanceledError);
++		reply->deleteLater();
++	}
++};
++
++QTEST_GUILESS_MAIN(TestMpcImportDownloadTimeout)
++#include "testMpcImportDownloadTimeout.moc"

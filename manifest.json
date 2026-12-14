@@ -6088,6 +6088,19 @@
         "src/tests/testObjectSearchLimit.cpp"
       ],
       "sha256": "193c346a0e199b435f477434845e43869931470e93726039cb015a0cfd7af1a2"
+    },
+    {
+      "id": "0499",
+      "title": "Time out stalled MPC imports",
+      "patch": "patches/0499-time-out-stalled-mpc-imports.patch",
+      "report": "reports/0499-time-out-stalled-mpc-imports.md",
+      "files": [
+        "plugins/SolarSystemEditor/src/gui/MpcImportWindow.cpp",
+        "plugins/SolarSystemEditor/src/gui/MpcImportDownloadTimeout.hpp",
+        "src/CMakeLists.txt",
+        "src/tests/testMpcImportDownloadTimeout.cpp"
+      ],
+      "sha256": "83a276616d8ab670b04cbad3cd81c3182639525be06078b460ec4aa9f9f7f1b9"
     }
   ]
 }
