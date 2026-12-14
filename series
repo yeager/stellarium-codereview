@@ -492,3 +492,4 @@ patches/0491-preserve-remotesync-observer-transit.patch
 patches/0492-restart-remotesync-transit-on-target-change.patch
 patches/0493-retarget-screen-image-scale-animations.patch
 patches/0494-validate-landscape-counts-before-narrowing.patch
+patches/0495-guard-oculus-resource-cleanup.patch

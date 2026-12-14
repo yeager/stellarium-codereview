@@ -1,0 +1,125 @@
+diff --git a/plugins/Oculus/src/OculusResourceState.hpp b/plugins/Oculus/src/OculusResourceState.hpp
+new file mode 100644
+index 0000000..9490484
+--- /dev/null
++++ b/plugins/Oculus/src/OculusResourceState.hpp
+@@ -0,0 +1,19 @@
++/*
++ * Stellarium
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef OCULUSRESOURCESTATE_HPP
++#define OCULUSRESOURCESTATE_HPP
++
++template<typename Handle>
++constexpr bool isOculusResourceInitialized(Handle handle) noexcept
++{
++	return handle != Handle{};
++}
++
++#endif // OCULUSRESOURCESTATE_HPP
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 02f78b3..975fb1d 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1726,6 +1726,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testScreenImageScale testScreenImageScale)
+      SET_TARGET_PROPERTIES(testScreenImageScale PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testOculusResourceState tests/testOculusResourceState.cpp)
++     TARGET_LINK_LIBRARIES(testOculusResourceState ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testOculusResourceState)
++     ADD_TEST(testOculusResourceState testOculusResourceState)
++     SET_TARGET_PROPERTIES(testOculusResourceState PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testPrecession_SRCS
+           tests/testPrecession.hpp
+           tests/testPrecession.cpp
+diff --git a/src/tests/testOculusResourceState.cpp b/src/tests/testOculusResourceState.cpp
+new file mode 100644
+index 0000000..956c491
+--- /dev/null
++++ b/src/tests/testOculusResourceState.cpp
+@@ -0,0 +1,24 @@
++#include <QtTest>
++
++#include "../../plugins/Oculus/src/OculusResourceState.hpp"
++
++class TestOculusResourceState : public QObject
++{
++	Q_OBJECT
++private slots:
++	void rejectsUninitializedHandles()
++	{
++		QVERIFY(!isOculusResourceInitialized(nullptr));
++		QVERIFY(!isOculusResourceInitialized(0u));
++	}
++
++	void acceptsInitializedHandles()
++	{
++		int resource = 0;
++		QVERIFY(isOculusResourceInitialized(&resource));
++		QVERIFY(isOculusResourceInitialized(1u));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestOculusResourceState)
++#include "testOculusResourceState.moc"
+--- a/plugins/Oculus/src/Oculus.cpp
++++ b/plugins/Oculus/src/Oculus.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "Oculus.hpp"
++#include "OculusResourceState.hpp"
+ #include "StelActionMgr.hpp"
+ #include "StelApp.hpp"
+ #include "StelTranslator.hpp"
+@@ -267,10 +268,24 @@
+ 	if (!session) return;
+ 	for (int i = 0; i < 2; i++)
+ 	{
+-		ovr_DestroyTextureSwapChain(session, chains[i]);
+-		// XXX: delete fbos!
++		if (isOculusResourceInitialized(chains[i]))
++		{
++			ovr_DestroyTextureSwapChain(session, chains[i]);
++			chains[i] = nullptr;
++		}
++		if (isOculusResourceInitialized(fbos[i]))
++		{
++			glDeleteFramebuffers(1, &fbos[i]);
++			fbos[i] = 0;
++		}
++		if (isOculusResourceInitialized(depthBuffers[i]))
++		{
++			glDeleteRenderbuffers(1, &depthBuffers[i]);
++			depthBuffers[i] = 0;
++		}
+ 	}
+ 	ovr_Destroy(session);
++	session = nullptr;
+ 	ovr_Shutdown();
+ }
+ 
+--- a/plugins/Oculus/src/Oculus.hpp
++++ b/plugins/Oculus/src/Oculus.hpp
+@@ -59,10 +59,10 @@
+ private:
+ 	ovrSession session = NULL;
+ 	ovrGraphicsLuid luid;
+-	ovrTextureSwapChain chains[2];
++	ovrTextureSwapChain chains[2] = {};
+ 	ovrLayerEyeFov layer;
+-	GLuint fbos[2];
+-	GLuint depthBuffers[2];
++	GLuint fbos[2] = {};
++	GLuint depthBuffers[2] = {};
+ 	void render();
+ 	void drawEye(int eye, GLuint texid, int width, int height, const ovrFovPort &fov);
+ };

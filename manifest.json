@@ -6038,6 +6038,20 @@
         "src/tests/testLandscapeOldStyle.cpp"
       ],
       "sha256": "797905024638bb8d3b1dcd11c24c136c40ab74033ac8b77316e9affa4a2f685d"
+    },
+    {
+      "id": "0495",
+      "title": "Guard Oculus resource cleanup",
+      "patch": "patches/0495-guard-oculus-resource-cleanup.patch",
+      "report": "reports/0495-guard-oculus-resource-cleanup.md",
+      "files": [
+        "plugins/Oculus/src/Oculus.cpp",
+        "plugins/Oculus/src/Oculus.hpp",
+        "plugins/Oculus/src/OculusResourceState.hpp",
+        "src/CMakeLists.txt",
+        "src/tests/testOculusResourceState.cpp"
+      ],
+      "sha256": "15a30cd6154839841f1f8c1a792f899b5061f3517df512057e8b9adaef35bd55"
     }
   ]
 }
