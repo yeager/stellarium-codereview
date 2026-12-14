@@ -1203,3 +1203,10 @@ For TLE line ID validation, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testSatellites
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/Satellites/src/test/testSatellites" testMismatchedTleIdsRejected
 ```
+
+For the spherical mirror image distance fallback, build and run:
+
+```sh
+cmake --build "$STELLARIUM_BUILD_DIR" --target testSphericMirrorCalculator
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testSphericMirrorCalculator"
+```

@@ -621,3 +621,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0557 | Medium | [Reject mismatched TLE satellite IDs](reports/0557-reject-mismatched-tle-satellite-ids.md) | [patch](patches/0557-reject-mismatched-tle-satellite-ids.patch) |
 | 0558 | Medium | [Avoid duplicate Time Navigator button registration](reports/0558-avoid-duplicate-time-navigator-button-registration.md) | [patch](patches/0558-avoid-duplicate-time-navigator-button-registration.patch) |
 | 0559 | Low | [Reapply toolbar visibility after restoring defaults](reports/0559-reapply-toolbar-visibility-after-restore.md) | [patch](patches/0559-reapply-toolbar-visibility-after-restore.patch) |
+| 0560 | Low | [Fall back for invalid spherical mirror image distance](reports/0560-fallback-for-invalid-spheric-mirror-image-distance.md) | [patch](patches/0560-fallback-for-invalid-spheric-mirror-image-distance.patch) |

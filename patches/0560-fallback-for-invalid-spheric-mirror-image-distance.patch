@@ -1,0 +1,61 @@
+--- a/src/core/SphericMirrorCalculator.cpp
++++ b/src/core/SphericMirrorCalculator.cpp
+@@ -57,6 +57,13 @@
+ 		qDebug() << "      In order to keep your setup unchanged, please use spheric_mirror:image_distance_div_height = "
+ 				<< image_distance_div_height << " instead";
+ 	}
++	else
++	{
++		const float configuredImageDistance = image_distance_div_height;
++		image_distance_div_height = positiveFiniteOr(configuredImageDistance, defaultImageDistance);
++		if (image_distance_div_height != configuredImageDistance)
++			qWarning() << "Invalid spheric mirror image distance; using a fallback value.";
++	}
+ 	horzZoomFactor = conf.value("spheric_mirror/flip_horz",true).toBool() ? (-image_distance_div_height) : image_distance_div_height;
+ 	vertZoomFactor = conf.value("spheric_mirror/flip_vert",false).toBool() ? (-image_distance_div_height) : image_distance_div_height;
+ 
+--- a/src/tests/testSphericMirrorCalculator.cpp
++++ b/src/tests/testSphericMirrorCalculator.cpp
+@@ -11,6 +11,7 @@
+ #include <QtTest>
+ 
+ #include <cmath>
++#include <limits>
+ 
+ class TestSphericMirrorCalculator : public QObject
+ {
+@@ -28,6 +29,34 @@
+ 		settings.setValue("spheric_mirror/flip_horz", false);
+ 		settings.setValue("spheric_mirror/flip_vert", false);
+ 		settings.setValue("spheric_mirror/projector_delta", 0.0);
++
++		const SphericMirrorCalculator calculator(settings);
++		Vec3f position;
++		QVERIFY(calculator.retransform(0.0f, 0.0f, position));
++		for (int i = 0; i < 3; ++i)
++			QVERIFY(std::isfinite(position[i]));
++	}
++
++	void invalidImageDistanceUsesFiniteFallback_data()
++	{
++		QTest::addColumn<float>("imageDistance");
++		QTest::newRow("zero") << 0.0f;
++		QTest::newRow("negative") << -1.0f;
++		QTest::newRow("nan") << std::numeric_limits<float>::quiet_NaN();
++		QTest::newRow("positive infinity") << std::numeric_limits<float>::infinity();
++		QTest::newRow("negative infinity") << -std::numeric_limits<float>::infinity();
++	}
++
++	void invalidImageDistanceUsesFiniteFallback()
++	{
++		QFETCH(float, imageDistance);
++		QTemporaryDir directory;
++		QVERIFY(directory.isValid());
++		QSettings settings(directory.filePath("mirror.ini"), QSettings::IniFormat);
++		settings.setValue("spheric_mirror/image_distance_div_height", imageDistance);
++		settings.setValue("spheric_mirror/flip_horz", false);
++		settings.setValue("spheric_mirror/flip_vert", false);
++		settings.setValue("spheric_mirror/projector_delta", 0.0);
+ 
+ 		const SphericMirrorCalculator calculator(settings);
+ 		Vec3f position;

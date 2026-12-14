@@ -6801,6 +6801,17 @@
         "plugins/Quasars/src/Quasars.cpp",
         "plugins/Exoplanets/src/Exoplanets.cpp"
       ]
+    },
+    {
+      "id": "0560",
+      "title": "Fall back for invalid spherical mirror image distance",
+      "patch": "patches/0560-fallback-for-invalid-spheric-mirror-image-distance.patch",
+      "report": "reports/0560-fallback-for-invalid-spheric-mirror-image-distance.md",
+      "sha256": "50be196f2277ef6b0798b677fd365a0efaa8f9f7870a3c87d28760556eda505b",
+      "files": [
+        "src/core/SphericMirrorCalculator.cpp",
+        "src/tests/testSphericMirrorCalculator.cpp"
+      ]
     }
   ]
 }
