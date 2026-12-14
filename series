@@ -470,3 +470,4 @@ patches/0469-sanitize-spheric-mirror-viewport-settings.patch
 patches/0470-validate-vts-server-port.patch
 patches/0471-sanitize-viewport-offsets.patch
 patches/0472-validate-astronomical-effect-factors.patch
+patches/0473-reject-nonfinite-fov-inputs.patch

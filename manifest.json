@@ -5755,6 +5755,20 @@
         "src/tests/testAstroEffectFactors.cpp"
       ],
       "sha256": "1e0f01d1ab1309b6e46d2cb4f494d8683d9ef47af865a51b7aa3173cb05d326d"
+    },
+    {
+      "id": "0473",
+      "title": "Reject non-finite FOV inputs",
+      "patch": "patches/0473-reject-nonfinite-fov-inputs.patch",
+      "report": "reports/0473-reject-nonfinite-fov-inputs.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/MovementFovSettings.hpp",
+        "src/core/StelMovementMgr.cpp",
+        "src/core/StelMovementMgr.hpp",
+        "src/tests/testMovementFovInput.cpp"
+      ],
+      "sha256": "1d2a7c3b400bec3697d37be712cb64cf5c2f828f10c4e7ad6e7972f7674880f0"
     }
   ]
 }

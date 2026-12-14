@@ -1,0 +1,137 @@
+From dd78e02c0b4b8a555d2a74732dce9cd61cb2748d Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Mon, 14 Dec 2026 04:08:29 +0100
+Subject: [PATCH] Patch 0473: reject non-finite FOV inputs
+
+---
+ src/CMakeLists.txt                 |  7 +++++++
+ src/core/MovementFovSettings.hpp   |  5 +++++
+ src/core/StelMovementMgr.cpp       |  6 ++++++
+ src/core/StelMovementMgr.hpp       |  3 +++
+ src/tests/testMovementFovInput.cpp | 28 ++++++++++++++++++++++++++++
+ 5 files changed, 49 insertions(+)
+ create mode 100644 src/tests/testMovementFovInput.cpp
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 0bf729f..d491607 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1315,6 +1315,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testAstroEffectFactors testAstroEffectFactors)
+      SET_TARGET_PROPERTIES(testAstroEffectFactors PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testMovementFovInput tests/testMovementFovInput.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testMovementFovInput PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testMovementFovInput Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testMovementFovInput)
++     ADD_TEST(testMovementFovInput testMovementFovInput)
++     SET_TARGET_PROPERTIES(testMovementFovInput PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testViewportOffset tests/testViewportOffset.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testViewportOffset PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
+      TARGET_LINK_LIBRARIES(testViewportOffset Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+diff --git a/src/core/MovementFovSettings.hpp b/src/core/MovementFovSettings.hpp
+index 32d9c06..348bb26 100644
+--- a/src/core/MovementFovSettings.hpp
++++ b/src/core/MovementFovSettings.hpp
+@@ -11,6 +11,11 @@ struct MovementFovSettings
+ 	double initial;
+ };
+ 
++inline bool isFiniteMovementFovInput(double value)
++{
++	return std::isfinite(value);
++}
++
+ //! Replace invalid saved FOV limits and keep the initial FOV inside them.
+ inline MovementFovSettings validatedMovementFovSettings(double minimum, double maximum, double initial)
+ {
+diff --git a/src/core/StelMovementMgr.cpp b/src/core/StelMovementMgr.cpp
+index f482c2f..73b14a1 100644
+--- a/src/core/StelMovementMgr.cpp
++++ b/src/core/StelMovementMgr.cpp
+@@ -1790,6 +1790,8 @@ void StelMovementMgr::updateAutoZoom(double deltaTime)
+ // Zoom to the given field of view
+ void StelMovementMgr::zoomTo(double aim_fov, float zoomDuration)
+ {
++	if (!isFiniteMovementFovInput(aim_fov))
++		return;
+ 	zoomDuration = scaleMovementDuration(zoomDuration, movementsSpeedFactor);
+ 	zoomMove.setTarget(currentFov, aim_fov, zoomDuration);
+ 	flagAutoZoom = true;
+@@ -1811,6 +1813,8 @@ double StelMovementMgr::getAimFov(void) const
+ // We clamp this to the user-set user_maxFov (e.g. for planetarium: 180°; GH #1836)
+ void StelMovementMgr::setMaxFov(double max)
+ {
++	if (!isFiniteMovementFovInput(max))
++		return;
+ 	maxFov = qMin(max, userMaxFov);
+ 	if (currentFov > maxFov)
+ 	{
+@@ -1820,6 +1824,8 @@ void StelMovementMgr::setMaxFov(double max)
+ 
+ void StelMovementMgr::setUserMaxFov(double max)
+ {
++	if (!isFiniteMovementFovInput(max))
++		return;
+ 	userMaxFov = qMin(360., max);
+ 	if (maxFov>userMaxFov)
+ 		setMaxFov(userMaxFov);
+diff --git a/src/core/StelMovementMgr.hpp b/src/core/StelMovementMgr.hpp
+index 254c344..9dc9fa0 100644
+--- a/src/core/StelMovementMgr.hpp
++++ b/src/core/StelMovementMgr.hpp
+@@ -25,6 +25,7 @@
+ #include "StelObjectType.hpp"
+ #include "VecMath.hpp"
+ #include "StelCore.hpp"
++#include "MovementFovSettings.hpp"
+ #include <QTimeLine>
+ #include <QTimer>
+ #include <QCursor>
+@@ -465,6 +466,8 @@ public slots:
+ 
+ 	void setFov(double f)
+ 	{
++		if (!isFiniteMovementFovInput(f))
++			return;
+ 		if (core->getCurrentProjectionType()==StelCore::ProjectionCylinderFill)
+ 			currentFov=180.0;
+ 		else
+diff --git a/src/tests/testMovementFovInput.cpp b/src/tests/testMovementFovInput.cpp
+new file mode 100644
+index 0000000..3fad4b0
+--- /dev/null
++++ b/src/tests/testMovementFovInput.cpp
+@@ -0,0 +1,28 @@
++#include <QtTest>
++#include <limits>
++
++#include "MovementFovSettings.hpp"
++
++class TestMovementFovInput : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsFiniteFovInputs()
++	{
++		QVERIFY(isFiniteMovementFovInput(0.0));
++		QVERIFY(isFiniteMovementFovInput(360.0));
++	}
++
++	void rejectsNonFiniteFovInputs()
++	{
++		const double nan = std::numeric_limits<double>::quiet_NaN();
++		const double infinity = std::numeric_limits<double>::infinity();
++		QVERIFY(!isFiniteMovementFovInput(nan));
++		QVERIFY(!isFiniteMovementFovInput(infinity));
++		QVERIFY(!isFiniteMovementFovInput(-infinity));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestMovementFovInput)
++#include "testMovementFovInput.moc"
+-- 
+2.55.0
+
