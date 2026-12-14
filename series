@@ -511,3 +511,4 @@ patches/0510-reject-stale-aircraft-replies.patch
 patches/0511-hide-unknown-wds-position-angle.patch
 patches/0512-preserve-wut-category-after-retranslation.patch
 patches/0513-reapply-sky-culture-filter-after-list-rebuild.patch
+patches/0514-reject-invalid-sky-image-polygons.patch

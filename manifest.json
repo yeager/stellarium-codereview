@@ -6271,6 +6271,18 @@
       "files": [
         "src/gui/ViewDialog.cpp"
       ]
+    },
+    {
+      "id": "0514",
+      "title": "Reject invalid sky image polygons",
+      "patch": "patches/0514-reject-invalid-sky-image-polygons.patch",
+      "report": "reports/0514-reject-invalid-sky-image-polygons.md",
+      "sha256": "7c3a31a97ea4dd9200c731490db0fdf69deb58cee0cabbffb1d38a5caa3b949d",
+      "files": [
+        "src/core/StelSkyImageTile.cpp",
+        "src/tests/testStelSkyImageTile.cpp",
+        "src/tests/testStelSkyImageTile.hpp"
+      ]
     }
   ]
 }

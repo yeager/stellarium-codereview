@@ -1,0 +1,52 @@
+diff --git a/src/core/StelSkyImageTile.cpp b/src/core/StelSkyImageTile.cpp
+index ce5a7f5..bcd6f1a 100644
+--- a/src/core/StelSkyImageTile.cpp
++++ b/src/core/StelSkyImageTile.cpp
+@@ -529,6 +529,8 @@ void StelSkyImageTile::loadFromQVariantMap(const QVariantMap& map)
+ 			StelUtils::spheToRect(ra*M_PI_180f, dec*M_PI_180f, v);
+ 			vertices.append(v);
+ 		}
++		if (!SphericalConvexPolygon::checkValidContour(vertices))
++			throw std::runtime_error("sky polygon vertices must form a valid convex contour");
+ 
+ 		if (!texCoordList.isEmpty())
+ 		{
+diff --git a/src/tests/testStelSkyImageTile.cpp b/src/tests/testStelSkyImageTile.cpp
+index 5e30947..367fef7 100644
+--- a/src/tests/testStelSkyImageTile.cpp
++++ b/src/tests/testStelSkyImageTile.cpp
+@@ -170,6 +170,22 @@ void TestStelSkyImageTile::malformedWorldCoordinatesAreRejected()
+ 	}
+ }
+ 
++void TestStelSkyImageTile::nonConvexWorldPolygonsAreRejected()
++{
++	const QVariantList polygon{
++		QVariantList{350.0, -10.0}, QVariantList{10.0, 10.0},
++		QVariantList{10.0, -10.0}, QVariantList{350.0, 10.0}};
++	const QVariantList texturePolygon{
++		QVariantList{0.0, 0.0}, QVariantList{1.0, 0.0},
++		QVariantList{1.0, 1.0}, QVariantList{0.0, 1.0}};
++
++	StelSkyImageTile untexturedTile;
++	QVERIFY_EXCEPTION_THROWN(untexturedTile.loadFromQVariantMap({{"minResolution", 1.0}, {"worldCoords", QVariantList{polygon}}}), std::runtime_error);
++
++	StelSkyImageTile texturedTile;
++	QVERIFY_EXCEPTION_THROWN(texturedTile.loadFromQVariantMap({{"minResolution", 1.0}, {"worldCoords", QVariantList{polygon}}, {"textureCoords", QVariantList{texturePolygon}}}), std::runtime_error);
++}
++
+ void TestStelSkyImageTile::nonFiniteMinResolutionIsRejected()
+ {
+ 	for (const QVariant& value : {QVariant("nan"), QVariant("inf"), QVariant("-inf")})
+diff --git a/src/tests/testStelSkyImageTile.hpp b/src/tests/testStelSkyImageTile.hpp
+index 78e1cef..159c1cf 100644
+--- a/src/tests/testStelSkyImageTile.hpp
++++ b/src/tests/testStelSkyImageTile.hpp
+@@ -37,6 +37,7 @@ private slots:
+ 	void tilesDrawnByThePainterAreKept();
+ 	void centerTileSurvivesWideFisheye();
+ 	void malformedWorldCoordinatesAreRejected();
++	void nonConvexWorldPolygonsAreRejected();
+ 	void nonFiniteMinResolutionIsRejected();
+ 	void invalidBirthJulianDateIsRejected();
+ 	void malformedTextureCoordinatesAreRejected();
