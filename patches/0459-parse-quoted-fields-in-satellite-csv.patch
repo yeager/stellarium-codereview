@@ -1,0 +1,120 @@
+diff --git a/plugins/Satellites/src/Satellites.cpp b/plugins/Satellites/src/Satellites.cpp
+index 9a94330..969c1b8 100644
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -3321,11 +3321,70 @@ bool Satellites::parseCsvFile(QFile& openFile, const QStringList& headerEntries,
+ 		return false;
+ 	}
+ 
+-	bool parsedElements = false;
+-	bool malformedRows = false;
++	QStringList csvLines;
+ 	while (!openFile.atEnd())
++		csvLines.append(QString::fromUtf8(openFile.readLine()));
++
++	QStringList lineEntries;
++	QString field;
++	bool quoted = false;
++	bool malformedCsv = false;
++	QList<QStringList> rows;
++	const auto finishRecord = [&rows, &lineEntries, &field]()
++	{
++		lineEntries.append(field);
++		rows.append(lineEntries);
++		lineEntries.clear();
++		field.clear();
++	};
++	for (const QString& line : std::as_const(csvLines))
++	{
++		for (qsizetype i = 0; i < line.size(); ++i)
++		{
++			const QChar ch = line.at(i);
++			if (quoted)
++			{
++				if (ch == QLatin1Char('"'))
++				{
++					if (i + 1 < line.size() && line.at(i + 1) == QLatin1Char('"'))
++					{
++						field += ch;
++						++i;
++					}
++					else
++						quoted = false;
++				}
++				else if (ch == QLatin1Char('\n'))
++					field += ch;
++				else if (ch != QLatin1Char('\r'))
++					field += ch;
++				continue;
++			}
++			if (ch == QLatin1Char(','))
++			{
++				lineEntries.append(field);
++				field.clear();
++			}
++			else if (ch == QLatin1Char('\r') || ch == QLatin1Char('\n'))
++			{
++				if (!field.isEmpty() || !lineEntries.isEmpty())
++					finishRecord();
++			}
++			else if (ch == QLatin1Char('"') && field.isEmpty())
++				quoted = true;
++			else
++				field += ch;
++		}
++	}
++	if (quoted)
++		malformedCsv = true;
++	else if (!field.isEmpty() || !lineEntries.isEmpty())
++		finishRecord();
++
++	bool parsedElements = false;
++	bool malformedRows = malformedCsv;
++	for (const QStringList& lineEntries : std::as_const(rows))
+ 	{
+-		const auto lineEntries = QString(openFile.readLine()).trimmed().split(QLatin1Char(','));
+ 		const auto warnAboutLine = [&warn, &lineEntries](const QString& what, const QString& why)
+ 		{
+ 			warn(what, why, lineEntries);
+diff --git a/plugins/Satellites/src/test/testSatellites.cpp b/plugins/Satellites/src/test/testSatellites.cpp
+index 4756378..83bbf4f 100644
+--- a/plugins/Satellites/src/test/testSatellites.cpp
++++ b/plugins/Satellites/src/test/testSatellites.cpp
+@@ -292,6 +292,25 @@ void TestSatellites::testParseDataFileResult()
+     QVERIFY(elements.value(existing.id).addThis);
+ }
+ 
++void TestSatellites::testParseCsvQuotedCommaInObjectName()
++{
++    const QByteArray contents =
++        "OBJECT_NAME,OBJECT_ID,EPOCH,MEAN_MOTION,ECCENTRICITY,INCLINATION,RA_OF_ASC_NODE,"
++        "ARG_OF_PERICENTER,MEAN_ANOMALY,EPHEMERIS_TYPE,CLASSIFICATION_TYPE,NORAD_CAT_ID,"
++        "ELEMENT_SET_NO,REV_AT_EPOCH,BSTAR,MEAN_MOTION_DOT,MEAN_MOTION_DDOT\n"
++        "\"SATELLITE,\nALPHA\",1974-089A,2026-01-01T00:00:00.000000,12.53641440,0.0012122,"
++        "101.7770,337.7317,318.4445,104.4962,0,U,7539,999,6562,0,0,0\n";
++    QTemporaryFile file;
++    QVERIFY(file.open());
++    QCOMPARE(file.write(contents), qint64(contents.size()));
++    QVERIFY(file.seek(0));
++
++    TleDataHash elements;
++    QVERIFY(Satellites::parseDataFile(file, elements));
++    QCOMPARE(elements.size(), 1);
++    QCOMPARE(elements.value(QStringLiteral("7539")).name, QStringLiteral("SATELLITE,\nALPHA"));
++}
++
+ void TestSatellites::testGuessGroupsForIncompleteIridiumName()
+ {
+     TleData data{};
+diff --git a/plugins/Satellites/src/test/testSatellites.hpp b/plugins/Satellites/src/test/testSatellites.hpp
+index 4a18b13..4b6dc0d 100644
+--- a/plugins/Satellites/src/test/testSatellites.hpp
++++ b/plugins/Satellites/src/test/testSatellites.hpp
+@@ -34,6 +34,7 @@ private slots:
+     void testSatZero();
+     void testParseDataFileResult_data();
+     void testParseDataFileResult();
++    void testParseCsvQuotedCommaInObjectName();
+     void testGuessGroupsForIncompleteIridiumName();
+     void testParseHintColor();
+     void testParseExtraDataLine();

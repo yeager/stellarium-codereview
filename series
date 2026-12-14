@@ -456,3 +456,4 @@ patches/0455-fix-observer-antimeridian-interpolation.patch
 patches/0456-fix-aavso-query-validation-state.patch
 patches/0457-abort-hips-allsky-replies-on-removal.patch
 patches/0458-clear-failed-scenery3d-load-state.patch
+patches/0459-parse-quoted-fields-in-satellite-csv.patch

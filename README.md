@@ -520,3 +520,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0456 | Low | [Report invalid AAVSO query selections](reports/0456-fix-aavso-query-validation-state.md) | [patch](patches/0456-fix-aavso-query-validation-state.patch) |
 | 0457 | Medium | [Abort HiPS allsky replies on survey removal](reports/0457-abort-hips-allsky-replies-on-removal.md) | [patch](patches/0457-abort-hips-allsky-replies-on-removal.patch) |
 | 0458 | Medium | [Clear failed Scenery3d loading state](reports/0458-clear-failed-scenery3d-load-state.md) | [patch](patches/0458-clear-failed-scenery3d-load-state.patch) |
+| 0459 | Medium | [Parse quoted fields in satellite CSV files](reports/0459-parse-quoted-fields-in-satellite-csv.md) | [patch](patches/0459-parse-quoted-fields-in-satellite-csv.patch) |

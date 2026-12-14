@@ -5583,6 +5583,18 @@
         "src/tests/testSceneLoadState.cpp"
       ],
       "sha256": "33bc4fbc18a1db5f213ed4dbd1446df1dfbb43e2080650fc0f14e2f37879194d"
+    },
+    {
+      "id": "0459",
+      "title": "Parse quoted fields in satellite CSV files",
+      "patch": "patches/0459-parse-quoted-fields-in-satellite-csv.patch",
+      "report": "reports/0459-parse-quoted-fields-in-satellite-csv.md",
+      "files": [
+        "plugins/Satellites/src/Satellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.cpp",
+        "plugins/Satellites/src/test/testSatellites.hpp"
+      ],
+      "sha256": "511043ee59bf631e1319e015cf17ddd7d4c332cabcf63fdd644d54e93b4cedb1"
     }
   ]
 }
