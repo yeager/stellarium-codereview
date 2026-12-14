@@ -550,3 +550,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0486 | Low | [Time out remote JSON descriptors](reports/0486-time-out-remote-json-descriptors.md) | [patch](patches/0486-time-out-remote-json-descriptors.patch) |
 | 0487 | Low | [Validate viewport geometry settings](reports/0487-validate-viewport-geometry-settings.md) | [patch](patches/0487-validate-viewport-geometry-settings.patch) |
 | 0488 | Low | [Keep the mirror mesh valid at narrow widths](reports/0488-keep-mirror-mesh-valid-at-narrow-widths.md) | [patch](patches/0488-keep-mirror-mesh-valid-at-narrow-widths.patch) |
+| 0489 | Low | [Constrain NebulaTextures image deletion](reports/0489-constrain-nebula-texture-image-deletion.md) | [patch](patches/0489-constrain-nebula-texture-image-deletion.patch) |

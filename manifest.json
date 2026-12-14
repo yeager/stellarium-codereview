@@ -5960,6 +5960,20 @@
         "src/tests/testSphericMirrorViewportSettings.cpp"
       ],
       "sha256": "77edeb565a8447c258a122f2ce70b468680bcf0c9939becd8c1d2cba9c5efaf3"
+    },
+    {
+      "id": "0489",
+      "title": "Constrain NebulaTextures image deletion",
+      "patch": "patches/0489-constrain-nebula-texture-image-deletion.patch",
+      "report": "reports/0489-constrain-nebula-texture-image-deletion.md",
+      "files": [
+        "plugins/NebulaTextures/src/CMakeLists.txt",
+        "plugins/NebulaTextures/src/NebulaTextureImagePath.hpp",
+        "plugins/NebulaTextures/src/TileManager.cpp",
+        "plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp",
+        "plugins/NebulaTextures/src/testNebulaTextureImagePath.cpp"
+      ],
+      "sha256": "d88338adbbb781326cd9f02906ac44313ab62319c4c5ff846a83e15aa97fd02d"
     }
   ]
 }

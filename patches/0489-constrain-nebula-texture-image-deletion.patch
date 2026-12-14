@@ -1,0 +1,163 @@
+From bbfc9748a22ee4107b53985f49205fbda8096556 Mon Sep 17 00:00:00 2001
+From: Daniel Nylander <po@danielnylander.se>
+Date: Mon, 14 Dec 2026 05:33:43 +0100
+Subject: [PATCH] Patch 0489: constrain NebulaTextures image deletion
+
+---
+ plugins/NebulaTextures/src/CMakeLists.txt     |  6 ++++
+ .../src/NebulaTextureImagePath.hpp            | 33 +++++++++++++++++++
+ plugins/NebulaTextures/src/TileManager.cpp    | 10 ++++--
+ .../src/gui/NebulaTexturesDialog.cpp          |  5 +--
+ .../src/testNebulaTextureImagePath.cpp        | 27 +++++++++++++++
+ 5 files changed, 77 insertions(+), 4 deletions(-)
+ create mode 100644 plugins/NebulaTextures/src/NebulaTextureImagePath.hpp
+ create mode 100644 plugins/NebulaTextures/src/testNebulaTextureImagePath.cpp
+
+diff --git a/plugins/NebulaTextures/src/CMakeLists.txt b/plugins/NebulaTextures/src/CMakeLists.txt
+index 8ba0a6c..6f9e140 100644
+--- a/plugins/NebulaTextures/src/CMakeLists.txt
++++ b/plugins/NebulaTextures/src/CMakeLists.txt
+@@ -22,6 +22,7 @@ SET(NebulaTextures_SRCS
+      SkyCoords.hpp
+      SkyCoords.cpp
+      TileManager.hpp
++     NebulaTextureImagePath.hpp
+      TileManager.cpp
+ )
+ 
+@@ -55,4 +56,9 @@ IF(ENABLE_TESTING)
+      TARGET_LINK_LIBRARIES(testPlateSolver Qt${QT_VERSION_MAJOR}::Test NebulaTextures-static stelMain)
+      ADD_TEST(testPlateSolver testPlateSolver)
+      SET_TARGET_PROPERTIES(testPlateSolver PROPERTIES FOLDER "plugins/NebulaTextures/test")
++
++     ADD_EXECUTABLE(testNebulaTextureImagePath testNebulaTextureImagePath.cpp)
++     TARGET_LINK_LIBRARIES(testNebulaTextureImagePath Qt${QT_VERSION_MAJOR}::Test)
++     ADD_TEST(testNebulaTextureImagePath testNebulaTextureImagePath)
++     SET_TARGET_PROPERTIES(testNebulaTextureImagePath PROPERTIES FOLDER "plugins/NebulaTextures/test")
+ ENDIF()
+diff --git a/plugins/NebulaTextures/src/NebulaTextureImagePath.hpp b/plugins/NebulaTextures/src/NebulaTextureImagePath.hpp
+new file mode 100644
+index 0000000..e4ffb22
+--- /dev/null
++++ b/plugins/NebulaTextures/src/NebulaTextureImagePath.hpp
+@@ -0,0 +1,33 @@
++/*
++ * Nebula Textures plug-in for Stellarium
++ *
++ * Copyright (C) 2026 Stellarium contributors
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ */
++
++#ifndef NEBULATEXTUREIMAGEPATH_HPP
++#define NEBULATEXTUREIMAGEPATH_HPP
++
++#include <QDir>
++#include <QString>
++
++namespace NebulaTextureImagePath
++{
++//! Resolve a plugin image filename without allowing paths outside its directory.
++inline QString resolve(const QString& pluginDirectory, const QString& imageUrl)
++{
++	if (imageUrl.isEmpty() || imageUrl == QStringLiteral(".") || imageUrl == QStringLiteral("..")
++		|| imageUrl.contains(QLatin1Char('/')) || imageUrl.contains(QLatin1Char('\\'))
++		|| imageUrl.contains(QLatin1Char(':'))
++		|| QDir::isAbsolutePath(imageUrl))
++		return QString();
++
++	return QDir(pluginDirectory).filePath(imageUrl);
++}
++}
++
++#endif // NEBULATEXTUREIMAGEPATH_HPP
+diff --git a/plugins/NebulaTextures/src/TileManager.cpp b/plugins/NebulaTextures/src/TileManager.cpp
+index 9d71df9..a66e7ba 100644
+--- a/plugins/NebulaTextures/src/TileManager.cpp
++++ b/plugins/NebulaTextures/src/TileManager.cpp
+@@ -19,6 +19,7 @@
+ 
+ // TileManager.cpp
+ #include "TileManager.hpp"
++#include "NebulaTextureImagePath.hpp"
+ #include "NebulaTexturePolygonOverlap.hpp"
+ #include "StelApp.hpp"
+ #include "StelFileMgr.hpp"
+@@ -192,8 +193,13 @@ void TileManager::deleteImagesFromConfig(TextureConfigManager* configManager, co
+ 	{
+ 		if (!tileVal.isObject()) continue;
+ 		QJsonObject obj = tileVal.toObject();
+-		QString imageUrl = obj.value("imageUrl").toString();
+-		QString imagePath = StelFileMgr::getUserDir() + pluginDir + imageUrl;
++		const QString imageUrl = obj.value("imageUrl").toString();
++		const QString imagePath = NebulaTextureImagePath::resolve(StelFileMgr::getUserDir() + pluginDir, imageUrl);
++		if (imagePath.isEmpty())
++		{
++			qWarning() << "[TileManager] Skipping invalid image path:" << imageUrl;
++			continue;
++		}
+ 
+ 		if (QFile::exists(imagePath))
+ 		{
+diff --git a/plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp b/plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp
+index 83b5515..4461064 100644
+--- a/plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp
++++ b/plugins/NebulaTextures/src/gui/NebulaTexturesDialog.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "NebulaTextures.hpp"
+ #include "NebulaTexturesDialog.hpp"
++#include "NebulaTextureImagePath.hpp"
+ #include "ui_nebulaTexturesDialog.h"
+ 
+ #include "StelGui.hpp"
+@@ -828,8 +829,8 @@ void NebulaTexturesDialog::removeTexture()
+ 			return;
+ 		}
+ 
+-		const QString imgPath = StelFileMgr::getUserDir() + pluginDir + imageUrl;
+-		if (QFile::exists(imgPath) && !QFile::remove(imgPath))
++		const QString imgPath = NebulaTextureImagePath::resolve(StelFileMgr::getUserDir() + pluginDir, imageUrl);
++		if (!imgPath.isEmpty() && QFile::exists(imgPath) && !QFile::remove(imgPath))
+ 			qWarning() << "[NebulaTextures] Failed to remove texture image:" << imgPath;
+ 
+ 		delete selectedItem;
+diff --git a/plugins/NebulaTextures/src/testNebulaTextureImagePath.cpp b/plugins/NebulaTextures/src/testNebulaTextureImagePath.cpp
+new file mode 100644
+index 0000000..68a7869
+--- /dev/null
++++ b/plugins/NebulaTextures/src/testNebulaTextureImagePath.cpp
+@@ -0,0 +1,27 @@
++#include <QtTest>
++
++#include "NebulaTextureImagePath.hpp"
++
++class TestNebulaTextureImagePath : public QObject
++{
++	Q_OBJECT
++private slots:
++	void acceptsLocalImageNames()
++	{
++		QCOMPARE(NebulaTextureImagePath::resolve(QStringLiteral("/plugin/images"), QStringLiteral("nebula.jpg")),
++		         QStringLiteral("/plugin/images/nebula.jpg"));
++	}
++
++	void rejectsPathsOutsidePluginDirectory()
++	{
++		const QString pluginDirectory = QStringLiteral("/plugin/images");
++		QVERIFY(NebulaTextureImagePath::resolve(pluginDirectory, QStringLiteral("../important.txt")).isEmpty());
++		QVERIFY(NebulaTextureImagePath::resolve(pluginDirectory, QStringLiteral("..\\important.txt")).isEmpty());
++		QVERIFY(NebulaTextureImagePath::resolve(pluginDirectory, QStringLiteral("/home/user/important.txt")).isEmpty());
++		QVERIFY(NebulaTextureImagePath::resolve(pluginDirectory, QStringLiteral("C:important.txt")).isEmpty());
++		QVERIFY(NebulaTextureImagePath::resolve(pluginDirectory, QString()).isEmpty());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestNebulaTextureImagePath)
++#include "testNebulaTextureImagePath.moc"
+-- 
+2.55.0
+
