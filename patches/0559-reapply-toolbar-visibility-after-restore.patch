@@ -1,0 +1,55 @@
+--- a/src/gui/StelGuiItems.cpp
++++ b/src/gui/StelGuiItems.cpp
+@@ -674,6 +674,12 @@
+ void BottomStelBar::addButton(StelButton* button, const QString& groupName, const QString& beforeActionName)
+ {
+ 	prepareGeometryChange();
++	for (const auto& group : std::as_const(buttonGroups))
++	{
++		if (group.elems.contains(button))
++			return;
++	}
++
+ 	QList<StelButton*>& g = buttonGroups[groupName].elems;
+ 	bool done = false;
+ 	for (int i=0; i<g.size(); ++i)
+--- a/plugins/EquationOfTime/src/EquationOfTime.cpp
++++ b/plugins/EquationOfTime/src/EquationOfTime.cpp
+@@ -190,6 +190,7 @@
+ {
+ 	restoreDefaultConfigIni();
+ 	readSettingsFromConfig();
++	setFlagShowEOTButton(flagShowEOTButton);
+ }
+ 
+ void EquationOfTime::restoreDefaultConfigIni(void)
+--- a/plugins/Pulsars/src/Pulsars.cpp
++++ b/plugins/Pulsars/src/Pulsars.cpp
+@@ -606,6 +606,7 @@
+ 	restoreDefaultJsonFile();
+ 	readJsonFile();
+ 	readSettingsFromConfig();
++	setFlagShowPulsarsButton(flagShowPulsarsButton);
+ }
+ 
+ void Pulsars::restoreDefaultConfigIni(void)
+--- a/plugins/Quasars/src/Quasars.cpp
++++ b/plugins/Quasars/src/Quasars.cpp
+@@ -572,6 +572,7 @@
+ 	restoreDefaultJsonFile();
+ 	readJsonFile();
+ 	readSettingsFromConfig();
++	setFlagShowQuasarsButton(flagShowQuasarsButton);
+ }
+ 
+ void Quasars::restoreDefaultConfigIni(void)
+--- a/plugins/Exoplanets/src/Exoplanets.cpp
++++ b/plugins/Exoplanets/src/Exoplanets.cpp
+@@ -718,6 +718,7 @@
+ 	restoreDefaultJsonFile();
+ 	readJsonFile();
+ 	loadConfiguration();
++	setFlagShowExoplanetsButton(flagShowExoplanetsButton);
+ }
+ 
+ void Exoplanets::resetConfiguration(void)

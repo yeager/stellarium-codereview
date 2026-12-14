@@ -6787,6 +6787,20 @@
       "files": [
         "plugins/TimeNavigator/src/TimeNavigator.cpp"
       ]
+    },
+    {
+      "id": "0559",
+      "title": "Reapply toolbar visibility after restoring defaults",
+      "patch": "patches/0559-reapply-toolbar-visibility-after-restore.patch",
+      "report": "reports/0559-reapply-toolbar-visibility-after-restore.md",
+      "sha256": "b7eccf1770c9fefeed1316347b07785d3e6f92210863e5718bd1111895eddaeb",
+      "files": [
+        "src/gui/StelGuiItems.cpp",
+        "plugins/EquationOfTime/src/EquationOfTime.cpp",
+        "plugins/Pulsars/src/Pulsars.cpp",
+        "plugins/Quasars/src/Quasars.cpp",
+        "plugins/Exoplanets/src/Exoplanets.cpp"
+      ]
     }
   ]
 }

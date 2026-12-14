@@ -620,3 +620,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0556 | High | [Atomically update imported solar system objects](reports/0556-atomically-update-solar-system-imports.md) | [patch](patches/0556-atomically-update-solar-system-imports.patch) |
 | 0557 | Medium | [Reject mismatched TLE satellite IDs](reports/0557-reject-mismatched-tle-satellite-ids.md) | [patch](patches/0557-reject-mismatched-tle-satellite-ids.patch) |
 | 0558 | Medium | [Avoid duplicate Time Navigator button registration](reports/0558-avoid-duplicate-time-navigator-button-registration.md) | [patch](patches/0558-avoid-duplicate-time-navigator-button-registration.patch) |
+| 0559 | Low | [Reapply toolbar visibility after restoring defaults](reports/0559-reapply-toolbar-visibility-after-restore.md) | [patch](patches/0559-reapply-toolbar-visibility-after-restore.patch) |

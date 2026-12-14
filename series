@@ -556,3 +556,4 @@ patches/0555-handle-empty-remote-control-responses.patch
 patches/0556-atomically-update-solar-system-imports.patch
 patches/0557-reject-mismatched-tle-satellite-ids.patch
 patches/0558-avoid-duplicate-time-navigator-button-registration.patch
+patches/0559-reapply-toolbar-visibility-after-restore.patch
