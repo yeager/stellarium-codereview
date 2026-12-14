@@ -5821,6 +5821,16 @@
         "plugins/MosaicCamera/src/test/testMosaicCamera.cpp"
       ],
       "sha256": "6b8283e6c659043dd4a060c7cff8f2c9257c673a1b64ce0a63e2e1d2f7809d08"
+    },
+    {
+      "id": "0478",
+      "title": "Remove the duplicate network test target",
+      "patch": "patches/0478-remove-duplicate-network-test-target.patch",
+      "report": "reports/0478-remove-duplicate-network-test-target.md",
+      "files": [
+        "src/CMakeLists.txt"
+      ],
+      "sha256": "f584475404353fe45afa5f2724df4105ca9265f8ed91ac862a4fabc38b154f7a"
     }
   ]
 }

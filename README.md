@@ -539,3 +539,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0475 | Low | [Validate the screen button scale](reports/0475-validate-screen-button-scale.md) | [patch](patches/0475-validate-screen-button-scale.patch) |
 | 0476 | Low | [Validate custom Delta-T inputs](reports/0476-validate-custom-delta-t-inputs.md) | [patch](patches/0476-validate-custom-delta-t-inputs.patch) |
 | 0477 | Low | [Reject non-finite Mosaic Camera settings](reports/0477-reject-nonfinite-mosaic-camera-settings.md) | [patch](patches/0477-reject-nonfinite-mosaic-camera-settings.patch) |
+| 0478 | Low | [Remove the duplicate network test target](reports/0478-remove-duplicate-network-test-target.md) | [patch](patches/0478-remove-duplicate-network-test-target.patch) |

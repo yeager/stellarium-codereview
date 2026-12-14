@@ -1,0 +1,29 @@
+From a494d58b85593223e62bdc1b28bc3f3d4a470c69 Mon Sep 17 00:00:00 2001
+From: Daniel Nylander <po@danielnylander.se>
+Date: Mon, 14 Dec 2026 04:39:03 +0100
+Subject: [PATCH] Patch 0478: remove duplicate test target
+
+---
+ src/CMakeLists.txt | 6 ------
+ 1 file changed, 6 deletions(-)
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 9e67b9e..9a57725 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1692,12 +1692,6 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testStelProjector testStelProjector)
+      SET_TARGET_PROPERTIES(testStelProjector PROPERTIES FOLDER "src/tests")
+ 
+-     ADD_EXECUTABLE(testNetworkReplyCleanup tests/testNetworkReplyCleanup.cpp)
+-     TARGET_LINK_LIBRARIES(testNetworkReplyCleanup Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Network Qt${QT_VERSION_MAJOR}::Test)
+-     ADD_DEPENDENCIES(buildTests testNetworkReplyCleanup)
+-     ADD_TEST(testNetworkReplyCleanup testNetworkReplyCleanup)
+-     SET_TARGET_PROPERTIES(testNetworkReplyCleanup PROPERTIES FOLDER "src/tests")
+-
+      SET(tests_testPrecession_SRCS
+           tests/testPrecession.hpp
+           tests/testPrecession.cpp
+-- 
+2.55.0
+

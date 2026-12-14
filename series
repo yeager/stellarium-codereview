@@ -475,3 +475,4 @@ patches/0474-validate-star-display-scales.patch
 patches/0475-validate-screen-button-scale.patch
 patches/0476-validate-custom-delta-t-inputs.patch
 patches/0477-reject-nonfinite-mosaic-camera-settings.patch
+patches/0478-remove-duplicate-network-test-target.patch
