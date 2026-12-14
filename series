@@ -452,3 +452,5 @@ patches/0451-cap-mpc-comet-orbit-validity.patch
 patches/0452-stabilize-mosaic-camera-coordinate-normalization.patch
 patches/0453-reject-invalid-scenery3d-stored-views.patch
 patches/0454-normalize-nonpositive-ccd-resolutions.patch
+patches/0455-fix-observer-antimeridian-interpolation.patch
+patches/0456-fix-aavso-query-validation-state.patch

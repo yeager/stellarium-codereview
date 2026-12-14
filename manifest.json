@@ -5531,6 +5531,33 @@
         "plugins/Oculars/src/test/CMakeLists.txt",
         "plugins/Oculars/src/test/testCCDResolution.cpp"
       ]
+    },
+    {
+      "id": "0455",
+      "title": "Interpolate observer longitude across the antimeridian",
+      "patch": "patches/0455-fix-observer-antimeridian-interpolation.patch",
+      "report": "reports/0455-fix-observer-antimeridian-interpolation.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/LongitudeInterpolation.hpp",
+        "src/core/StelObserver.cpp",
+        "src/tests/testLongitudeInterpolation.cpp"
+      ],
+      "sha256": "b00bc515e0c6e4b167553f44673cf775ee37a2e34761b487cec2a9317bf81417"
+    },
+    {
+      "id": "0456",
+      "title": "Report invalid AAVSO query selections",
+      "patch": "patches/0456-fix-aavso-query-validation-state.patch",
+      "report": "reports/0456-fix-aavso-query-validation-state.md",
+      "files": [
+        "plugins/OnlineQueries/src/AavsoSelection.hpp",
+        "plugins/OnlineQueries/src/CMakeLists.txt",
+        "plugins/OnlineQueries/src/OnlineQueries.cpp",
+        "plugins/OnlineQueries/src/test/CMakeLists.txt",
+        "plugins/OnlineQueries/src/test/testAavsoSelection.cpp"
+      ],
+      "sha256": "c6df4ba5d31321eaf9d3f097f0ad5309ede6b9457a3269a675b0e11992fe4106"
     }
   ]
 }

@@ -1,0 +1,101 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 964ba57..f748e24 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1021,6 +1021,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testMovementDuration testMovementDuration)
+      SET_TARGET_PROPERTIES(testMovementDuration PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testLongitudeInterpolation tests/testLongitudeInterpolation.cpp)
++     TARGET_LINK_LIBRARIES(testLongitudeInterpolation ${TESTS_LIBRARIES})
++     ADD_DEPENDENCIES(buildTests testLongitudeInterpolation)
++     ADD_TEST(testLongitudeInterpolation testLongitudeInterpolation)
++     SET_TARGET_PROPERTIES(testLongitudeInterpolation PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testLandscapeOldStyle tests/testLandscapeOldStyle.cpp)
+      TARGET_LINK_LIBRARIES(testLandscapeOldStyle ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testLandscapeOldStyle)
+diff --git a/src/core/LongitudeInterpolation.hpp b/src/core/LongitudeInterpolation.hpp
+new file mode 100644
+index 0000000..7b45ffd
+--- /dev/null
++++ b/src/core/LongitudeInterpolation.hpp
+@@ -0,0 +1,24 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef LONGITUDE_INTERPOLATION_HPP
++#define LONGITUDE_INTERPOLATION_HPP
++
++inline double interpolateLongitudeDegrees(double start, double end, double fraction)
++{
++	double difference = end - start;
++	if (difference > 180.0)
++		difference -= 360.0;
++	else if (difference < -180.0)
++		difference += 360.0;
++	double longitude = start + fraction * difference;
++	if (longitude > 180.0)
++		longitude -= 360.0;
++	else if (longitude < -180.0)
++		longitude += 360.0;
++	return longitude;
++}
++
++#endif // LONGITUDE_INTERPOLATION_HPP
+diff --git a/src/core/StelObserver.cpp b/src/core/StelObserver.cpp
+index 307c7f3..2f6c92f 100644
+--- a/src/core/StelObserver.cpp
++++ b/src/core/StelObserver.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "StelObserver.hpp"
++#include "LongitudeInterpolation.hpp"
+ #include "StelUtils.hpp"
+ #include "SolarSystem.hpp"
+ #include "Planet.hpp"
+@@ -310,7 +311,8 @@ bool SpaceShipObserver::update(double deltaTime)
+ 		// Move the lon/lat/alt on the planet
+ 		const float moveToMult = 1.f-static_cast<float>(timeToGo/transitSeconds);
+ 		currentLocation.setLatitude( moveStartLocation.getLatitude() - moveToMult*(moveStartLocation.getLatitude()-moveTargetLocation.getLatitude()));
+-		currentLocation.setLongitude(moveStartLocation.getLongitude() - moveToMult*(moveStartLocation.getLongitude()-moveTargetLocation.getLongitude()));
++		currentLocation.setLongitude(interpolateLongitudeDegrees(moveStartLocation.getLongitude(),
++		                                                        moveTargetLocation.getLongitude(), moveToMult));
+ 		currentLocation.altitude = int(moveStartLocation.altitude - moveToMult*(moveStartLocation.altitude-moveTargetLocation.altitude));
+ 	}
+ 	return true;
+diff --git a/src/tests/testLongitudeInterpolation.cpp b/src/tests/testLongitudeInterpolation.cpp
+new file mode 100644
+index 0000000..6ff25d2
+--- /dev/null
++++ b/src/tests/testLongitudeInterpolation.cpp
+@@ -0,0 +1,26 @@
++#include <QtTest>
++
++#include "core/LongitudeInterpolation.hpp"
++
++class TestLongitudeInterpolation : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void crossesTheAntimeridianByTheShortestPath()
++	{
++		QCOMPARE(interpolateLongitudeDegrees(179.0, -179.0, 0.0), 179.0);
++		QCOMPARE(interpolateLongitudeDegrees(179.0, -179.0, 0.5), 180.0);
++		QCOMPARE(interpolateLongitudeDegrees(179.0, -179.0, 1.0), -179.0);
++		QCOMPARE(interpolateLongitudeDegrees(-179.0, 179.0, 0.5), -180.0);
++	}
++
++	void keepsOrdinaryInterpolation()
++	{
++		QCOMPARE(interpolateLongitudeDegrees(10.0, 30.0, 0.5), 20.0);
++		QCOMPARE(interpolateLongitudeDegrees(-30.0, -10.0, 0.5), -20.0);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestLongitudeInterpolation)
++#include "testLongitudeInterpolation.moc"

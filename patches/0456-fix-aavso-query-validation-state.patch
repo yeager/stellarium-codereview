@@ -1,0 +1,182 @@
+diff --git a/plugins/OnlineQueries/src/AavsoSelection.hpp b/plugins/OnlineQueries/src/AavsoSelection.hpp
+new file mode 100644
+index 0000000..45589a4
+--- /dev/null
++++ b/plugins/OnlineQueries/src/AavsoSelection.hpp
+@@ -0,0 +1,46 @@
++/*
++ * Stellarium Online Queries plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef AAVSO_SELECTION_HPP
++#define AAVSO_SELECTION_HPP
++
++#include <QString>
++#include <QStringList>
++
++enum class AavsoSelectionError
++{
++	None,
++	NoSelection,
++	NotStar,
++	NotHipparcosStar,
++	InvalidHipNumber
++};
++
++struct AavsoSelection
++{
++	AavsoSelectionError error;
++	int hipNumber;
++};
++
++inline AavsoSelection validateAavsoSelection(bool hasSelection, bool isStar, const QString &objectId)
++{
++	if (!hasSelection)
++		return {AavsoSelectionError::NoSelection, 0};
++	if (!isStar)
++		return {AavsoSelectionError::NotStar, 0};
++
++	const QStringList parts = objectId.split(' ', Qt::SkipEmptyParts);
++	if (parts.size() != 2 || parts[0] != QStringLiteral("HIP"))
++		return {AavsoSelectionError::NotHipparcosStar, 0};
++
++	bool parsed = false;
++	const int hipNumber = parts[1].toInt(&parsed);
++	if (!parsed || hipNumber <= 0)
++		return {AavsoSelectionError::InvalidHipNumber, 0};
++
++	return {AavsoSelectionError::None, hipNumber};
++}
++
++#endif // AAVSO_SELECTION_HPP
+diff --git a/plugins/OnlineQueries/src/CMakeLists.txt b/plugins/OnlineQueries/src/CMakeLists.txt
+index daab770..98fc619 100644
+--- a/plugins/OnlineQueries/src/CMakeLists.txt
++++ b/plugins/OnlineQueries/src/CMakeLists.txt
+@@ -9,6 +9,7 @@ INCLUDE_DIRECTORIES(
+ LINK_DIRECTORIES(${CMAKE_BINARY_DIR}/src)
+ 
+ SET(ONLINEQUERIES_SRCS
++     AavsoSelection.hpp
+      OnlineQueries.hpp
+      OnlineQueries.cpp
+      HipOnlineQuery.hpp
+@@ -69,3 +70,6 @@ ADD_DEPENDENCIES(AllStaticPlugins OnlineQueries-static)
+ 
+ SET_TARGET_PROPERTIES(OnlineQueries-static PROPERTIES FOLDER "plugins/OnlineQueries")
+ 
++IF(ENABLE_TESTING)
++     ADD_SUBDIRECTORY(test)
++ENDIF()
+diff --git a/plugins/OnlineQueries/src/OnlineQueries.cpp b/plugins/OnlineQueries/src/OnlineQueries.cpp
+index e5ae8e4..cac6d9a 100644
+--- a/plugins/OnlineQueries/src/OnlineQueries.cpp
++++ b/plugins/OnlineQueries/src/OnlineQueries.cpp
+@@ -28,6 +28,7 @@
+ #include "Constellation.hpp"
+ #include "Asterism.hpp"
+ #include "OnlineQueries.hpp"
++#include "AavsoSelection.hpp"
+ #include "OnlineQueriesDialog.hpp"
+ 
+ #ifndef NO_GUI
+@@ -240,21 +241,31 @@ void OnlineQueries::queryWikipedia()
+ // 2-step query.
+ void OnlineQueries::queryAAVSO()
+ {
+-	setOutputHtml("<h1>AAVSO</h1><p>querying...</p>");
+-
+-	const QList<StelObjectP>& sel=GETSTELMODULE(StelObjectMgr)->getSelectedObject();
+-	if (sel.length()==0)
++	const QList<StelObjectP> &sel = GETSTELMODULE(StelObjectMgr)->getSelectedObject();
++	const StelObjectP obj = sel.isEmpty() ? StelObjectP() : sel.first();
++	const AavsoSelection selection = validateAavsoSelection(!obj.isNull(),
++	                                                        !obj.isNull() && obj->getType() == STAR_TYPE,
++	                                                        obj.isNull() ? QString() : obj->getID());
++	switch (selection.error)
++	{
++	case AavsoSelectionError::NoSelection:
++		setOutputHtml(QStringLiteral("<h1>AAVSO</h1><p>%1</p>").arg(q_("Please select an object first!")));
+ 		return;
+-
+-	const StelObjectP obj=sel.at(0);
+-	if (obj->getType()!=STAR_TYPE)
++	case AavsoSelectionError::NotStar:
++		setOutputHtml(QStringLiteral("<h1>AAVSO</h1><p>%1</p>").arg(qc_("Not a star!", "OnlineQueries")));
+ 		return;
+-
+-	QString hipStr=obj->getID();
+-	if (!hipStr.startsWith("HIP"))
++	case AavsoSelectionError::NotHipparcosStar:
++		setOutputHtml(QStringLiteral("<h1>AAVSO</h1><p>%1</p>").arg(qc_("Not a HIPPARCOS star!", "OnlineQueries")));
++		return;
++	case AavsoSelectionError::InvalidHipNumber:
++		setOutputHtml(QStringLiteral("<h1>AAVSO</h1><p>%1</p>").arg(qc_("Invalid HIPPARCOS identifier!", "OnlineQueries")));
+ 		return;
++	case AavsoSelectionError::None:
++		break;
++	}
+ 
+-	int hipNr=hipStr.split(' ').at(1).toInt();
++	setOutputHtml("<h1>AAVSO</h1><p>querying...</p>");
++	const int hipNr = selection.hipNumber;
+ 	if (hipOnlineReply)
+ 	{
+ 		disconnect(hipOnlineReply, &HipOnlineReply::statusChanged, this, &OnlineQueries::onAavsoHipQueryStatusChanged);
+diff --git a/plugins/OnlineQueries/src/test/CMakeLists.txt b/plugins/OnlineQueries/src/test/CMakeLists.txt
+new file mode 100644
+index 0000000..a51aa5a
+--- /dev/null
++++ b/plugins/OnlineQueries/src/test/CMakeLists.txt
+@@ -0,0 +1,6 @@
++FIND_PACKAGE(Qt${QT_VERSION_MAJOR} COMPONENTS Test REQUIRED)
++
++ADD_EXECUTABLE(testAavsoSelection testAavsoSelection.cpp)
++TARGET_LINK_LIBRARIES(testAavsoSelection Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testAavsoSelection testAavsoSelection)
++SET_TARGET_PROPERTIES(testAavsoSelection PROPERTIES FOLDER "plugins/OnlineQueries/test")
+diff --git a/plugins/OnlineQueries/src/test/testAavsoSelection.cpp b/plugins/OnlineQueries/src/test/testAavsoSelection.cpp
+new file mode 100644
+index 0000000..4c8bb38
+--- /dev/null
++++ b/plugins/OnlineQueries/src/test/testAavsoSelection.cpp
+@@ -0,0 +1,38 @@
++/*
++ * Stellarium Online Queries plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++
++#include "../AavsoSelection.hpp"
++
++class TestAavsoSelection : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void reportsSelectionErrors()
++	{
++		QCOMPARE(validateAavsoSelection(false, false, QString()).error, AavsoSelectionError::NoSelection);
++		QCOMPARE(validateAavsoSelection(true, false, QStringLiteral("HIP 123")).error, AavsoSelectionError::NotStar);
++		QCOMPARE(validateAavsoSelection(true, true, QStringLiteral("HD 123")).error,
++		         AavsoSelectionError::NotHipparcosStar);
++		QCOMPARE(validateAavsoSelection(true, true, QStringLiteral("HIP")).error,
++		         AavsoSelectionError::NotHipparcosStar);
++	}
++
++	void acceptsOnlyPositiveNumericHipIdentifiers()
++	{
++		const AavsoSelection selection = validateAavsoSelection(true, true, QStringLiteral("HIP 12345"));
++		QCOMPARE(selection.error, AavsoSelectionError::None);
++		QCOMPARE(selection.hipNumber, 12345);
++		QCOMPARE(validateAavsoSelection(true, true, QStringLiteral("HIP x")).error,
++		         AavsoSelectionError::InvalidHipNumber);
++		QCOMPARE(validateAavsoSelection(true, true, QStringLiteral("HIP 0")).error,
++		         AavsoSelectionError::InvalidHipNumber);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestAavsoSelection)
++#include "testAavsoSelection.moc"

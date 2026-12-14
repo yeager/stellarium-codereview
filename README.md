@@ -516,3 +516,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0452 | Low | [Stabilize Mosaic Camera coordinate normalization](reports/0452-stabilize-mosaic-camera-coordinate-normalization.md) | [patch](patches/0452-stabilize-mosaic-camera-coordinate-normalization.patch) |
 | 0453 | Medium | [Reject invalid Scenery3d stored views](reports/0453-reject-invalid-scenery3d-stored-views.md) | [patch](patches/0453-reject-invalid-scenery3d-stored-views.patch) |
 | 0454 | Medium | [Normalize nonpositive Oculars CCD resolutions](reports/0454-normalize-nonpositive-ccd-resolutions.md) | [patch](patches/0454-normalize-nonpositive-ccd-resolutions.patch) |
+| 0455 | Medium | [Interpolate observer longitude across the antimeridian](reports/0455-fix-observer-antimeridian-interpolation.md) | [patch](patches/0455-fix-observer-antimeridian-interpolation.patch) |
+| 0456 | Low | [Report invalid AAVSO query selections](reports/0456-fix-aavso-query-validation-state.md) | [patch](patches/0456-fix-aavso-query-validation-state.patch) |
