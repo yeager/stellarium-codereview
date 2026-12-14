@@ -1,0 +1,137 @@
+From 6e577a4d401207c6183a3ecb31a198abca61c72b Mon Sep 17 00:00:00 2001
+From: Daniel Nylander <po@danielnylander.se>
+Date: Mon, 14 Dec 2026 04:52:31 +0100
+Subject: [PATCH] Patch 0480: time out stalled exoplanet downloads
+
+---
+ plugins/Exoplanets/src/CMakeLists.txt         |  1 +
+ .../src/ExoplanetRequestTimeout.hpp           | 25 ++++++++++++++
+ plugins/Exoplanets/src/Exoplanets.cpp         |  2 ++
+ plugins/Exoplanets/src/test/CMakeLists.txt    |  5 +++
+ .../src/test/testExoplanetRequestTimeout.cpp  | 34 +++++++++++++++++++
+ 5 files changed, 67 insertions(+)
+ create mode 100644 plugins/Exoplanets/src/ExoplanetRequestTimeout.hpp
+ create mode 100644 plugins/Exoplanets/src/test/testExoplanetRequestTimeout.cpp
+
+diff --git a/plugins/Exoplanets/src/CMakeLists.txt b/plugins/Exoplanets/src/CMakeLists.txt
+index ca4edae..a75f3bc 100644
+--- a/plugins/Exoplanets/src/CMakeLists.txt
++++ b/plugins/Exoplanets/src/CMakeLists.txt
+@@ -14,6 +14,7 @@ SET(Exoplanets_SRCS
+      Exoplanet.cpp
+      ExoplanetCoordinates.hpp
+      ExoplanetChartData.hpp
++     ExoplanetRequestTimeout.hpp
+ )
+ IF (STELLARIUM_GUI_MODE STREQUAL "Standard")
+ LIST(APPEND Exoplanets_SRCS
+diff --git a/plugins/Exoplanets/src/ExoplanetRequestTimeout.hpp b/plugins/Exoplanets/src/ExoplanetRequestTimeout.hpp
+new file mode 100644
+index 0000000..f43df84
+--- /dev/null
++++ b/plugins/Exoplanets/src/ExoplanetRequestTimeout.hpp
+@@ -0,0 +1,25 @@
++#ifndef EXOPLANETREQUESTTIMEOUT_HPP
++#define EXOPLANETREQUESTTIMEOUT_HPP
++
++#include <QDebug>
++#include <QNetworkReply>
++#include <QTimer>
++
++constexpr int EXOPLANET_REQUEST_TIMEOUT_MS = 30000;
++
++inline void abortExoplanetReplyAfterTimeout(QNetworkReply* reply, int timeoutMs = EXOPLANET_REQUEST_TIMEOUT_MS)
++{
++	if (!reply)
++		return;
++
++	QTimer::singleShot(timeoutMs, reply, [reply]()
++	{
++		if (reply->isRunning())
++		{
++			qWarning() << "[Exoplanets] Catalogue request timed out, aborting...";
++			reply->abort();
++		}
++	});
++}
++
++#endif // EXOPLANETREQUESTTIMEOUT_HPP
+diff --git a/plugins/Exoplanets/src/Exoplanets.cpp b/plugins/Exoplanets/src/Exoplanets.cpp
+index 7b20134..5d2deb1 100644
+--- a/plugins/Exoplanets/src/Exoplanets.cpp
++++ b/plugins/Exoplanets/src/Exoplanets.cpp
+@@ -37,6 +37,7 @@
+ #include "StarMgr.hpp"
+ #include "LabelMgr.hpp"
+ #include "Exoplanets.hpp"
++#include "ExoplanetRequestTimeout.hpp"
+ #include "Exoplanet.hpp"
+ #include "ExoplanetsDialog.hpp"
+ //#include "StelActionMgr.hpp"
+@@ -985,6 +986,7 @@ void Exoplanets::startDownload(const QString &urlString)
+ #endif
+ 	downloadReply = networkManager->get(request);
+ 	connect(downloadReply, &QNetworkReply::downloadProgress, this, &Exoplanets::updateDownloadProgress);
++	abortExoplanetReplyAfterTimeout(downloadReply);
+ 
+ 	updateState = Exoplanets::Updating;
+ 	emit updateStateChanged(updateState);
+diff --git a/plugins/Exoplanets/src/test/CMakeLists.txt b/plugins/Exoplanets/src/test/CMakeLists.txt
+index 87e7837..38ed267 100644
+--- a/plugins/Exoplanets/src/test/CMakeLists.txt
++++ b/plugins/Exoplanets/src/test/CMakeLists.txt
+@@ -5,6 +5,11 @@ TARGET_LINK_LIBRARIES(testExoplanetUpdateSchedule Qt${QT_VERSION_MAJOR}::Core Qt
+ ADD_TEST(testExoplanetUpdateSchedule testExoplanetUpdateSchedule)
+ SET_TARGET_PROPERTIES(testExoplanetUpdateSchedule PROPERTIES FOLDER "plugins/Exoplanets/test")
+ 
++ADD_EXECUTABLE(testExoplanetRequestTimeout testExoplanetRequestTimeout.cpp)
++TARGET_LINK_LIBRARIES(testExoplanetRequestTimeout Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Network Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testExoplanetRequestTimeout testExoplanetRequestTimeout)
++SET_TARGET_PROPERTIES(testExoplanetRequestTimeout PROPERTIES FOLDER "plugins/Exoplanets/test")
++
+ ADD_EXECUTABLE(testExoplanetCoordinates testExoplanetCoordinates.cpp)
+ TARGET_LINK_LIBRARIES(testExoplanetCoordinates Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+ ADD_TEST(testExoplanetCoordinates testExoplanetCoordinates)
+diff --git a/plugins/Exoplanets/src/test/testExoplanetRequestTimeout.cpp b/plugins/Exoplanets/src/test/testExoplanetRequestTimeout.cpp
+new file mode 100644
+index 0000000..6ee0ef6
+--- /dev/null
++++ b/plugins/Exoplanets/src/test/testExoplanetRequestTimeout.cpp
+@@ -0,0 +1,34 @@
++#include "../ExoplanetRequestTimeout.hpp"
++
++#include <QtTest>
++#include <QEventLoop>
++#include <QNetworkAccessManager>
++#include <QNetworkRequest>
++#include <QTcpServer>
++#include <QTimer>
++
++class TestExoplanetRequestTimeout : public QObject
++{
++	Q_OBJECT
++private slots:
++	void abortsAStalledCatalogueRequest()
++	{
++		QTcpServer server;
++		QVERIFY(server.listen(QHostAddress::LocalHost));
++		QNetworkAccessManager manager;
++		const QUrl url(QStringLiteral("http://127.0.0.1:%1/stalled").arg(server.serverPort()));
++		QNetworkReply* reply = manager.get(QNetworkRequest(url));
++		abortExoplanetReplyAfterTimeout(reply, 50);
++
++		QEventLoop loop;
++		connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
++		QTimer::singleShot(2000, &loop, &QEventLoop::quit);
++		loop.exec();
++		QVERIFY(!reply->isRunning());
++		QCOMPARE(reply->error(), QNetworkReply::OperationCanceledError);
++		delete reply;
++	}
++};
++
++QTEST_GUILESS_MAIN(TestExoplanetRequestTimeout)
++#include "testExoplanetRequestTimeout.moc"
+-- 
+2.55.0
+

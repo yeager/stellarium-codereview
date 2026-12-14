@@ -5844,6 +5844,20 @@
         "src/tests/testViewportStretchSettings.cpp"
       ],
       "sha256": "185615694a327b9f255b80b5046e01214a406d034618247a47cb9d1229cbaf4d"
+    },
+    {
+      "id": "0480",
+      "title": "Time out stalled exoplanet downloads",
+      "patch": "patches/0480-time-out-stalled-exoplanet-downloads.patch",
+      "report": "reports/0480-time-out-stalled-exoplanet-downloads.md",
+      "files": [
+        "plugins/Exoplanets/src/CMakeLists.txt",
+        "plugins/Exoplanets/src/ExoplanetRequestTimeout.hpp",
+        "plugins/Exoplanets/src/Exoplanets.cpp",
+        "plugins/Exoplanets/src/test/CMakeLists.txt",
+        "plugins/Exoplanets/src/test/testExoplanetRequestTimeout.cpp"
+      ],
+      "sha256": "d9e61ec766b33a8b6e2ab43f8c69e7d8ee924be7569ae0d43db962a6e2518ac6"
     }
   ]
 }
