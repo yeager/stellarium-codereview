@@ -1,0 +1,156 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 4964a19..2eb9dab 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1758,6 +1758,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testMpcImportDownloadTimeout testMpcImportDownloadTimeout)
+      SET_TARGET_PROPERTIES(testMpcImportDownloadTimeout PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testLandscapeArchiveWriter tests/testLandscapeArchiveWriter.cpp)
++     TARGET_LINK_LIBRARIES(testLandscapeArchiveWriter Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testLandscapeArchiveWriter)
++     ADD_TEST(testLandscapeArchiveWriter testLandscapeArchiveWriter)
++     SET_TARGET_PROPERTIES(testLandscapeArchiveWriter PROPERTIES FOLDER "src/tests")
++
+      SET(tests_testPrecession_SRCS
+           tests/testPrecession.hpp
+           tests/testPrecession.cpp
+diff --git a/src/core/modules/LandscapeArchiveWriter.hpp b/src/core/modules/LandscapeArchiveWriter.hpp
+new file mode 100644
+index 0000000..93691ab
+--- /dev/null
++++ b/src/core/modules/LandscapeArchiveWriter.hpp
+@@ -0,0 +1,31 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef LANDSCAPEARCHIVEWRITER_HPP
++#define LANDSCAPEARCHIVEWRITER_HPP
++
++#include <QByteArray>
++#include <QSaveFile>
++#include <QString>
++
++namespace LandscapeArchiveWriter
++{
++inline bool writeFile(const QString& path, const QByteArray& data)
++{
++	QSaveFile output(path);
++	if (!output.open(QIODevice::WriteOnly))
++		return false;
++
++	if (output.write(data) != data.size())
++	{
++		output.cancelWriting();
++		return false;
++	}
++
++	return output.commit();
++}
++}
++
++#endif // LANDSCAPEARCHIVEWRITER_HPP
+diff --git a/src/core/modules/LandscapeMgr.cpp b/src/core/modules/LandscapeMgr.cpp
+index 834bc1e..42400b6 100644
+--- a/src/core/modules/LandscapeMgr.cpp
++++ b/src/core/modules/LandscapeMgr.cpp
+@@ -21,6 +21,7 @@
+  */
+ 
+ #include "LandscapeMgr.hpp"
++#include "LandscapeArchiveWriter.hpp"
+ #include "Landscape.hpp"
+ #include "AtmospherePreetham.hpp"
+ #include "AtmosphereLightweight.hpp"
+@@ -2078,6 +2079,8 @@ QString LandscapeMgr::installLandscapeFromArchive(QString sourceFilePath, const
+ 
+ 	//Copy the landscape directory to the target
+ 	//This case already has been handled - and commented out - above. :)
++	const QString installationPath = destinationDir.filePath(landscapeID);
++	bool createdInstallationDirectory = false;
+ 	if(destinationDir.exists(landscapeID))
+ 	{
+ 		qWarning() << "LandscapeMgr: A subdirectory" << landscapeID << "already exists in" << QDir::toNativeSeparators(destinationDir.absolutePath()) << "Its contents may be overwritten.";
+@@ -2088,6 +2091,8 @@ QString LandscapeMgr::installLandscapeFromArchive(QString sourceFilePath, const
+ 		emit errorUnableToOpen(QDir::cleanPath(destinationDir.filePath(landscapeID)));
+ 		return QString();
+ 	}
++	else
++		createdInstallationDirectory = true;
+ 	destinationDir.cd(landscapeID);
+ 	for (const auto& info : infoList)
+ 	{
+@@ -2095,15 +2100,15 @@ QString LandscapeMgr::installLandscapeFromArchive(QString sourceFilePath, const
+ 		if (info.isFile && fileInfo.dir().path() == topDir)
+ 		{
+ 			QByteArray data = reader.fileData(info.filePath);
+-			QFile out(destinationDir.filePath(fileInfo.fileName()));
+-			if (out.open(QIODevice::WriteOnly))
+-			{
+-				out.write(data);
+-				out.close();
+-			}
+-			else
++			const QString outputPath = destinationDir.filePath(fileInfo.fileName());
++			if (!LandscapeArchiveWriter::writeFile(outputPath, data))
+ 			{
+-				qWarning() << "LandscapeMgr: cannot open " << QDir::toNativeSeparators(fileInfo.absoluteFilePath());
++				qWarning() << "LandscapeMgr: cannot write " << QDir::toNativeSeparators(outputPath);
++				reader.close();
++				if (createdInstallationDirectory)
++					QDir(installationPath).removeRecursively();
++				emit errorUnableToOpen(QDir::cleanPath(outputPath));
++				return QString();
+ 			}
+ 		}
+ 	}
+diff --git a/src/tests/testLandscapeArchiveWriter.cpp b/src/tests/testLandscapeArchiveWriter.cpp
+new file mode 100644
+index 0000000..5b4377e
+--- /dev/null
++++ b/src/tests/testLandscapeArchiveWriter.cpp
+@@ -0,0 +1,42 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QFile>
++#include <QTemporaryDir>
++#include <QtTest>
++
++#include "core/modules/LandscapeArchiveWriter.hpp"
++
++class TestLandscapeArchiveWriter : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void writesCompleteFile()
++	{
++		QTemporaryDir directory;
++		QVERIFY(directory.isValid());
++		const QString path = directory.filePath(QStringLiteral("asset.dat"));
++		const QByteArray data("landscape asset contents");
++
++		QVERIFY(LandscapeArchiveWriter::writeFile(path, data));
++		QFile output(path);
++		QVERIFY(output.open(QIODevice::ReadOnly));
++		QCOMPARE(output.readAll(), data);
++	}
++
++	void reportsWriteFailure()
++	{
++		QTemporaryDir directory;
++		QVERIFY(directory.isValid());
++		const QString path = directory.filePath(QStringLiteral("missing/asset.dat"));
++
++		QVERIFY(!LandscapeArchiveWriter::writeFile(path, QByteArray("data")));
++		QVERIFY(!QFile::exists(path));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestLandscapeArchiveWriter)
++#include "testLandscapeArchiveWriter.moc"

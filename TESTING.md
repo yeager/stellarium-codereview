@@ -1141,3 +1141,11 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testExoplanetRequestTimeout
 ```
 
 The test uses a local server that accepts but does not answer the request.
+
+
+For the landscape archive writer, build and run:
+
+```sh
+cmake --build "$STELLARIUM_BUILD_DIR" --target testLandscapeArchiveWriter
+"$STELLARIUM_BUILD_DIR/src/testLandscapeArchiveWriter"
+```

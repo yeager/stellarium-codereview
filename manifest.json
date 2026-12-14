@@ -6629,6 +6629,19 @@
       "files": [
         "src/gui/ConfigurationDialog.cpp"
       ]
+    },
+    {
+      "id": "0545",
+      "title": "Reject incomplete landscape archive installations",
+      "patch": "patches/0545-reject-incomplete-landscape-archive-installations.patch",
+      "report": "reports/0545-reject-incomplete-landscape-archive-installations.md",
+      "sha256": "58788dee20808b369e992e660f7f5b2a51d1bfbdf823dfdbb5831874a9b2281c",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/LandscapeArchiveWriter.hpp",
+        "src/core/modules/LandscapeMgr.cpp",
+        "src/tests/testLandscapeArchiveWriter.cpp"
+      ]
     }
   ]
 }
