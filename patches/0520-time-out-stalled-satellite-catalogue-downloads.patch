@@ -1,0 +1,16 @@
+diff --git a/plugins/Satellites/src/Satellites.cpp b/plugins/Satellites/src/Satellites.cpp
+--- a/plugins/Satellites/src/Satellites.cpp
++++ b/plugins/Satellites/src/Satellites.cpp
+@@ -41,3 +41,4 @@
+ #include "StelActionMgr.hpp"
+ #include "StelMainView.hpp"
++#include "core/NetworkReplyTimeout.hpp"
+ 
+@@ -2760,5 +2760,6 @@ void Satellites::updateFromOnlineSources()
+ 	for (const TleSource& source : std::as_const(updateSources))
+ 	{
+ 		request.setUrl(source.url);
+-		downloadMgr->get(request);
++		QNetworkReply* reply = downloadMgr->get(request);
++		NetworkReplyTimeout::abortAfter(reply);
+ 	}

@@ -517,3 +517,4 @@ patches/0516-retranslate-time-navigator-planetary-tab.patch
 patches/0517-link-vts-qt-dependencies.patch
 patches/0518-apply-vts-time-commands-atomically.patch
 patches/0519-recalculate-rise-set-times-after-timezone-changes.patch
+patches/0520-time-out-stalled-satellite-catalogue-downloads.patch

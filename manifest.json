@@ -6336,6 +6336,16 @@
       "files": [
         "src/core/StelObject.cpp"
       ]
+    },
+    {
+      "id": "0520",
+      "title": "Time out stalled satellite catalogue downloads",
+      "patch": "patches/0520-time-out-stalled-satellite-catalogue-downloads.patch",
+      "report": "reports/0520-time-out-stalled-satellite-catalogue-downloads.md",
+      "sha256": "ef2eb9a8cb0f5bbd27510ef5702b4a8baf6fd3a47ce262297c7ac01c3f5994bf",
+      "files": [
+        "plugins/Satellites/src/Satellites.cpp"
+      ]
     }
   ]
 }
