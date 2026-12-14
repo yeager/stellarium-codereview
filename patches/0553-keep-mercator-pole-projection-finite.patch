@@ -1,0 +1,36 @@
+--- a/src/core/StelProjectorClasses.cpp
++++ b/src/core/StelProjectorClasses.cpp
+@@ -908,7 +908,8 @@
+ 		return false;
+ 	}
+ 	const bool rval = (-r < v[1] && v[1] < r);
+-	const float sin_delta = v[1]/r;
++	const float sinLimit = 1.f - std::numeric_limits<float>::epsilon();
++	const float sin_delta = qBound(-sinLimit, v[1]/r, sinLimit);
+ 	v[0] = std::atan2(v[0],-v[2]) *static_cast<float>(widthStretch);
+ 	v[1] = 0.5f*std::log((1.f+sin_delta)/(1.f-sin_delta));
+ 	v[2] = r;
+@@ -946,7 +947,7 @@
+ 		return v;
+ 	}
+ 	bool rval = (-r < v[1] && v[1] < r);
+-	highp float sin_delta = v[1]/r;
++	highp float sin_delta = clamp(v[1]/r, -0.99999988, 0.99999988);
+ 	v[0] = atan(v[0],-v[2]) * widthStretch;
+ 	v[1] = 0.5*log((1.+sin_delta)/(1.-sin_delta));
+ 	v[2] = r;
+--- a/src/tests/testStelProjector.cpp
++++ b/src/tests/testStelProjector.cpp
+@@ -92,6 +92,12 @@
+ 	QVERIFY(!projection->forward(a));
+ 	a.set(-1.f,-1.f,-1.f);
+ 	QVERIFY(projection->forward(a));
++	a.set(0.f, 1.f, 0.f);
++	QVERIFY(!projection->forward(a));
++	QVERIFY(std::isfinite(a[1]));
++	a.set(0.f, -1.f, 0.f);
++	QVERIFY(!projection->forward(a));
++	QVERIFY(std::isfinite(a[1]));
+ 
+ 	Vec3d b = Vec3d(0.,0.,0.);
+ 	QVERIFY(projection->backward(b));

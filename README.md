@@ -612,3 +612,7 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0548 | Low | [Delete audio players when the manager is destroyed](reports/0548-delete-audio-players-on-manager-destruction.md) | [patch](patches/0548-delete-audio-players-on-manager-destruction.patch) |
 | 0549 | Medium | [Reject invalid binary DSO coordinates](reports/0549-reject-invalid-binary-dso-coordinates.md) | [patch](patches/0549-reject-invalid-binary-dso-coordinates.patch) |
 | 0550 | Low | [Reject unusable asteroid mean motions](reports/0550-reject-unusable-asteroid-mean-motions.md) | [patch](patches/0550-reject-unusable-asteroid-mean-motions.patch) |
+| 0551 | Low | [Check Sky Culture Maker archive writes](reports/0551-check-sky-culture-archive-entry-writes.md) | [patch](patches/0551-check-sky-culture-archive-entry-writes.patch) |
+| 0552 | Low | [Time out satellite import dialog downloads](reports/0552-time-out-satellite-import-dialog-downloads.md) | [patch](patches/0552-time-out-satellite-import-dialog-downloads.patch) |
+| 0553 | Low | [Keep Mercator pole projection finite](reports/0553-keep-mercator-pole-projection-finite.md) | [patch](patches/0553-keep-mercator-pole-projection-finite.patch) |
+| 0554 | Low | [Process STEL_OPTS before early options](reports/0554-process-stel-opts-before-early-options.md) | [patch](patches/0554-process-stel-opts-before-early-options.patch) |

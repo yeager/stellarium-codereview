@@ -6696,6 +6696,49 @@
         "src/core/modules/AsteroidElementsParser.hpp",
         "src/tests/testAsteroidElementsParser.cpp"
       ]
+    },
+    {
+      "id": "0551",
+      "title": "Check Sky Culture Maker archive writes",
+      "patch": "patches/0551-check-sky-culture-archive-entry-writes.patch",
+      "report": "reports/0551-check-sky-culture-archive-entry-writes.md",
+      "sha256": "e3f1f280df6693427bafdc4a02f467c35651ef26f0abb57fb061c8b9885591d1",
+      "files": [
+        "plugins/SkyCultureMaker/src/ScmArchiveExtractionPath.hpp",
+        "plugins/SkyCultureMaker/src/test/testScmArchiveExtractionPath.cpp",
+        "plugins/SkyCultureMaker/src/gui/ScmConvertDialog.cpp"
+      ]
+    },
+    {
+      "id": "0552",
+      "title": "Time out satellite import dialog downloads",
+      "patch": "patches/0552-time-out-satellite-import-dialog-downloads.patch",
+      "report": "reports/0552-time-out-satellite-import-dialog-downloads.md",
+      "sha256": "e45d05a9a95b9c5cc1321f20eb9fa44b9c422eb05b4b926693751076015869ad",
+      "files": [
+        "plugins/Satellites/src/gui/SatellitesImportDialog.cpp"
+      ]
+    },
+    {
+      "id": "0553",
+      "title": "Keep Mercator pole projection finite",
+      "patch": "patches/0553-keep-mercator-pole-projection-finite.patch",
+      "report": "reports/0553-keep-mercator-pole-projection-finite.md",
+      "sha256": "94e7ca275c25bde17f41f4ab22890dc640899bc26f68ae998057307c163e5cff",
+      "files": [
+        "src/core/StelProjectorClasses.cpp",
+        "src/tests/testStelProjector.cpp"
+      ]
+    },
+    {
+      "id": "0554",
+      "title": "Process STEL_OPTS before early options",
+      "patch": "patches/0554-process-stel-opts-before-early-options.patch",
+      "report": "reports/0554-process-stel-opts-before-early-options.md",
+      "sha256": "2cce6573d9b007b92809b22211dfab6328154bdce11199044499a1b56ae3e734",
+      "files": [
+        "src/main.cpp"
+      ]
     }
   ]
 }

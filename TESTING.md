@@ -1149,3 +1149,35 @@ For the landscape archive writer, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testLandscapeArchiveWriter
 "$STELLARIUM_BUILD_DIR/src/testLandscapeArchiveWriter"
 ```
+
+
+For Sky Culture Maker archive entry writes, build and run:
+
+```sh
+cmake --build "$STELLARIUM_BUILD_DIR" --target testScmArchiveExtractionPath
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/SkyCultureMaker/src/test/testScmArchiveExtractionPath"
+```
+
+This covers short writes and write failures. The optional converter integration is disabled in the recorded build.
+
+For Mercator poles, build and run the focused projection test:
+
+```sh
+cmake --build "$STELLARIUM_BUILD_DIR" --target testStelProjector
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStelProjector" testStelProjectorMercator
+```
+
+For stalled network replies, the shared timeout test also exercises the timeout used by the satellite import dialog:
+
+```sh
+cmake --build "$STELLARIUM_BUILD_DIR" --target testExoplanetRequestTimeout
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/Exoplanets/src/test/testExoplanetRequestTimeout"
+```
+
+For early options supplied through `STEL_OPTS`, run:
+
+```sh
+STEL_OPTS="--user-dir $STELLARIUM_BUILD_DIR/stel-opts-user-dir --version" "$STELLARIUM_BUILD_DIR/src/stellarium"
+```
+
+The requested directory should be created before the version command exits.

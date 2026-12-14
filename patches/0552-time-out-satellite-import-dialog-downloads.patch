@@ -1,0 +1,18 @@
+--- a/plugins/Satellites/src/gui/SatellitesImportDialog.cpp
++++ b/plugins/Satellites/src/gui/SatellitesImportDialog.cpp
+@@ -28,6 +28,7 @@
+ #include "StelModuleMgr.hpp" // for the GETSTELMODULE macro :(
+ #include "StelTranslator.hpp"
+ #include "StelProgressController.hpp"
++#include "core/NetworkReplyTimeout.hpp"
+ 
+ #include <QDesktopServices>
+ #include <QFileDialog>
+@@ -155,6 +156,7 @@
+ 			QString urlData = sourceUrls.at(i);
+ 			QUrl url(urlData.remove("1,", Qt::CaseInsensitive));
+ 			QNetworkReply* reply = downloadMgr->get(QNetworkRequest(url));
++			NetworkReplyTimeout::abortAfter(reply);
+ 			activeDownloads.append(reply);
+ 		}
+ 	}

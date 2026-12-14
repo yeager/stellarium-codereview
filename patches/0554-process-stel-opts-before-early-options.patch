@@ -1,0 +1,31 @@
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -190,6 +190,14 @@
+ 	// See https://github.com/Stellarium/stellarium/issues/4284
+ 	qputenv("QT_DISABLE_EMOJI_SEGMENTER", "1");
+ 
++	// add contents of STEL_OPTS environment variable before early options are handled.
++	const QString envStelOpts(qgetenv("STEL_OPTS").constData());
++	if (!envStelOpts.isEmpty())
++	{
++		argList += envStelOpts.split(" ");
++		argStr += " " + envStelOpts;
++	}
++
+ 	QCoreApplication::setApplicationName("stellarium");
+ 	QCoreApplication::setApplicationVersion(StelUtils::getApplicationPublicVersion());
+ 	QCoreApplication::setOrganizationDomain("stellarium.org");
+@@ -256,13 +264,6 @@
+ 	// Init the file manager
+ 	StelFileMgr::init();
+ 
+-	// add contents of STEL_OPTS environment variable.
+-	QString envStelOpts(qgetenv("STEL_OPTS").constData());
+-	if (!envStelOpts.isEmpty())
+-	{
+-		argList+= envStelOpts.split(" ");
+-		argStr += " " + envStelOpts;
+-	}
+ 	//save the modified arg list as an app property for later use
+ 	qApp->setProperty("stelCommandLine", argList);
+ 

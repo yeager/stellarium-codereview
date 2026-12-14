@@ -1,0 +1,105 @@
+--- a/plugins/SkyCultureMaker/src/ScmArchiveExtractionPath.hpp
++++ b/plugins/SkyCultureMaker/src/ScmArchiveExtractionPath.hpp
+@@ -6,11 +6,26 @@
+ #ifndef SCM_ARCHIVE_EXTRACTION_PATH_HPP
+ #define SCM_ARCHIVE_EXTRACTION_PATH_HPP
+ 
++#include <QByteArray>
+ #include <QDir>
++#include <QIODevice>
+ #include <QFileInfo>
+ #include <QString>
+ #include <QStringList>
+ 
++inline bool writeArchiveEntryData(QIODevice& output, const QByteArray& data)
++{
++	qint64 written = 0;
++	while (written < data.size())
++	{
++		const qint64 count = output.write(data.constData() + written, data.size() - written);
++		if (count <= 0)
++			return false;
++		written += count;
++	}
++	return true;
++}
++
+ inline QString safeArchiveExtractionPath(const QString &destinationPath, const QString &entryName)
+ {
+ 	if (entryName.isEmpty())
+--- a/plugins/SkyCultureMaker/src/test/testScmArchiveExtractionPath.cpp
++++ b/plugins/SkyCultureMaker/src/test/testScmArchiveExtractionPath.cpp
+@@ -11,6 +11,30 @@
+ #include <QFileInfo>
+ #include <QDir>
+ 
++class LimitedWriteDevice : public QIODevice
++{
++public:
++	LimitedWriteDevice(qint64 maxWrite, int writesBeforeFailure = -1)
++		: maxWrite(maxWrite), writesBeforeFailure(writesBeforeFailure) {}
++	QByteArray data;
++	bool openForWrite() { return open(QIODevice::WriteOnly); }
++protected:
++	qint64 readData(char*, qint64) override { return -1; }
++	qint64 writeData(const char* input, qint64 size) override
++	{
++		if (writesBeforeFailure == 0)
++			return -1;
++		if (writesBeforeFailure > 0)
++			--writesBeforeFailure;
++		const qint64 count = qMin(size, maxWrite);
++		data.append(input, static_cast<int>(count));
++		return count;
++	}
++private:
++	qint64 maxWrite;
++	int writesBeforeFailure;
++};
++
+ class TestScmArchiveExtractionPath : public QObject
+ {
+ 	Q_OBJECT
+@@ -26,6 +50,23 @@
+ 		QDir(QDir::current().filePath("scm-archive-path-test")).removeRecursively();
+ 	}
+ 
++	void writesCompleteArchiveEntriesAcrossPartialWrites()
++	{
++		LimitedWriteDevice output(2);
++		QVERIFY(output.openForWrite());
++		const QByteArray expected("complete archive entry");
++		QVERIFY(writeArchiveEntryData(output, expected));
++		QCOMPARE(output.data, expected);
++	}
++
++	void rejectsIncompleteArchiveEntryWrites()
++	{
++		LimitedWriteDevice output(2, 1);
++		QVERIFY(output.openForWrite());
++		QVERIFY(!writeArchiveEntryData(output, QByteArray("archive entry")));
++		QCOMPARE(output.data, QByteArray("ar"));
++	}
++
+ 	void acceptsRelativePaths()
+ 	{
+ 		const QString root = QDir::cleanPath(QDir::current().filePath("scm-archive-path-test/root"));
+--- a/plugins/SkyCultureMaker/src/gui/ScmConvertDialog.cpp
++++ b/plugins/SkyCultureMaker/src/gui/ScmConvertDialog.cpp
+@@ -198,9 +198,15 @@
+ 					errorString = QString("Failed to decompress entry: %1").arg(name);
+ 					break;
+ 				}
+-				outFile.write(buffer);
++				if (!writeArchiveEntryData(outFile, buffer))
++				{
++					errorString = QString("Failed to write entry: %1").arg(name);
++					break;
++				}
+ 				remaining -= chunk;
+ 			}
++			if (errorString.isEmpty() && (!outFile.flush() || outFile.error() != QFileDevice::NoError))
++				errorString = QString("Failed to flush entry: %1").arg(name);
+ 			outFile.close();
+ 		}
+ 		else
