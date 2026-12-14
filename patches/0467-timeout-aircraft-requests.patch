@@ -1,0 +1,140 @@
+From 979b6488ceffb0c11cd54db80a1d8ddb230e2633 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Mon, 14 Dec 2026 03:35:08 +0100
+Subject: [PATCH] Patch 0467: time out aircraft requests
+
+---
+ plugins/Planes/src/AircraftReplyTimeout.hpp | 25 +++++++++++
+ plugins/Planes/src/Planes.cpp               |  2 +
+ src/CMakeLists.txt                          |  7 +++
+ src/tests/testAircraftReplyTimeout.cpp      | 48 +++++++++++++++++++++
+ 4 files changed, 82 insertions(+)
+ create mode 100644 plugins/Planes/src/AircraftReplyTimeout.hpp
+ create mode 100644 src/tests/testAircraftReplyTimeout.cpp
+
+diff --git a/plugins/Planes/src/AircraftReplyTimeout.hpp b/plugins/Planes/src/AircraftReplyTimeout.hpp
+new file mode 100644
+index 0000000..42db99b
+--- /dev/null
++++ b/plugins/Planes/src/AircraftReplyTimeout.hpp
+@@ -0,0 +1,25 @@
++#ifndef AIRCRAFTREPLYTIMEOUT_HPP
++#define AIRCRAFTREPLYTIMEOUT_HPP
++
++#include <QDebug>
++#include <QNetworkReply>
++#include <QTimer>
++
++constexpr int AIRCRAFT_REPLY_TIMEOUT_MS = 30000;
++
++inline void abortAircraftReplyAfterTimeout(QNetworkReply* reply, int timeoutMs = AIRCRAFT_REPLY_TIMEOUT_MS)
++{
++	if (!reply)
++		return;
++
++	QTimer::singleShot(timeoutMs, reply, [reply]()
++	{
++		if (reply->isRunning())
++		{
++			qWarning() << "[Planes] Aircraft request timed out, aborting...";
++			reply->abort();
++		}
++	});
++}
++
++#endif // AIRCRAFTREPLYTIMEOUT_HPP
+diff --git a/plugins/Planes/src/Planes.cpp b/plugins/Planes/src/Planes.cpp
+index 7ae5ce8..4d0d390 100644
+--- a/plugins/Planes/src/Planes.cpp
++++ b/plugins/Planes/src/Planes.cpp
+@@ -18,6 +18,7 @@
+  */
+ 
+ #include "Planes.hpp"
++#include "AircraftReplyTimeout.hpp"
+ #include "AircraftCoordinates.hpp"
+ 
+ #include "StelApp.hpp"
+@@ -430,6 +431,7 @@ void Planes::fetchAircraft()
+ 	request.setRawHeader("User-Agent", StelUtils::getUserAgentString().toUtf8());
+ 	request.setRawHeader("Accept", "application/json");
+ 	inFlightReply = networkMgr->get(request);
++	abortAircraftReplyAfterTimeout(inFlightReply);
+ 	pendingRefresh = false;
+ 	updateStatus(QStringLiteral("Updating live aircraft feed..."));
+ }
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 049e2e0..ce7f212 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1453,6 +1453,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testHeightmap testHeightmap)
+      SET_TARGET_PROPERTIES(testHeightmap PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testAircraftReplyTimeout tests/testAircraftReplyTimeout.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testAircraftReplyTimeout PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Planes/src)
++     TARGET_LINK_LIBRARIES(testAircraftReplyTimeout Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Network Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testAircraftReplyTimeout)
++     ADD_TEST(testAircraftReplyTimeout testAircraftReplyTimeout)
++     SET_TARGET_PROPERTIES(testAircraftReplyTimeout PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testAircraftCoordinates tests/testAircraftCoordinates.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testAircraftCoordinates PRIVATE ${CMAKE_SOURCE_DIR}/plugins/Planes/src)
+      TARGET_LINK_LIBRARIES(testAircraftCoordinates Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+diff --git a/src/tests/testAircraftReplyTimeout.cpp b/src/tests/testAircraftReplyTimeout.cpp
+new file mode 100644
+index 0000000..c403352
+--- /dev/null
++++ b/src/tests/testAircraftReplyTimeout.cpp
+@@ -0,0 +1,48 @@
++#include <QtTest>
++#include <QNetworkReply>
++
++#include "AircraftReplyTimeout.hpp"
++
++class HangingAircraftReply : public QNetworkReply
++{
++public:
++	HangingAircraftReply()
++	{
++		setUrl(QUrl(QStringLiteral("https://example.test/aircraft")));
++		setOperation(QNetworkAccessManager::GetOperation);
++		open(QIODevice::ReadOnly);
++	}
++
++	void abort() override
++	{
++		if (isFinished())
++			return;
++		setError(OperationCanceledError, QStringLiteral("Request timed out"));
++		setFinished(true);
++		emit finished();
++	}
++
++protected:
++	qint64 readData(char*, qint64) override
++	{
++		return -1;
++	}
++};
++
++class TestAircraftReplyTimeout : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void abortsRunningRequestsAfterTimeout()
++	{
++		HangingAircraftReply reply;
++		QSignalSpy finishedSpy(&reply, &QNetworkReply::finished);
++		abortAircraftReplyAfterTimeout(&reply, 10);
++		QTRY_COMPARE_WITH_TIMEOUT(finishedSpy.count(), 1, 1000);
++		QCOMPARE(reply.error(), QNetworkReply::OperationCanceledError);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestAircraftReplyTimeout)
++#include "testAircraftReplyTimeout.moc"
+-- 
+2.55.0
+

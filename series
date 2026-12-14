@@ -464,3 +464,4 @@ patches/0463-reject-nonpositive-mpcorb-motion.patch
 patches/0464-timeout-astrometry-requests.patch
 patches/0465-limit-observability-events-to-year.patch
 patches/0466-reuse-separate-dialog-night-cover.patch
+patches/0467-timeout-aircraft-requests.patch

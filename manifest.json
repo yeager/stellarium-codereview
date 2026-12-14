@@ -5680,6 +5680,19 @@
         "src/gui/StelDialogSeparate.cpp"
       ],
       "sha256": "09dde923d20e9acd037e10c6edf8be35fb675d04eb75c985f76eb0cd2b4b8e35"
+    },
+    {
+      "id": "0467",
+      "title": "Time out stalled aircraft requests",
+      "patch": "patches/0467-timeout-aircraft-requests.patch",
+      "report": "reports/0467-timeout-aircraft-requests.md",
+      "files": [
+        "plugins/Planes/src/AircraftReplyTimeout.hpp",
+        "plugins/Planes/src/Planes.cpp",
+        "src/CMakeLists.txt",
+        "src/tests/testAircraftReplyTimeout.cpp"
+      ],
+      "sha256": "7ce774aacb1456d446cf43c26c7055d6cbe4e627d50c6da07c15b11dc3c49af6"
     }
   ]
 }
