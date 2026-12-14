@@ -6,4 +6,4 @@ The testing section declared `testNetworkReplyCleanup` twice. With `ENABLE_TESTI
 
 Remove the duplicate declaration and keep the original test target.
 
-Validation: Reconfiguration no longer reports a duplicate target. Generation remains blocked in this checkout because multiple test source files referenced by CMake are missing; no build result is claimed for this patch.
+Validation: CMake configured successfully after restoring patch-series test sources missing from the local checkout. The `testNetworkReplyCleanup` target is declared once.
