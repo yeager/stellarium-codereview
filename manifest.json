@@ -5974,6 +5974,19 @@
         "plugins/NebulaTextures/src/testNebulaTextureImagePath.cpp"
       ],
       "sha256": "d88338adbbb781326cd9f02906ac44313ab62319c4c5ff846a83e15aa97fd02d"
+    },
+    {
+      "id": "0490",
+      "title": "Bound sky culture Mercator latitudes",
+      "patch": "patches/0490-bound-sky-culture-mercator-latitudes.patch",
+      "report": "reports/0490-bound-sky-culture-mercator-latitudes.md",
+      "files": [
+        "src/gui/SkyCultureMapGraphicsView.cpp",
+        "src/gui/SkyCultureMapProjection.hpp",
+        "src/tests/testStelProjector.cpp",
+        "src/tests/testStelProjector.hpp"
+      ],
+      "sha256": "b43494c25c248c9282ecde85d3462198aa6cdbb79b3d518dbd553e003e01470d"
     }
   ]
 }
