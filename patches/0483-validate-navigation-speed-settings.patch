@@ -1,0 +1,106 @@
+From 198879d53c5e98e3ca26e0519751772780b15871 Mon Sep 17 00:00:00 2001
+From: Daniel Nylander <po@danielnylander.se>
+Date: Mon, 14 Dec 2026 05:01:52 +0100
+Subject: [PATCH] Patch 0483: validate navigation speed settings
+
+---
+ src/CMakeLists.txt                        |  7 +++++++
+ src/core/NavigationSpeedSettings.hpp      | 11 ++++++++++
+ src/core/StelMovementMgr.cpp              |  5 +++--
+ src/tests/testNavigationSpeedSettings.cpp | 25 +++++++++++++++++++++++
+ 4 files changed, 46 insertions(+), 2 deletions(-)
+ create mode 100644 src/core/NavigationSpeedSettings.hpp
+ create mode 100644 src/tests/testNavigationSpeedSettings.cpp
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index f6c1a6f..6267ff4 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1364,6 +1364,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testViewportStretchSettings testViewportStretchSettings)
+      SET_TARGET_PROPERTIES(testViewportStretchSettings PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testNavigationSpeedSettings tests/testNavigationSpeedSettings.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testNavigationSpeedSettings PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testNavigationSpeedSettings Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testNavigationSpeedSettings)
++     ADD_TEST(testNavigationSpeedSettings testNavigationSpeedSettings)
++     SET_TARGET_PROPERTIES(testNavigationSpeedSettings PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testTimeRateValidation tests/testTimeRateValidation.cpp)
+      TARGET_LINK_LIBRARIES(testTimeRateValidation ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testTimeRateValidation)
+diff --git a/src/core/NavigationSpeedSettings.hpp b/src/core/NavigationSpeedSettings.hpp
+new file mode 100644
+index 0000000..98b4818
+--- /dev/null
++++ b/src/core/NavigationSpeedSettings.hpp
+@@ -0,0 +1,11 @@
++#ifndef NAVIGATIONSPEEDSETTINGS_HPP
++#define NAVIGATIONSPEEDSETTINGS_HPP
++
++#include <cmath>
++
++inline double finiteNavigationSpeedOr(double value, double fallback)
++{
++	return std::isfinite(value) && value >= 0.0 ? value : fallback;
++}
++
++#endif // NAVIGATIONSPEEDSETTINGS_HPP
+diff --git a/src/core/StelMovementMgr.cpp b/src/core/StelMovementMgr.cpp
+index 73b14a1..927016d 100644
+--- a/src/core/StelMovementMgr.cpp
++++ b/src/core/StelMovementMgr.cpp
+@@ -24,6 +24,7 @@
+ */
+ 
+ #include "StelMovementMgr.hpp"
++#include "NavigationSpeedSettings.hpp"
+ #include "InitialViewPosition.hpp"
+ #include "MovementFovSettings.hpp"
+ #include "StelObjectMgr.hpp"
+@@ -164,8 +165,8 @@ void StelMovementMgr::init()
+ 	mouseZoomSpeed = conf->value("navigation/mouse_zoom",30).toInt();
+ 	flagEnableZoomKeys = conf->value("navigation/flag_enable_zoom_keys", true).toBool();
+ 	flagEnableMoveKeys = conf->value("navigation/flag_enable_move_keys", true).toBool();
+-	keyMoveSpeed = conf->value("navigation/move_speed",0.0004).toDouble();
+-	keyZoomSpeed = conf->value("navigation/zoom_speed", 0.0004).toDouble();
++	keyMoveSpeed = finiteNavigationSpeedOr(conf->value("navigation/move_speed",0.0004).toDouble(), 0.0004);
++	keyZoomSpeed = finiteNavigationSpeedOr(conf->value("navigation/zoom_speed", 0.0004).toDouble(), 0.0004);
+ 	autoMoveDuration = conf->value ("navigation/auto_move_duration",1.5f).toFloat();
+ 	flagManualZoom = conf->value("navigation/flag_manual_zoom").toBool();
+ 	flagAutoZoomOutResetsDirection = conf->value("navigation/auto_zoom_out_resets_direction", true).toBool();
+diff --git a/src/tests/testNavigationSpeedSettings.cpp b/src/tests/testNavigationSpeedSettings.cpp
+new file mode 100644
+index 0000000..ca4d00d
+--- /dev/null
++++ b/src/tests/testNavigationSpeedSettings.cpp
+@@ -0,0 +1,25 @@
++#include "NavigationSpeedSettings.hpp"
++#include <QtTest>
++#include <limits>
++
++class TestNavigationSpeedSettings : public QObject
++{
++	Q_OBJECT
++private slots:
++	void keepsFiniteNonNegativeValues()
++	{
++		QCOMPARE(finiteNavigationSpeedOr(0.25, 0.0004), 0.25);
++		QCOMPARE(finiteNavigationSpeedOr(0.0, 0.0004), 0.0);
++	}
++
++	void replacesInvalidValues()
++	{
++		QCOMPARE(finiteNavigationSpeedOr(-1.0, 0.0004), 0.0004);
++		QCOMPARE(finiteNavigationSpeedOr(std::numeric_limits<double>::quiet_NaN(), 0.0004), 0.0004);
++		QCOMPARE(finiteNavigationSpeedOr(std::numeric_limits<double>::infinity(), 0.0004), 0.0004);
++		QCOMPARE(finiteNavigationSpeedOr(-std::numeric_limits<double>::infinity(), 0.0004), 0.0004);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestNavigationSpeedSettings)
++#include "testNavigationSpeedSettings.moc"
+-- 
+2.55.0
+

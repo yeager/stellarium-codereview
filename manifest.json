@@ -5890,6 +5890,19 @@
         "src/tests/testSolarSystemParentOrder.cpp"
       ],
       "sha256": "a7e45f9fffd6cd82c412412542dadbb1eb4d9eb2736e15d562097e2f698b1850"
+    },
+    {
+      "id": "0483",
+      "title": "Validate navigation speed settings",
+      "patch": "patches/0483-validate-navigation-speed-settings.patch",
+      "report": "reports/0483-validate-navigation-speed-settings.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/NavigationSpeedSettings.hpp",
+        "src/core/StelMovementMgr.cpp",
+        "src/tests/testNavigationSpeedSettings.cpp"
+      ],
+      "sha256": "fed29122d5d89234ee88dd6df29563a2ca5c38f09e758ec159d0d6120bef5c1a"
     }
   ]
 }

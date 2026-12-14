@@ -544,3 +544,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0480 | Low | [Time out stalled exoplanet downloads](reports/0480-time-out-stalled-exoplanet-downloads.md) | [patch](patches/0480-time-out-stalled-exoplanet-downloads.patch) |
 | 0481 | Low | [Time out stalled catalogue updates](reports/0481-time-out-stalled-catalogue-updates.md) | [patch](patches/0481-time-out-stalled-catalogue-updates.patch) |
 | 0482 | Low | [Reject circular Solar System parents](reports/0482-reject-circular-solar-system-parents.md) | [patch](patches/0482-reject-circular-solar-system-parents.patch) |
+| 0483 | Low | [Validate navigation speed settings](reports/0483-validate-navigation-speed-settings.md) | [patch](patches/0483-validate-navigation-speed-settings.patch) |
