@@ -1,0 +1,78 @@
+--- a/plugins/Observability/src/ObservabilityEventDay.hpp
++++ b/plugins/Observability/src/ObservabilityEventDay.hpp
+@@ -8,6 +8,16 @@
+ 
+ namespace ObservabilityEventDay
+ {
++inline double signedHourDifference(double firstHours, double secondHours)
++{
++	double difference = firstHours - secondHours;
++	if (difference > 12.0)
++		difference -= 24.0;
++	else if (difference < -12.0)
++		difference += 24.0;
++	return difference;
++}
++
+ constexpr double maximumDifferenceHours = 0.083;
+ constexpr int maximumDaysInYear = 366;
+ 
+--- a/plugins/Observability/src/Observability.cpp
++++ b/plugins/Observability/src/Observability.cpp
+@@ -873,13 +873,11 @@
+ 		if (objectH0[i]>0.0 && sunSidT[0][i]>0.0 && sunSidT[1][i]>0.0)
+ 		{
+ 			success = true;
+-			hourDiffHeliRise = toUnsignedRA(objectRA[i] - objectH0[i]);
+-		//	hourDiffCosRise = hourDiffAcroRise-sunSidT[0][i];
+-			hourDiffHeliRise -= sunSidT[0][i];
+-
+-			hourDiffHeliSet = toUnsignedRA(objectRA[i] + objectH0[i]);
+-		//	hourCosDiffSet = hourDiffAcroSet - sunSidT[1][i];
+-			hourDiffHeliSet -= sunSidT[1][i];
++			hourDiffHeliRise = ObservabilityEventDay::signedHourDifference(
++				toUnsignedRA(objectRA[i] - objectH0[i]), sunSidT[0][i]);
++
++			hourDiffHeliSet = ObservabilityEventDay::signedHourDifference(
++				toUnsignedRA(objectRA[i] + objectH0[i]), sunSidT[1][i]);
+ 
+ 			// Heliacal rise/set:
+ 			if (qAbs(hourDiffHeliRise) < bestDiffHeliRise)
+@@ -924,13 +922,13 @@
+ 		if (objectH0[i]>0.0 && sunSidT[2][i]>0.0 && sunSidT[3][i]>0.0)
+ 		{
+ 			success = true;
+-			hourDiffAcroRise = toUnsignedRA(objectRA[i] - objectH0[i]);
+-			hourDiffCosRise = hourDiffAcroRise-sunSidT[3][i];
+-			hourDiffAcroRise -= sunSidT[2][i];
+-
+-			hourDiffAcroSet = toUnsignedRA(objectRA[i] + objectH0[i]);
+-			hourCosDiffSet = hourDiffAcroSet - sunSidT[2][i];
+-			hourDiffAcroSet -= sunSidT[3][i];
++			const double objectRiseSidT = toUnsignedRA(objectRA[i] - objectH0[i]);
++			hourDiffAcroRise = ObservabilityEventDay::signedHourDifference(objectRiseSidT, sunSidT[2][i]);
++			hourDiffCosRise = ObservabilityEventDay::signedHourDifference(objectRiseSidT, sunSidT[3][i]);
++
++			const double objectSetSidT = toUnsignedRA(objectRA[i] + objectH0[i]);
++			hourDiffAcroSet = ObservabilityEventDay::signedHourDifference(objectSetSidT, sunSidT[3][i]);
++			hourCosDiffSet = ObservabilityEventDay::signedHourDifference(objectSetSidT, sunSidT[2][i]);
+ 
+ 			// Acronychal rise/set:
+ 			if (qAbs(hourDiffAcroRise) < bestDiffAcroRise)
+--- a/plugins/Observability/src/test/testObservabilityEventDay.cpp
++++ b/plugins/Observability/src/test/testObservabilityEventDay.cpp
+@@ -7,6 +7,14 @@
+ 	Q_OBJECT
+ 
+ private slots:
++	void wrapsHourDifferencesAcrossMidnight()
++	{
++		QCOMPARE(ObservabilityEventDay::signedHourDifference(0.02, 23.98), 0.04);
++		QCOMPARE(ObservabilityEventDay::signedHourDifference(23.98, 0.02), -0.04);
++		QCOMPARE(ObservabilityEventDay::signedHourDifference(8.0, 7.5), 0.5);
++		QCOMPARE(ObservabilityEventDay::signedHourDifference(7.5, 8.0), -0.5);
++	}
++
+ 	void excludesStaleLeapDayFromCommonYear()
+ 	{
+ 		QVERIFY(!ObservabilityEventDay::isDayWithinYear(365, 365));

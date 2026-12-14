@@ -590,3 +590,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0526 | Low | [Time out stalled remote textures](reports/0526-time-out-stalled-remote-textures.md) | [patch](patches/0526-time-out-stalled-remote-textures.patch) |
 | 0527 | Medium | [Reject invalid MPC minor-planet orbits](reports/0527-reject-invalid-mpc-minor-planet-orbits.md) | [patch](patches/0527-reject-invalid-mpc-minor-planet-orbits.patch) |
 | 0528 | Low | [Time out stalled HIP online queries](reports/0528-time-out-stalled-hip-online-queries.md) | [patch](patches/0528-time-out-stalled-hip-online-queries.patch) |
+| 0529 | Low | [Wrap Observability sidereal-time differences](reports/0529-wrap-observability-sidereal-time-differences.md) | [patch](patches/0529-wrap-observability-sidereal-time-differences.patch) |

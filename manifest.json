@@ -6437,6 +6437,18 @@
       "files": [
         "plugins/OnlineQueries/src/HipOnlineQuery.cpp"
       ]
+    },
+    {
+      "id": "0529",
+      "title": "Wrap Observability sidereal-time differences",
+      "patch": "patches/0529-wrap-observability-sidereal-time-differences.patch",
+      "report": "reports/0529-wrap-observability-sidereal-time-differences.md",
+      "sha256": "e66f69c10aedd99eca847f86f71e3e8f1a7096154d3369f74f429d21c0dfe5c5",
+      "files": [
+        "plugins/Observability/src/ObservabilityEventDay.hpp",
+        "plugins/Observability/src/Observability.cpp",
+        "plugins/Observability/src/test/testObservabilityEventDay.cpp"
+      ]
     }
   ]
 }

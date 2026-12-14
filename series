@@ -526,3 +526,4 @@ patches/0525-reject-out-of-range-vts-time-dates.patch
 patches/0526-time-out-stalled-remote-textures.patch
 patches/0527-reject-invalid-mpc-minor-planet-orbits.patch
 patches/0528-time-out-stalled-hip-online-queries.patch
+patches/0529-wrap-observability-sidereal-time-differences.patch
