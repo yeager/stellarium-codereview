@@ -1,0 +1,32 @@
+From 1cb06967b9ef6173791343fbd0548a745ce75c76 Mon Sep 17 00:00:00 2001
+From: Daniel Nylander <po@danielnylander.se>
+Date: Mon, 14 Dec 2026 05:07:25 +0100
+Subject: [PATCH] Patch 0486: time out remote JSON descriptors
+
+---
+ src/core/MultiLevelJsonBase.cpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/core/MultiLevelJsonBase.cpp b/src/core/MultiLevelJsonBase.cpp
+index 2472067..0968d3f 100644
+--- a/src/core/MultiLevelJsonBase.cpp
++++ b/src/core/MultiLevelJsonBase.cpp
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "MultiLevelJsonBase.hpp"
++#include "NetworkReplyTimeout.hpp"
+ #include "NetworkReplyCleanup.hpp"
+ #include "MultiLevelJsonLoadState.hpp"
+ #include "StelJsonParser.hpp"
+@@ -174,6 +175,7 @@ void MultiLevelJsonBase::initFromUrl(const QString& url)
+ 		QNetworkRequest req(qurl);
+ 		req.setRawHeader("User-Agent", StelUtils::getUserAgentString().toLatin1());
+ 		httpReply = getNetworkAccessManager().get(req);
++		NetworkReplyTimeout::abortAfter(httpReply);
+ 		//qDebug() << "Started downloading " << httpReply->request().url().path();
+ 		Q_ASSERT(httpReply->error()==QNetworkReply::NoError);
+ 		//qDebug() << httpReply->attribute(QNetworkRequest::SourceIsFromCacheAttribute).toBool();
+-- 
+2.55.0
+

@@ -547,3 +547,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0483 | Low | [Validate navigation speed settings](reports/0483-validate-navigation-speed-settings.md) | [patch](patches/0483-validate-navigation-speed-settings.patch) |
 | 0484 | Low | [Time out release checks](reports/0484-time-out-release-checks.md) | [patch](patches/0484-time-out-release-checks.patch) |
 | 0485 | Low | [Keep the mirror mesh valid at short heights](reports/0485-keep-mirror-mesh-valid-at-short-heights.md) | [patch](patches/0485-keep-mirror-mesh-valid-at-short-heights.patch) |
+| 0486 | Low | [Time out remote JSON descriptors](reports/0486-time-out-remote-json-descriptors.md) | [patch](patches/0486-time-out-remote-json-descriptors.patch) |

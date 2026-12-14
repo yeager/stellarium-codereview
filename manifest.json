@@ -5925,6 +5925,16 @@
         "src/tests/testSphericMirrorViewportSettings.cpp"
       ],
       "sha256": "84b799ee8ed5b2f280d2c914165c22057b654d7fd48e14882b0a15e2648be4e9"
+    },
+    {
+      "id": "0486",
+      "title": "Time out remote JSON descriptors",
+      "patch": "patches/0486-time-out-remote-json-descriptors.patch",
+      "report": "reports/0486-time-out-remote-json-descriptors.md",
+      "files": [
+        "src/core/MultiLevelJsonBase.cpp"
+      ],
+      "sha256": "b99831f5e8b5ce43353f071c3a2ca5864afe10bf1346a75e91315816a9347d05"
     }
   ]
 }
