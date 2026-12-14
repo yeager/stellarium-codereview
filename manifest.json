@@ -6283,6 +6283,17 @@
         "src/tests/testStelSkyImageTile.cpp",
         "src/tests/testStelSkyImageTile.hpp"
       ]
+    },
+    {
+      "id": "0515",
+      "title": "Fix sky culture merge indexing",
+      "patch": "patches/0515-fix-sky-culture-merge-indexing.patch",
+      "report": "reports/0515-fix-sky-culture-merge-indexing.md",
+      "sha256": "fa5982ba6ac002e5c9e7edaadfdcc55533f05153d5092afabd1cc6741469476c",
+      "files": [
+        "plugins/SkyCultureMaker/src/ScmSkyCulture.cpp",
+        "plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp"
+      ]
     }
   ]
 }

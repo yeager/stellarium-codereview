@@ -1,0 +1,50 @@
+diff --git a/plugins/SkyCultureMaker/src/ScmSkyCulture.cpp b/plugins/SkyCultureMaker/src/ScmSkyCulture.cpp
+index cdca91c..cbaa3bd 100644
+--- a/plugins/SkyCultureMaker/src/ScmSkyCulture.cpp
++++ b/plugins/SkyCultureMaker/src/ScmSkyCulture.cpp
+@@ -374,6 +374,7 @@ bool scm::ScmSkyCulture::updateLocationAfterMerge(int idx, int mergeBeginTime, i
+ 	{
+ 		// case 1 (deletion)
+ 		removeLocation(locations[idx].id);
++		return true;
+ 	}
+ 	return false;
+ }
+diff --git a/plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp b/plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp
+index afba523..4c29308 100644
+--- a/plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp
++++ b/plugins/SkyCultureMaker/src/test/testScmSCLoader.cpp
+@@ -14,6 +14,7 @@ private slots:
+ 	void invalidTerritoryCoordinatesAreSkipped();
+ 	void validTerritoryCoordinatesAreLoaded();
+ 	void mergesExtremeTimelineBoundsWithoutOverflow();
++	void mergesOverlappingLocationsAfterDeletion();
+ };
+ 
+ void TestScmSCLoader::emptyClassificationAndRegionArraysUseDefaults()
+@@ -106,5 +107,25 @@ void TestScmSCLoader::mergesExtremeTimelineBoundsWithoutOverflow()
+ 	QVERIFY(foundAfter);
+ }
+ 
++void TestScmSCLoader::mergesOverlappingLocationsAfterDeletion()
++{
++	scm::ScmSkyCulture culture;
++	QPolygonF firstPolygon;
++	firstPolygon << QPointF(0.0, 0.0) << QPointF(10.0, 0.0) << QPointF(10.0, 10.0) << QPointF(0.0, 10.0);
++	QPolygonF secondPolygon;
++	secondPolygon << QPointF(-5.0, 2.0) << QPointF(1.0, 2.0) << QPointF(1.0, 8.0) << QPointF(-5.0, 8.0);
++	QPolygonF thirdPolygon;
++	thirdPolygon << QPointF(9.0, 2.0) << QPointF(15.0, 2.0) << QPointF(15.0, 8.0) << QPointF(9.0, 8.0);
++	culture.addLocation(scm::CulturePolygon(1, 0, 10, firstPolygon));
++	culture.addLocation(scm::CulturePolygon(2, 0, 10, secondPolygon));
++	culture.addLocation(scm::CulturePolygon(3, 0, 10, thirdPolygon));
++
++	culture.mergeLocations();
++
++	QCOMPARE(culture.getLocations().size(), 1);
++	QCOMPARE(culture.getLocations().first().beginTime, 0);
++	QCOMPARE(culture.getLocations().first().endTime, 10);
++}
++
+ QTEST_GUILESS_MAIN(TestScmSCLoader)
+ #include "testScmSCLoader.moc"
