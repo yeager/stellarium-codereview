@@ -558,3 +558,4 @@ patches/0557-reject-mismatched-tle-satellite-ids.patch
 patches/0558-avoid-duplicate-time-navigator-button-registration.patch
 patches/0559-reapply-toolbar-visibility-after-restore.patch
 patches/0560-fallback-for-invalid-spheric-mirror-image-distance.patch
+patches/0561-fallback-for-tiny-spheric-mirror-image-distance.patch

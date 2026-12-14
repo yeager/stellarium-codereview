@@ -6812,6 +6812,17 @@
         "src/core/SphericMirrorCalculator.cpp",
         "src/tests/testSphericMirrorCalculator.cpp"
       ]
+    },
+    {
+      "id": "0561",
+      "title": "Fall back for tiny spherical mirror image distances",
+      "patch": "patches/0561-fallback-for-tiny-spheric-mirror-image-distance.patch",
+      "report": "reports/0561-fallback-for-tiny-spheric-mirror-image-distance.md",
+      "sha256": "46ef56c68bbf371221e176e046d10c518e09c15328a845152e282a83a11b6694",
+      "files": [
+        "src/core/SphericMirrorCalculator.cpp",
+        "src/tests/testSphericMirrorCalculator.cpp"
+      ]
     }
   ]
 }

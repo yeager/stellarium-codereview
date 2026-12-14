@@ -1210,3 +1210,5 @@ For the spherical mirror image distance fallback, build and run:
 cmake --build "$STELLARIUM_BUILD_DIR" --target testSphericMirrorCalculator
 QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testSphericMirrorCalculator"
 ```
+
+The tiny spherical mirror image distance cases are included in `testSphericMirrorCalculator`; run the same target documented for patch 0560.

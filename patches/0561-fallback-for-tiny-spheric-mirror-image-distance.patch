@@ -1,0 +1,31 @@
+--- a/src/core/SphericMirrorCalculator.cpp
++++ b/src/core/SphericMirrorCalculator.cpp
+@@ -60,7 +60,7 @@
+ 	else
+ 	{
+ 		const float configuredImageDistance = image_distance_div_height;
+-		image_distance_div_height = positiveFiniteOr(configuredImageDistance, defaultImageDistance);
++		image_distance_div_height = positiveFiniteOr(configuredImageDistance, defaultImageDistance, 1e-6f);
+ 		if (image_distance_div_height != configuredImageDistance)
+ 			qWarning() << "Invalid spheric mirror image distance; using a fallback value.";
+ 	}
+--- a/src/tests/testSphericMirrorCalculator.cpp
++++ b/src/tests/testSphericMirrorCalculator.cpp
+@@ -45,6 +45,8 @@
+ 		QTest::newRow("nan") << std::numeric_limits<float>::quiet_NaN();
+ 		QTest::newRow("positive infinity") << std::numeric_limits<float>::infinity();
+ 		QTest::newRow("negative infinity") << -std::numeric_limits<float>::infinity();
++		QTest::newRow("subnormal") << std::numeric_limits<float>::denorm_min();
++		QTest::newRow("tiny positive") << 1e-8f;
+ 	}
+ 
+ 	void invalidImageDistanceUsesFiniteFallback()
+@@ -60,7 +62,7 @@
+ 
+ 		const SphericMirrorCalculator calculator(settings);
+ 		Vec3f position;
+-		QVERIFY(calculator.retransform(0.0f, 0.0f, position));
++		QVERIFY(calculator.retransform(0.15171666f, 0.0f, position));
+ 		for (int i = 0; i < 3; ++i)
+ 			QVERIFY(std::isfinite(position[i]));
+ 	}
