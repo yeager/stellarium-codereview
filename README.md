@@ -585,3 +585,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0521 | Low | [Time out stalled HiPS source catalogue requests](reports/0521-time-out-stalled-hips-source-catalogue-requests.md) | [patch](patches/0521-time-out-stalled-hips-source-catalogue-requests.patch) |
 | 0522 | Low | [Reject partial RemoteSync time updates](reports/0522-reject-partial-remotesync-time-updates.md) | [patch](patches/0522-reject-partial-remotesync-time-updates.patch) |
 | 0523 | Low | [Time out stalled HiPS survey resource requests](reports/0523-time-out-stalled-hips-survey-resources.md) | [patch](patches/0523-time-out-stalled-hips-survey-resources.patch) |
+| 0524 | Medium | [Reject invalid RemoteSync observer transit values](reports/0524-reject-invalid-remotesync-observer-transits.md) | [patch](patches/0524-reject-invalid-remotesync-observer-transits.patch) |

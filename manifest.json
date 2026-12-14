@@ -6380,6 +6380,18 @@
       "files": [
         "src/core/StelHips.cpp"
       ]
+    },
+    {
+      "id": "0524",
+      "title": "Reject invalid RemoteSync observer transit values",
+      "patch": "patches/0524-reject-invalid-remotesync-observer-transits.patch",
+      "report": "reports/0524-reject-invalid-remotesync-observer-transits.md",
+      "sha256": "46410e0b9d9213983cc51337acfbd87d6b511056812044ed40ef6849b35ed0f5",
+      "files": [
+        "plugins/RemoteSync/src/RemoteSyncTimeValidation.hpp",
+        "plugins/RemoteSync/src/SyncClientHandlers.cpp",
+        "plugins/RemoteSync/src/test/testRemoteSyncTimeValidation.cpp"
+      ]
     }
   ]
 }
