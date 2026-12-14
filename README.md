@@ -596,3 +596,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0532 | High | [Guard INDI coordinate vector access](reports/0532-guard-indi-coordinate-vectors.md) | [patch](patches/0532-guard-indi-coordinate-vectors.patch) |
 | 0533 | Medium | [Clamp numeric TUI date edits](reports/0533-clamp-tui-numeric-date-edits.md) | [patch](patches/0533-clamp-tui-numeric-date-edits.patch) |
 | 0534 | Medium | [Preserve special strings in INI roundtrips](reports/0534-preserve-special-ini-strings.md) | [patch](patches/0534-preserve-special-ini-strings.patch) |
+| 0535 | Medium | [Delete failed RTS2 replies](reports/0535-delete-failed-rts2-replies.md) | [patch](patches/0535-delete-failed-rts2-replies.patch) |

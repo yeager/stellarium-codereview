@@ -1,0 +1,18 @@
+diff --git a/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp b/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp
+--- a/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp
++++ b/plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp
+@@ -112,11 +112,13 @@ void TelescopeClientJsonRts2::replyFinished(QNetworkReply *reply)
+ 	if (reply->error() != QNetworkReply::NoError)
+ 	{
+ 		if (reply->url().path().endsWith("/api/cmd") && reply->error() == QNetworkReply::ProtocolInvalidOperationError)
+ 		{
++			reply->deleteLater();
+ 			setReadOnly(true);
+ 			return;
+ 		}
+ 		qCWarning(Telescopes) << getLogPrefix() << "TelescopeRTS2(" << name << ")::replyFinished: error "
+ 		                      << reply->error() << " url: " << reply->url().toString();
++		reply->deleteLater();
+ 		telName = "";
+ 		if (reconnectTimer < 0)
+ 			reconnectTimer = startTimer(15000);

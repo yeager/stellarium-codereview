@@ -6509,6 +6509,16 @@
         "src/tests/testStelIniParser.cpp",
         "src/tests/testStelIniParser.hpp"
       ]
+    },
+    {
+      "id": "0535",
+      "title": "Delete failed RTS2 replies",
+      "patch": "patches/0535-delete-failed-rts2-replies.patch",
+      "report": "reports/0535-delete-failed-rts2-replies.md",
+      "sha256": "ff194f07fe9eea6eab79ce9a03df7be13b52915fa00d4cbe023614c6767a4d9f",
+      "files": [
+        "plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp"
+      ]
     }
   ]
 }

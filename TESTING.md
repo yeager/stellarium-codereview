@@ -1040,3 +1040,12 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testStelIniParser
 ```
 
 The regression tests cover comment-like suffixes, surrounding whitespace, embedded line breaks, and literal encoding-marker text.
+
+
+For the RTS2 reply lifecycle fix, build the plugin target:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target TelescopeControl_Rts2
+```
+
+There is no RTS2 client network-error test harness in this patch series; the fix adds deferred deletion to the existing error return paths.
