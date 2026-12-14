@@ -1,0 +1,15 @@
+diff --git a/src/gui/StelDialogSeparate.cpp b/src/gui/StelDialogSeparate.cpp
+index 6a0b5a2..4ca1837 100644
+--- a/src/gui/StelDialogSeparate.cpp
++++ b/src/gui/StelDialogSeparate.cpp
+@@ -157,7 +157,9 @@ void StelDialogSeparate::setVisible(bool v)
+ 			dialog->show();
+ 		}
+ 		dialog->setFocus();
+-		nightCover=new NightCover(dialog);
++		if (!nightCover)
++			nightCover=new NightCover(dialog);
++		updateNightModeProperty(StelApp::getInstance().getVisionModeNight());
+ 	}
+ 	else
+ 	{
