@@ -6026,6 +6026,18 @@
         "src/tests/testScreenImageScale.cpp"
       ],
       "sha256": "5445228d80ab1f4fbd76e53cd43593b1ca5571157bc434cc0717a0b58e12615e"
+    },
+    {
+      "id": "0494",
+      "title": "Validate landscape counts before narrowing",
+      "patch": "patches/0494-validate-landscape-counts-before-narrowing.patch",
+      "report": "reports/0494-validate-landscape-counts-before-narrowing.md",
+      "files": [
+        "src/core/modules/Landscape.cpp",
+        "src/core/modules/Landscape.hpp",
+        "src/tests/testLandscapeOldStyle.cpp"
+      ],
+      "sha256": "797905024638bb8d3b1dcd11c24c136c40ab74033ac8b77316e9affa4a2f685d"
     }
   ]
 }

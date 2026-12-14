@@ -491,3 +491,4 @@ patches/0490-bound-sky-culture-mercator-latitudes.patch
 patches/0491-preserve-remotesync-observer-transit.patch
 patches/0492-restart-remotesync-transit-on-target-change.patch
 patches/0493-retarget-screen-image-scale-animations.patch
+patches/0494-validate-landscape-counts-before-narrowing.patch

@@ -1,0 +1,107 @@
+diff --git a/src/core/modules/Landscape.cpp b/src/core/modules/Landscape.cpp
+index 65bb89b..6b96df3 100644
+--- a/src/core/modules/Landscape.cpp
++++ b/src/core/modules/Landscape.cpp
+@@ -555,13 +555,15 @@ int LandscapeOldStyle::sideTexturePixelX(float textureCoordinate, int imageWidth
+ 	return std::clamp(static_cast<int>(coordinate * static_cast<float>(imageWidth)), 0, imageWidth - 1);
+ }
+ 
+-bool LandscapeOldStyle::isValidSideRepeatCount(unsigned int sideCount, unsigned int decorRepeatCount)
++bool LandscapeOldStyle::isValidSideRepeatCount(unsigned long long sideCount, unsigned long long decorRepeatCount)
+ {
+-	if (sideCount == 0 || decorRepeatCount == 0)
+-		return false;
++	const unsigned long long maxCount = std::numeric_limits<unsigned short>::max();
++	return sideCount > 0 && decorRepeatCount > 0 && sideCount <= maxCount / decorRepeatCount;
++}
+ 
+-	const unsigned long long sideRepeatCount = static_cast<unsigned long long>(sideCount) * decorRepeatCount;
+-	return sideRepeatCount <= std::numeric_limits<unsigned short>::max();
++bool LandscapeOldStyle::isValidSideTextureCount(unsigned long long sideTextureCount)
++{
++	return sideTextureCount <= std::numeric_limits<unsigned short>::max();
+ }
+ 
+ void LandscapeOldStyle::load(const QSettings& landscapeIni, const QString& landscapeId)
+@@ -581,7 +583,18 @@ void LandscapeOldStyle::load(const QSettings& landscapeIni, const QString& lands
+ 		return;
+ 	}
+ 
+-	nbDecorRepeat      = static_cast<unsigned short>(landscapeIni.value("landscape/nb_decor_repeat", 1).toUInt());
++	bool decorRepeatCountOk = false;
++	bool sideCountOk = false;
++	const unsigned long long decorRepeatCount = landscapeIni.value("landscape/nb_decor_repeat", 1).toULongLong(&decorRepeatCountOk);
++	const unsigned long long sideCount = landscapeIni.value("landscape/nbside", 0).toULongLong(&sideCountOk);
++	if (!decorRepeatCountOk || !sideCountOk || !isValidSideRepeatCount(sideCount, decorRepeatCount))
++	{
++		qWarning() << "Landscape" << landscapeId << "has invalid side or decor-repeat counts. No landscape in use.";
++		validLandscape = false;
++		return;
++	}
++	nbDecorRepeat = static_cast<unsigned short>(decorRepeatCount);
++	nbSide = static_cast<unsigned short>(sideCount);
+ 	fogAltAngle        = landscapeIni.value("landscape/fog_alt_angle", 0.).toFloat();
+ 	fogAngleShift      = landscapeIni.value("landscape/fog_angle_shift", 0.).toFloat();
+ 	decorAltAngle      = landscapeIni.value("landscape/decor_alt_angle", 0.).toFloat();
+@@ -595,7 +608,15 @@ void LandscapeOldStyle::load(const QSettings& landscapeIni, const QString& lands
+ 
+ 	auto& texMan = StelApp::getInstance().getTextureManager();
+ 	// Load sides textures
+-	nbSideTexs = static_cast<unsigned short>(landscapeIni.value("landscape/nbsidetex", 0).toUInt());
++	bool sideTextureCountOk = false;
++	const unsigned long long sideTextureCount = landscapeIni.value("landscape/nbsidetex", 0).toULongLong(&sideTextureCountOk);
++	if (!sideTextureCountOk || !isValidSideTextureCount(sideTextureCount))
++	{
++		qWarning() << "Landscape" << landscapeId << "has an invalid side texture count. No landscape in use.";
++		validLandscape = false;
++		return;
++	}
++	nbSideTexs = static_cast<unsigned short>(sideTextureCount);
+ 	sideTexs = new StelTextureSP[static_cast<size_t>(nbSideTexs)*2]; // 0.14: allow upper half for light textures!
+ 	const auto texParams = StelTexture::Params().enableMipmapGen().enableMipmapFilter();
+ 	for (unsigned int i=0; i<nbSideTexs; ++i)
+@@ -632,13 +653,6 @@ void LandscapeOldStyle::load(const QSettings& landscapeIni, const QString& lands
+ 	}
+ 	QMap<unsigned int, unsigned int> texToSide;
+ 	// Init sides parameters
+-	nbSide = static_cast<unsigned short>(landscapeIni.value("landscape/nbside", 0).toUInt());
+-	if (!isValidSideRepeatCount(nbSide, nbDecorRepeat))
+-	{
+-		qWarning() << "Landscape" << landscapeId << "has invalid side or decor-repeat counts. No landscape in use.";
+-		validLandscape = false;
+-		return;
+-	}
+ 	const unsigned int sideRepeatCount = static_cast<unsigned int>(nbSide) * nbDecorRepeat;
+ 	sides = new landscapeTexCoord[static_cast<size_t>(nbSide)];
+ 	for (unsigned int i=0;i<nbSide;++i)
+diff --git a/src/core/modules/Landscape.hpp b/src/core/modules/Landscape.hpp
+index 1b3d77f..b96ea84 100644
+--- a/src/core/modules/Landscape.hpp
++++ b/src/core/modules/Landscape.hpp
+@@ -310,7 +310,8 @@ protected:
+ 
+ private:
+ 	friend class TestLandscapeOldStyle;
+-	static bool isValidSideRepeatCount(unsigned int sideCount, unsigned int decorRepeatCount);
++	static bool isValidSideRepeatCount(unsigned long long sideCount, unsigned long long decorRepeatCount);
++	static bool isValidSideTextureCount(unsigned long long sideTextureCount);
+ 	static int sideTexturePixelX(float textureCoordinate, int imageWidth);
+ 	static bool parseSideDefinition(const QString& definition, unsigned int sideTextureCount, unsigned int& textureIndex, std::array<float, 4>& textureCoordinates);
+ 	// Low-GL versions draw in the bad old way, suitable for low OpenGL versions like GL<3 or GLES2.
+diff --git a/src/tests/testLandscapeOldStyle.cpp b/src/tests/testLandscapeOldStyle.cpp
+index 6971592..220b1d4 100644
+--- a/src/tests/testLandscapeOldStyle.cpp
++++ b/src/tests/testLandscapeOldStyle.cpp
+@@ -59,7 +59,12 @@ void TestLandscapeOldStyle::testSideRepeatCount()
+ 	QVERIFY(!LandscapeOldStyle::isValidSideRepeatCount(0, 1));
+ 	QVERIFY(!LandscapeOldStyle::isValidSideRepeatCount(1, 0));
+ 	QVERIFY(!LandscapeOldStyle::isValidSideRepeatCount(256, 256));
++	QVERIFY(!LandscapeOldStyle::isValidSideRepeatCount(65537, 1));
+ 	QVERIFY(LandscapeOldStyle::isValidSideRepeatCount(8, 8));
++	QVERIFY(LandscapeOldStyle::isValidSideTextureCount(0));
++	QVERIFY(LandscapeOldStyle::isValidSideTextureCount(65535));
++	QVERIFY(!LandscapeOldStyle::isValidSideTextureCount(65536));
++	QVERIFY(!LandscapeOldStyle::isValidSideTextureCount(4294967296ULL));
+ }
+ 
+ #include "testLandscapeOldStyle.moc"
