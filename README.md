@@ -623,3 +623,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0559 | Low | [Reapply toolbar visibility after restoring defaults](reports/0559-reapply-toolbar-visibility-after-restore.md) | [patch](patches/0559-reapply-toolbar-visibility-after-restore.patch) |
 | 0560 | Low | [Fall back for invalid spherical mirror image distance](reports/0560-fallback-for-invalid-spheric-mirror-image-distance.md) | [patch](patches/0560-fallback-for-invalid-spheric-mirror-image-distance.patch) |
 | 0561 | Low | [Fall back for tiny spherical mirror image distances](reports/0561-fallback-for-tiny-spheric-mirror-image-distance.md) | [patch](patches/0561-fallback-for-tiny-spheric-mirror-image-distance.patch) |
+| 0562 | Medium | [Handle empty sky culture descriptions](reports/0562-handle-empty-sky-culture-descriptions.md) | [patch](patches/0562-handle-empty-sky-culture-descriptions.patch) |

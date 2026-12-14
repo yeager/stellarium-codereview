@@ -6823,6 +6823,18 @@
         "src/core/SphericMirrorCalculator.cpp",
         "src/tests/testSphericMirrorCalculator.cpp"
       ]
+    },
+    {
+      "id": "0562",
+      "title": "Handle empty sky culture descriptions",
+      "patch": "patches/0562-handle-empty-sky-culture-descriptions.patch",
+      "report": "reports/0562-handle-empty-sky-culture-descriptions.md",
+      "sha256": "8d2133517fd0c698924a67cafcd4ec310b8d308ada81142a0530c6ed864ce29d",
+      "files": [
+        "src/core/StelSkyCultureMgr.cpp",
+        "src/tests/testStelSkyCultureMgr.cpp",
+        "src/tests/testStelSkyCultureMgr.hpp"
+      ]
     }
   ]
 }

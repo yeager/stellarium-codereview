@@ -1,0 +1,116 @@
+diff --git a/src/core/StelSkyCultureMgr.cpp b/src/core/StelSkyCultureMgr.cpp
+index 0000000..1111111 100644
+--- a/src/core/StelSkyCultureMgr.cpp
++++ b/src/core/StelSkyCultureMgr.cpp
+@@ -140,7 +140,13 @@
+ 
+ 	for (int lineNum = 1;; ++lineNum)
+ 	{
+-		const auto line = QString::fromUtf8(f.readLine()).trimmed();
++		const QByteArray rawLine = f.readLine();
++		if (rawLine.isNull())
++		{
++			qWarning() << "Failed to find sky culture name in" << descPath;
++			return idFromJSON;
++		}
++		const auto line = QString::fromUtf8(rawLine).trimmed();
+ 		if (line.isEmpty()) continue;
+ 		if (!line.startsWith("#"))
+ 		{
+@@ -151,8 +157,6 @@
+ 		return line.mid(1).trimmed();
+ 	}
+ 
+-	qWarning() << "Failed to find sky culture name in" << descPath;
+-	return idFromJSON;
+ }
+ 
+ StelSkyCultureMgr::StelSkyCultureMgr(): flagOverrideUseCommonNames(false), flagUseAbbreviatedNames(false)
+diff --git a/src/tests/testStelSkyCultureMgr.cpp b/src/tests/testStelSkyCultureMgr.cpp
+index 0000000..1111111 100644
+--- a/src/tests/testStelSkyCultureMgr.cpp
++++ b/src/tests/testStelSkyCultureMgr.cpp
+@@ -21,6 +21,36 @@
+ 
+ #include <QObject>
+ #include <QDebug>
++#include <QFile>
++#include <QDir>
++#include <QTemporaryDir>
++
++namespace
++{
++bool createCulture(const QString& root, const QString& id, const QByteArray& descriptionText)
++{
++	const QString culturePath = QDir(root).filePath("skycultures/" + id);
++	if (!QDir().mkpath(culturePath))
++		return false;
++	QFile index(QDir(culturePath).filePath("index.json"));
++	if (!index.open(QIODevice::WriteOnly))
++		return false;
++	index.write(QByteArray("{\"id\":\"") + id.toUtf8() + "\",\"region\":\"World\"}");
++	index.close();
++	QFile description(QDir(culturePath).filePath("description.md"));
++	if (!description.open(QIODevice::WriteOnly))
++		return false;
++	return description.write(descriptionText) == descriptionText.size();
++}
++
++bool createInstallMarker(const QString& root)
++{
++	if (!QDir().mkpath(QDir(root).filePath("data")))
++		return false;
++	QFile marker(QDir(root).filePath("data/ssystem_major.ini"));
++	return marker.open(QIODevice::WriteOnly);
++}
++}
+ 
+ #include "StelSkyCultureMgr.hpp"
+ #include "StelFileMgr.hpp"
+@@ -46,3 +76,33 @@
+ 	QVERIFY(!scMgr.setDefaultSkyCultureID(""));
+ 	QVERIFY(scMgr.getSkyCultureListIDs().contains("modern", Qt::CaseInsensitive));
+ }
++
++void TestStelSkyCultureMgr::emptyDescriptionReturnsCultureId()
++{
++	QTemporaryDir directory;
++	QVERIFY(directory.isValid());
++	QVERIFY(createInstallMarker(directory.path()));
++	QVERIFY(createCulture(directory.path(), "empty", QByteArray()));
++
++	qputenv("STELLARIUM_DATA_ROOT", directory.path().toUtf8());
++	StelFileMgr::init();
++	StelSkyCultureMgr manager;
++	const auto cultures = manager.getDirToNameMap();
++	QVERIFY(cultures.contains("empty"));
++	QCOMPARE(cultures.value("empty").englishName, QStringLiteral("empty"));
++}
++
++void TestStelSkyCultureMgr::blankDescriptionReturnsCultureId()
++{
++	QTemporaryDir directory;
++	QVERIFY(directory.isValid());
++	QVERIFY(createInstallMarker(directory.path()));
++	QVERIFY(createCulture(directory.path(), "blank", "\n   \n\t\n"));
++
++	qputenv("STELLARIUM_DATA_ROOT", directory.path().toUtf8());
++	StelFileMgr::init();
++	StelSkyCultureMgr manager;
++	const auto cultures = manager.getDirToNameMap();
++	QVERIFY(cultures.contains("blank"));
++	QCOMPARE(cultures.value("blank").englishName, QStringLiteral("blank"));
++}
+diff --git a/src/tests/testStelSkyCultureMgr.hpp b/src/tests/testStelSkyCultureMgr.hpp
+index 0000000..1111111 100644
+--- a/src/tests/testStelSkyCultureMgr.hpp
++++ b/src/tests/testStelSkyCultureMgr.hpp
+@@ -30,6 +30,8 @@
+ Q_OBJECT
+ private slots:
+ 	void testStelSkyCultureMgr();
++	void emptyDescriptionReturnsCultureId();
++	void blankDescriptionReturnsCultureId();
+ 
+ private:
+ };
