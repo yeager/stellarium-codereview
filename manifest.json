@@ -5742,6 +5742,19 @@
         "src/tests/testViewportOffset.cpp"
       ],
       "sha256": "9dccf5b8d5bc853958e9bb79914afdc58b9abdd03dbc7ebac068ea423f3ff513"
+    },
+    {
+      "id": "0472",
+      "title": "Validate astronomical effect factors",
+      "patch": "patches/0472-validate-astronomical-effect-factors.patch",
+      "report": "reports/0472-validate-astronomical-effect-factors.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/AstroEffectFactors.hpp",
+        "src/core/StelCore.cpp",
+        "src/tests/testAstroEffectFactors.cpp"
+      ],
+      "sha256": "1e0f01d1ab1309b6e46d2cb4f494d8683d9ef47af865a51b7aa3173cb05d326d"
     }
   ]
 }

@@ -1,0 +1,131 @@
+From e1c8e1adae3a7f50f570c8b0ea27f8c90dfa7546 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Mon, 14 Dec 2026 04:02:58 +0100
+Subject: [PATCH] Patch 0472: validate astronomical effect factors
+
+---
+ src/CMakeLists.txt                   |  7 +++++++
+ src/core/AstroEffectFactors.hpp      | 14 ++++++++++++++
+ src/core/StelCore.cpp                |  9 +++++----
+ src/tests/testAstroEffectFactors.cpp | 28 ++++++++++++++++++++++++++++
+ 4 files changed, 54 insertions(+), 4 deletions(-)
+ create mode 100644 src/core/AstroEffectFactors.hpp
+ create mode 100644 src/tests/testAstroEffectFactors.cpp
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 42d5a75..0bf729f 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1308,6 +1308,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testFrameRateSettings testFrameRateSettings)
+      SET_TARGET_PROPERTIES(testFrameRateSettings PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testAstroEffectFactors tests/testAstroEffectFactors.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testAstroEffectFactors PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testAstroEffectFactors Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testAstroEffectFactors)
++     ADD_TEST(testAstroEffectFactors testAstroEffectFactors)
++     SET_TARGET_PROPERTIES(testAstroEffectFactors PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testViewportOffset tests/testViewportOffset.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testViewportOffset PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
+      TARGET_LINK_LIBRARIES(testViewportOffset Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+diff --git a/src/core/AstroEffectFactors.hpp b/src/core/AstroEffectFactors.hpp
+new file mode 100644
+index 0000000..2183968
+--- /dev/null
++++ b/src/core/AstroEffectFactors.hpp
+@@ -0,0 +1,14 @@
++#ifndef ASTROEFFECTFACTORS_HPP
++#define ASTROEFFECTFACTORS_HPP
++
++#include <algorithm>
++#include <cmath>
++
++inline double clampFiniteAstroFactor(double value, double minimum, double maximum, double fallback)
++{
++	if (!std::isfinite(value))
++		return fallback;
++	return std::clamp(value, minimum, maximum);
++}
++
++#endif // ASTROEFFECTFACTORS_HPP
+diff --git a/src/core/StelCore.cpp b/src/core/StelCore.cpp
+index 19adac3..f67f9e9 100644
+--- a/src/core/StelCore.cpp
++++ b/src/core/StelCore.cpp
+@@ -32,6 +32,7 @@
+ #include "StelGeodesicGrid.hpp"
+ #include "StelMovementMgr.hpp"
+ #include "ViewportOffset.hpp"
++#include "AstroEffectFactors.hpp"
+ #include "StelModuleMgr.hpp"
+ #include "StelPainter.hpp"
+ #include "StelLocationMgr.hpp"
+@@ -157,9 +158,9 @@ StelCore::StelCore()
+ 
+ 	flagUseNutation=conf->value("astro/flag_nutation", true).toBool();
+ 	flagUseAberration=conf->value("astro/flag_aberration", true).toBool();
+-	aberrationFactor=conf->value("astro/aberration_factor", 1.0).toDouble();
++	aberrationFactor=clampFiniteAstroFactor(conf->value("astro/aberration_factor", 1.0).toDouble(), 0.0, 5.0, 1.0);
+ 	flagUseParallax=conf->value("astro/flag_parallax", true).toBool();
+-	parallaxFactor=conf->value("astro/parallax_factor", 1.0).toDouble();
++	parallaxFactor=clampFiniteAstroFactor(conf->value("astro/parallax_factor", 1.0).toDouble(), 0.0, 100000.0, 1.0);
+ 	flagUseTopocentricCoordinates=conf->value("astro/flag_topocentric_coordinates", true).toBool();
+ 	flagUseDST=conf->value("localization/flag_dst", true).toBool();
+ 
+@@ -1359,7 +1360,7 @@ double StelCore::getAberrationFactor() const
+ // Set aberration factor. Values are clamped to 0...5. (Values above 5 cause graphical problems.)
+ void StelCore::setAberrationFactor(double factor)
+ {
+-	const double boundedFactor = qBound(0., factor, 5.);
++	const double boundedFactor = clampFiniteAstroFactor(factor, 0.0, 5.0, aberrationFactor);
+ 	if (!fuzzyEquals(aberrationFactor, boundedFactor))
+ 	{
+ 		aberrationFactor = boundedFactor;
+@@ -1389,7 +1390,7 @@ double StelCore::getParallaxFactor() const {return parallaxFactor;}
+ // Set aberration factor. Values are clamped to 0...5. (Values above 5 cause graphical problems.)
+ void StelCore::setParallaxFactor(double factor)
+ {
+-	const double boundedFactor = qBound(0., factor, 100000.);
++	const double boundedFactor = clampFiniteAstroFactor(factor, 0.0, 100000.0, parallaxFactor);
+ 	if (!fuzzyEquals(parallaxFactor, boundedFactor))
+ 	{
+ 		parallaxFactor = boundedFactor;
+diff --git a/src/tests/testAstroEffectFactors.cpp b/src/tests/testAstroEffectFactors.cpp
+new file mode 100644
+index 0000000..1db931f
+--- /dev/null
++++ b/src/tests/testAstroEffectFactors.cpp
+@@ -0,0 +1,28 @@
++#include <QtTest>
++#include <limits>
++
++#include "AstroEffectFactors.hpp"
++
++class TestAstroEffectFactors : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void clampsFiniteValues()
++	{
++		QCOMPARE(clampFiniteAstroFactor(2.0, 0.0, 5.0, 1.0), 2.0);
++		QCOMPARE(clampFiniteAstroFactor(-1.0, 0.0, 5.0, 1.0), 0.0);
++		QCOMPARE(clampFiniteAstroFactor(6.0, 0.0, 5.0, 1.0), 5.0);
++	}
++
++	void replacesNonFiniteValuesWithFallback()
++	{
++		const double nan = std::numeric_limits<double>::quiet_NaN();
++		const double infinity = std::numeric_limits<double>::infinity();
++		QCOMPARE(clampFiniteAstroFactor(nan, 0.0, 5.0, 1.0), 1.0);
++		QCOMPARE(clampFiniteAstroFactor(infinity, 0.0, 100000.0, 7.0), 7.0);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestAstroEffectFactors)
++#include "testAstroEffectFactors.moc"
+-- 
+2.55.0
+

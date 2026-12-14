@@ -533,3 +533,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0469 | Low | [Sanitize spherical mirror viewport settings](reports/0469-sanitize-spheric-mirror-viewport-settings.md) | [patch](patches/0469-sanitize-spheric-mirror-viewport-settings.patch) |
 | 0470 | Low | [Validate the VTS server port](reports/0470-validate-vts-server-port.md) | [patch](patches/0470-validate-vts-server-port.patch) |
 | 0471 | Low | [Sanitize viewport offsets](reports/0471-sanitize-viewport-offsets.md) | [patch](patches/0471-sanitize-viewport-offsets.patch) |
+| 0472 | Low | [Validate astronomical effect factors](reports/0472-validate-astronomical-effect-factors.md) | [patch](patches/0472-validate-astronomical-effect-factors.patch) |
