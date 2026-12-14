@@ -6248,6 +6248,19 @@
         "src/tests/testStarCatalogRecords.cpp"
       ],
       "sha256": "591939d0f7edf7e2658c80301430c22e717a0006be0a062ce014ded458869126"
+    },
+    {
+      "id": "0512",
+      "title": "Preserve WUT category after retranslation",
+      "patch": "patches/0512-preserve-wut-category-after-retranslation.patch",
+      "report": "reports/0512-preserve-wut-category-after-retranslation.md",
+      "sha256": "f4b761ffee30e8a4ae0b9793252721c6b7cbe0a4ab0114e9b4755f5e2a5fbb53",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/gui/AstroCalcDialog.cpp",
+        "src/gui/WutCategorySelection.hpp",
+        "src/tests/testWutCategorySelection.cpp"
+      ]
     }
   ]
 }

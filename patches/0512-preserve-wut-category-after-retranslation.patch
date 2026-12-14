@@ -1,0 +1,173 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index d3adfc9..ccb166f 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -390,6 +390,7 @@ IF(STELLARIUM_GUI_MODE STREQUAL "Standard")
+           gui/ConfigureScreenshotsDialog.hpp
+           gui/ConfigureScreenshotsDialog.cpp
+           gui/AstroCalcDialog.hpp
++          gui/WutCategorySelection.hpp
+           gui/AstroCalcDialog.cpp
+           gui/AstroCalcChart.hpp
+           gui/AstroCalcChart.cpp
+@@ -1460,6 +1461,12 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testAstroCalcCsv testAstroCalcCsv)
+      SET_TARGET_PROPERTIES(testAstroCalcCsv PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testWutCategorySelection tests/testWutCategorySelection.cpp)
++     TARGET_LINK_LIBRARIES(testWutCategorySelection Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testWutCategorySelection)
++     ADD_TEST(testWutCategorySelection testWutCategorySelection)
++     SET_TARGET_PROPERTIES(testWutCategorySelection PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testLensDistortionCsv tests/testLensDistortionCsv.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testLensDistortionCsv PRIVATE ${CMAKE_SOURCE_DIR}/plugins/LensDistortionEstimator/src)
+      TARGET_LINK_LIBRARIES(testLensDistortionCsv ${TESTS_LIBRARIES})
+diff --git a/src/gui/AstroCalcDialog.cpp b/src/gui/AstroCalcDialog.cpp
+index 6e16284..eef5c28 100644
+--- a/src/gui/AstroCalcDialog.cpp
++++ b/src/gui/AstroCalcDialog.cpp
+@@ -76,6 +76,7 @@ using namespace QtCharts;
+ #endif
+ 
+ #include "AstroCalcDialog.hpp"
++#include "WutCategorySelection.hpp"
+ #include "AstroCalcCsv.hpp"
+ #include "AstroCalcExtraEphemerisDialog.hpp"
+ #include "AstroCalcCustomStepsDialog.hpp"
+@@ -7981,6 +7982,9 @@ void AstroCalcDialog::populateWutGroups()
+ 	StelModuleMgr& moduleMgr = StelApp::getInstance().getModuleMgr();
+ 
+ 	QListWidget* category = ui->wutCategoryListWidget;
++	const QListWidgetItem* currentCategory = category->currentItem();
++	const bool hadCurrentCategory = currentCategory != nullptr;
++	const int currentCategoryId = hadCurrentCategory ? wutCategories.value(currentCategory->text(), -1) : -1;
+ 	category->blockSignals(true);
+ 
+ 	wutCategories = {
+@@ -8037,8 +8041,19 @@ void AstroCalcDialog::populateWutGroups()
+ 	category->clear();
+ 	category->addItems(wutCategories.keys());
+ 	category->sortItems(Qt::AscendingOrder);
++	if (hadCurrentCategory)
++	{
++		const QString translatedCategory = translatedWutCategory(wutCategories, currentCategoryId);
++		const QList<QListWidgetItem*> matchingItems = category->findItems(translatedCategory, Qt::MatchExactly);
++		if (!matchingItems.isEmpty())
++			category->setCurrentItem(matchingItems.constFirst());
++		else if (category->count() > 0)
++			category->setCurrentRow(0);
++	}
+ 
+ 	category->blockSignals(false);
++	if (hadCurrentCategory)
++		calculateWutObjects();
+ }
+ 
+ QString AstroCalcDialog::getWUTObjectType()
+@@ -8089,7 +8104,10 @@ QString AstroCalcDialog::getWUTObjectType()
+ 		{ EWExoplanetarySystems,                "Exoplanet" }
+ 	};
+ 
+-	return wutObjectTypes.value(wutCategories.value(ui->wutCategoryListWidget->currentItem()->text()), QString());
++	const QListWidgetItem* currentCategory = ui->wutCategoryListWidget->currentItem();
++	if (!currentCategory)
++		return QString();
++	return wutObjectTypes.value(wutCategories.value(currentCategory->text()), QString());
+ }
+ 
+ void AstroCalcDialog::saveWutMagnitudeLimit(double mag)
+@@ -8915,9 +8933,12 @@ void AstroCalcDialog::selectWutObject(const QModelIndex &index)
+ {
+ 	if (index.isValid())
+ 	{
++		const QString objectType = getWUTObjectType();
++		if (objectType.isEmpty())
++			return;
+ 		// Find the object
+ 		QString wutObjectEnglishName = index.sibling(index.row(), WUTObjectName).data(Qt::UserRole).toString();
+-		if (objectMgr->findAndSelect(wutObjectEnglishName, getWUTObjectType()) || objectMgr->findAndSelectI18n(wutObjectEnglishName, getWUTObjectType()))
++		if (objectMgr->findAndSelect(wutObjectEnglishName, objectType) || objectMgr->findAndSelectI18n(wutObjectEnglishName, objectType))
+ 		{
+ 			const QList<StelObjectP> newSelected = objectMgr->getSelectedObject();
+ 			if (!newSelected.empty())
+@@ -8937,13 +8958,16 @@ void AstroCalcDialog::selectWutObject(const QModelIndex &index)
+ 
+ void AstroCalcDialog::saveWutObjects()
+ {
++	const QListWidgetItem* currentCategory = ui->wutCategoryListWidget->currentItem();
++	if (!currentCategory)
++		return;
+ 	QPair<QString, QString> fileData = askTableFilePath(q_("Save list of objects as..."), "wut-objects");
+ 	if (fileData.second.contains(".csv", Qt::CaseInsensitive))
+ 		saveTableAsCSV(fileData.first, ui->wutMatchingObjectsTreeWidget, wutHeader);
+ 	else if (fileData.second.contains(".json", Qt::CaseInsensitive))
+ 		saveTableAsBookmarks(fileData.first, ui->wutMatchingObjectsTreeWidget);
+ 	else
+-		saveTableAsXLSX(fileData.first, ui->wutMatchingObjectsTreeWidget, wutHeader, q_("What's Up Tonight"), ui->wutCategoryListWidget->currentItem()->text());
++		saveTableAsXLSX(fileData.first, ui->wutMatchingObjectsTreeWidget, wutHeader, q_("What's Up Tonight"), currentCategory->text());
+ }
+ 
+ void AstroCalcDialog::saveFirstCelestialBody(int index)
+diff --git a/src/gui/WutCategorySelection.hpp b/src/gui/WutCategorySelection.hpp
+new file mode 100644
+index 0000000..271da82
+--- /dev/null
++++ b/src/gui/WutCategorySelection.hpp
+@@ -0,0 +1,25 @@
++/*
++ * Stellarium GUI: What's Up Tonight category selection
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ */
++
++#ifndef WUTCATEGORYSELECTION_HPP
++#define WUTCATEGORYSELECTION_HPP
++
++#include <QHash>
++#include <QString>
++
++inline QString translatedWutCategory(const QHash<QString, int>& categories, int categoryId)
++{
++	for (auto it = categories.cbegin(); it != categories.cend(); ++it)
++		if (it.value() == categoryId)
++			return it.key();
++	return QString();
++}
++
++#endif // WUTCATEGORYSELECTION_HPP
+diff --git a/src/tests/testWutCategorySelection.cpp b/src/tests/testWutCategorySelection.cpp
+new file mode 100644
+index 0000000..0501069
+--- /dev/null
++++ b/src/tests/testWutCategorySelection.cpp
+@@ -0,0 +1,25 @@
++#include <QtTest>
++
++#include "WutCategorySelection.hpp"
++
++class TestWutCategorySelection : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void restoresCategoryByStableId()
++	{
++		const QHash<QString, int> categories{{QStringLiteral("Planeten"), 1}, {QStringLiteral("Sterne"), 2}};
++		QCOMPARE(translatedWutCategory(categories, 2), QStringLiteral("Sterne"));
++	}
++
++	void returnsEmptyWhenCategoryIsUnavailable()
++	{
++		const QHash<QString, int> categories{{QStringLiteral("Planeten"), 1}};
++		QVERIFY(translatedWutCategory(categories, 2).isEmpty());
++	}
++};
++
++QTEST_GUILESS_MAIN(TestWutCategorySelection)
++
++#include "testWutCategorySelection.moc"

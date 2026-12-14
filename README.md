@@ -573,3 +573,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0509 | High | [Guard empty script selection during retranslation](reports/0509-guard-empty-script-selection.md) | [patch](patches/0509-guard-empty-script-selection.patch) |
 | 0510 | Medium | [Reject stale aircraft replies after query changes](reports/0510-reject-stale-aircraft-replies.md) | [patch](patches/0510-reject-stale-aircraft-replies.patch) |
 | 0511 | Low | [Hide unknown WDS position angles](reports/0511-hide-unknown-wds-position-angle.md) | [patch](patches/0511-hide-unknown-wds-position-angle.patch) |
+| 0512 | High | [Preserve WUT category after retranslation](reports/0512-preserve-wut-category-after-retranslation.md) | [patch](patches/0512-preserve-wut-category-after-retranslation.patch) |
