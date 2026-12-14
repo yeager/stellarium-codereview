@@ -1,0 +1,31 @@
+diff --git a/src/gui/AstroCalcDialog.cpp b/src/gui/AstroCalcDialog.cpp
+index 510c836..6e16284 100644
+--- a/src/gui/AstroCalcDialog.cpp
++++ b/src/gui/AstroCalcDialog.cpp
+@@ -44,6 +44,7 @@
+ #include <cmath>
+ #include <QImage>
+ #include <QPainter>
++#include <QSignalBlocker>
+ 
+ #ifdef USE_STATIC_PLUGIN_SATELLITES
+ #include "../plugins/Satellites/src/Satellites.hpp"
+@@ -1016,7 +1017,9 @@ void AstroCalcDialog::adjustHECPositionsColumns()
+ 
+ void AstroCalcDialog::onChangedEphemerisPosition()
+ {
+-	DisplayedPositionIndex =ui->ephemerisTreeWidget->currentItem()->data(EphemerisRA, Qt::UserRole).toInt();
++	const QTreeWidgetItem* item = ui->ephemerisTreeWidget->currentItem();
++	if (item)
++		DisplayedPositionIndex = item->data(EphemerisRA, Qt::UserRole).toInt();
+ }
+ 
+ double AstroCalcDialog::computeMaxElevation(StelObjectP obj)
+@@ -1847,6 +1850,7 @@ void AstroCalcDialog::setEphemerisHeaderNames()
+ 
+ void AstroCalcDialog::initListEphemeris()
+ {
++	const QSignalBlocker blocker(ui->ephemerisTreeWidget);
+ 	ui->ephemerisTreeWidget->clear();
+ 	ui->ephemerisTreeWidget->setColumnCount(EphemerisCount);
+ 	setEphemerisHeaderNames();

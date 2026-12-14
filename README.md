@@ -567,3 +567,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0503 | Medium | [Reject empty observing-list maps](reports/0503-reject-empty-observing-lists.md) | [patch](patches/0503-reject-empty-observing-lists.patch) |
 | 0504 | Low | [Refresh planet HiPS attachments](reports/0504-refresh-planet-hips-attachments.md) | [patch](patches/0504-refresh-planet-hips-attachments.patch) |
 | 0505 | Medium | [Parse GCVS records with missing ephemeris fields](reports/0505-parse-gcvs-records-with-missing-ephemerides.md) | [patch](patches/0505-parse-gcvs-records-with-missing-ephemerides.patch) |
+| 0506 | Low | [Preserve ephemeris selection reset](reports/0506-preserve-ephemeris-selection-reset.md) | [patch](patches/0506-preserve-ephemeris-selection-reset.patch) |

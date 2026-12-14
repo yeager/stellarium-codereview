@@ -6177,6 +6177,16 @@
         "src/tests/testStarCatalogRecords.cpp"
       ],
       "sha256": "592c3ce42ed795063cea400084a7dc2e9f648f3eef0f5b902825246c501c7f57"
+    },
+    {
+      "id": "0506",
+      "title": "Preserve ephemeris selection reset",
+      "patch": "patches/0506-preserve-ephemeris-selection-reset.patch",
+      "report": "reports/0506-preserve-ephemeris-selection-reset.md",
+      "files": [
+        "src/gui/AstroCalcDialog.cpp"
+      ],
+      "sha256": "addc10bffde6f08d72cfdf86878e50e8a407e48f844dd4bfc2eec69e9af42036"
     }
   ]
 }
