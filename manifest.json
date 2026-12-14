@@ -6166,6 +6166,17 @@
         "src/tests/testHipsSurveyAttachment.cpp"
       ],
       "sha256": "c0e867a8f7028f3b7b5b929e180f7610bef63f02ea133866bce0ad5cef0505ab"
+    },
+    {
+      "id": "0505",
+      "title": "Parse GCVS records with missing ephemeris fields",
+      "patch": "patches/0505-parse-gcvs-records-with-missing-ephemerides.patch",
+      "report": "reports/0505-parse-gcvs-records-with-missing-ephemerides.md",
+      "files": [
+        "src/core/modules/StarMgr.cpp",
+        "src/tests/testStarCatalogRecords.cpp"
+      ],
+      "sha256": "592c3ce42ed795063cea400084a7dc2e9f648f3eef0f5b902825246c501c7f57"
     }
   ]
 }

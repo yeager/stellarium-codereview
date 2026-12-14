@@ -502,3 +502,4 @@ patches/0501-reject-invalid-mouse-unprojection.patch
 patches/0502-fallback-to-hip-name-in-online-queries.patch
 patches/0503-reject-empty-observing-lists.patch
 patches/0504-refresh-planet-hips-attachments.patch
+patches/0505-parse-gcvs-records-with-missing-ephemerides.patch

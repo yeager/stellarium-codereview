@@ -1,0 +1,71 @@
+diff --git a/src/core/modules/StarMgr.cpp b/src/core/modules/StarMgr.cpp
+index 64b8a51..690400a 100644
+--- a/src/core/modules/StarMgr.cpp
++++ b/src/core/modules/StarMgr.cpp
+@@ -1083,8 +1083,14 @@ bool StarMgr::parseGcvsRecord(const QStringList& fields, StarId& hip, varstar& r
+ 	};
+ 	auto parseInteger = [&fields](const int index, int& value)
+ 	{
++		const QString text = fields.at(index).trimmed();
++		if (text.isEmpty())
++		{
++			value = -99;
++			return true;
++		}
+ 		bool ok = false;
+-		const int parsed = fields.at(index).trimmed().toInt(&ok);
++		const int parsed = text.toInt(&ok);
+ 		if (!ok)
+ 			return false;
+ 		value = parsed;
+@@ -1092,8 +1098,14 @@ bool StarMgr::parseGcvsRecord(const QStringList& fields, StarId& hip, varstar& r
+ 	};
+ 	auto parseFiniteDouble = [&fields](const int index, double& value)
+ 	{
++		const QString text = fields.at(index).trimmed();
++		if (text.isEmpty())
++		{
++			value = -99.;
++			return true;
++		}
+ 		bool ok = false;
+-		const double parsed = fields.at(index).trimmed().toDouble(&ok);
++		const double parsed = text.toDouble(&ok);
+ 		if (!ok || !std::isfinite(parsed))
+ 			return false;
+ 		value = parsed;
+diff --git a/src/tests/testStarCatalogRecords.cpp b/src/tests/testStarCatalogRecords.cpp
+index 337f16e..379501c 100644
+--- a/src/tests/testStarCatalogRecords.cpp
++++ b/src/tests/testStarCatalogRecords.cpp
+@@ -23,6 +23,7 @@ private slots:
+ 	void rejectsIncompleteGcvsRecords();
+ 	void rejectsMalformedGcvsValues();
+ 	void parsesGcvsRecordsWithOptionalFields();
++	void parsesGcvsRecordsWithMissingEphemerisFields();
+ 	void rejectsIncompleteWdsRecords();
+ 	void rejectsInvalidWdsValues();
+ 	void parsesWdsRecords();
+@@ -63,6 +64,22 @@ void TestStarCatalogRecords::parsesGcvsRecordsWithOptionalFields()
+ 	QCOMPARE(record.period, 409.2);
+ }
+ 
++void TestStarCatalogRecords::parsesGcvsRecordsWithMissingEphemerisFields()
++{
++	// Z And has valid catalog data but no epoch, period, or rising-time value.
++	const QStringList fields = {"116287", "Z And", "ZAND", "7.7", "0", "11.3", "", "V", "", "", "", "M2III+B1eq"};
++	StarId hip = 0;
++	varstar record{};
++	QVERIFY(StarMgr::parseGcvsRecord(fields, hip, record));
++	QCOMPARE(hip, StarId(116287));
++	QCOMPARE(record.designation, QString("Z And"));
++	QCOMPARE(record.vtype, QString("ZAND"));
++	QCOMPARE(record.stype, QString("M2III+B1eq"));
++	QCOMPARE(record.epoch, -99.);
++	QCOMPARE(record.period, -99.);
++	QCOMPARE(record.Mm, -99);
++}
++
+ void TestStarCatalogRecords::rejectsMalformedGcvsValues()
+ {
+ 	const QStringList validFields = {"1901", "R And", "M", "5.8", "0", "15.2", "", "V", "53820.", "409.2", "38", "S3,5e-S8,8e(M7e)"};
