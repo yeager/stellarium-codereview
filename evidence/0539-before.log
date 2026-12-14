@@ -1,0 +1,2 @@
+Command: testComputations testRiseSetHourAngleAtPoles
+Result before fix: failed. Exact-pole cases returned cosH0 = 0 rather than the no-crossing classification.

@@ -536,3 +536,4 @@ patches/0535-delete-failed-rts2-replies.patch
 patches/0536-preserve-legacy-ini-marker-values.patch
 patches/0537-own-plugin-extensions.patch
 patches/0538-time-out-stalled-rts2-requests.patch
+patches/0539-handle-polar-horizon-degeneracy.patch

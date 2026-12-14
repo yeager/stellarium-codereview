@@ -1078,3 +1078,16 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target TelescopeControl_Rts2
 ```
 
 The test verifies that the shared timeout aborts a stalled HTTP request. The RTS2 client has no integration test for a stalled endpoint.
+
+
+
+
+For the polar horizon rise/set degeneracy, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testComputations
+"$STELLARIUM_BUILD_DIR/src/testComputations" testRiseSetHourAngleAtPoles
+"$STELLARIUM_BUILD_DIR/src/testComputations"
+```
+
+The regression covers both geographic poles and a nearby latitude.

@@ -1,0 +1,76 @@
+--- a/src/core/StelObject.cpp
++++ b/src/core/StelObject.cpp
+@@ -19,6 +19,7 @@
+ 
+ 
+ #include "StelObject.hpp"
++#include "StelObjectRiseSet.hpp"
+ #include "Constellation.hpp"
+ #include "ConstellationMgr.hpp"
+ #include "StelObjectMgr.hpp"
+@@ -190,7 +191,7 @@
+ 	// 3. Approximate times:
+ 	// we use Sidereal Time of Place!
+ 	const double Theta2=obsPlanet->getSiderealTime(currentJD, currentJDE) * (M_PI/180.) + L;  // [radians]
+-	double cosH0=(sin(ho)-sin(phi)*sin(de2))/(cos(phi)*cos(de2));
++	double cosH0 = StelObjectRiseSet::cosineHourAngleAtAltitude(ho, phi, de2);
+ 
+ 	//omgr->removeExtraInfoStrings(StelObject::DebugAid);
+ 	//omgr->addToExtraInfoString(StelObject::DebugAid, QString("&alpha;<sub>2</sub>: %1=%2 &delta;<sub>2</sub>: %3<br/>").arg(QString::number(ra2, 'f', 4)).arg(StelUtils::radToHmsStr(ra2)).arg(StelUtils::radToDmsStr(de2)));
+--- a/src/tests/testComputations.cpp
++++ b/src/tests/testComputations.cpp
+@@ -28,6 +28,7 @@
+ #include <limits>
+ 
+ #include "StelUtils.hpp"
++#include "StelObjectRiseSet.hpp"
+ #include "core/AtmosphereGrid.hpp"
+ #include "core/SphericMirrorDistortionGrid.hpp"
+ #include "gui/ChartDataExtrema.hpp"
+@@ -85,6 +86,13 @@
+ 	invalidDimensions.setData("100000 100000");
+ 	QVERIFY(invalidDimensions.open(QIODevice::ReadOnly));
+ 	QVERIFY(!SphericMirrorDistortionGrid::read(invalidDimensions, data));
++}
++
++void TestComputations::testRiseSetHourAngleAtPoles()
++{
++	QCOMPARE(StelObjectRiseSet::cosineHourAngleAtAltitude(0., M_PI_2, 0.), -2.);
++	QCOMPARE(StelObjectRiseSet::cosineHourAngleAtAltitude(0., -M_PI_2, 0.), -2.);
++	QVERIFY(qAbs(StelObjectRiseSet::cosineHourAngleAtAltitude(0., 89.999 * M_PI / 180., 0.)) < 1e-10);
+ }
+ 
+ void TestComputations::testJDFromBesselianEpoch()
+--- a/src/tests/testComputations.hpp
++++ b/src/tests/testComputations.hpp
+@@ -34,6 +34,7 @@
+ 	void testAtmosphereGridFitsUnsignedShortIndices();
+ 	void testSphericMirrorDistortionGridInput();
+ 	void testChartDataExtremaWithNegativeValues();
++	void testRiseSetHourAngleAtPoles();
+ 	void testJDFromBesselianEpoch();
+ 	void testIsPowerOfTwo();
+ 	void testGetBiggerPowerOfTwo();
+diff --git a/src/core/StelObjectRiseSet.hpp b/src/core/StelObjectRiseSet.hpp
+new file mode 100644
+--- /dev/null
++++ b/src/core/StelObjectRiseSet.hpp
+@@ -0,0 +1,18 @@
++#ifndef STELOBJECTRISESET_HPP
++#define STELOBJECTRISESET_HPP
++
++#include <cmath>
++
++namespace StelObjectRiseSet
++{
++inline double cosineHourAngleAtAltitude(double altitude, double latitude, double declination)
++{
++	const double numerator = std::sin(altitude) - std::sin(latitude) * std::sin(declination);
++	const double denominator = std::cos(latitude) * std::cos(declination);
++	if (std::abs(numerator) < 1e-12 && std::abs(denominator) < 1e-12)
++		return -2.; // No distinct crossing: the object remains on the requested altitude.
++	return numerator / denominator;
++}
++}
++
++#endif // STELOBJECTRISESET_HPP

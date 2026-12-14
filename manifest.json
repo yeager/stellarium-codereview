@@ -6551,6 +6551,19 @@
       "files": [
         "plugins/TelescopeControl/src/Rts2/TelescopeClientJsonRts2.cpp"
       ]
+    },
+    {
+      "id": "0539",
+      "title": "Handle polar horizon degeneracy",
+      "patch": "patches/0539-handle-polar-horizon-degeneracy.patch",
+      "report": "reports/0539-handle-polar-horizon-degeneracy.md",
+      "sha256": "c3d56c86425f4d3a04909a3990bcc2645f6236dca8260cd36540c0fdb967354d",
+      "files": [
+        "src/core/StelObject.cpp",
+        "src/core/StelObjectRiseSet.hpp",
+        "src/tests/testComputations.cpp",
+        "src/tests/testComputations.hpp"
+      ]
     }
   ]
 }
