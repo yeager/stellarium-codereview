@@ -1,0 +1,114 @@
+--- a/plugins/Scenery3d/src/SceneInfo.cpp
++++ b/plugins/Scenery3d/src/SceneInfo.cpp
+@@ -19,6 +19,7 @@
+  */
+ 
+ #include "SceneInfo.hpp"
++#include "StoredViewValidation.hpp"
+ #include "SceneShadowSplitWeight.hpp"
+ 
+ #include "Scenery3d.hpp"
+@@ -485,13 +486,15 @@
+ 		sv.description = ini.value("description").toString();
+ 		sv.position = Vec4d(ini.value("position").toString());
+ 		sv.view_fov = Vec3f(ini.value("view_fov").toString());
+-		if (ini.contains("JD"))
++		const bool hasJD = ini.contains("JD");
++		bool jdOk = !hasJD;
++		sv.jd = hasJD ? ini.value("JD").toDouble(&jdOk) : 0.0;
++		sv.jdIsRelevant = hasJD;
++		if (!jdOk || !areStoredViewValuesFinite(sv.position, sv.view_fov, sv.jdIsRelevant, sv.jd))
+ 		{
+-			sv.jdIsRelevant=true;
+-			sv.jd=ini.value("JD").toDouble();
++			qCWarning(storedView) << "Skipping stored view with non-finite or invalid coordinates at index" << i;
++			continue;
+ 		}
+-		else
+-			sv.jdIsRelevant=false;
+ 
+ 		list.append(sv);
+ 	}
+--- a/plugins/Scenery3d/src/test/CMakeLists.txt
++++ b/plugins/Scenery3d/src/test/CMakeLists.txt
+@@ -2,3 +2,8 @@
+ TARGET_LINK_LIBRARIES(testSceneShadowSplitWeight Qt${QT_VERSION_MAJOR}::Test)
+ ADD_TEST(testSceneShadowSplitWeight testSceneShadowSplitWeight)
+ SET_TARGET_PROPERTIES(testSceneShadowSplitWeight PROPERTIES FOLDER "plugins/Scenery3d/test")
++
++ADD_EXECUTABLE(testStoredViewValidation testStoredViewValidation.cpp)
++TARGET_LINK_LIBRARIES(testStoredViewValidation Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++ADD_TEST(testStoredViewValidation testStoredViewValidation)
++SET_TARGET_PROPERTIES(testStoredViewValidation PROPERTIES FOLDER "plugins/Scenery3d/test")
+--- /dev/null
++++ b/plugins/Scenery3d/src/StoredViewValidation.hpp
+@@ -0,0 +1,27 @@
++/*
++ * Stellarium Scenery3d plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef STOREDVIEWVALIDATION_HPP
++#define STOREDVIEWVALIDATION_HPP
++
++#include <cmath>
++
++template <typename Position, typename View>
++inline bool areStoredViewValuesFinite(const Position& position, const View& view, bool jdIsRelevant, double jd)
++{
++	for (int i = 0; i < 4; ++i)
++	{
++		if (!std::isfinite(position[i]))
++			return false;
++	}
++	for (int i = 0; i < 3; ++i)
++	{
++		if (!std::isfinite(view[i]))
++			return false;
++	}
++	return !jdIsRelevant || std::isfinite(jd);
++}
++
++#endif // STOREDVIEWVALIDATION_HPP
+--- /dev/null
++++ b/plugins/Scenery3d/src/test/testStoredViewValidation.cpp
+@@ -0,0 +1,39 @@
++/*
++ * Stellarium Scenery3d plug-in
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#include <QtTest>
++#include <array>
++#include <limits>
++
++#include "../StoredViewValidation.hpp"
++
++class TestStoredViewValidation : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void acceptsFiniteStoredViews()
++	{
++		const std::array<double, 4> position{1.0, 2.0, 3.0, 4.0};
++		const std::array<float, 3> view{180.0f, 20.0f, 1.0f};
++		QVERIFY(areStoredViewValuesFinite(position, view, false, 0.0));
++		QVERIFY(areStoredViewValuesFinite(position, view, true, 2451545.0));
++	}
++
++	void rejectsNonFinitePositionViewAndDateValues()
++	{
++		const std::array<double, 4> validPosition{1.0, 2.0, 3.0, 4.0};
++		const std::array<float, 3> validView{180.0f, 20.0f, 1.0f};
++		const std::array<double, 4> invalidPosition{1.0, 2.0, std::numeric_limits<double>::infinity(), 4.0};
++		const std::array<float, 3> invalidView{180.0f, std::numeric_limits<float>::quiet_NaN(), 1.0f};
++
++		QVERIFY(!areStoredViewValuesFinite(invalidPosition, validView, false, 0.0));
++		QVERIFY(!areStoredViewValuesFinite(validPosition, invalidView, false, 0.0));
++		QVERIFY(!areStoredViewValuesFinite(validPosition, validView, true, std::numeric_limits<double>::quiet_NaN()));
++	}
++};
++
++QTEST_GUILESS_MAIN(TestStoredViewValidation)
++#include "testStoredViewValidation.moc"

@@ -5504,6 +5504,19 @@
         "plugins/MosaicCamera/src/MosaicCamera.cpp",
         "plugins/MosaicCamera/src/test/testMosaicCamera.cpp"
       ]
+    },
+    {
+      "id": "0453",
+      "title": "Reject invalid Scenery3d stored views",
+      "patch": "patches/0453-reject-invalid-scenery3d-stored-views.patch",
+      "report": "reports/0453-reject-invalid-scenery3d-stored-views.md",
+      "sha256": "bcaae51816169b1bac73f59cf66bf7074be51473df07b68577c8e816a123883f",
+      "files": [
+        "plugins/Scenery3d/src/SceneInfo.cpp",
+        "plugins/Scenery3d/src/test/CMakeLists.txt",
+        "plugins/Scenery3d/src/StoredViewValidation.hpp",
+        "plugins/Scenery3d/src/test/testStoredViewValidation.cpp"
+      ]
     }
   ]
 }
