@@ -5877,6 +5877,19 @@
         "src/core/NetworkReplyTimeout.hpp"
       ],
       "sha256": "17c1f27bebd521001216ad5b59006e62abd0bb0de78f656768a546deb44ac846"
+    },
+    {
+      "id": "0482",
+      "title": "Reject circular Solar System parents",
+      "patch": "patches/0482-reject-circular-solar-system-parents.patch",
+      "report": "reports/0482-reject-circular-solar-system-parents.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/SolarSystem.cpp",
+        "src/core/modules/SolarSystemParentOrder.hpp",
+        "src/tests/testSolarSystemParentOrder.cpp"
+      ],
+      "sha256": "a7e45f9fffd6cd82c412412542dadbb1eb4d9eb2736e15d562097e2f698b1850"
     }
   ]
 }

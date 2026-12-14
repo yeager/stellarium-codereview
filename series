@@ -479,3 +479,4 @@ patches/0478-remove-duplicate-network-test-target.patch
 patches/0479-validate-viewport-stretch-settings.patch
 patches/0480-time-out-stalled-exoplanet-downloads.patch
 patches/0481-time-out-stalled-catalogue-updates.patch
+patches/0482-reject-circular-solar-system-parents.patch

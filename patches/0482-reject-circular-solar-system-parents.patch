@@ -1,0 +1,141 @@
+From 09a5346c57e57163f069fbecbf9fbf5292a1b577 Mon Sep 17 00:00:00 2001
+From: Daniel Nylander <po@danielnylander.se>
+Date: Mon, 14 Dec 2026 05:00:10 +0100
+Subject: [PATCH] Patch 0482: reject circular solar system parents
+
+---
+ src/CMakeLists.txt                          |  7 +++++
+ src/core/modules/SolarSystem.cpp            | 12 ++++----
+ src/core/modules/SolarSystemParentOrder.hpp | 30 ++++++++++++++++++++
+ src/tests/testSolarSystemParentOrder.cpp    | 31 +++++++++++++++++++++
+ 4 files changed, 74 insertions(+), 6 deletions(-)
+ create mode 100644 src/core/modules/SolarSystemParentOrder.hpp
+ create mode 100644 src/tests/testSolarSystemParentOrder.cpp
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 0635e98..f6c1a6f 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -859,6 +859,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testSolarSystemLineThickness testSolarSystemLineThickness)
+      SET_TARGET_PROPERTIES(testSolarSystemLineThickness PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testSolarSystemParentOrder tests/testSolarSystemParentOrder.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testSolarSystemParentOrder PRIVATE ${CMAKE_SOURCE_DIR}/src/core/modules)
++     TARGET_LINK_LIBRARIES(testSolarSystemParentOrder Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testSolarSystemParentOrder)
++     ADD_TEST(testSolarSystemParentOrder testSolarSystemParentOrder)
++     SET_TARGET_PROPERTIES(testSolarSystemParentOrder PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testEphemerisSampleCount tests/testEphemerisSampleCount.cpp)
+      TARGET_LINK_LIBRARIES(testEphemerisSampleCount ${TESTS_LIBRARIES})
+      ADD_DEPENDENCIES(buildTests testEphemerisSampleCount)
+diff --git a/src/core/modules/SolarSystem.cpp b/src/core/modules/SolarSystem.cpp
+index 10e55b8..f1e011f 100644
+--- a/src/core/modules/SolarSystem.cpp
++++ b/src/core/modules/SolarSystem.cpp
+@@ -24,6 +24,7 @@
+ #endif
+ 
+ #include "SolarSystem.hpp"
++#include "SolarSystemParentOrder.hpp"
+ #include "EphemerisDataStep.hpp"
+ #include "EphemerisLineSegments.hpp"
+ #include "EphemerisDataLimit.hpp"
+@@ -871,15 +872,14 @@ bool SolarSystem::loadPlanets(const QString& filePath)
+ 			obName=(QString("%1 (%2)").arg(designation, englishName));
+ 		}
+ 		// follow dependencies, incrementing level when we have one till we run out.
+-		QString p=obName;
+-		int level = 0;
+-		while(parentMap.contains(p) && parentMap[p]!=L1S("none"))
++		const SolarSystemParentOrderResult order = solarSystemParentOrder(parentMap, obName);
++		if (order.cyclic)
+ 		{
+-			level++;
+-			p = parentMap[p];
++			qWarning().noquote() << "Circular parent hierarchy for solar system body" << obName << "in" << QDir::toNativeSeparators(filePath) << "; skipping it.";
++			continue;
+ 		}
+ 
+-		depLevelMap.insert(level, secNameMap[obName]);
++		depLevelMap.insert(order.level, secNameMap[obName]);
+ 		// qDebug() << "2a: Level" << level << "secNameMap[" << obName << "]="<< secNameMap[obName];
+ 	}
+ 
+diff --git a/src/core/modules/SolarSystemParentOrder.hpp b/src/core/modules/SolarSystemParentOrder.hpp
+new file mode 100644
+index 0000000..a372d39
+--- /dev/null
++++ b/src/core/modules/SolarSystemParentOrder.hpp
+@@ -0,0 +1,30 @@
++#ifndef SOLARSYSTEMPARENTORDER_HPP
++#define SOLARSYSTEMPARENTORDER_HPP
++
++#include <QMap>
++#include <QSet>
++#include <QString>
++
++struct SolarSystemParentOrderResult
++{
++	int level;
++	bool cyclic;
++};
++
++inline SolarSystemParentOrderResult solarSystemParentOrder(const QMap<QString, QString>& parentMap, const QString& bodyName)
++{
++	QSet<QString> visited;
++	QString current = bodyName;
++	int level = 0;
++	while (parentMap.contains(current))
++	{
++		if (visited.contains(current))
++			return {level, true};
++		visited.insert(current);
++		current = parentMap.value(current);
++		++level;
++	}
++	return {level, false};
++}
++
++#endif // SOLARSYSTEMPARENTORDER_HPP
+diff --git a/src/tests/testSolarSystemParentOrder.cpp b/src/tests/testSolarSystemParentOrder.cpp
+new file mode 100644
+index 0000000..6414006
+--- /dev/null
++++ b/src/tests/testSolarSystemParentOrder.cpp
+@@ -0,0 +1,31 @@
++#include "SolarSystemParentOrder.hpp"
++#include <QtTest>
++
++class TestSolarSystemParentOrder : public QObject
++{
++	Q_OBJECT
++private slots:
++	void ordersAcyclicParents()
++	{
++		const QMap<QString, QString> parents{{"Earth", "Sun"}, {"Moon", "Earth"}};
++		const auto result = solarSystemParentOrder(parents, "Moon");
++		QCOMPARE(result.level, 2);
++		QVERIFY(!result.cyclic);
++	}
++
++	void detectsSelfParent()
++	{
++		const QMap<QString, QString> parents{{"Alpha", "Alpha"}};
++		QVERIFY(solarSystemParentOrder(parents, "Alpha").cyclic);
++	}
++
++	void detectsMultiBodyCycle()
++	{
++		const QMap<QString, QString> parents{{"Alpha", "Beta"}, {"Beta", "Gamma"}, {"Gamma", "Alpha"}};
++		QVERIFY(solarSystemParentOrder(parents, "Alpha").cyclic);
++		QVERIFY(solarSystemParentOrder(parents, "Beta").cyclic);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestSolarSystemParentOrder)
++#include "testSolarSystemParentOrder.moc"
+-- 
+2.55.0
+
