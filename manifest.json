@@ -5948,6 +5948,18 @@
         "src/tests/testViewportGeometrySettings.cpp"
       ],
       "sha256": "dc4e99de623c968201c54eb7735a8d232ca3f936f266c87ce3974689e0c8fcf3"
+    },
+    {
+      "id": "0488",
+      "title": "Keep the mirror mesh valid at narrow widths",
+      "patch": "patches/0488-keep-mirror-mesh-valid-at-narrow-widths.patch",
+      "report": "reports/0488-keep-mirror-mesh-valid-at-narrow-widths.md",
+      "files": [
+        "src/core/SphericMirrorViewportSettings.hpp",
+        "src/core/StelViewportEffect.cpp",
+        "src/tests/testSphericMirrorViewportSettings.cpp"
+      ],
+      "sha256": "77edeb565a8447c258a122f2ce70b468680bcf0c9939becd8c1d2cba9c5efaf3"
     }
   ]
 }

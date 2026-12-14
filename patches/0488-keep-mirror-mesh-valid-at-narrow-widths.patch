@@ -1,0 +1,63 @@
+From 0568691e2b02356c3a8efdd29d2cd3c6a374a4bc Mon Sep 17 00:00:00 2001
+From: Daniel Nylander <po@danielnylander.se>
+Date: Mon, 14 Dec 2026 05:25:49 +0100
+Subject: [PATCH] Patch 0488: keep mirror mesh valid at narrow widths
+
+---
+ src/core/SphericMirrorViewportSettings.hpp      | 7 +++++++
+ src/core/StelViewportEffect.cpp                 | 2 +-
+ src/tests/testSphericMirrorViewportSettings.cpp | 7 +++++++
+ 3 files changed, 15 insertions(+), 1 deletion(-)
+
+diff --git a/src/core/SphericMirrorViewportSettings.hpp b/src/core/SphericMirrorViewportSettings.hpp
+index 381e80e..f9f30ed 100644
+--- a/src/core/SphericMirrorViewportSettings.hpp
++++ b/src/core/SphericMirrorViewportSettings.hpp
+@@ -32,6 +32,13 @@ inline int gridRowCount(int screenHeight, float textureTriangleBaseLength)
+ 	const float rows = static_cast<float>(screenHeight) / (baseLength * 0.5f * std::sqrt(3.0f));
+ 	return std::max(1, static_cast<int>(std::trunc(rows)));
+ }
++
++inline int gridColumnCount(int screenWidth, float textureTriangleBaseLength)
++{
++	const float baseLength = clampTextureTriangleBaseLength(textureTriangleBaseLength);
++	const float columns = 0.5f + static_cast<float>(screenWidth) / baseLength;
++	return std::max(1, static_cast<int>(std::trunc(columns)));
++}
+ }
+ 
+ #endif // SPHERICMIRRORVIEWPORTSETTINGS_HPP
+diff --git a/src/core/StelViewportEffect.cpp b/src/core/StelViewportEffect.cpp
+index abb1614..b6aead7 100644
+--- a/src/core/StelViewportEffect.cpp
++++ b/src/core/StelViewportEffect.cpp
+@@ -147,7 +147,7 @@ StelViewportDistorterFisheyeToSphericMirror::StelViewportDistorterFisheyeToSpher
+ 	if (!customGridLoaded) {
+ 		const float texture_triangle_base_length = SphericMirrorViewportSettings::clampTextureTriangleBaseLength(
+ 			conf.value("spheric_mirror/texture_triangle_base_length",16.f).toFloat());
+-		max_x = static_cast<int>(StelUtils::trunc(0.5f + static_cast<float>(screen_w)/texture_triangle_base_length));
++		max_x = SphericMirrorViewportSettings::gridColumnCount(screen_w, texture_triangle_base_length);
+ 		step_x = screen_w / static_cast<float>(max_x-0.5);
+ 		max_y = SphericMirrorViewportSettings::gridRowCount(screen_h, texture_triangle_base_length);
+ 		step_y = screen_h/ static_cast<float>(max_y);
+diff --git a/src/tests/testSphericMirrorViewportSettings.cpp b/src/tests/testSphericMirrorViewportSettings.cpp
+index 35d2ae6..c7665f5 100644
+--- a/src/tests/testSphericMirrorViewportSettings.cpp
++++ b/src/tests/testSphericMirrorViewportSettings.cpp
+@@ -43,6 +43,13 @@ private slots:
+ 		QCOMPARE(SphericMirrorViewportSettings::gridRowCount(1, 256.0f), 1);
+ 		QCOMPARE(SphericMirrorViewportSettings::gridRowCount(500, 256.0f), 2);
+ 	}
++
++	void keepsAtLeastOneGridColumnForNarrowViewports()
++	{
++		QCOMPARE(SphericMirrorViewportSettings::gridColumnCount(127, 256.0f), 1);
++		QCOMPARE(SphericMirrorViewportSettings::gridColumnCount(1, 256.0f), 1);
++		QCOMPARE(SphericMirrorViewportSettings::gridColumnCount(384, 256.0f), 2);
++	}
+ };
+ 
+ QTEST_GUILESS_MAIN(TestSphericMirrorViewportSettings)
+-- 
+2.55.0
+

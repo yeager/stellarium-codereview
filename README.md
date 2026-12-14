@@ -549,3 +549,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0485 | Low | [Keep the mirror mesh valid at short heights](reports/0485-keep-mirror-mesh-valid-at-short-heights.md) | [patch](patches/0485-keep-mirror-mesh-valid-at-short-heights.patch) |
 | 0486 | Low | [Time out remote JSON descriptors](reports/0486-time-out-remote-json-descriptors.md) | [patch](patches/0486-time-out-remote-json-descriptors.patch) |
 | 0487 | Low | [Validate viewport geometry settings](reports/0487-validate-viewport-geometry-settings.md) | [patch](patches/0487-validate-viewport-geometry-settings.patch) |
+| 0488 | Low | [Keep the mirror mesh valid at narrow widths](reports/0488-keep-mirror-mesh-valid-at-narrow-widths.md) | [patch](patches/0488-keep-mirror-mesh-valid-at-narrow-widths.patch) |
