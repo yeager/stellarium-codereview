@@ -5693,6 +5693,16 @@
         "src/tests/testAircraftReplyTimeout.cpp"
       ],
       "sha256": "7ce774aacb1456d446cf43c26c7055d6cbe4e627d50c6da07c15b11dc3c49af6"
+    },
+    {
+      "id": "0468",
+      "title": "Clear satellite details when selection is empty",
+      "patch": "patches/0468-clear-satellite-details-without-selection.patch",
+      "report": "reports/0468-clear-satellite-details-without-selection.md",
+      "files": [
+        "plugins/Satellites/src/gui/SatellitesDialog.cpp"
+      ],
+      "sha256": "b61ad38a9e78a248f796fc7a246f199b9d0656c99c3e5b26ef9b16b4f2f21e19"
     }
   ]
 }

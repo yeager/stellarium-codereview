@@ -1,0 +1,40 @@
+From 69761014d79284b237855e5e6bd8f8934a1b7026 Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Mon, 14 Dec 2026 03:38:09 +0100
+Subject: [PATCH] Patch 0468: clear satellite details without selection
+
+---
+ plugins/Satellites/src/gui/SatellitesDialog.cpp | 13 ++++++++-----
+ 1 file changed, 8 insertions(+), 5 deletions(-)
+
+diff --git a/plugins/Satellites/src/gui/SatellitesDialog.cpp b/plugins/Satellites/src/gui/SatellitesDialog.cpp
+index 445bb21..7c00558 100644
+--- a/plugins/Satellites/src/gui/SatellitesDialog.cpp
++++ b/plugins/Satellites/src/gui/SatellitesDialog.cpp
+@@ -530,15 +530,18 @@ void SatellitesDialog::updateSatelliteAndSaveData()
+ 
+ void SatellitesDialog::updateSatelliteData()
+ {
+-	setRightSideToRWMode();
++	QModelIndexList selection = ui->satellitesList->selectionModel()->selectedIndexes();
++	if (selection.isEmpty())
++	{
++		setRightSideToROMode();
++		satelliteModified = false;
++		return;
++	}
+ 
++	setRightSideToRWMode();
+ 	// NOTE: This was probably going to be used for editing satellites?
+ 	satelliteModified = false;
+ 
+-	QModelIndexList selection = ui->satellitesList->selectionModel()->selectedIndexes();
+-	if (selection.isEmpty())
+-		return; // TODO: Clear the fields?
+-
+ 	enableSatelliteDataForm(false);
+ 
+ 	// needed for colorbutton
+-- 
+2.55.0
+

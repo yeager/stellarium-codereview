@@ -529,3 +529,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0465 | Medium | [Limit annual observability events to the current year](reports/0465-limit-observability-events-to-year.md) | [patch](patches/0465-limit-observability-events-to-year.patch) |
 | 0466 | Low | [Reuse the separate dialog night cover](reports/0466-reuse-separate-dialog-night-cover.md) | [patch](patches/0466-reuse-separate-dialog-night-cover.patch) |
 | 0467 | Low | [Time out stalled aircraft requests](reports/0467-timeout-aircraft-requests.md) | [patch](patches/0467-timeout-aircraft-requests.patch) |
+| 0468 | Low | [Clear satellite details when selection is empty](reports/0468-clear-satellite-details-without-selection.md) | [patch](patches/0468-clear-satellite-details-without-selection.patch) |

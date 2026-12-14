@@ -465,3 +465,4 @@ patches/0464-timeout-astrometry-requests.patch
 patches/0465-limit-observability-events-to-year.patch
 patches/0466-reuse-separate-dialog-night-cover.patch
 patches/0467-timeout-aircraft-requests.patch
+patches/0468-clear-satellite-details-without-selection.patch
