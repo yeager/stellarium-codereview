@@ -92,7 +92,7 @@ For the WDS record parser regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIU
 
 For the GCVS and WDS record parser regressions, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testStarCatalogRecords"`.
 
-For the DSO discovery record regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testNebulaCatalogRecords"`.
+For DSO catalog record validation, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testNebulaCatalogRecords"`. This includes the binary coordinate regression for NaN, infinity, and out-of-range declination.
 
 For the empty location role regression, run `QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/src/testLocationDistance" createFromLineDefaultsEmptyRole`.
 
@@ -827,7 +827,7 @@ cmake --build "$STELLARIUM_BUILD_DIR" --target testStelDialogConfig stellarium
 ```
 
 
-For asteroid epoch table validation, build and run:
+For asteroid epoch table validation, including subnormal mean motion and non-finite perihelion-time rejection, build and run:
 
 ```bash
 cmake --build "$STELLARIUM_BUILD_DIR" --target testAsteroidElementsParser stellarium

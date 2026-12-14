@@ -1,0 +1,77 @@
+--- a/src/core/modules/Nebula.cpp
++++ b/src/core/modules/Nebula.cpp
+@@ -1252,7 +1252,7 @@
+ 		>> Mel_nb >> PGC_nb >> UGC_nb >> Ced_nb >> Arp_nb >> VV_nb >> PK_nb >> PNG_nb >> SNRG_nb >> ACO_nb
+ 		>> HCG_nb >> ESO_nb >> VdBH_nb >> DWB_nb >> Tr_nb >> St_nb >> Ru_nb >> VdBHa_nb;
+ 
+-	if (in.status() != QDataStream::Ok)
++	if (in.status() != QDataStream::Ok || !isValidDSOCoordinates(ra, dec))
+ 		return false;
+ 
+ 	Ced_nb = Ced_nb.trimmed();
+@@ -1422,6 +1422,11 @@
+ 	return r;
+ }
+ 
++bool Nebula::isValidDSOCoordinates(float ra, float dec)
++{
++	return std::isfinite(ra) && std::isfinite(dec) && dec >= -static_cast<float>(M_PI_2) && dec <= static_cast<float>(M_PI_2);
++}
++
+ bool Nebula::isValidSizeRange(double minSize, double maxSize)
+ {
+ 	return std::isfinite(minSize) && std::isfinite(maxSize) &&
+--- a/src/core/modules/Nebula.hpp
++++ b/src/core/modules/Nebula.hpp
+@@ -268,6 +268,7 @@
+ 
+ 	bool objectInAllowedSizeRangeLimits() const;
+ 	static bool isValidSizeRange(double minSize, double maxSize);
++	static bool isValidDSOCoordinates(float ra, float dec);
+ 
+ 	//! Return a narration text ready for synthesized speech output
+ 	QString getNarration(const StelCore *core, const InfoStringGroup& flags=StelObject::AllInfo) const override;
+--- a/src/tests/testNebulaCatalogRecords.cpp
++++ b/src/tests/testNebulaCatalogRecords.cpp
+@@ -1,5 +1,6 @@
+ #include <QtTest>
+ 
++#include <cmath>
+ #include <limits>
+ #include <QDataStream>
+ 
+@@ -21,6 +22,7 @@
+ 	void rejectsMalformedCatalogNumbers();
+ 	void validatesSexagesimalCatalogCoordinates();
+ 	void rejectsTruncatedSerializedCatalogRecords();
++	void validatesDsoCoordinates();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestNebulaCatalogRecords)
+@@ -71,6 +73,15 @@
+ 	QVERIFY(NebulaMgr::isValidDSODiscoveryRecord(QStringList{"M31", "1923", "Edwin Hubble"}));
+ }
+ 
++void TestNebulaCatalogRecords::validatesDsoCoordinates()
++{
++	QVERIFY(Nebula::isValidDSOCoordinates(0.f, 0.f));
++	QVERIFY(Nebula::isValidDSOCoordinates(6.2831853f, std::acos(-1.f) / 2.f));
++	QVERIFY(!Nebula::isValidDSOCoordinates(std::numeric_limits<float>::quiet_NaN(), 0.f));
++	QVERIFY(!Nebula::isValidDSOCoordinates(0.f, std::numeric_limits<float>::infinity()));
++	QVERIFY(!Nebula::isValidDSOCoordinates(0.f, std::acos(-1.f) / 2.f + 0.01f));
++}
++
+ void TestNebulaCatalogRecords::rejectsTruncatedSerializedCatalogRecords()
+ {
+ 	QByteArray data;
+--- a/src/core/modules/NebulaMgr.cpp
++++ b/src/core/modules/NebulaMgr.cpp
+@@ -1622,7 +1622,7 @@
+ 			NebulaP e = NebulaP(new Nebula);
+ 			if (!e->readDSO(ins))
+ 			{
+-				qWarning() << "Truncated DSO catalog record" << totalRecords;
++				qWarning() << "Invalid or truncated DSO catalog record" << totalRecords;
+ 				return false;
+ 			}
+ 

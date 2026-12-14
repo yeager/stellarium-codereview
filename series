@@ -546,3 +546,5 @@ patches/0545-reject-incomplete-landscape-archive-installations.patch
 patches/0546-make-meteor-shower-toolbar-settings-idempotent.patch
 patches/0547-time-out-stalled-ip-geolocation-lookups.patch
 patches/0548-delete-audio-players-on-manager-destruction.patch
+patches/0549-reject-invalid-binary-dso-coordinates.patch
+patches/0550-reject-unusable-asteroid-mean-motions.patch

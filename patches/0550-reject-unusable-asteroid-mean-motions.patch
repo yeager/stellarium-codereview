@@ -1,0 +1,36 @@
+--- a/src/core/modules/AsteroidElementsParser.hpp
++++ b/src/core/modules/AsteroidElementsParser.hpp
+@@ -55,7 +55,8 @@
+ 		const double meanMotionRadians = meanMotion * M_PI / 180.0;
+ 		if (!std::isfinite(inclinationRadians) || !std::isfinite(ascendingNodeRadians) ||
+ 		    !std::isfinite(argOfPericenterRadians) || !std::isfinite(meanAnomalyRadians) ||
+-		    !std::isfinite(meanMotionRadians))
++		    !std::isfinite(meanMotionRadians) || meanMotionRadians <= 0.0 ||
++		    !std::isfinite(epochJDE - meanAnomalyRadians / meanMotionRadians))
+ 			return false;
+ 
+ 		AsteroidEpochElements element;
+--- a/src/tests/testAsteroidElementsParser.cpp
++++ b/src/tests/testAsteroidElementsParser.cpp
+@@ -41,6 +41,10 @@
+ {
+ 	QJsonObject overflowingAngle = epoch();
+ 	overflowingAngle.insert("inclination", 1e308);
++	QJsonObject underflowingMeanMotion = epoch();
++	underflowingMeanMotion.insert("mean_motion", std::numeric_limits<double>::denorm_min());
++	QJsonObject overflowingPerihelionTime = epoch();
++	overflowingPerihelionTime.insert("mean_motion", 1e-309);
+ 	const QList<QJsonArray> invalid = {
+ 		{}, {epoch(), epoch()},
+ 		{QJsonObject{{"epoch_jde", 2451545.0}}},
+@@ -48,7 +52,9 @@
+ 		             {"inclination", 5.0}, {"ascending_node", 10.0}, {"arg_of_pericenter", 20.0},
+ 		             {"mean_anomaly", 30.0}, {"mean_motion", 0.0}}},
+ 		{epoch(std::numeric_limits<double>::quiet_NaN())},
+-		{overflowingAngle}
++		{overflowingAngle},
++		{underflowingMeanMotion},
++		{overflowingPerihelionTime}
+ 	};
+ 	for (const QJsonArray& values : invalid)
+ 	{

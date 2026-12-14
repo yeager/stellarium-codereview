@@ -610,3 +610,5 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0546 | Low | [Make MeteorShowers toolbar settings idempotent](reports/0546-make-meteor-shower-toolbar-settings-idempotent.md) | [patch](patches/0546-make-meteor-shower-toolbar-settings-idempotent.patch) |
 | 0547 | Low | [Time out stalled IP geolocation lookups](reports/0547-time-out-stalled-ip-geolocation-lookups.md) | [patch](patches/0547-time-out-stalled-ip-geolocation-lookups.patch) |
 | 0548 | Low | [Delete audio players when the manager is destroyed](reports/0548-delete-audio-players-on-manager-destruction.md) | [patch](patches/0548-delete-audio-players-on-manager-destruction.patch) |
+| 0549 | Medium | [Reject invalid binary DSO coordinates](reports/0549-reject-invalid-binary-dso-coordinates.md) | [patch](patches/0549-reject-invalid-binary-dso-coordinates.patch) |
+| 0550 | Low | [Reject unusable asteroid mean motions](reports/0550-reject-unusable-asteroid-mean-motions.md) | [patch](patches/0550-reject-unusable-asteroid-mean-motions.patch) |

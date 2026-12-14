@@ -6672,6 +6672,30 @@
       "files": [
         "src/core/StelAudioMgr.cpp"
       ]
+    },
+    {
+      "id": "0549",
+      "title": "Reject invalid binary DSO coordinates",
+      "patch": "patches/0549-reject-invalid-binary-dso-coordinates.patch",
+      "report": "reports/0549-reject-invalid-binary-dso-coordinates.md",
+      "sha256": "9bc79ba13ba120dad167906013927873fc50813f5d10fda816ed270fffa69050",
+      "files": [
+        "src/core/modules/Nebula.cpp",
+        "src/core/modules/Nebula.hpp",
+        "src/tests/testNebulaCatalogRecords.cpp",
+        "src/core/modules/NebulaMgr.cpp"
+      ]
+    },
+    {
+      "id": "0550",
+      "title": "Reject unusable asteroid mean motions",
+      "patch": "patches/0550-reject-unusable-asteroid-mean-motions.patch",
+      "report": "reports/0550-reject-unusable-asteroid-mean-motions.md",
+      "sha256": "9f386efad580a7be21a90f91164d09e5c5f7d71c4dd119fd74cd5c581a637255",
+      "files": [
+        "src/core/modules/AsteroidElementsParser.hpp",
+        "src/tests/testAsteroidElementsParser.cpp"
+      ]
     }
   ]
 }
