@@ -6101,6 +6101,18 @@
         "src/tests/testMpcImportDownloadTimeout.cpp"
       ],
       "sha256": "83a276616d8ab670b04cbad3cd81c3182639525be06078b460ec4aa9f9f7f1b9"
+    },
+    {
+      "id": "0500",
+      "title": "Normalize SIMBAD query limits",
+      "patch": "patches/0500-normalize-simbad-query-limits.patch",
+      "report": "reports/0500-normalize-simbad-query-limits.md",
+      "files": [
+        "src/gui/SearchDialog.cpp",
+        "src/core/SimbadQuerySettings.hpp",
+        "src/tests/testSimbadResponse.cpp"
+      ],
+      "sha256": "2a5666285eb89cbc14d43e8a30254c22b2959871a4f9b75956dbf369ec386dad"
     }
   ]
 }

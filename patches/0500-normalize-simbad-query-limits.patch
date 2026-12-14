@@ -1,0 +1,97 @@
+--- a/src/gui/SearchDialog.cpp
++++ b/src/gui/SearchDialog.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "Dialog.hpp"
+ #include "SearchDialog.hpp"
++#include "core/SimbadQuerySettings.hpp"
+ #include "SearchResultSorting.hpp"
+ #include "ui_searchDialogGui.h"
+ #include "StelApp.hpp"
+@@ -615,16 +616,16 @@
+ 
+ void SearchDialog::setSimbadQueryDist(int dist)
+ {
+-	simbadDist=dist;
++	simbadDist = SimbadQuerySettings::normalizeRadiusArcsec(dist);
+ 	conf->setValue("search/simbad_query_dist", simbadDist);
+-	emit simbadQueryDistChanged(dist);
++	emit simbadQueryDistChanged(simbadDist);
+ }
+ 
+ void SearchDialog::setSimbadQueryCount(int count)
+ {
+-	simbadCount=count;
++	simbadCount = SimbadQuerySettings::normalizeResultCount(count);
+ 	conf->setValue("search/simbad_query_count", simbadCount);
+-	emit simbadQueryCountChanged(count);
++	emit simbadQueryCountChanged(simbadCount);
+ }
+ void SearchDialog::setSimbadGetsIds(bool b)
+ {
+--- /dev/null
++++ b/src/core/SimbadQuerySettings.hpp
+@@ -0,0 +1,29 @@
++/*
++ * Copyright (C) 2026
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef SIMBAD_QUERY_SETTINGS_HPP
++#define SIMBAD_QUERY_SETTINGS_HPP
++
++namespace SimbadQuerySettings
++{
++constexpr int MinimumRadiusArcsec = 1;
++constexpr int MaximumRadiusArcsec = 150;
++constexpr int MinimumResultCount = 1;
++constexpr int MaximumResultCount = 10;
++
++constexpr int normalizeRadiusArcsec(int radius) noexcept
++{
++	return radius < MinimumRadiusArcsec ? MinimumRadiusArcsec :
++	       radius > MaximumRadiusArcsec ? MaximumRadiusArcsec : radius;
++}
++
++constexpr int normalizeResultCount(int count) noexcept
++{
++	return count < MinimumResultCount ? MinimumResultCount :
++	       count > MaximumResultCount ? MaximumResultCount : count;
++}
++}
++
++#endif // SIMBAD_QUERY_SETTINGS_HPP
+--- a/src/tests/testSimbadResponse.cpp
++++ b/src/tests/testSimbadResponse.cpp
+@@ -15,6 +15,7 @@
+ 
+ #include "core/SimbadResponse.hpp"
+ #include "core/SimbadRequestTimeout.hpp"
++#include "core/SimbadQuerySettings.hpp"
+ 
+ class TestSimbadResponse : public QObject
+ {
+@@ -24,6 +25,7 @@
+ 	void readsIdentifierAfterEmptyLines();
+ 	void reportsEndAfterEmptyLines();
+ 	void abortsAStalledRequest();
++	void normalizesQueryLimits();
+ };
+ 
+ void TestSimbadResponse::readsIdentifierAfterEmptyLines()
+@@ -64,5 +66,15 @@
+ 	delete reply;
+ }
+ 
++void TestSimbadResponse::normalizesQueryLimits()
++{
++	QCOMPARE(SimbadQuerySettings::normalizeResultCount(0), 1);
++	QCOMPARE(SimbadQuerySettings::normalizeResultCount(3), 3);
++	QCOMPARE(SimbadQuerySettings::normalizeResultCount(11), 10);
++	QCOMPARE(SimbadQuerySettings::normalizeRadiusArcsec(0), 1);
++	QCOMPARE(SimbadQuerySettings::normalizeRadiusArcsec(30), 30);
++	QCOMPARE(SimbadQuerySettings::normalizeRadiusArcsec(151), 150);
++}
++
+ QTEST_GUILESS_MAIN(TestSimbadResponse)
+ #include "testSimbadResponse.moc"

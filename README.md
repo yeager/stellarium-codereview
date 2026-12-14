@@ -561,3 +561,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0497 | Medium | [Handle Oculus initialization failures](reports/0497-handle-oculus-initialization-failures.md) | [patch](patches/0497-handle-oculus-initialization-failures.patch) |
 | 0498 | Low | [Prioritize exact object search matches](reports/0498-prioritize-exact-object-search-matches.md) | [patch](patches/0498-prioritize-exact-object-search-matches.patch) |
 | 0499 | Low | [Time out stalled MPC imports](reports/0499-time-out-stalled-mpc-imports.md) | [patch](patches/0499-time-out-stalled-mpc-imports.patch) |
+| 0500 | Low | [Normalize SIMBAD query limits](reports/0500-normalize-simbad-query-limits.md) | [patch](patches/0500-normalize-simbad-query-limits.patch) |

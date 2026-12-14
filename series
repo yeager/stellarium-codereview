@@ -497,3 +497,4 @@ patches/0496-parse-unnamed-two-line-elements.patch
 patches/0497-handle-oculus-initialization-failures.patch
 patches/0498-prioritize-exact-object-search-matches.patch
 patches/0499-time-out-stalled-mpc-imports.patch
+patches/0500-normalize-simbad-query-limits.patch
