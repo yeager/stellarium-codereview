@@ -1,0 +1,127 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index d3adfc9..e178ba0 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -274,6 +274,7 @@ SET(stellarium_lib_SRCS
+      core/modules/StarMgrStringList.hpp
+      core/modules/StarWrapper.cpp
+      core/modules/StarWrapper.hpp
++     core/modules/WdsPositionAngle.hpp
+      core/modules/ToastMgr.hpp
+      core/modules/ToastMgr.cpp
+      core/modules/ZoneArray.cpp
+diff --git a/src/core/modules/StarWrapper.cpp b/src/core/modules/StarWrapper.cpp
+index cd43e59..f8e270b 100644
+--- a/src/core/modules/StarWrapper.cpp
++++ b/src/core/modules/StarWrapper.cpp
+@@ -292,9 +292,10 @@ QString StarWrapper1::getInfoString(const StelCore *core, const InfoStringGroup&
+ 		if ((wdsObs>0) || (binary_sep>0.f))  // either have a WDS observation or a separation modelled by the binary orbit
+ 		{
+ 			// use separation and position angle from the binary orbit if available
+-			oss << QString("%1 (%3): %2°").arg(q_("Position angle"),
+-							QString::number((binary_sep>0.f) ? binary_pa: wdsPA, 'f', 1),
+-							(binary_sep>0.f) ? qc_("on date", "coordinates for current epoch"): QString::number(wdsObs)) << "<br />";
++			if (binary_sep > 0.f || hasKnownWdsPositionAngle(wdsPA))
++				oss << QString("%1 (%3): %2°").arg(q_("Position angle"),
++								QString::number((binary_sep>0.f) ? binary_pa: wdsPA, 'f', 1),
++								(binary_sep>0.f) ? qc_("on date", "coordinates for current epoch"): QString::number(wdsObs)) << "<br />";
+ 			if (wdsSep>0.f && wdsSep<999.f) // A spectroscopic binary or not?
+ 			{
+ 				if (wdsSep>60.f) // A wide binary star?
+@@ -475,9 +476,10 @@ QString StarWrapper1::getNarration(const StelCore *core, const InfoStringGroup&
+ 		if ((wdsObs>0) || (binary_sep>0.f))  // either have a WDS observation or a separation modelled by the binary orbit
+ 		{
+ 			// use separation and position angle from the binary orbit if available
+-			oss << QString(qc_("Its position angle as given for %1 is %2 degrees.", "object narration"))
+-			       .arg((binary_sep>0.f) ? qc_("current date", "coordinates for current epoch"): QString::number(wdsObs),
+-					StelUtils::narrateDecimal((binary_sep>0.f) ? binary_pa : wdsPA, 1)) + " ";
++			if (binary_sep > 0.f || hasKnownWdsPositionAngle(wdsPA))
++				oss << QString(qc_("Its position angle as given for %1 is %2 degrees.", "object narration"))
++				       .arg((binary_sep>0.f) ? qc_("current date", "coordinates for current epoch"): QString::number(wdsObs),
++						StelUtils::narrateDecimal((binary_sep>0.f) ? binary_pa : wdsPA, 1)) + " ";
+ 			if (wdsSep>0.f && wdsSep<999.f) // A spectroscopic binary or not?
+ 			{
+ 				if (wdsSep>60.f) // A wide binary star?
+diff --git a/src/core/modules/StarWrapper.hpp b/src/core/modules/StarWrapper.hpp
+index c74dc7d..5d0baed 100644
+--- a/src/core/modules/StarWrapper.hpp
++++ b/src/core/modules/StarWrapper.hpp
+@@ -29,6 +29,7 @@
+ #include "Planet.hpp"
+ #include "StelTranslator.hpp"
+ #include "StelUtils.hpp"
++#include "WdsPositionAngle.hpp"
+ 
+ #include <QString>
+ 
+@@ -475,7 +476,8 @@ protected:
+ 		if (wdsObs>0)
+ 		{
+ 			map.insert("wds-year", wdsObs);
+-			map.insert("wds-position-angle", wdsPA);
++			if (hasKnownWdsPositionAngle(wdsPA))
++				map.insert("wds-position-angle", wdsPA);
+ 			map.insert("wds-separation", wdsSep);
+ 		}
+ 
+diff --git a/src/core/modules/WdsPositionAngle.hpp b/src/core/modules/WdsPositionAngle.hpp
+new file mode 100644
+index 0000000..d2d1a17
+--- /dev/null
++++ b/src/core/modules/WdsPositionAngle.hpp
+@@ -0,0 +1,21 @@
++/*
++ * Stellarium core: WDS position-angle validity
++ * Copyright (C) 2026
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation; either version 2 of the License, or
++ * (at your option) any later version.
++ */
++
++#ifndef WDSPOSITIONANGLE_HPP
++#define WDSPOSITIONANGLE_HPP
++
++#include <cmath>
++
++inline bool hasKnownWdsPositionAngle(float angle)
++{
++	return std::isfinite(angle) && angle >= 0.f && angle < 360.f;
++}
++
++#endif // WDSPOSITIONANGLE_HPP
+diff --git a/src/tests/testStarCatalogRecords.cpp b/src/tests/testStarCatalogRecords.cpp
+index 379501c..5e682dc 100644
+--- a/src/tests/testStarCatalogRecords.cpp
++++ b/src/tests/testStarCatalogRecords.cpp
+@@ -4,6 +4,7 @@
+ #include <limits>
+ 
+ #include "core/modules/StarMgr.hpp"
++#include "core/modules/WdsPositionAngle.hpp"
+ #include "core/modules/StarMgrSearchRegion.hpp"
+ #include "core/modules/StarCatalogZoneTable.hpp"
+ #include "core/modules/StarCatalogChecksum.hpp"
+@@ -33,6 +34,7 @@ private slots:
+ 	void hashesCatalogDataInBoundedChunks();
+ 	void rejectsTruncatedStarCatalogHeader();
+ 	void visitsOnlyAllocatedGeodesicTriangleLevels();
++	void recognizesMissingWdsPositionAngles();
+ };
+ 
+ QTEST_GUILESS_MAIN(TestStarCatalogRecords)
+@@ -228,4 +230,13 @@ void TestStarCatalogRecords::visitsOnlyAllocatedGeodesicTriangleLevels()
+ 	QCOMPARE(visited, 100);
+ }
+ 
++void TestStarCatalogRecords::recognizesMissingWdsPositionAngles()
++{
++	QVERIFY(!hasKnownWdsPositionAngle(-1.f));
++	QVERIFY(!hasKnownWdsPositionAngle(360.f));
++	QVERIFY(!hasKnownWdsPositionAngle(std::numeric_limits<float>::quiet_NaN()));
++	QVERIFY(hasKnownWdsPositionAngle(0.f));
++	QVERIFY(hasKnownWdsPositionAngle(359.9f));
++}
++
+ #include "testStarCatalogRecords.moc"

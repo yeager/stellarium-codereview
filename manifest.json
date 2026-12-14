@@ -6234,6 +6234,20 @@
         "src/tests/testAircraftRequestState.cpp"
       ],
       "sha256": "37d82bf6b8ad681595b6825c29fbf05000837f7b862bca311e76f3775e659c04"
+    },
+    {
+      "id": "0511",
+      "title": "Hide unknown WDS position angles",
+      "patch": "patches/0511-hide-unknown-wds-position-angle.patch",
+      "report": "reports/0511-hide-unknown-wds-position-angle.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/modules/StarWrapper.cpp",
+        "src/core/modules/StarWrapper.hpp",
+        "src/core/modules/WdsPositionAngle.hpp",
+        "src/tests/testStarCatalogRecords.cpp"
+      ],
+      "sha256": "591939d0f7edf7e2658c80301430c22e717a0006be0a062ce014ded458869126"
     }
   ]
 }

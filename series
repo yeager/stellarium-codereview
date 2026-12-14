@@ -508,3 +508,4 @@ patches/0507-supersede-deferred-alpaca-aborts.patch
 patches/0508-reapply-sky-culture-filter-after-refresh.patch
 patches/0509-guard-empty-script-selection.patch
 patches/0510-reject-stale-aircraft-replies.patch
+patches/0511-hide-unknown-wds-position-angle.patch
