@@ -6113,6 +6113,22 @@
         "src/tests/testSimbadResponse.cpp"
       ],
       "sha256": "2a5666285eb89cbc14d43e8a30254c22b2959871a4f9b75956dbf369ec386dad"
+    },
+    {
+      "id": "0501",
+      "title": "Reject invalid mouse unprojection results",
+      "patch": "patches/0501-reject-invalid-mouse-unprojection.patch",
+      "report": "reports/0501-reject-invalid-mouse-unprojection.md",
+      "files": [
+        "plugins/PointerCoordinates/src/PointerCoordinates.cpp",
+        "src/core/MousePosition.hpp",
+        "src/core/StelCore.cpp",
+        "src/core/StelCore.hpp",
+        "src/core/modules/CustomObjectMgr.cpp",
+        "src/tests/testStelProjector.cpp",
+        "src/tests/testStelProjector.hpp"
+      ],
+      "sha256": "22b6d8fdf34b1890dbdcda09378dc678ae5cc3470f7803a9a86a22e5d6f951b3"
     }
   ]
 }

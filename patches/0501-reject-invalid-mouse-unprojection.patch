@@ -1,0 +1,220 @@
+diff --git a/plugins/PointerCoordinates/src/PointerCoordinates.cpp b/plugins/PointerCoordinates/src/PointerCoordinates.cpp
+index 396b553..95986dd 100644
+--- a/plugins/PointerCoordinates/src/PointerCoordinates.cpp
++++ b/plugins/PointerCoordinates/src/PointerCoordinates.cpp
+@@ -135,7 +135,9 @@ void PointerCoordinates::draw(StelCore *core)
+ 	font.setPixelSize(getFontSize());
+ 	sPainter.setFont(font);
+ 
+-	Vec3d mousePosition = core->getMouseJ2000Pos();
++	Vec3d mousePosition;
++	if (!core->tryGetMouseJ2000Pos(mousePosition))
++		return;
+ 
+ 	bool withDecimalDegree = StelApp::getInstance().getFlagUseDecDegreesCoords();
+ 	bool useSouthAzimuth = StelApp::getInstance().getFlagSouthAzimuthUsage();
+diff --git a/src/core/MousePosition.hpp b/src/core/MousePosition.hpp
+new file mode 100644
+index 0000000..d6cd579
+--- /dev/null
++++ b/src/core/MousePosition.hpp
+@@ -0,0 +1,34 @@
++/*
++ * Stellarium
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++
++#ifndef MOUSEPOSITION_HPP
++#define MOUSEPOSITION_HPP
++
++#include "StelProjector.hpp"
++
++//! Convert a screen point to a direction while preserving projection validity.
++template<typename Unproject, typename Project>
++inline bool unProjectMousePosition(double x, double y, Vec3d& position, Unproject unproject, Project project)
++{
++	if (!unproject(x, y, position))
++		return false;
++
++	Vec3d projectedPosition;
++	if (!project(position, projectedPosition))
++		return false;
++
++	const double correctedX = x + x - projectedPosition[0];
++	const double correctedY = y + y - projectedPosition[1];
++	return unproject(correctedX, correctedY, position);
++}
++
++inline bool unProjectMousePosition(const StelProjector& projector, double x, double y, Vec3d& position)
++{
++	return unProjectMousePosition(x, y, position,
++		[&projector](double px, double py, Vec3d& result) { return projector.unProject(px, py, result); },
++		[&projector](const Vec3d& direction, Vec3d& result) { return projector.project(direction, result); });
++}
++
++#endif // MOUSEPOSITION_HPP
+diff --git a/src/core/StelCore.cpp b/src/core/StelCore.cpp
+index 5820b73..ac8935f 100644
+--- a/src/core/StelCore.cpp
++++ b/src/core/StelCore.cpp
+@@ -27,6 +27,7 @@
+ #include "JulianDayValidation.hpp"
+ 
+ #include "StelProjector.hpp"
++#include "MousePosition.hpp"
+ #include "StelProjectorClasses.hpp"
+ #include "StelToneReproducer.hpp"
+ #include "StelApp.hpp"
+@@ -3339,36 +3340,26 @@ float StelCore::nelmToLuminance(const float nelm)
+ 
+ Vec3d StelCore::getMouseJ2000Pos() const
+ {
+-	const StelProjectorP prj = getProjection(StelCore::FrameJ2000, StelCore::RefractionAuto);
+-	float ppx = static_cast<float>(getCurrentStelProjectorParams().devicePixelsPerPixel);
+-
+-	QPoint p = StelMainView::getInstance().getMousePos(); // get screen coordinates of mouse cursor
+-	Vec3d mousePosition;
+-	const float wh = prj->getViewportWidth()*0.5f; // get half of width of the screen
+-	const float hh = prj->getViewportHeight()*0.5f; // get half of height of the screen
+-	const float mx = p.x()*ppx-wh; // point 0 in center of the screen, axis X directed to right
+-	const float my = p.y()*ppx-hh; // point 0 in center of the screen, axis Y directed to bottom
+-	// calculate position of mouse cursor via position of center of the screen (and invert axis Y)
+-	// If coordinates are invalid, don't draw them.
+-	bool coordsValid = prj->unProject(static_cast<double>(prj->getViewportPosX()+wh+mx), static_cast<double>(prj->getViewportPosY()+hh+1-my), mousePosition);
+-	if (coordsValid)
+-	{ // Nick Fedoseev patch
+-		Vec3d win;
+-		prj->project(mousePosition,win);
+-		float dx = prj->getViewportPosX()+wh+mx - static_cast<float>(win.v[0]);
+-		float dy = prj->getViewportPosY()+hh+1-my - static_cast<float>(win.v[1]);
+-		prj->unProject(static_cast<double>(prj->getViewportPosX()+wh+mx+dx), static_cast<double>(prj->getViewportPosY()+hh+1-my+dy), mousePosition);
+-	}
+-//	if (getUseAberration() && getCurrentPlanet())
+-//	{
+-//		Vec3d vel=getCurrentPlanet()->getHeliocentricEclipticVelocity();
+-//		vel=StelCore::matVsop87ToJ2000*vel * getAberrationFactor()*(AU/(86400.0*SPEED_OF_LIGHT));
+-//		mousePosition-=vel;
+-//		mousePosition.normalize();
+-//	}
++	Vec3d mousePosition(0., 0., 0.);
++	tryGetMouseJ2000Pos(mousePosition);
+ 	return mousePosition;
+ }
+ 
++bool StelCore::tryGetMouseJ2000Pos(Vec3d& mousePosition) const
++{
++	const StelProjectorP prj = getProjection(StelCore::FrameJ2000, StelCore::RefractionAuto);
++	const float ppx = static_cast<float>(getCurrentStelProjectorParams().devicePixelsPerPixel);
++	const QPoint p = StelMainView::getInstance().getMousePos();
++	const float wh = prj->getViewportWidth()*0.5f;
++	const float hh = prj->getViewportHeight()*0.5f;
++	const float mx = p.x()*ppx-wh;
++	const float my = p.y()*ppx-hh;
++	return unProjectMousePosition(*prj,
++	                              static_cast<double>(prj->getViewportPosX()+wh+mx),
++	                              static_cast<double>(prj->getViewportPosY()+hh+1-my),
++	                              mousePosition);
++}
++
+ Vec3d StelCore::calculateParallaxDiff(double JD) const {
+ 	// ICRS coordinates are barycentric (Gaia gives barycentric RA/DEC coordinates)
+ 	// diff between solar system bayrcentric location at STAR_CATALOG_JDEPOCH and current solar system bayrcentric location
+diff --git a/src/core/StelCore.hpp b/src/core/StelCore.hpp
+index cb3bce5..a3ee656 100644
+--- a/src/core/StelCore.hpp
++++ b/src/core/StelCore.hpp
+@@ -403,6 +403,7 @@ public:
+ 	QString getDefaultProjectionTypeKey(void) const;
+ 
+ 	Vec3d getMouseJ2000Pos(void) const;
++	bool tryGetMouseJ2000Pos(Vec3d& position) const;
+ 
+ 	//! get vector used to compute parallax effect
+ 	Vec3d getParallaxDiff(double JD) const;
+diff --git a/src/core/modules/CustomObjectMgr.cpp b/src/core/modules/CustomObjectMgr.cpp
+index b44792e..ec2522c 100644
+--- a/src/core/modules/CustomObjectMgr.cpp
++++ b/src/core/modules/CustomObjectMgr.cpp
+@@ -64,7 +64,8 @@ double CustomObjectMgr::getCallOrder(StelModuleActionName actionName) const
+ void CustomObjectMgr::handleMouseClicks(class QMouseEvent* e)
+ {
+ 	StelCore *core = StelApp::getInstance().getCore();
+-	Vec3d mousePosition = core->getMouseJ2000Pos();
++	Vec3d mousePosition;
++	const bool mousePositionValid = core->tryGetMouseJ2000Pos(mousePosition);
+ 	// Make sure the modifiers are exact, not just "Shift is pressed", but "Shift is pressed while Ctrl and Alt aren't"
+ 	const auto modifiers = e->modifiers() & (Qt::ShiftModifier | Qt::ControlModifier | Qt::AltModifier);
+ 	const bool modifierIsShift = modifiers == Qt::ShiftModifier;
+@@ -72,6 +73,8 @@ void CustomObjectMgr::handleMouseClicks(class QMouseEvent* e)
+ 	// Shift + LeftClick -- Add custom marker
+ 	if (modifierIsShift && e->button()==Qt::LeftButton && e->type()==QEvent::MouseButtonPress)
+ 	{
++		if (!mousePositionValid)
++			return;
+ 		addCustomObject(QString("%1 %2").arg(N_("Marker")).arg(countMarkers + 1), mousePosition, true);
+ 		if (echoToLogfile)
+ 		{
+@@ -98,6 +101,8 @@ void CustomObjectMgr::handleMouseClicks(class QMouseEvent* e)
+ 	// Shift + RightClick -- Removes the closest marker within a radius specified within
+ 	if (modifierIsShift && e->button()==Qt::RightButton && e->type()==QEvent::MouseButtonPress)
+ 	{
++		if (!mousePositionValid)
++			return;
+ 		const StelProjectorP prj = core->getProjection(StelCore::FrameJ2000, StelCore::RefractionAuto);
+ 		Vec3d winpos;
+ 		prj->project(mousePosition, winpos);
+diff --git a/src/tests/testStelProjector.cpp b/src/tests/testStelProjector.cpp
+index 440267c..f8e27c3 100644
+--- a/src/tests/testStelProjector.cpp
++++ b/src/tests/testStelProjector.cpp
+@@ -26,6 +26,7 @@
+ #include "StelProjectorClasses.hpp"
+ #include "StelProjectorType.hpp"
+ #include "StelProjector.hpp"
++#include "MousePosition.hpp"
+ #include "StelCore.hpp"
+ #include "../gui/SkyCultureMapProjection.hpp"
+ 
+@@ -590,6 +591,30 @@ void TestStelProjector::testSkyCultureMercatorLatitudeLimits()
+ 	QVERIFY(qAbs(SkyCultureMapProjection::latitudeToMeters(0.0)) < 1e-9);
+ }
+ 
++void TestStelProjector::testUnProjectMousePositionRejectsInvalidInput()
++{
++	Vec3d position;
++	int unprojectCalls = 0;
++	int projectCalls = 0;
++	const bool valid = unProjectMousePosition(10.0, 20.0, position,
++		[&unprojectCalls](double, double, Vec3d& result)
++		{
++			++unprojectCalls;
++			result.set(1.0, 0.0, 0.0); // A failed projection can still leave a clamped direction.
++			return false;
++		},
++		[&projectCalls](const Vec3d&, Vec3d&)
++		{
++			++projectCalls;
++			return true;
++		});
++
++	QVERIFY(!valid);
++	QCOMPARE(unprojectCalls, 1);
++	QCOMPARE(projectCalls, 0);
++	QCOMPARE(position[0], 1.0);
++}
++
+ void TestStelProjector::testStelProjectorOrthographic()
+ {
+ 	StelProjector::ModelViewTranformP modelViewTransform;
+diff --git a/src/tests/testStelProjector.hpp b/src/tests/testStelProjector.hpp
+index fe95301..68e5d3c 100644
+--- a/src/tests/testStelProjector.hpp
++++ b/src/tests/testStelProjector.hpp
+@@ -37,6 +37,7 @@ private slots:
+ 	void testStelProjectorCylinder();
+ 	void testStelProjectorMercator();
+ 	void testSkyCultureMercatorLatitudeLimits();
++	void testUnProjectMousePositionRejectsInvalidInput();
+ 	void testStelProjectorOrthographic();
+ 	void testStelProjectorSinusoidal();
+ 	void testStelProjectorMiller();
