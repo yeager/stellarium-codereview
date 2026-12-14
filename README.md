@@ -591,3 +591,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0527 | Medium | [Reject invalid MPC minor-planet orbits](reports/0527-reject-invalid-mpc-minor-planet-orbits.md) | [patch](patches/0527-reject-invalid-mpc-minor-planet-orbits.patch) |
 | 0528 | Low | [Time out stalled HIP online queries](reports/0528-time-out-stalled-hip-online-queries.md) | [patch](patches/0528-time-out-stalled-hip-online-queries.patch) |
 | 0529 | Low | [Wrap Observability sidereal-time differences](reports/0529-wrap-observability-sidereal-time-differences.md) | [patch](patches/0529-wrap-observability-sidereal-time-differences.patch) |
+| 0530 | Low | [Guard zero vectors in map projections](reports/0530-guard-zero-vectors-in-map-projections.md) | [patch](patches/0530-guard-zero-vectors-in-map-projections.patch) |
