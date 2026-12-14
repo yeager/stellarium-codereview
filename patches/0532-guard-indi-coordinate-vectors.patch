@@ -1,0 +1,203 @@
+--- a/plugins/TelescopeControl/src/INDI/INDIConnection.cpp
++++ b/plugins/TelescopeControl/src/INDI/INDIConnection.cpp
+@@ -47,8 +47,11 @@
+ 	if (mTelescope.isValid() && mTelescope.isConnected())
+ 	{
+ 		auto property = mTelescope.getNumber("EQUATORIAL_EOD_COORD");
+-		mCoordinates.RA = property.getNumber()->np[0].value;
+-		mCoordinates.DEC = property.getNumber()->np[1].value;
++		if (property.isValid() && property.size() >= 2)
++		{
++			mCoordinates.RA = property.getNumber()->np[0].value;
++			mCoordinates.DEC = property.getNumber()->np[1].value;
++		}
+ 	}
+ 
+ 	return mCoordinates;
+@@ -63,6 +66,14 @@
+ 	if (!mTelescope.isConnected())
+ 	{
+ 		qCWarning(Telescopes) << logPrefix << "Error: Telescope not connected";
++		return;
++	}
++
++	auto property = mTelescope.getNumber("EQUATORIAL_EOD_COORD");
++	if (!property.isValid() || property.size() < 2)
++	{
++		qCWarning(Telescopes) << logPrefix
++		                      << "Error: missing or incomplete EQUATORIAL_EOD_COORD property";
+ 		return;
+ 	}
+ 
+@@ -82,17 +93,9 @@
+ 		sendNewSwitch(switchVector);
+ 	}
+ 
+-	auto property = mTelescope.getNumber("EQUATORIAL_EOD_COORD");
+-	if (!property.isValid())
+-	{
+-		qCWarning(Telescopes) << logPrefix
+-		                      << "Error: unable to find Telescope or EQUATORIAL_EOD_COORD property...";
+-		return;
+-	}
+-
+ 	property[0].setValue(coords.RA);
+ 	property[1].setValue(coords.DEC);
+-	sendNewNumber(property);	
++	sendNewNumber(property);
+ }
+ 
+ void INDIConnection::syncPosition(INDIConnection::Coordinates coords)
+@@ -104,6 +107,14 @@
+ 	if (!mTelescope.isConnected())
+ 	{
+ 		qCWarning(Telescopes) << logPrefix << "Error: Telescope not connected";
++		return;
++	}
++
++	auto property = mTelescope.getNumber("EQUATORIAL_EOD_COORD");
++	if (!property.isValid() || property.size() < 2)
++	{
++		qCWarning(Telescopes) << logPrefix
++		                      << "Error: missing or incomplete EQUATORIAL_EOD_COORD property";
+ 		return;
+ 	}
+ 
+@@ -123,14 +134,6 @@
+ 	sync->setState(ISS_ON);
+ 	sendNewSwitch(switchVector);
+ 
+-	auto property = mTelescope.getNumber("EQUATORIAL_EOD_COORD");
+-	if (!property.isValid())
+-	{
+-		qCWarning(Telescopes) << logPrefix
+-		                      << "Error: unable to find Telescope or EQUATORIAL_EOD_COORD property...";
+-		return;
+-	}
+-
+ 	property[0].setValue(coords.RA);
+ 	property[1].setValue(coords.DEC);
+ 	sendNewNumber(property);
+@@ -149,6 +152,16 @@
+ 		return false;
+ 
+ 	return mTelescope.isConnected();
++}
++
++bool INDIConnection::hasPosition() const
++{
++	std::lock_guard<std::mutex> lock(mMutex);
++	if (!mTelescope.isValid() || !mTelescope.isConnected())
++		return false;
++
++	const auto property = mTelescope.getNumber("EQUATORIAL_EOD_COORD");
++	return property.isValid() && property.size() >= 2;
+ }
+ 
+ const QStringList INDIConnection::devices() const
+--- a/plugins/TelescopeControl/src/INDI/INDIConnection.hpp
++++ b/plugins/TelescopeControl/src/INDI/INDIConnection.hpp
+@@ -51,6 +51,7 @@
+ 	INDIConnection(const INDIConnection& that) = delete;
+ 
+ 	Coordinates position() const;
++	bool hasPosition() const;
+ 	void setPosition(Coordinates coords);
+ 	void syncPosition(Coordinates coords);
+ 	bool isDeviceConnected() const;
+--- a/plugins/TelescopeControl/src/INDI/TelescopeClientINDI.cpp
++++ b/plugins/TelescopeControl/src/INDI/TelescopeClientINDI.cpp
+@@ -133,7 +133,7 @@
+ 
+ bool TelescopeClientINDI::hasKnownPosition() const
+ {
+-	return mConnection.isDeviceConnected();
++	return mConnection.hasPosition();
+ }
+ 
+ int TelescopeClientINDI::toINDISpeed(double speed) const
+--- a/plugins/TelescopeControl/src/INDI/test/testINDIConnection.cpp
++++ b/plugins/TelescopeControl/src/INDI/test/testINDIConnection.cpp
+@@ -24,6 +24,7 @@
+ 
+ #include "INDIConnection.hpp"
+ #include <libindi/basedevice.h>
++#include <parentdevice.h>
+ 
+ void TestINDIConnection::deafultCoordinates()
+ {
+@@ -42,6 +43,64 @@
+ {
+     INDIConnection instance;
+     QVERIFY(instance.isDeviceConnected() == false);
++}
++
++static void addConnectedProperties(INDI::ParentDevice &device, bool includeCoordinates, std::size_t coordinateCount = 2)
++{
++    device.setDeviceName("test telescope");
++
++    INDI::PropertySwitch connection(1);
++    connection.fill("test telescope", "CONNECTION", "Connection", "", IP_RW, ISR_1OFMANY, 0.0, IPS_OK);
++    connection[0].setName("CONNECT");
++    connection[0].setState(ISS_ON);
++    device.registerProperty(connection);
++
++    if (includeCoordinates)
++    {
++        INDI::PropertyNumber coordinates(coordinateCount);
++        coordinates.fill("test telescope", "EQUATORIAL_EOD_COORD", "Equatorial coordinates", "", IP_RO, 0.0, IPS_OK);
++        if (coordinateCount > 0)
++        {
++            coordinates[0].setName("RA");
++            coordinates[0].setValue(7.5);
++        }
++        if (coordinateCount > 1)
++        {
++            coordinates[1].setName("DEC");
++            coordinates[1].setValue(-12.0);
++        }
++        device.registerProperty(coordinates);
++    }
++
++}
++
++void TestINDIConnection::positionRequiresTwoCoordinates()
++{
++    INDIConnection missing;
++    INDI::ParentDevice missingDevice(INDI::ParentDevice::Valid);
++    addConnectedProperties(missingDevice, false);
++    missing.newDevice(missingDevice);
++    QVERIFY(missing.isDeviceConnected());
++    QVERIFY(!missing.hasPosition());
++    QVERIFY(missing.position() == INDIConnection::Coordinates());
++
++    INDIConnection incomplete;
++    INDI::ParentDevice incompleteDevice(INDI::ParentDevice::Valid);
++    addConnectedProperties(incompleteDevice, true, 1);
++    incomplete.newDevice(incompleteDevice);
++    QVERIFY(incomplete.isDeviceConnected());
++    QVERIFY(!incomplete.hasPosition());
++    QVERIFY(incomplete.position() == INDIConnection::Coordinates());
++
++    INDIConnection complete;
++    INDI::ParentDevice completeDevice(INDI::ParentDevice::Valid);
++    addConnectedProperties(completeDevice, true);
++    complete.newDevice(completeDevice);
++    QVERIFY(complete.hasPosition());
++    INDIConnection::Coordinates expected;
++    expected.RA = 7.5;
++    expected.DEC = -12.0;
++    QVERIFY(complete.position() == expected);
+ }
+ 
+ void TestINDIConnection::setPositionNotConnected()
+--- a/plugins/TelescopeControl/src/INDI/test/testINDIConnection.hpp
++++ b/plugins/TelescopeControl/src/INDI/test/testINDIConnection.hpp
+@@ -29,6 +29,7 @@
+     void deafultCoordinates();
+     void defaultPosition();
+     void initialConnectionStatus();
++    void positionRequiresTwoCoordinates();
+     void setPositionNotConnected();
+     //void listDevices();
+ };

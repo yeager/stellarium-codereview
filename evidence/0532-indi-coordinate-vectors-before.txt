@@ -1,0 +1,6 @@
+Command: QT_QPA_PLATFORM=offscreen testINDIConnection positionRequiresTwoCoordinates
+Source: baseline without patch 0532
+PASS   : TestINDIConnection::initTestCase()
+Received signal 11 (SIGSEGV), code SEGV_MAPERR, at instruction address 0x0000613661fe72ec, accessing address 0x0000000000000118
+positionRequiresTwoCoordinates function time: 0ms, total time: 0ms
+0x613661fe72ec <_ZNK14INDIConnection8positionEv+172>:	mov    0x118(%rax),%rax

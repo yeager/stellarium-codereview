@@ -593,3 +593,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0529 | Low | [Wrap Observability sidereal-time differences](reports/0529-wrap-observability-sidereal-time-differences.md) | [patch](patches/0529-wrap-observability-sidereal-time-differences.patch) |
 | 0530 | Low | [Guard zero vectors in map projections](reports/0530-guard-zero-vectors-in-map-projections.md) | [patch](patches/0530-guard-zero-vectors-in-map-projections.patch) |
 | 0531 | Medium | [Clamp TUI calendar date adjustments](reports/0531-clamp-tui-calendar-date-adjustments.md) | [patch](patches/0531-clamp-tui-calendar-date-adjustments.patch) |
+| 0532 | High | [Guard INDI coordinate vector access](reports/0532-guard-indi-coordinate-vectors.md) | [patch](patches/0532-guard-indi-coordinate-vectors.patch) |

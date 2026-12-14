@@ -6472,6 +6472,20 @@
         "plugins/TextUserInterface/src/TuiNodeDateTime.cpp",
         "plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp"
       ]
+    },
+    {
+      "id": "0532",
+      "title": "Guard INDI coordinate vector access",
+      "patch": "patches/0532-guard-indi-coordinate-vectors.patch",
+      "report": "reports/0532-guard-indi-coordinate-vectors.md",
+      "sha256": "e5b63df56ff382960c45e271b1d3174ed3ee160207d4d72faa176805d4b1c315",
+      "files": [
+        "plugins/TelescopeControl/src/INDI/INDIConnection.cpp",
+        "plugins/TelescopeControl/src/INDI/INDIConnection.hpp",
+        "plugins/TelescopeControl/src/INDI/TelescopeClientINDI.cpp",
+        "plugins/TelescopeControl/src/INDI/test/testINDIConnection.cpp",
+        "plugins/TelescopeControl/src/INDI/test/testINDIConnection.hpp"
+      ]
     }
   ]
 }

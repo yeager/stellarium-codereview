@@ -1010,3 +1010,13 @@ QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/t
 ```
 
 The regression tests cover January 31 to February, leap day to a non-leap year, numeric year entry from leap day, and the missing October 5–14 dates in 1582. All four fail without the patch and pass with it.
+
+
+For INDI coordinate availability and missing-coordinate handling, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testINDIConnection
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/INDI/test/testINDIConnection"
+```
+
+The regression case checks connected devices with no coordinate property, a one-value coordinate vector, and a complete right ascension/declination pair. The first case reproduces SIGSEGV before patch 0532.
