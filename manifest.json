@@ -5858,6 +5858,25 @@
         "plugins/Exoplanets/src/test/testExoplanetRequestTimeout.cpp"
       ],
       "sha256": "d9e61ec766b33a8b6e2ab43f8c69e7d8ee924be7569ae0d43db962a6e2518ac6"
+    },
+    {
+      "id": "0481",
+      "title": "Time out stalled catalogue updates",
+      "patch": "patches/0481-time-out-stalled-catalogue-updates.patch",
+      "report": "reports/0481-time-out-stalled-catalogue-updates.md",
+      "files": [
+        "plugins/Exoplanets/src/CMakeLists.txt",
+        "plugins/Exoplanets/src/ExoplanetRequestTimeout.hpp",
+        "plugins/Exoplanets/src/Exoplanets.cpp",
+        "plugins/Exoplanets/src/test/testExoplanetRequestTimeout.cpp",
+        "plugins/MeteorShowers/src/MeteorShowersMgr.cpp",
+        "plugins/Novae/src/Novae.cpp",
+        "plugins/Pulsars/src/Pulsars.cpp",
+        "plugins/Quasars/src/Quasars.cpp",
+        "plugins/Supernovae/src/Supernovae.cpp",
+        "src/core/NetworkReplyTimeout.hpp"
+      ],
+      "sha256": "17c1f27bebd521001216ad5b59006e62abd0bb0de78f656768a546deb44ac846"
     }
   ]
 }

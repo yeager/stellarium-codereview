@@ -1,0 +1,237 @@
+From 9d4234c2a5f52f413563e0833fe49914c87203cd Mon Sep 17 00:00:00 2001
+From: Daniel Nylander <po@danielnylander.se>
+Date: Mon, 14 Dec 2026 04:56:54 +0100
+Subject: [PATCH] Patch 0481: time out stalled catalogue updates
+
+---
+ plugins/Exoplanets/src/CMakeLists.txt         |  1 -
+ .../src/ExoplanetRequestTimeout.hpp           | 25 -------------------
+ plugins/Exoplanets/src/Exoplanets.cpp         |  4 +--
+ .../src/test/testExoplanetRequestTimeout.cpp  |  4 +--
+ .../MeteorShowers/src/MeteorShowersMgr.cpp    |  2 ++
+ plugins/Novae/src/Novae.cpp                   |  2 ++
+ plugins/Pulsars/src/Pulsars.cpp               |  2 ++
+ plugins/Quasars/src/Quasars.cpp               |  2 ++
+ plugins/Supernovae/src/Supernovae.cpp         |  2 ++
+ src/core/NetworkReplyTimeout.hpp              | 24 ++++++++++++++++++
+ 10 files changed, 38 insertions(+), 30 deletions(-)
+ delete mode 100644 plugins/Exoplanets/src/ExoplanetRequestTimeout.hpp
+ create mode 100644 src/core/NetworkReplyTimeout.hpp
+
+diff --git a/plugins/Exoplanets/src/CMakeLists.txt b/plugins/Exoplanets/src/CMakeLists.txt
+index a75f3bc..ca4edae 100644
+--- a/plugins/Exoplanets/src/CMakeLists.txt
++++ b/plugins/Exoplanets/src/CMakeLists.txt
+@@ -14,7 +14,6 @@ SET(Exoplanets_SRCS
+      Exoplanet.cpp
+      ExoplanetCoordinates.hpp
+      ExoplanetChartData.hpp
+-     ExoplanetRequestTimeout.hpp
+ )
+ IF (STELLARIUM_GUI_MODE STREQUAL "Standard")
+ LIST(APPEND Exoplanets_SRCS
+diff --git a/plugins/Exoplanets/src/ExoplanetRequestTimeout.hpp b/plugins/Exoplanets/src/ExoplanetRequestTimeout.hpp
+deleted file mode 100644
+index f43df84..0000000
+--- a/plugins/Exoplanets/src/ExoplanetRequestTimeout.hpp
++++ /dev/null
+@@ -1,25 +0,0 @@
+-#ifndef EXOPLANETREQUESTTIMEOUT_HPP
+-#define EXOPLANETREQUESTTIMEOUT_HPP
+-
+-#include <QDebug>
+-#include <QNetworkReply>
+-#include <QTimer>
+-
+-constexpr int EXOPLANET_REQUEST_TIMEOUT_MS = 30000;
+-
+-inline void abortExoplanetReplyAfterTimeout(QNetworkReply* reply, int timeoutMs = EXOPLANET_REQUEST_TIMEOUT_MS)
+-{
+-	if (!reply)
+-		return;
+-
+-	QTimer::singleShot(timeoutMs, reply, [reply]()
+-	{
+-		if (reply->isRunning())
+-		{
+-			qWarning() << "[Exoplanets] Catalogue request timed out, aborting...";
+-			reply->abort();
+-		}
+-	});
+-}
+-
+-#endif // EXOPLANETREQUESTTIMEOUT_HPP
+diff --git a/plugins/Exoplanets/src/Exoplanets.cpp b/plugins/Exoplanets/src/Exoplanets.cpp
+index 5d2deb1..6b9ad69 100644
+--- a/plugins/Exoplanets/src/Exoplanets.cpp
++++ b/plugins/Exoplanets/src/Exoplanets.cpp
+@@ -37,7 +37,7 @@
+ #include "StarMgr.hpp"
+ #include "LabelMgr.hpp"
+ #include "Exoplanets.hpp"
+-#include "ExoplanetRequestTimeout.hpp"
++#include "core/NetworkReplyTimeout.hpp"
+ #include "Exoplanet.hpp"
+ #include "ExoplanetsDialog.hpp"
+ //#include "StelActionMgr.hpp"
+@@ -986,7 +986,7 @@ void Exoplanets::startDownload(const QString &urlString)
+ #endif
+ 	downloadReply = networkManager->get(request);
+ 	connect(downloadReply, &QNetworkReply::downloadProgress, this, &Exoplanets::updateDownloadProgress);
+-	abortExoplanetReplyAfterTimeout(downloadReply);
++	NetworkReplyTimeout::abortAfter(downloadReply);
+ 
+ 	updateState = Exoplanets::Updating;
+ 	emit updateStateChanged(updateState);
+diff --git a/plugins/Exoplanets/src/test/testExoplanetRequestTimeout.cpp b/plugins/Exoplanets/src/test/testExoplanetRequestTimeout.cpp
+index 6ee0ef6..16efd7a 100644
+--- a/plugins/Exoplanets/src/test/testExoplanetRequestTimeout.cpp
++++ b/plugins/Exoplanets/src/test/testExoplanetRequestTimeout.cpp
+@@ -1,4 +1,4 @@
+-#include "../ExoplanetRequestTimeout.hpp"
++#include "core/NetworkReplyTimeout.hpp"
+ 
+ #include <QtTest>
+ #include <QEventLoop>
+@@ -18,7 +18,7 @@ private slots:
+ 		QNetworkAccessManager manager;
+ 		const QUrl url(QStringLiteral("http://127.0.0.1:%1/stalled").arg(server.serverPort()));
+ 		QNetworkReply* reply = manager.get(QNetworkRequest(url));
+-		abortExoplanetReplyAfterTimeout(reply, 50);
++		NetworkReplyTimeout::abortAfter(reply, 50);
+ 
+ 		QEventLoop loop;
+ 		connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+diff --git a/plugins/MeteorShowers/src/MeteorShowersMgr.cpp b/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
+index ff47e38..aacc0a0 100644
+--- a/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
++++ b/plugins/MeteorShowers/src/MeteorShowersMgr.cpp
+@@ -24,6 +24,7 @@
+ #include <QTimer>
+ 
+ #include "core/CatalogDownload.hpp"
++#include "core/NetworkReplyTimeout.hpp"
+ #include "LabelMgr.hpp"
+ #include "StelObjectMgr.hpp"
+ #ifndef NO_GUI
+@@ -397,6 +398,7 @@ void MeteorShowersMgr::startDownload(const QString &urlString)
+ #endif
+ 	m_downloadReply = m_networkManager->get(request);
+ 	connect(m_downloadReply, &QNetworkReply::downloadProgress, this, &MeteorShowersMgr::updateDownloadProgress);
++	NetworkReplyTimeout::abortAfter(m_downloadReply);
+ 	m_updateState = MeteorShowersMgr::Updating;
+ 	emit updateStateChanged(m_updateState);
+ }
+diff --git a/plugins/Novae/src/Novae.cpp b/plugins/Novae/src/Novae.cpp
+index 38d24c3..6eecf87 100644
+--- a/plugins/Novae/src/Novae.cpp
++++ b/plugins/Novae/src/Novae.cpp
+@@ -18,6 +18,7 @@
+ 
+ #include "core/NetworkReplyIdentity.hpp"
+ #include "core/CatalogDownload.hpp"
++#include "core/NetworkReplyTimeout.hpp"
+ #include "StelProjector.hpp"
+ #include "StelApp.hpp"
+ #include "StelCore.hpp"
+@@ -648,6 +649,7 @@ void Novae::startDownload(const QString &urlString)
+ #endif
+ 	downloadReply = networkManager->get(request);
+ 	connect(downloadReply, &QNetworkReply::downloadProgress, this, &Novae::updateDownloadProgress);
++	NetworkReplyTimeout::abortAfter(downloadReply);
+ 
+ 	updateState = Novae::Updating;
+ 	emit updateStateChanged(updateState);
+diff --git a/plugins/Pulsars/src/Pulsars.cpp b/plugins/Pulsars/src/Pulsars.cpp
+index c26bd4f..bc32ad4 100644
+--- a/plugins/Pulsars/src/Pulsars.cpp
++++ b/plugins/Pulsars/src/Pulsars.cpp
+@@ -18,6 +18,7 @@
+ 
+ #include "core/NetworkReplyIdentity.hpp"
+ #include "core/CatalogDownload.hpp"
++#include "core/NetworkReplyTimeout.hpp"
+ #include "StelProjector.hpp"
+ #include "StelPainter.hpp"
+ #include "StelApp.hpp"
+@@ -727,6 +728,7 @@ void Pulsars::startDownload(const QString &urlString)
+ #endif
+ 	downloadReply = networkManager->get(request);
+ 	connect(downloadReply, &QNetworkReply::downloadProgress, this, &Pulsars::updateDownloadProgress);
++	NetworkReplyTimeout::abortAfter(downloadReply);
+ 
+ 	updateState = Pulsars::Updating;
+ 	emit updateStateChanged(updateState);
+diff --git a/plugins/Quasars/src/Quasars.cpp b/plugins/Quasars/src/Quasars.cpp
+index 4c1a6e2..701b721 100644
+--- a/plugins/Quasars/src/Quasars.cpp
++++ b/plugins/Quasars/src/Quasars.cpp
+@@ -19,6 +19,7 @@
+ 
+ #include "core/NetworkReplyIdentity.hpp"
+ #include "core/CatalogDownload.hpp"
++#include "core/NetworkReplyTimeout.hpp"
+ #include "StelProjector.hpp"
+ #include "StelPainter.hpp"
+ #include "StelApp.hpp"
+@@ -683,6 +684,7 @@ void Quasars::startDownload(const QString &urlString)
+ #endif
+ 	downloadReply = networkManager->get(request);
+ 	connect(downloadReply, &QNetworkReply::downloadProgress, this, &Quasars::updateDownloadProgress);
++	NetworkReplyTimeout::abortAfter(downloadReply);
+ 
+ 	updateState = Quasars::Updating;
+ 	emit updateStateChanged(updateState);
+diff --git a/plugins/Supernovae/src/Supernovae.cpp b/plugins/Supernovae/src/Supernovae.cpp
+index 85c93f4..72dc2cd 100644
+--- a/plugins/Supernovae/src/Supernovae.cpp
++++ b/plugins/Supernovae/src/Supernovae.cpp
+@@ -18,6 +18,7 @@
+ 
+ #include "core/NetworkReplyIdentity.hpp"
+ #include "core/CatalogDownload.hpp"
++#include "core/NetworkReplyTimeout.hpp"
+ #include "StelProjector.hpp"
+ #include "StelPainter.hpp"
+ #include "StelApp.hpp"
+@@ -642,6 +643,7 @@ void Supernovae::startDownload(const QString &urlString)
+ #endif
+ 	downloadReply = networkManager->get(request);
+ 	connect(downloadReply, &QNetworkReply::downloadProgress, this, &Supernovae::updateDownloadProgress);
++	NetworkReplyTimeout::abortAfter(downloadReply);
+ 
+ 	updateState = Supernovae::Updating;
+ 	emit updateStateChanged(updateState);
+diff --git a/src/core/NetworkReplyTimeout.hpp b/src/core/NetworkReplyTimeout.hpp
+new file mode 100644
+index 0000000..59d14d1
+--- /dev/null
++++ b/src/core/NetworkReplyTimeout.hpp
+@@ -0,0 +1,24 @@
++#ifndef NETWORKREPLYTIMEOUT_HPP
++#define NETWORKREPLYTIMEOUT_HPP
++
++#include <QNetworkReply>
++#include <QTimer>
++
++namespace NetworkReplyTimeout
++{
++constexpr int requestTimeoutMs = 30000;
++
++inline void abortAfter(QNetworkReply* reply, int timeoutMs = requestTimeoutMs)
++{
++	if (!reply)
++		return;
++
++	QTimer::singleShot(timeoutMs, reply, [reply]()
++	{
++		if (reply->isRunning())
++			reply->abort();
++	});
++}
++}
++
++#endif // NETWORKREPLYTIMEOUT_HPP
+-- 
+2.55.0
+
