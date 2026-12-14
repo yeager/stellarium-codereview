@@ -5769,6 +5769,19 @@
         "src/tests/testMovementFovInput.cpp"
       ],
       "sha256": "1d2a7c3b400bec3697d37be712cb64cf5c2f828f10c4e7ad6e7972f7674880f0"
+    },
+    {
+      "id": "0474",
+      "title": "Validate star display scales",
+      "patch": "patches/0474-validate-star-display-scales.patch",
+      "report": "reports/0474-validate-star-display-scales.md",
+      "files": [
+        "src/CMakeLists.txt",
+        "src/core/StarDisplaySettings.hpp",
+        "src/core/StelSkyDrawer.cpp",
+        "src/tests/testStarDisplaySettings.cpp"
+      ],
+      "sha256": "29548774085ee6ff7af9cf03fd2fcbed1104097e01b77b56ec7956725a023720"
     }
   ]
 }

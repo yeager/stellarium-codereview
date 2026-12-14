@@ -535,3 +535,4 @@ Each report describes the defect, the fix, and the available validation. Severit
 | 0471 | Low | [Sanitize viewport offsets](reports/0471-sanitize-viewport-offsets.md) | [patch](patches/0471-sanitize-viewport-offsets.patch) |
 | 0472 | Low | [Validate astronomical effect factors](reports/0472-validate-astronomical-effect-factors.md) | [patch](patches/0472-validate-astronomical-effect-factors.patch) |
 | 0473 | Low | [Reject non-finite FOV inputs](reports/0473-reject-nonfinite-fov-inputs.md) | [patch](patches/0473-reject-nonfinite-fov-inputs.patch) |
+| 0474 | Low | [Validate star display scales](reports/0474-validate-star-display-scales.md) | [patch](patches/0474-validate-star-display-scales.patch) |

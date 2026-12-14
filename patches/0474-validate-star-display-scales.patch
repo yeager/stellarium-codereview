@@ -1,0 +1,153 @@
+From dbaf284907efed9f549a0de3cf3907a0e197bbbd Mon Sep 17 00:00:00 2001
+From: Codex <codex@local>
+Date: Mon, 14 Dec 2026 04:13:28 +0100
+Subject: [PATCH] Patch 0474: validate star display scales
+
+---
+ src/CMakeLists.txt                    |  7 ++++++
+ src/core/StarDisplaySettings.hpp      | 32 +++++++++++++++++++++++++++
+ src/core/StelSkyDrawer.cpp            |  6 ++++-
+ src/tests/testStarDisplaySettings.cpp | 29 ++++++++++++++++++++++++
+ 4 files changed, 73 insertions(+), 1 deletion(-)
+ create mode 100644 src/core/StarDisplaySettings.hpp
+ create mode 100644 src/tests/testStarDisplaySettings.cpp
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index d491607..e60ae4c 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1315,6 +1315,13 @@ IF(ENABLE_TESTING)
+      ADD_TEST(testAstroEffectFactors testAstroEffectFactors)
+      SET_TARGET_PROPERTIES(testAstroEffectFactors PROPERTIES FOLDER "src/tests")
+ 
++     ADD_EXECUTABLE(testStarDisplaySettings tests/testStarDisplaySettings.cpp)
++     TARGET_INCLUDE_DIRECTORIES(testStarDisplaySettings PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
++     TARGET_LINK_LIBRARIES(testStarDisplaySettings Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
++     ADD_DEPENDENCIES(buildTests testStarDisplaySettings)
++     ADD_TEST(testStarDisplaySettings testStarDisplaySettings)
++     SET_TARGET_PROPERTIES(testStarDisplaySettings PROPERTIES FOLDER "src/tests")
++
+      ADD_EXECUTABLE(testMovementFovInput tests/testMovementFovInput.cpp)
+      TARGET_INCLUDE_DIRECTORIES(testMovementFovInput PRIVATE ${CMAKE_SOURCE_DIR}/src/core)
+      TARGET_LINK_LIBRARIES(testMovementFovInput Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+diff --git a/src/core/StarDisplaySettings.hpp b/src/core/StarDisplaySettings.hpp
+new file mode 100644
+index 0000000..e0b854a
+--- /dev/null
++++ b/src/core/StarDisplaySettings.hpp
+@@ -0,0 +1,32 @@
++#ifndef STARDISPLAYSETTINGS_HPP
++#define STARDISPLAYSETTINGS_HPP
++
++#include <algorithm>
++#include <cmath>
++
++namespace StarDisplaySettings
++{
++inline double clampFinite(double value, double minimum, double maximum, double fallback)
++{
++	if (!std::isfinite(value))
++		return fallback;
++	return std::clamp(value, minimum, maximum);
++}
++
++inline double relativeScale(double value, double fallback)
++{
++	return clampFinite(value, 0.25, 99.99, fallback);
++}
++
++inline double absoluteScale(double value, double fallback)
++{
++	return clampFinite(value, 0.05, 10.0, fallback);
++}
++
++inline double twinkleAmount(double value, double fallback)
++{
++	return clampFinite(value, 0.0, 1.5, fallback);
++}
++}
++
++#endif // STARDISPLAYSETTINGS_HPP
+diff --git a/src/core/StelSkyDrawer.cpp b/src/core/StelSkyDrawer.cpp
+index 3b1d738..938c823 100644
+--- a/src/core/StelSkyDrawer.cpp
++++ b/src/core/StelSkyDrawer.cpp
+@@ -19,6 +19,7 @@
+ 
+ 
+ #include "StelSkyDrawer.hpp"
++#include "StarDisplaySettings.hpp"
+ #include "StelProjector.hpp"
+ #include "StelFileMgr.hpp"
+ 
+@@ -59,7 +60,7 @@ StelSkyDrawer::StelSkyDrawer(StelCore* acore) :
+ 	lnfovFactor(0.f),
+ 	flagStarTwinkle(false),
+ 	flagForcedTwinkle(false),
+-	twinkleAmount(0.0),
++	twinkleAmount(0.3),
+ 	flagDrawBigStarHalo(true),
+ 	flagStarSpiky(false),
+ 	flagStarMagnitudeLimit(false),
+@@ -1003,6 +1004,7 @@ double StelSkyDrawer::getWorldAdaptationLuminance() const
+ 
+ void StelSkyDrawer::setRelativeStarScale(double b)
+ {
++	b = StarDisplaySettings::relativeScale(b, starRelativeScale);
+ 	starRelativeScale=b;
+ 	StelApp::immediateSave("stars/relative_scale", b);
+ 	emit relativeStarScaleChanged(b);
+@@ -1010,6 +1012,7 @@ void StelSkyDrawer::setRelativeStarScale(double b)
+ 
+ void StelSkyDrawer::setAbsoluteStarScale(double b)
+ {
++	b = StarDisplaySettings::absoluteScale(b, starAbsoluteScaleF);
+ 	starAbsoluteScaleF=b;
+ 	StelApp::immediateSave("stars/absolute_scale", b);
+ 	emit absoluteStarScaleChanged(b);
+@@ -1017,6 +1020,7 @@ void StelSkyDrawer::setAbsoluteStarScale(double b)
+ 
+ void StelSkyDrawer::setTwinkleAmount(double b)
+ {
++	b = StarDisplaySettings::twinkleAmount(b, twinkleAmount);
+ 	twinkleAmount=b;
+ 	StelApp::immediateSave("stars/star_twinkle_amount", b);
+ 	emit twinkleAmountChanged(b);
+diff --git a/src/tests/testStarDisplaySettings.cpp b/src/tests/testStarDisplaySettings.cpp
+new file mode 100644
+index 0000000..7372d58
+--- /dev/null
++++ b/src/tests/testStarDisplaySettings.cpp
+@@ -0,0 +1,29 @@
++#include <QtTest>
++#include <limits>
++
++#include "StarDisplaySettings.hpp"
++
++class TestStarDisplaySettings : public QObject
++{
++	Q_OBJECT
++
++private slots:
++	void clampsToDisplayRanges()
++	{
++		QCOMPARE(StarDisplaySettings::relativeScale(-1.0, 1.0), 0.25);
++		QCOMPARE(StarDisplaySettings::absoluteScale(20.0, 1.0), 10.0);
++		QCOMPARE(StarDisplaySettings::twinkleAmount(2.0, 0.3), 1.5);
++	}
++
++	void replacesNonFiniteValuesWithCurrentValue()
++	{
++		const double nan = std::numeric_limits<double>::quiet_NaN();
++		const double infinity = std::numeric_limits<double>::infinity();
++		QCOMPARE(StarDisplaySettings::relativeScale(nan, 1.25), 1.25);
++		QCOMPARE(StarDisplaySettings::absoluteScale(infinity, 2.0), 2.0);
++		QCOMPARE(StarDisplaySettings::twinkleAmount(-infinity, 0.4), 0.4);
++	}
++};
++
++QTEST_GUILESS_MAIN(TestStarDisplaySettings)
++#include "testStarDisplaySettings.moc"
+-- 
+2.55.0
+
