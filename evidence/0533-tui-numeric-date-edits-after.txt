@@ -1,0 +1,15 @@
+Command: QT_QPA_PLATFORM=offscreen testTuiNodeDateTime
+Config: Using QtTest library 6.11.2, Qt 6.11.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 15.3.0), ubuntu 26.10
+PASS   : TestTuiNodeDateTime::initTestCase()
+PASS   : TestTuiNodeDateTime::yearStepAtUpperLimitKeepsDateInRange()
+PASS   : TestTuiNodeDateTime::monthStepClampsToMonthEnd()
+PASS   : TestTuiNodeDateTime::yearStepClampsLeapDay()
+PASS   : TestTuiNodeDateTime::typedYearClampsLeapDay()
+PASS   : TestTuiNodeDateTime::typedMonthClampsToMonthEnd()
+PASS   : TestTuiNodeDateTime::typedDayClampsToMonthEnd()
+PASS   : TestTuiNodeDateTime::typedDaySkipsGregorianCutoverGap()
+PASS   : TestTuiNodeDateTime::monthStepSkipsGregorianCutoverGap()
+PASS   : TestTuiNodeDateTime::monthStepChangesYearAtBoundary()
+PASS   : TestTuiNodeDateTime::numericInputEditsSelectedMonth()
+PASS   : TestTuiNodeDateTime::cleanupTestCase()
+Totals: 12 passed, 0 failed, 0 skipped, 0 blacklisted, 1ms

@@ -1,0 +1,87 @@
+--- a/plugins/TextUserInterface/src/TuiNodeDateTime.cpp
++++ b/plugins/TextUserInterface/src/TuiNodeDateTime.cpp
+@@ -222,7 +222,7 @@
+ 	QList<int> parts = getParts(value);
+ 	const int oldValue = parts.at(part);
+ 	parts.replace(part, val);
+-	if (part == 0)
++	if (part <= 2)
+ 		parts[2] = clampDateDay(parts.at(0), parts.at(1), parts.at(2), val - oldValue);
+ 	double newDate;
+ 	if (StelUtils::getJDFromDate(&newDate, parts.at(0), parts.at(1), parts.at(2), parts.at(3), parts.at(4), parts.at(5))
+--- a/plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp
++++ b/plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp
+@@ -13,6 +13,9 @@
+ 	void monthStepClampsToMonthEnd();
+ 	void yearStepClampsLeapDay();
+ 	void typedYearClampsLeapDay();
++	void typedMonthClampsToMonthEnd();
++	void typedDayClampsToMonthEnd();
++	void typedDaySkipsGregorianCutoverGap();
+ 	void monthStepSkipsGregorianCutoverGap();
+ 	void monthStepChangesYearAtBoundary();
+ 	void numericInputEditsSelectedMonth();
+@@ -147,5 +150,63 @@
+ 	QCOMPARE(day, 15);
+ }
+ 
++void TestTuiNodeDateTime::typedMonthClampsToMonthEnd()
++{
++	QObject receiver;
++	double initialDate = 0.0;
++	QVERIFY(StelUtils::getJDFromDate(&initialDate, 2024, 1, 31, 12, 0, 0));
++	TuiNodeDateTime node("date", &receiver, [](double) {}, initialDate);
++	QSignalSpy valueSpy(&node, &TuiNodeDateTime::setValue);
++
++	QVERIFY(node.handleKey(Qt::Key_Right).accepted);
++	QVERIFY(node.handleEditingKey(Qt::Key_Right).accepted);
++	QVERIFY(node.handleEditingKey(Qt::Key_2).accepted);
++	int year, month, day;
++	StelUtils::getDateFromJulianDay(valueSpy.takeLast().at(0).toDouble(), &year, &month, &day);
++	QCOMPARE(year, 2024);
++	QCOMPARE(month, 2);
++	QCOMPARE(day, 29);
++}
++
++void TestTuiNodeDateTime::typedDayClampsToMonthEnd()
++{
++	QObject receiver;
++	double initialDate = 0.0;
++	QVERIFY(StelUtils::getJDFromDate(&initialDate, 2024, 2, 28, 12, 0, 0));
++	TuiNodeDateTime node("date", &receiver, [](double) {}, initialDate);
++	QSignalSpy valueSpy(&node, &TuiNodeDateTime::setValue);
++
++	QVERIFY(node.handleKey(Qt::Key_Right).accepted);
++	QVERIFY(node.handleEditingKey(Qt::Key_Right).accepted);
++	QVERIFY(node.handleEditingKey(Qt::Key_Right).accepted);
++	QVERIFY(node.handleEditingKey(Qt::Key_3).accepted);
++	QVERIFY(node.handleEditingKey(Qt::Key_1).accepted);
++	int year, month, day;
++	StelUtils::getDateFromJulianDay(valueSpy.takeLast().at(0).toDouble(), &year, &month, &day);
++	QCOMPARE(year, 2024);
++	QCOMPARE(month, 2);
++	QCOMPARE(day, 29);
++}
++
++void TestTuiNodeDateTime::typedDaySkipsGregorianCutoverGap()
++{
++	QObject receiver;
++	double initialDate = 0.0;
++	QVERIFY(StelUtils::getJDFromDate(&initialDate, 1582, 10, 4, 12, 0, 0));
++	TuiNodeDateTime node("date", &receiver, [](double) {}, initialDate);
++	QSignalSpy valueSpy(&node, &TuiNodeDateTime::setValue);
++
++	QVERIFY(node.handleKey(Qt::Key_Right).accepted);
++	QVERIFY(node.handleEditingKey(Qt::Key_Right).accepted);
++	QVERIFY(node.handleEditingKey(Qt::Key_Right).accepted);
++	QVERIFY(node.handleEditingKey(Qt::Key_1).accepted);
++	QVERIFY(node.handleEditingKey(Qt::Key_0).accepted);
++	int year, month, day;
++	StelUtils::getDateFromJulianDay(valueSpy.takeLast().at(0).toDouble(), &year, &month, &day);
++	QCOMPARE(year, 1582);
++	QCOMPARE(month, 10);
++	QCOMPARE(day, 15);
++}
++
+ QTEST_GUILESS_MAIN(TestTuiNodeDateTime)
+ #include "testTuiNodeDateTime.moc"

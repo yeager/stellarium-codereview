@@ -6486,6 +6486,17 @@
         "plugins/TelescopeControl/src/INDI/test/testINDIConnection.cpp",
         "plugins/TelescopeControl/src/INDI/test/testINDIConnection.hpp"
       ]
+    },
+    {
+      "id": "0533",
+      "title": "Clamp numeric TUI date edits",
+      "patch": "patches/0533-clamp-tui-numeric-date-edits.patch",
+      "report": "reports/0533-clamp-tui-numeric-date-edits.md",
+      "sha256": "d026760b834d1c60ae703eaa721d0b5a185ef8df6c10fe413fbb47149427e770",
+      "files": [
+        "plugins/TextUserInterface/src/TuiNodeDateTime.cpp",
+        "plugins/TextUserInterface/src/test/testTuiNodeDateTime.cpp"
+      ]
     }
   ]
 }

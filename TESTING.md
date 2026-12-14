@@ -1020,3 +1020,13 @@ QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TelescopeControl/src/IN
 ```
 
 The regression case checks connected devices with no coordinate property, a one-value coordinate vector, and a complete right ascension/declination pair. The first case reproduces SIGSEGV before patch 0532.
+
+
+For numeric TUI month and day entry at month ends and the Gregorian cutover, build and run:
+
+```bash
+cmake --build "$STELLARIUM_BUILD_DIR" --target testTuiNodeDateTime
+QT_QPA_PLATFORM=offscreen "$STELLARIUM_BUILD_DIR/plugins/TextUserInterface/src/testTuiNodeDateTime"
+```
+
+The added tests cover entering February from January 31, day 31 in leap-year February, and day 10 in October 1582. All three fail before patch 0533.

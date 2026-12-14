@@ -1,0 +1,6 @@
+Command: QT_QPA_PLATFORM=offscreen testTuiNodeDateTime
+Source: patch 0531 without patch 0533
+FAIL!  : TestTuiNodeDateTime::typedMonthClampsToMonthEnd() Compared values are not the same
+FAIL!  : TestTuiNodeDateTime::typedDayClampsToMonthEnd() Compared values are not the same
+FAIL!  : TestTuiNodeDateTime::typedDaySkipsGregorianCutoverGap() Compared values are not the same
+Totals: 9 passed, 3 failed, 0 skipped, 0 blacklisted, 0ms
